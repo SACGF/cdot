@@ -99,6 +99,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 64687573,
+     "stop": 64703281,
      "strand": "-",
      "tag": "RefSeq Select",
      "url": "http://fake.url"
@@ -179,6 +181,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 2269485,
+     "stop": 2273488,
      "strand": "+",
      "tag": "RefSeq Select",
      "url": "http://fake.url"
@@ -234,6 +238,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 94656324,
+     "stop": 94669695,
      "strand": "+",
      "url": "http://fake.url"
     }

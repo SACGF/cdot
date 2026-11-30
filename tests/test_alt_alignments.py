@@ -6,7 +6,9 @@ import unittest
 
 from hgvs.exceptions import HGVSDataNotAvailableError
 
+from cdot import models
 from cdot.hgvs.dataproviders import JSONDataProvider
+from generate_transcript_data.cdot_json import get_gene_extents
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
 
 GOLDEN_DIR = os.path.join(os.path.dirname(__file__), "test_data", "gff_parser_golden")
@@ -77,6 +79,21 @@ class TestAltAlignments(unittest.TestCase):
         txs = self.hdp.get_tx_for_region(CHR1, "splign", 223550000, 223610000)
         self.assertEqual([(tx["start_i"], tx["end_i"]) for tx in txs],
                          [(223541608, 223558167), (223609152, 223665734)])
+
+    def test_get_gene_extents(self):
+        """ #246 - one extent per contig, including alt_alignments, a gene twice on a contig gets one """
+        extents = get_gene_extents(self.hdp.transcripts)
+        self.assertEqual(extents["90001"]["GRCh38"], [
+            {"contig": CHRX, "strand": "+", "start": 1000, "stop": 3100},
+            {"contig": CHRY, "strand": "+", "start": 5000, "stop": 7100}])
+        self.assertEqual(extents["388743"]["GRCh38"], [
+            {"contig": CHR1, "strand": "-", "start": 223541608, "stop": 223665734}])
+
+    def test_get_span_without_start_stop(self):
+        """ #246 - files without start/stop use the exons """
+        alignment = {"strand": "+", "exons": [[100, 200, 0, 1, 100, None], [300, 400, 1, 101, 200, None]]}
+        self.assertEqual(models.get_span(alignment), (100, 400))
+        self.assertEqual(models.get_span(alignment | {"start": 90, "stop": 410}), (90, 410))
 
 
 if __name__ == "__main__":

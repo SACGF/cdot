@@ -19,6 +19,8 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 - #145 - `"fake": true` on the RefSeq mitochondrial fake transcripts (the 13 existing `fake-rna-ND1` etc and the 24 new ones), at the top level of the transcript next to `id`. These have coordinates but no transcript sequence record, so consumers should refuse to write `c.`/`n.` HGVS against them and use `NC_012920.1:m.` instead. Real transcripts omit the field, so consumers no longer need to match on the `fake-rna-` prefix
 - #251 - `alt_alignments` per genome build, the transcript's other alignments (contig -> list of `strand`, `exons`, `cds_start`, `cds_end`): the chrY copy of PAR transcripts, RefSeq alt loci and patches (`NT_`/`NW_`, which were dropped) and a second copy on the same contig. The primary alignment stays where it was (chrX for PAR)
 - #251 - RefSeq transcripts that are only on alt loci or patches (`NT_`/`NW_`)
+- #246 - Transcript `start`/`stop` per genome build and on each `alt_alignments` entry
+- #246 - Gene `genome_builds`: the gene's extent per build, one `{contig, strand, start, stop}` per contig and strand its transcripts are on
 
 ### Fixed
 

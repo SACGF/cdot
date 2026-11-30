@@ -201,6 +201,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 66546902,
+     "stop": 66563334,
      "strand": "+",
      "tag": "MANE Select",
      "url": "http://fake.url"

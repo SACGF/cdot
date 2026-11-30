@@ -156,6 +156,8 @@
      "source": [
       "stdin"
      ],
+     "start": 244667,
+     "stop": 297690,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -236,6 +238,8 @@
      "source": [
       "stdin"
      ],
+     "start": 148060,
+     "stop": 170022,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -266,6 +270,8 @@
      "source": [
       "stdin"
      ],
+     "start": 231384,
+     "stop": 232054,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -294,6 +300,8 @@
      "source": [
       "stdin"
      ],
+     "start": 231384,
+     "stop": 232054,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -386,6 +394,8 @@
      "source": [
       "stdin"
      ],
+     "start": 142990,
+     "stop": 170022,
      "strand": "+",
      "url": "http://fake.url"
     }

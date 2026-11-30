@@ -149,6 +149,10 @@ class AltAlignment(_DictAccessStruct, forbid_unknown_fields=False):
     """0-based genomic CDS start on the contig (coding transcripts only)."""
     cds_end: Optional[int] = None
     """0-based genomic CDS end on the contig (coding transcripts only)."""
+    start: Optional[int] = None
+    """0-based genomic start of the alignment on the contig."""
+    stop: Optional[int] = None
+    """0-based genomic end of the alignment on the contig (exclusive)."""
 
 
 class GenomeBuild(_DictAccessStruct, forbid_unknown_fields=False):
@@ -162,15 +166,15 @@ class GenomeBuild(_DictAccessStruct, forbid_unknown_fields=False):
     exons: List[Exon]
     url: Optional[str] = None
     """Source annotation file the transcript was extracted from."""
-    # cds_* / start / stop are absent for non-coding transcripts and some sources
     cds_start: Optional[int] = None
     """0-based genomic CDS start on the contig (coding transcripts only)."""
     cds_end: Optional[int] = None
     """0-based genomic CDS end on the contig (coding transcripts only)."""
     start: Optional[int] = None
-    """0-based genomic start of the transcript on the contig."""
+    """0-based genomic start of the transcript on the contig. Data schema >= 0.2.37, ``get_span()`` works it
+    out from the exons when absent."""
     stop: Optional[int] = None
-    """0-based genomic end of the transcript on the contig."""
+    """0-based genomic end of the transcript on the contig (exclusive). Data schema >= 0.2.37, as ``start``."""
     tag: Optional[str] = None
     """Comma-separated tags (e.g. ``'MANE_Select,Ensembl_canonical'``), verbatim from the source
     GTF/GFF. Spelling differs by consortium: RefSeq uses spaces (``'MANE Select'``, ``'RefSeq Select'``)
@@ -250,6 +254,17 @@ class Transcript(_DictAccessStruct, forbid_unknown_fields=False):
     every genome build. Absent when the source has nothing to add. Data schema >= 0.2.35."""
 
 
+class GeneExtent(_DictAccessStruct, forbid_unknown_fields=False):
+    """Where a gene is on one contig and strand (``Gene.genome_builds``). Data schema >= 0.2.37."""
+    contig: str
+    strand: str
+    """``'+'`` or ``'-'``."""
+    start: int
+    """0-based genomic start, the lowest start of the gene's transcripts on this contig and strand."""
+    stop: int
+    """0-based genomic end (exclusive), the highest end of the gene's transcripts on this contig and strand."""
+
+
 class Gene(_DictAccessStruct, forbid_unknown_fields=False):
     """Gene-level metadata (present when the source provided gene info)."""
     gene_symbol: Optional[str] = None
@@ -267,6 +282,10 @@ class Gene(_DictAccessStruct, forbid_unknown_fields=False):
     source: Optional[List[str]] = None
     transcripts: Optional[List[str]] = None
     """Transcript accessions belonging to this gene (when provided)."""
+    genome_builds: Optional[Dict[str, List[GeneExtent]]] = None
+    """Build name -> where the gene is on it: one entry per contig and strand its transcripts are on (eg chrX
+    and chrY for a pseudoautosomal gene), sorted by contig. The union of all alignments (including
+    ``alt_alignments``) of the gene's transcripts in this file. Data schema >= 0.2.37."""
 
     def __post_init__(self):
         # Convert the legacy comma-separated str biotype (<= 0.2.19) to a list so
@@ -324,3 +343,23 @@ def transcript_from_dict(d: dict) -> Transcript:
 def gene_from_dict(d: dict) -> Gene:
     """Build a typed :class:`Gene` from a plain cdot gene dict."""
     return msgspec.convert(d, Gene)
+
+
+def get_alignments(build):
+    """(contig, alignment) for the primary alignment of a ``GenomeBuild`` (or its dict), then for each of
+    its ``alt_alignments``"""
+    yield build["contig"], build
+    for contig, alignments in (build.get("alt_alignments") or {}).items():
+        for alignment in alignments:
+            yield contig, alignment
+
+
+def get_span(alignment) -> tuple[int, int]:
+    """(start, stop) of a ``GenomeBuild`` or ``AltAlignment`` (or its dict), 0-based half-open. Its
+    ``start``/``stop``, else the start of its first exon and end of its last (exons are in genomic order)"""
+    start = alignment.get("start")
+    stop = alignment.get("stop")
+    if start is None or stop is None:
+        exons = alignment["exons"]
+        start, stop = exons[0][0], exons[-1][1]
+    return start, stop

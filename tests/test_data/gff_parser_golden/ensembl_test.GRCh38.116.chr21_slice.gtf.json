@@ -488,6 +488,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 31873019,
+     "stop": 32004064,
      "strand": "+",
      "tag": "CCDS,gencode_basic,gencode_primary,MANE_Select,Ensembl_canonical",
      "transcript_support_level": "1 (assigned to previous version 6)",
@@ -557,6 +559,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 31659692,
+     "stop": 31668931,
      "strand": "+",
      "tag": "CCDS,gencode_basic,gencode_primary,MANE_Select,Ensembl_canonical",
      "transcript_support_level": "1 (assigned to previous version 10)",
@@ -746,6 +750,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 31670999,
+     "stop": 31732118,
      "strand": "-",
      "tag": "CCDS,gencode_basic,gencode_primary,MANE_Select,Ensembl_canonical",
      "transcript_support_level": "1 (assigned to previous version 11)",
@@ -815,6 +821,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 32268227,
+     "stop": 32279049,
      "strand": "-",
      "tag": "CCDS,gencode_basic,gencode_primary,MANE_Select,Ensembl_canonical",
      "transcript_support_level": "1 (assigned to previous version 3)",
@@ -868,6 +876,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 32298854,
+     "stop": 32312290,
      "strand": "+",
      "tag": "CCDS,gencode_basic,gencode_primary,MANE_Select,Ensembl_canonical",
      "transcript_support_level": "1 (assigned to previous version 9)",
@@ -921,6 +931,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 32298971,
+     "stop": 32314784,
      "strand": "+",
      "tag": "CCDS,gencode_basic,gencode_primary",
      "transcript_support_level": "1",
@@ -955,6 +967,8 @@
      "source": [
       "ensembl"
      ],
+     "start": 32377186,
+     "stop": 32377322,
      "strand": "-",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "NA",
@@ -1293,6 +1307,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 32311017,
+     "stop": 32393012,
      "strand": "-",
      "tag": "CCDS,gencode_basic,gencode_primary,MANE_Select,Ensembl_canonical",
      "transcript_support_level": "1 (assigned to previous version 3)",
@@ -1361,6 +1377,8 @@
      "source": [
       "havana"
      ],
+     "start": 31659665,
+     "stop": 31668931,
      "strand": "+",
      "tag": "gencode_basic",
      "transcript_support_level": "3",
@@ -1395,6 +1413,8 @@
      "source": [
       "havana"
      ],
+     "start": 31627126,
+     "stop": 31628600,
      "strand": "-",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "NA",
@@ -1461,6 +1481,8 @@
      "source": [
       "havana"
      ],
+     "start": 32291812,
+     "stop": 32314781,
      "strand": "+",
      "tag": "CCDS,gencode_basic",
      "transcript_support_level": "1",
@@ -1650,6 +1672,8 @@
      "source": [
       "havana"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "CCDS,gencode_basic",
      "transcript_support_level": "1",
@@ -1716,6 +1740,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32080315,
+     "stop": 32247266,
      "strand": "-",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "3 (assigned to previous version 5)",
@@ -1771,6 +1797,8 @@
      "source": [
       "havana"
      ],
+     "start": 32080315,
+     "stop": 32197813,
      "strand": "-",
      "transcript_support_level": "4",
      "url": "http://fake.url"
@@ -1827,6 +1855,8 @@
      "source": [
       "havana"
      ],
+     "start": 31924551,
+     "stop": 31968334,
      "strand": "+",
      "tag": "cds_end_NF,cds_start_NF,mRNA_end_NF,mRNA_start_NF",
      "transcript_support_level": "3",
@@ -1869,6 +1899,8 @@
      "source": [
       "havana"
      ],
+     "start": 31559244,
+     "stop": 31560487,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "1",
@@ -2047,6 +2079,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "CCDS,gencode_basic",
      "transcript_support_level": "1",
@@ -2089,6 +2123,8 @@
      "source": [
       "havana"
      ],
+     "start": 32020965,
+     "stop": 32021782,
      "strand": "-",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "3",
@@ -2154,6 +2190,8 @@
      "source": [
       "havana"
      ],
+     "start": 31974702,
+     "stop": 32044633,
      "strand": "+",
      "tag": "cds_start_NF,mRNA_start_NF",
      "transcript_support_level": "5",
@@ -2188,6 +2226,8 @@
      "source": [
       "havana"
      ],
+     "start": 31706554,
+     "stop": 31706864,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "NA",
@@ -2219,6 +2259,8 @@
      "source": [
       "havana"
      ],
+     "start": 32496811,
+     "stop": 32497311,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "NA",
@@ -2266,6 +2308,8 @@
      "source": [
       "havana"
      ],
+     "start": 31653592,
+     "stop": 31659500,
      "strand": "-",
      "tag": "gencode_basic",
      "transcript_support_level": "3",
@@ -2305,6 +2349,8 @@
      "source": [
       "havana"
      ],
+     "start": 32306463,
+     "stop": 32308737,
      "strand": "-",
      "tag": "gencode_basic",
      "transcript_support_level": "1",
@@ -2352,6 +2398,8 @@
      "source": [
       "havana"
      ],
+     "start": 32277862,
+     "stop": 32280988,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "5",
@@ -2383,6 +2431,8 @@
      "source": [
       "havana"
      ],
+     "start": 31840340,
+     "stop": 31840858,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "NA",
@@ -2414,6 +2464,8 @@
      "source": [
       "ensembl"
      ],
+     "start": 31664305,
+     "stop": 31664482,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "NA",
@@ -2469,6 +2521,8 @@
      "source": [
       "havana"
      ],
+     "start": 31974177,
+     "stop": 31995927,
      "strand": "+",
      "transcript_support_level": "5",
      "url": "http://fake.url"
@@ -2603,6 +2657,8 @@
      "source": [
       "havana"
      ],
+     "start": 31683994,
+     "stop": 31701823,
      "strand": "-",
      "transcript_support_level": "1",
      "url": "http://fake.url"
@@ -2665,6 +2721,8 @@
      "source": [
       "havana"
      ],
+     "start": 31659708,
+     "stop": 31668931,
      "strand": "+",
      "transcript_support_level": "2",
      "url": "http://fake.url"
@@ -2711,6 +2769,8 @@
      "source": [
       "havana"
      ],
+     "start": 31690820,
+     "stop": 31693330,
      "strand": "-",
      "transcript_support_level": "3",
      "url": "http://fake.url"
@@ -2773,6 +2833,8 @@
      "source": [
       "havana"
      ],
+     "start": 31659692,
+     "stop": 31667341,
      "strand": "+",
      "transcript_support_level": "5",
      "url": "http://fake.url"
@@ -2811,6 +2873,8 @@
      "source": [
       "havana"
      ],
+     "start": 32333112,
+     "stop": 32334334,
      "strand": "-",
      "transcript_support_level": "3",
      "url": "http://fake.url"
@@ -2889,6 +2953,8 @@
      "source": [
       "havana"
      ],
+     "start": 31700758,
+     "stop": 31731961,
      "strand": "-",
      "transcript_support_level": "2",
      "url": "http://fake.url"
@@ -2927,6 +2993,8 @@
      "source": [
       "havana"
      ],
+     "start": 32269607,
+     "stop": 32270578,
      "strand": "-",
      "transcript_support_level": "3",
      "url": "http://fake.url"
@@ -2965,6 +3033,8 @@
      "source": [
       "havana"
      ],
+     "start": 32334208,
+     "stop": 32335630,
      "strand": "-",
      "transcript_support_level": "4",
      "url": "http://fake.url"
@@ -3019,6 +3089,8 @@
      "source": [
       "havana"
      ],
+     "start": 32291812,
+     "stop": 32312290,
      "strand": "+",
      "transcript_support_level": "1",
      "url": "http://fake.url"
@@ -3049,6 +3121,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32393047,
+     "stop": 32394380,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "NA (assigned to previous version 3)",
@@ -3080,6 +3154,8 @@
      "source": [
       "havana"
      ],
+     "start": 32259803,
+     "stop": 32261585,
      "strand": "-",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "NA",
@@ -3111,6 +3187,8 @@
      "source": [
       "havana"
      ],
+     "start": 31666727,
+     "stop": 31667247,
      "strand": "-",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "NA",
@@ -3142,6 +3220,8 @@
      "source": [
       "havana"
      ],
+     "start": 31735731,
+     "stop": 31736407,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "NA",
@@ -3189,6 +3269,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32080320,
+     "stop": 32098470,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -3227,6 +3309,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31871858,
+     "stop": 31874147,
      "strand": "-",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "url": "http://fake.url"
@@ -3265,6 +3349,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31871858,
+     "stop": 31872887,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -3310,6 +3396,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31624033,
+     "stop": 31658139,
      "strand": "-",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "url": "http://fake.url"
@@ -3356,6 +3444,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31560853,
+     "stop": 31566113,
      "strand": "-",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "url": "http://fake.url"
@@ -3386,6 +3476,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31654925,
+     "stop": 31655489,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "url": "http://fake.url"
@@ -3424,6 +3516,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31593204,
+     "stop": 31593723,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "url": "http://fake.url"
@@ -3462,6 +3556,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31732287,
+     "stop": 31732874,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "url": "http://fake.url"
@@ -3492,6 +3588,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32279199,
+     "stop": 32280999,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -3530,6 +3628,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32279206,
+     "stop": 32280999,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -3576,6 +3676,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31541791,
+     "stop": 31543336,
      "strand": "-",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "url": "http://fake.url"
@@ -3622,6 +3724,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31541793,
+     "stop": 31543322,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -3659,6 +3763,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32283688,
+     "stop": 32308728,
      "strand": "-",
      "tag": "gencode_primary,Ensembl_canonical",
      "url": "http://fake.url"
@@ -3697,6 +3803,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32283681,
+     "stop": 32308708,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -3742,6 +3850,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32283689,
+     "stop": 32308708,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -3780,6 +3890,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32302538,
+     "stop": 32308708,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -3817,6 +3929,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32306466,
+     "stop": 32308707,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -3862,6 +3976,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32080315,
+     "stop": 32096283,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -3915,6 +4031,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32080315,
+     "stop": 32096243,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -3960,6 +4078,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32080318,
+     "stop": 32096155,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -3997,6 +4117,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32080313,
+     "stop": 32086603,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -4042,6 +4164,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32080313,
+     "stop": 32086596,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -4080,6 +4204,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32080320,
+     "stop": 32086037,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -4117,6 +4243,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32132164,
+     "stop": 32136169,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "url": "http://fake.url"
@@ -4445,6 +4573,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32311017,
+     "stop": 32393042,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -4504,6 +4634,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659667,
+     "stop": 31668931,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary",
      "url": "http://fake.url"
@@ -4571,6 +4703,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659650,
+     "stop": 31668931,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -4638,6 +4772,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659632,
+     "stop": 31668931,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -4713,6 +4849,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659632,
+     "stop": 31668931,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -4780,6 +4918,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659692,
+     "stop": 31668931,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary",
      "url": "http://fake.url"
@@ -4959,6 +5099,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -5146,6 +5288,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -5325,6 +5469,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -5512,6 +5658,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -5699,6 +5847,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -5886,6 +6036,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -6073,6 +6225,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -6260,6 +6414,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -6439,6 +6595,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -6618,6 +6776,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -6797,6 +6957,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -7136,6 +7298,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32311017,
+     "stop": 32393042,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -7203,6 +7367,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32268223,
+     "stop": 32279098,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -7270,6 +7436,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659632,
+     "stop": 31668931,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -7337,6 +7505,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659632,
+     "stop": 31668931,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -7388,6 +7558,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659632,
+     "stop": 31668931,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -7455,6 +7627,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659650,
+     "stop": 31668931,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -7506,6 +7680,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659650,
+     "stop": 31668931,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -7693,6 +7869,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -7872,6 +8050,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -8011,6 +8191,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -8118,6 +8300,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31872804,
+     "stop": 32004071,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary",
      "url": "http://fake.url"
@@ -8449,6 +8633,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32311017,
+     "stop": 32393042,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -8636,6 +8822,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -8695,6 +8883,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32268223,
+     "stop": 32279086,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -8746,6 +8936,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32298849,
+     "stop": 32312286,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -8805,6 +8997,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659616,
+     "stop": 31668931,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -8871,6 +9065,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659687,
+     "stop": 31668928,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -8929,6 +9125,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659688,
+     "stop": 31668673,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -8987,6 +9185,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32268223,
+     "stop": 32279086,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -9054,6 +9254,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659693,
+     "stop": 31668922,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -9120,6 +9322,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32268220,
+     "stop": 32279076,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -9186,6 +9390,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659637,
+     "stop": 31668931,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -9252,6 +9458,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659640,
+     "stop": 31668931,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -9310,6 +9518,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659679,
+     "stop": 31668931,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -9360,6 +9570,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659632,
+     "stop": 31668677,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -9427,6 +9639,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659692,
+     "stop": 31668595,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -9493,6 +9707,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659632,
+     "stop": 31668931,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -9560,6 +9776,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31659632,
+     "stop": 31668683,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -9611,6 +9829,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32298849,
+     "stop": 32314781,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -9790,6 +10010,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31683994,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -9873,6 +10095,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 31700772,
+     "stop": 31732184,
      "strand": "-",
      "tag": "gencode_basic,gencode_primary",
      "url": "http://fake.url"
@@ -9916,6 +10140,8 @@
      "source": [
       "havana_tagene"
      ],
+     "start": 32298849,
+     "stop": 32314781,
      "strand": "+",
      "tag": "gencode_basic",
      "url": "http://fake.url"
@@ -10104,6 +10330,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 31667490,
+     "stop": 31732184,
      "strand": "-",
      "tag": "CCDS,gencode_basic,ens_canon_extended",
      "url": "http://fake.url"
@@ -10220,6 +10448,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 31872804,
+     "stop": 32004071,
      "strand": "+",
      "tag": "CCDS,gencode_basic,ens_canon_extended",
      "url": "http://fake.url"
@@ -10560,6 +10790,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 32311017,
+     "stop": 32393042,
      "strand": "-",
      "tag": "CCDS,gencode_basic,ens_canon_extended",
      "url": "http://fake.url"
@@ -10612,6 +10844,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 32298849,
+     "stop": 32314781,
      "strand": "+",
      "tag": "CCDS,gencode_basic,ens_canon_extended",
      "url": "http://fake.url"
@@ -10680,6 +10914,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 31659632,
+     "stop": 31668931,
      "strand": "+",
      "tag": "CCDS,gencode_basic,ens_canon_extended",
      "url": "http://fake.url"
@@ -10748,6 +10984,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 32268223,
+     "stop": 32279086,
      "strand": "-",
      "tag": "CCDS,gencode_basic,ens_canon_extended",
      "url": "http://fake.url"

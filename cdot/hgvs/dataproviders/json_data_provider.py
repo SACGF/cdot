@@ -184,28 +184,18 @@ class AbstractJSONDataProvider(Interface):
         return None
 
     @staticmethod
-    def _get_alignments(build_data):
-        """ (contig, alignment) for the primary alignment of a ``genome_builds`` entry, then for each of
-            its ``alt_alignments``. Each alignment has ``strand``, ``exons``, ``cds_start`` and ``cds_end`` """
-        yield build_data["contig"], build_data
-        for contig, alignments in (build_data.get("alt_alignments") or {}).items():
-            for alignment in alignments:
-                yield contig, alignment
-
-    @classmethod
-    def _get_first_alignment_by_contig(cls, build_data):
+    def _get_first_alignment_by_contig(build_data):
         """ {contig: alignment} with one alignment per contig: the primary one on its contig, otherwise
             the first of ``alt_alignments`` on that contig. This is the alignment get_tx_exons() uses. """
         alignment_by_contig = {}
-        for contig, alignment in cls._get_alignments(build_data):
+        for contig, alignment in models.get_alignments(build_data):
             alignment_by_contig.setdefault(contig, alignment)
         return alignment_by_contig
 
     @staticmethod
     def _get_start_end_strand(alignment):
         strand = 1 if alignment["strand"] == "+" else -1
-        start = alignment["exons"][0][0]
-        end = alignment["exons"][-1][1]
+        start, end = models.get_span(alignment)
         return start, end, strand
 
     def data_version(self):
@@ -591,7 +581,7 @@ class LocalDataProvider(AbstractJSONDataProvider):
             if not (build_data := transcript_data["genome_builds"].get(assembly)):
                 continue
             # Each alignment on the contig that overlaps the region (a transcript can be on a contig twice)
-            for contig, alignment in self._get_alignments(build_data):
+            for contig, alignment in models.get_alignments(build_data):
                 if contig != alt_ac:
                     continue
                 tx_start, tx_end, strand = self._get_start_end_strand(alignment)
@@ -619,8 +609,8 @@ class LocalDataProvider(AbstractJSONDataProvider):
                 tx_by_gene[gene_name].add(transcript_id)
 
             for build_data in transcript_data["genome_builds"].values():
-                for contig, alignment in AbstractJSONDataProvider._get_alignments(build_data):
-                    tx_start, tx_end, _ = AbstractJSONDataProvider._get_start_end_strand(alignment)
+                for contig, alignment in models.get_alignments(build_data):
+                    tx_start, tx_end = models.get_span(alignment)
                     tx_intervals[contig][tx_start:tx_end] = transcript_id
         return tx_by_gene, tx_intervals
 

@@ -216,6 +216,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 43044294,
+     "stop": 43125364,
      "strand": "-",
      "tag": "CCDS,basic",
      "transcript_support_level": "1 (assigned to previous version 7)",

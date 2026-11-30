@@ -38,8 +38,7 @@ class AbstractPyHGVSTranscriptFactory(abc.ABC):
             return {}
 
         exons = build_coords['exons']
-        start = exons[0][0]
-        end = exons[-1][1]
+        start, end = models.get_span(build_coords)
 
         pyhgvs_data = {
             "id": transcript_json["id"],

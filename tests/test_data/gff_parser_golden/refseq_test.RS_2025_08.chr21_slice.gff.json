@@ -345,6 +345,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 31659692,
+     "stop": 31668931,
      "strand": "+",
      "tag": "MANE Select",
      "url": "http://fake.url"
@@ -526,6 +528,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 31670999,
+     "stop": 31732118,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -714,6 +718,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 31670999,
+     "stop": 31732118,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -773,6 +779,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 32291812,
+     "stop": 32312290,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -825,6 +833,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 32298854,
+     "stop": 32312290,
      "strand": "+",
      "tag": "MANE Select",
      "url": "http://fake.url"
@@ -941,6 +951,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 31873019,
+     "stop": 32004064,
      "strand": "+",
      "tag": "MANE Select",
      "url": "http://fake.url"
@@ -1281,6 +1293,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 32311017,
+     "stop": 32393012,
      "strand": "-",
      "tag": "MANE Select",
      "url": "http://fake.url"
@@ -1349,6 +1363,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 32268227,
+     "stop": 32279049,
      "strand": "-",
      "tag": "MANE Select",
      "url": "http://fake.url"
@@ -1538,6 +1554,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 31670999,
+     "stop": 31732118,
      "strand": "-",
      "tag": "MANE Select",
      "url": "http://fake.url"
@@ -1607,6 +1625,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 32291812,
+     "stop": 32312290,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1675,6 +1695,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 32291812,
+     "stop": 32314784,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1708,6 +1730,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 32377186,
+     "stop": 32377322,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -1738,6 +1762,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 32393132,
+     "stop": 32393960,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1776,6 +1802,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 32080480,
+     "stop": 32086295,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -1806,6 +1834,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 32279204,
+     "stop": 32280999,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1844,6 +1874,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 31559232,
+     "stop": 31560487,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1882,6 +1914,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 32306463,
+     "stop": 32308735,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -1943,6 +1977,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 31653586,
+     "stop": 31660024,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -2118,6 +2154,8 @@
      "source": [
       "Gnomon"
      ],
+     "start": 31670999,
+     "stop": 31732118,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -2304,6 +2342,8 @@
      "source": [
       "Gnomon"
      ],
+     "start": 31670999,
+     "stop": 31732118,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -2490,6 +2530,8 @@
      "source": [
       "Gnomon"
      ],
+     "start": 31670999,
+     "stop": 31732118,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -2596,6 +2638,8 @@
      "source": [
       "Gnomon"
      ],
+     "start": 31873019,
+     "stop": 32004064,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -2662,6 +2706,8 @@
      "source": [
       "Gnomon"
      ],
+     "start": 32244215,
+     "stop": 32279049,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -2728,6 +2774,8 @@
      "source": [
       "Gnomon"
      ],
+     "start": 32245169,
+     "stop": 32279049,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -2906,6 +2954,8 @@
      "source": [
       "Gnomon"
      ],
+     "start": 31670999,
+     "stop": 31732118,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -3084,6 +3134,8 @@
      "source": [
       "Gnomon"
      ],
+     "start": 31670999,
+     "stop": 31732118,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -3262,6 +3314,8 @@
      "source": [
       "Gnomon"
      ],
+     "start": 31670999,
+     "stop": 31732118,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -3311,6 +3365,8 @@
      "source": [
       "Gnomon"
      ],
+     "start": 31589008,
+     "stop": 31598759,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -3371,6 +3427,8 @@
      "source": [
       "Gnomon"
      ],
+     "start": 32154681,
+     "stop": 32279049,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -3409,6 +3467,8 @@
      "source": [
       "Gnomon"
      ],
+     "start": 31732270,
+     "stop": 31745788,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -3446,6 +3506,8 @@
      "source": [
       "Gnomon"
      ],
+     "start": 32291904,
+     "stop": 32298770,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -3475,6 +3537,8 @@
      "source": [
       "cmsearch"
      ],
+     "start": 31664305,
+     "stop": 31664482,
      "strand": "+",
      "url": "http://fake.url"
     }

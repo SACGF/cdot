@@ -283,7 +283,7 @@
             }
           ],
           "default": null,
-          "description": "0-based genomic start of the transcript on the contig."
+          "description": "0-based genomic start of the transcript on the contig. Data schema >= 0.2.37, `get_span()` works it out from the exons when absent."
         },
         "stop": {
           "anyOf": [
@@ -295,7 +295,7 @@
             }
           ],
           "default": null,
-          "description": "0-based genomic end of the transcript on the contig."
+          "description": "0-based genomic end of the transcript on the contig (exclusive). Data schema >= 0.2.37, as `start`."
         },
         "tag": {
           "anyOf": [
@@ -510,6 +510,30 @@
           ],
           "default": null,
           "description": "0-based genomic CDS end on the contig (coding transcripts only)."
+        },
+        "start": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0-based genomic start of the alignment on the contig."
+        },
+        "stop": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0-based genomic end of the alignment on the contig (exclusive)."
         }
       },
       "required": [
@@ -822,9 +846,55 @@
           ],
           "default": null,
           "description": "Transcript accessions belonging to this gene (when provided)."
+        },
+        "genome_builds": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/GeneExtent"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Build name -> where the gene is on it: one entry per contig and strand its transcripts are on (eg chrX and chrY for a pseudoautosomal gene), sorted by contig. The union of all alignments (including `alt_alignments`) of the gene's transcripts in this file. Data schema >= 0.2.37."
         }
       },
       "required": []
+    },
+    "GeneExtent": {
+      "title": "GeneExtent",
+      "description": "Where a gene is on one contig and strand (``Gene.genome_builds``). Data schema >= 0.2.37.",
+      "type": "object",
+      "properties": {
+        "contig": {
+          "type": "string"
+        },
+        "strand": {
+          "type": "string",
+          "description": "`'+'` or `'-'`."
+        },
+        "start": {
+          "type": "integer",
+          "description": "0-based genomic start, the lowest start of the gene's transcripts on this contig and strand."
+        },
+        "stop": {
+          "type": "integer",
+          "description": "0-based genomic end (exclusive), the highest end of the gene's transcripts on this contig and strand."
+        }
+      },
+      "required": [
+        "contig",
+        "strand",
+        "start",
+        "stop"
+      ]
     }
   }
 }

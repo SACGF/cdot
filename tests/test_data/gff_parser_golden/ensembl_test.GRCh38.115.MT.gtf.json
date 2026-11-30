@@ -75,6 +75,8 @@
      "source": [
       "insdc"
      ],
+     "start": 3306,
+     "stop": 4262,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "NA",
@@ -114,6 +116,8 @@
      "source": [
       "insdc"
      ],
+     "start": 14148,
+     "stop": 14673,
      "strand": "-",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "NA",
@@ -153,6 +157,8 @@
      "source": [
       "insdc"
      ],
+     "start": 8365,
+     "stop": 8572,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "NA",
@@ -190,6 +196,8 @@
      "source": [
       "insdc"
      ],
+     "start": 4262,
+     "stop": 4331,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "transcript_support_level": "NA",
