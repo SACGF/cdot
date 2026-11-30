@@ -125,6 +125,8 @@
           null
          ]
         ],
+        "start": 223609152,
+        "stop": 223665734,
         "strand": "-"
        }
       ]
@@ -225,6 +227,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 223541608,
+     "stop": 223558167,
      "strand": "-",
      "url": "http://fake.url"
     }

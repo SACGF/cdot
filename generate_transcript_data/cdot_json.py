@@ -10,6 +10,7 @@ import sys
 from argparse import ArgumentParser
 from collections import defaultdict, Counter
 from csv import DictReader
+from cdot.models import get_gene_extents
 from generate_transcript_data.annotation_consortium import CONSORTIA
 from generate_transcript_data.gff_parser import GTFParser, GFF3Parser
 from generate_transcript_data.json_encoders import SortedSetEncoder
@@ -263,11 +264,14 @@ def uta_to_json(args):
         elif transcript_accession not in gene["transcripts"]:
             gene["transcripts"].append(transcript_accession)
 
+        exons = _convert_uta_exons(data["exon_starts"], data["exon_ends"], data["cigars"])
         genome_build_coordinates = {
             "url": args.url,
             "contig": contig,
             "strand": "+" if data["strand"] == "1" else "-",
-            "exons": _convert_uta_exons(data["exon_starts"], data["exon_ends"], data["cigars"]),
+            "exons": exons,
+            "start": exons[0][0],
+            "stop": exons[-1][1],
         }
         transcript_data = {
             "id": transcript_accession,
@@ -381,6 +385,9 @@ def write_cdot_json(filename: str, method: str, input_files, genes, transcript_v
         "transcripts": transcript_versions,
     }
     if genes:
+        for gene_accession, gene_genome_builds in get_gene_extents(transcript_versions).items():
+            if gene_data := genes.get(gene_accession):
+                gene_data["genome_builds"] = gene_genome_builds
         data["genes"] = genes
     if refseq_gene_summary_api_retrieval_date:
         data["refseq_gene_summary_api_retrieval_date"] = refseq_gene_summary_api_retrieval_date

@@ -189,20 +189,12 @@ class AbstractJSONDataProvider(Interface):
                         "cds_start": alignment.get("cds_start"), "cds_end": alignment.get("cds_end")}
         return None
 
-    @staticmethod
-    def _get_alignments(build_data):
-        """ (contig, alignment) for the primary alignment of a ``genome_builds`` entry, then for each of
-            its ``alt_alignments`` """
-        yield build_data["contig"], build_data
-        for contig, alignments in (build_data.get("alt_alignments") or {}).items():
-            for alignment in alignments:
-                yield contig, alignment
+    _get_alignments = staticmethod(models.get_alignments)
 
     @staticmethod
     def _get_start_end_strand(alignment):
         strand = 1 if alignment["strand"] == "+" else -1
-        start = alignment["exons"][0][0]
-        end = alignment["exons"][-1][1]
+        start, end = models.get_span(alignment)
         return start, end, strand
 
     def data_version(self):
@@ -622,9 +614,8 @@ class LocalDataProvider(AbstractJSONDataProvider):
                 tx_by_gene[gene_name].add(transcript_id)
 
             for build_data in transcript_data["genome_builds"].values():
-                for contig, alignment in AbstractJSONDataProvider._get_alignments(build_data):
-                    tx_start = alignment["exons"][0][0]
-                    tx_end = alignment["exons"][-1][1]
+                for contig, alignment in models.get_alignments(build_data):
+                    tx_start, tx_end = models.get_span(alignment)
                     tx_intervals[contig][tx_start:tx_end] = transcript_id
         return tx_by_gene, tx_intervals
 

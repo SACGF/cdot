@@ -74,8 +74,8 @@ A transcript's coordinates on one genome build (e.g. `GRCh38`). `contig`, `stran
 | `url` | string or null | no | Source annotation file the transcript was extracted from. |
 | `cds_start` | integer or null | no | 0-based genomic CDS start on the contig (coding transcripts only). |
 | `cds_end` | integer or null | no | 0-based genomic CDS end on the contig (coding transcripts only). |
-| `start` | integer or null | no | 0-based genomic start of the transcript on the contig. |
-| `stop` | integer or null | no | 0-based genomic end of the transcript on the contig. |
+| `start` | integer or null | no | 0-based genomic start of the transcript on the contig. Data schema >= 0.2.37, `get_span()` works it out from the exons when absent. |
+| `stop` | integer or null | no | 0-based genomic end of the transcript on the contig (exclusive). Data schema >= 0.2.37, as `start`. |
 | `tag` | string or null | no | Comma-separated tags (e.g. `'MANE_Select,Ensembl_canonical'`), verbatim from the source GTF/GFF. Spelling differs by consortium: RefSeq uses spaces (`'MANE Select'`, `'RefSeq Select'`) while Ensembl uses underscores (`'MANE_Select'`, `'Ensembl_canonical'`), so a raw-JSON consumer must handle both. To rank/compare tags across sources use `cdot.hgvs.gene_hgvs`, which normalises spelling before comparison. |
 | `note` | string or null | no |  |
 | `other_chroms` | array of string or null | no | Deprecated, use `alt_alignments`. Other contigs this transcript also aligns to (e.g. PAR/alt loci), the contigs of `alt_alignments` other than `contig`. Kept for older readers, and will be removed in the next breaking schema change. |
@@ -97,6 +97,8 @@ alignment fields of `GenomeBuild`, the contig being its key in `alt_alignments`.
 | `exons` | array of [Exon](#exon) | yes |  |
 | `cds_start` | integer or null | no | 0-based genomic CDS start on the contig (coding transcripts only). |
 | `cds_end` | integer or null | no | 0-based genomic CDS end on the contig (coding transcripts only). |
+| `start` | integer or null | no | 0-based genomic start of the alignment on the contig. |
+| `stop` | integer or null | no | 0-based genomic end of the alignment on the contig (exclusive). |
 
 ## GenomeMismatch
 
@@ -154,6 +156,18 @@ Gene-level metadata (present when the source provided gene info).
 | `url` | string or null | no |  |
 | `source` | array of string or null | no |  |
 | `transcripts` | array of string or null | no | Transcript accessions belonging to this gene (when provided). |
+| `genome_builds` | object (array of [GeneExtent](#geneextent) values) or null | no | Build name -> where the gene is on it: one entry per contig and strand its transcripts are on (eg chrX and chrY for a pseudoautosomal gene), sorted by contig. The union of all alignments (including `alt_alignments`) of the gene's transcripts in this file. `get_gene_extents()` works this out for any cdot file. Data schema >= 0.2.37. |
+
+## GeneExtent
+
+Where a gene is on one contig and strand (`Gene.genome_builds`). Data schema >= 0.2.37.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `contig` | string | yes |  |
+| `strand` | string | yes | `'+'` or `'-'`. |
+| `start` | integer | yes | 0-based genomic start, the lowest start of the gene's transcripts on this contig and strand. |
+| `stop` | integer | yes | 0-based genomic end (exclusive), the highest end of the gene's transcripts on this contig and strand. |
 
 ## Source-specific notes
 

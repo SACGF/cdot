@@ -46,6 +46,8 @@
           null
          ]
         ],
+        "start": 10000,
+        "stop": 12000,
         "strand": "+"
        }
       ]
@@ -77,6 +79,8 @@
      "source": [
       "ensembl_havana"
      ],
+     "start": 60000,
+     "stop": 62000,
      "strand": "+",
      "tag": "basic",
      "url": "http://fake.url"

@@ -19,8 +19,8 @@ CODING_FEATURES = {"CDS", "start_codon", "stop_codon"}  # Use these to work out 
 
 # These are fields that differ per transcript/genome build, anything NOT in here should be a property of
 # the transcript across all builds
-GENOME_BUILD_FIELDS = ["cds_start", "cds_end", "strand", "contig", "exons", "other_chroms", "alt_alignments",
-                       "source", "tag", "note", "ccds", "transcript_support_level", "genome_mismatch", "warnings"]
+GENOME_BUILD_FIELDS = ["cds_start", "cds_end", "start", "stop", "strand", "contig", "exons", "other_chroms",
+                       "alt_alignments", "source", "tag", "note", "ccds", "transcript_support_level", "genome_mismatch", "warnings"]
 
 
 @dataclass
@@ -302,7 +302,7 @@ class TranscriptBuilder:
 
     @staticmethod
     def _build_alignment(alignment: AlignmentFeatures, data) -> list:
-        """ Sets exons (genomic order) and cds_start/cds_end in data, returns the exons in stranded order """
+        """ Sets exons (genomic order), start/stop and cds_start/cds_end in data, returns the exons in stranded order """
         # For RefSeq, we need to deal with alignment gaps, so easiest is to convert exons w/o gaps
         # into cDNA match objects, so the same objects/algorithm can be used
         forward_strand = alignment.strand == '+'
@@ -323,6 +323,8 @@ class TranscriptBuilder:
             data["cds_end"] = max(alignment.coding_ends)
 
         data["exons"] = exons_stranded_order if forward_strand else exons_stranded_order[::-1]
+        data["start"] = data["exons"][0][0]
+        data["stop"] = data["exons"][-1][1]
         return exons_stranded_order
 
     @staticmethod

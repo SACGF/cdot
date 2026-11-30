@@ -124,6 +124,8 @@
      "source": [
       "insdc"
      ],
+     "start": 3306,
+     "stop": 4262,
      "strand": "+",
      "tag": "gencode_basic,gencode_primary,Ensembl_canonical",
      "url": "http://fake.url"
@@ -162,6 +164,8 @@
      "source": [
       "insdc"
      ],
+     "start": 3229,
+     "stop": 3304,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -193,6 +197,8 @@
      "source": [
       "insdc"
      ],
+     "start": 576,
+     "stop": 647,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -224,6 +230,8 @@
      "source": [
       "insdc"
      ],
+     "start": 1601,
+     "stop": 1670,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -255,6 +263,8 @@
      "source": [
       "insdc"
      ],
+     "start": 1670,
+     "stop": 3229,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -286,6 +296,8 @@
      "source": [
       "insdc"
      ],
+     "start": 4262,
+     "stop": 4331,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -317,6 +329,8 @@
      "source": [
       "insdc"
      ],
+     "start": 647,
+     "stop": 1601,
      "strand": "+",
      "url": "http://fake.url"
     }

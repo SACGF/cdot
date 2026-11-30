@@ -50,6 +50,8 @@
      "source": [
       "insdc"
      ],
+     "start": 8294,
+     "stop": 8364,
      "strand": "+",
      "tag": "basic,Ensembl_canonical",
      "transcript_support_level": "NA",
@@ -100,6 +102,8 @@
      "source": [
       "havana"
      ],
+     "start": 65418,
+     "stop": 71585,
      "strand": "+",
      "tag": "CCDS,basic,Ensembl_canonical,MANE_Select",
      "url": "http://fake.url"

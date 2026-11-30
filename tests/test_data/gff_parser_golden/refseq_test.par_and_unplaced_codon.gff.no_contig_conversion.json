@@ -79,6 +79,8 @@
           null
          ]
         ],
+        "start": 5000,
+        "stop": 7100,
         "strand": "+"
        }
       ]
@@ -118,6 +120,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 1000,
+     "stop": 3100,
      "strand": "+",
      "tag": "RefSeq Select",
      "url": "http://fake.url"
@@ -161,6 +165,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 10000,
+     "stop": 11100,
      "strand": "+",
      "url": "http://fake.url",
      "warnings": {
@@ -205,6 +211,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 500,
+     "stop": 1000,
      "strand": "-",
      "url": "http://fake.url"
     }

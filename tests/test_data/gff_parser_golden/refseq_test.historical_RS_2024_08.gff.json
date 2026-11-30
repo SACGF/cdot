@@ -166,6 +166,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 75724596,
+     "stop": 75763498,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -289,6 +291,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 75724357,
+     "stop": 75763490,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -607,6 +611,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 99850488,
+     "stop": 99924020,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -745,6 +751,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 56929211,
+     "stop": 56965976,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -810,6 +818,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 11857466,
+     "stop": 11858931,
      "strand": "-",
      "url": "http://fake.url"
     }
