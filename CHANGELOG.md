@@ -1,5 +1,7 @@
 ## [unreleased]
 
+## [0.2.38] - 2026-11-30
+
 ### Added
 
 - #251 - Biocommons data providers use the data's `alt_alignments`, so a PAR transcript works on chrY and RefSeq transcripts on alt loci and patches (`NT_`/`NW_`), in `get_tx_exons`, `get_tx_info`, `get_tx_for_region`, `get_tx_for_gene` and `get_tx_mapping_options`
@@ -409,7 +411,12 @@ All other changes in this release were for data (and contained in data_v0.2.26)
 
 - Initial commit
 
-[unreleased]: https://github.com/SACGF/cdot/compare/v0.2.33...HEAD
+[unreleased]: https://github.com/SACGF/cdot/compare/v0.2.38...HEAD
+[0.2.38]: https://github.com/SACGF/cdot/compare/v0.2.37...v0.2.38
+[0.2.37]: https://github.com/SACGF/cdot/compare/v0.2.36...v0.2.37
+[0.2.36]: https://github.com/SACGF/cdot/compare/v0.2.35...v0.2.36
+[0.2.35]: https://github.com/SACGF/cdot/compare/v0.2.34...v0.2.35
+[0.2.34]: https://github.com/SACGF/cdot/compare/v0.2.33...v0.2.34
 [0.2.33]: https://github.com/SACGF/cdot/compare/v0.2.32...v0.2.33
 [0.2.32]: https://github.com/SACGF/cdot/compare/v0.2.31...v0.2.32
 [0.2.31]: https://github.com/SACGF/cdot/compare/v0.2.30...v0.2.31
