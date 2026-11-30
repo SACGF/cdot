@@ -2,14 +2,14 @@
 
 > Auto-generated from the typed models in [`cdot/models.py`](../cdot/models.py) by `generate_transcript_data/generate_json_docs.py`. Do not edit by hand.
 
-Generated from cdot **0.2.37**. A machine-readable [JSON Schema](cdot-json-schema.json) is generated alongside this file.
+Generated from cdot **0.2.38**. A machine-readable [JSON Schema](cdot-json-schema.json) is generated alongside this file.
 
 See [Coordinates & exon alignments](coordinates_and_exons.md) for a conceptual walk-through of exon coordinates, exon ordering and the alignment gap strings.
 
 ```python
 from cdot import models
 
-data = models.load("cdot-0.2.36.refseq.GRCh38.json.gz")
+data = models.load("cdot-0.2.37.refseq.GRCh38.json.gz")
 tx = data.transcripts["NM_001637.3"]
 print(tx.gene_name, tx.protein)
 for build_name, build in tx.genome_builds.items():

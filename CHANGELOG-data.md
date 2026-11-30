@@ -11,6 +11,8 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ## [unreleased]
 
+## [0.2.37] - 2026-11-30
+
 ### Added
 
 - #145 - Fake transcripts for the 22 mitochondrial tRNA and 2 rRNA genes in RefSeq (`fake-rna-TRNF`, `fake-rna-RNR1` etc, from the GFF `tRNA`/`rRNA` rows), so all 37 MT genes have a RefSeq transcript as they do in Ensembl, not just the 13 coding ones. They are non-coding: `biotype` has `tRNA` or `rRNA`, and there is no `protein`, `start_codon`/`stop_codon` or `cds_start`/`cds_end`. Like the coding fakes, the IDs have no version
@@ -92,7 +94,8 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 <!-- Data releases before 0.2.29 were not separately recorded; see the git history of
      generate_transcript_data/ for those. -->
 
-[unreleased]: https://github.com/SACGF/cdot/compare/data_v0.2.36...HEAD
+[unreleased]: https://github.com/SACGF/cdot/compare/data_v0.2.37...HEAD
+[0.2.37]: https://github.com/SACGF/cdot/compare/data_v0.2.36...data_v0.2.37
 [0.2.36]: https://github.com/SACGF/cdot/compare/data_v0.2.35...data_v0.2.36
 [0.2.35]: https://github.com/SACGF/cdot/compare/data_v0.2.34...data_v0.2.35
 [0.2.34]: https://github.com/SACGF/cdot/compare/data_v0.2.33...data_v0.2.34
