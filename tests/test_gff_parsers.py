@@ -32,6 +32,7 @@ class Test(unittest.TestCase):
     REFSEQ_GFF3_FILENAME_HISTORICAL = os.path.join(test_data_dir, "refseq_test.historical_RS_2024_08.gff")
     REFSEQ_GFF3_FILENAME_GRCH37_MT = os.path.join(test_data_dir, "refseq_grch37_mt.gff")
     REFSEQ_GFF3_FILENAME_GRCH38_MT = os.path.join(test_data_dir, "refseq_grch38.p14_mt.gff")
+    REFSEQ_GFF3_FILENAME_GRCH37_103_MT = os.path.join(test_data_dir, "refseq_grch37_103_mt.gff")
     # SELENOM (- strand, selenocysteine codon in exon 2) from RefSeq 110 and Ensembl 108
     REFSEQ_GFF3_FILENAME_SELENOPROTEIN = os.path.join(test_data_dir, "refseq_test.selenoprotein.gff")
     ENSEMBL_108_GTF_FILENAME_SELENOPROTEIN = os.path.join(test_data_dir,
@@ -287,6 +288,12 @@ class Test(unittest.TestCase):
     def test_mito_no_mrna(self):
         """ Need to make fake MT transcripts for RefSeq @see https://github.com/SACGF/cdot/issues/72 """
         self._test_mito(self.REFSEQ_GFF3_FILENAME_GRCH37_MT, "GRCh37")
+
+    def test_mito_numbered_ids(self):
+        """ Older RefSeq GFFs (GRCh37 103) have numbered MT IDs and tRNA rows with no Parent: no fakes """
+        parser = GFF3Parser(self.REFSEQ_GFF3_FILENAME_GRCH37_103_MT, "GRCh37", self.FAKE_URL)
+        _, transcripts = parser.get_genes_and_transcripts()
+        self.assertEqual(transcripts, {})
 
     def test_mito_transl_except_and_transl_table(self):
         """ RefSeq MT CDS rows carry transl_table=2, and transl_except=(...,aa:TERM) where the stop

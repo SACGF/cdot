@@ -45,6 +45,7 @@ FIXTURES = [
     ("refseq_test.transcript_coordinate_hole.gff", GFF3Parser, "GRCh38", {}),
     ("refseq_test.historical_RS_2024_08.gff", GFF3Parser, "GRCh38", {"skip_missing_parents": True}),
     ("refseq_grch37_mt.gff", GFF3Parser, "GRCh37", {}),
+    ("refseq_grch37_103_mt.gff", GFF3Parser, "GRCh37", {}),
     ("refseq_grch38.p14_mt.gff", GFF3Parser, "GRCh38", {}),
     ("refseq_test.selenoprotein.gff", GFF3Parser, "GRCh38", {}),
     ("refseq_test.RS_2024_08.selenoprotein.gff", GFF3Parser, "GRCh38", {}),
