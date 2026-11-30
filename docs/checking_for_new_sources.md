@@ -140,5 +140,13 @@ protein (eg `ENST00000361390.2` with `ENSP00000354687.2`), and RefSeq has 37 tra
 protein (`fake-rna-ATP6` etc, the RefSeq mito fakes, all with `"fake": true`; the 22 tRNA and 2 rRNA
 genes are `fake-rna-TRNF`, `fake-rna-RNR1` etc). Every coding transcript should have
 `translation` `{"transl_table": 2}`. Fewer transcripts, missing proteins or a traceback means the
-format changed. Then run the tests (`python -m pytest tests/`). The real build happens in the
+format changed.
+
+The T2T-CHM13v2.0 assembly has no mitochondrial contig, so the MT check finds nothing in a T2T
+RefSeq file. For T2T, parse a slice of one chromosome from the new and the previous release instead
+(eg `awk '/^#/ || ($1 == "NC_060946.1" && $4 < 20000000)'`, the first 20 Mb of chr22) and compare.
+RS_2025_08 and RS_2026_11 gave about 400 transcripts there, 196 with a protein, all with a
+`start_codon`.
+
+Then run the tests (`python -m pytest tests/`). The real build happens in the
 [data-release workflow](data_release_workflow.md).
