@@ -1,0 +1,21 @@
+##gff-version 3
+NC_012920.1	RefSeq	gene	577	647	.	+	.	ID=gene39315;Name=TRNF;Dbxref=GeneID:4558,HGNC:7481,MIM:590070;gbkey=Gene;gene=TRNF
+NC_012920.1	RefSeq	tRNA	577	647	.	+	.	ID=rna47117;Note=NAR: 1455;Dbxref=GeneID:4558,HGNC:7481,MIM:590070;anticodon=%28pos:611..613%29;codons=1;gbkey=tRNA;product=tRNA-Phe
+NC_012920.1	RefSeq	exon	577	647	.	+	.	ID=id432409;Parent=rna47117;Note=NAR: 1455;Dbxref=GeneID:4558,HGNC:7481,MIM:590070;anticodon=%28pos:611..613%29;codons=1;gbkey=tRNA;product=tRNA-Phe
+NC_012920.1	RefSeq	gene	648	1601	.	+	.	ID=gene39316;Name=RNR1;Dbxref=GeneID:4549,HGNC:7470,MIM:561000;gbkey=Gene;gene=RNR1;gene_synonym=MTRNR1
+NC_012920.1	RefSeq	rRNA	648	1601	.	+	.	ID=rna47118;Parent=gene39316;Note=12S rRNA%3B 12S ribosomal RNA;Dbxref=GeneID:4549,HGNC:7470,MIM:561000;gbkey=rRNA;product=s-rRNA
+NC_012920.1	RefSeq	exon	648	1601	.	+	.	ID=id432410;Parent=rna47118;Note=12S rRNA%3B 12S ribosomal RNA;Dbxref=GeneID:4549,HGNC:7470,MIM:561000;gbkey=rRNA;product=s-rRNA
+NC_012920.1	RefSeq	gene	1602	1670	.	+	.	ID=gene39317;Name=TRNV;Dbxref=GeneID:4577,HGNC:7500,MIM:590105;gbkey=Gene;gene=TRNV;gene_synonym=MTTV
+NC_012920.1	RefSeq	tRNA	1602	1670	.	+	.	ID=rna47119;Note=NAR: 2053;Dbxref=GeneID:4577,HGNC:7500,MIM:590105;anticodon=%28pos:1633..1635%29;codons=50;gbkey=tRNA;product=tRNA-Val
+NC_012920.1	RefSeq	exon	1602	1670	.	+	.	ID=id432411;Parent=rna47119;Note=NAR: 2053;Dbxref=GeneID:4577,HGNC:7500,MIM:590105;anticodon=%28pos:1633..1635%29;codons=50;gbkey=tRNA;product=tRNA-Val
+NC_012920.1	RefSeq	gene	1671	3229	.	+	.	ID=gene39318;Name=RNR2;Dbxref=GeneID:4550,HGNC:7471,MIM:561010;gbkey=Gene;gene=RNR2;gene_synonym=MTRNR2
+NC_012920.1	RefSeq	rRNA	1671	3229	.	+	.	ID=rna47120;Parent=gene39318;Note=16S ribosomal RNA%3B 16S rRNA;Dbxref=GeneID:4550,HGNC:7471,MIM:561010;gbkey=rRNA;product=l-rRNA
+NC_012920.1	RefSeq	exon	1671	3229	.	+	.	ID=id432412;Parent=rna47120;Note=16S ribosomal RNA%3B 16S rRNA;Dbxref=GeneID:4550,HGNC:7471,MIM:561010;gbkey=rRNA;product=l-rRNA
+NC_012920.1	RefSeq	gene	3230	3304	.	+	.	ID=gene39319;Name=TRNL1;Dbxref=GeneID:4567,HGNC:7490,MIM:590050;gbkey=Gene;gene=TRNL1;gene_synonym=MTTL1
+NC_012920.1	RefSeq	tRNA	3230	3304	.	+	.	ID=rna47121;Note=NAR: 1054;Dbxref=GeneID:4567,HGNC:7490,MIM:590050;anticodon=%28pos:3265..3267%29;codons=2%2C3;gbkey=tRNA;product=tRNA-Leu
+NC_012920.1	RefSeq	exon	3230	3304	.	+	.	ID=id432414;Parent=rna47121;Note=NAR: 1054;Dbxref=GeneID:4567,HGNC:7490,MIM:590050;anticodon=%28pos:3265..3267%29;codons=2%2C3;gbkey=tRNA;product=tRNA-Leu
+NC_012920.1	RefSeq	gene	3307	4262	.	+	.	ID=gene39320;Name=ND1;Dbxref=GeneID:4535,HGNC:7455,MIM:516000;gbkey=Gene;gene=ND1;gene_synonym=MTND1
+NC_012920.1	RefSeq	CDS	3307	4262	.	+	0	ID=cds36200;Name=YP_003024026.1;Parent=gene39320;Note=TAA stop codon is completed by the addition of 3%27 A residues to the mRNA;Dbxref=Genbank:YP_003024026.1,GeneID:4535,HGNC:7455,MIM:516000;gbkey=CDS;product=NADH dehydrogenase subunit 1;protein_id=YP_003024026.1;transl_except=%28pos:4261..4262%2Caa%3DOTHER%29;transl_table=2
+NC_012920.1	RefSeq	gene	4263	4331	.	+	.	ID=gene39321;Name=TRNI;Dbxref=GeneID:4565,HGNC:7488,MIM:590045;gbkey=Gene;gene=TRNI;gene_synonym=MTTI
+NC_012920.1	RefSeq	tRNA	4263	4331	.	+	.	ID=rna47122;Note=NAR: 0997;Dbxref=GeneID:4565,HGNC:7488,MIM:590045;anticodon=%28pos:4292..4294%29;codons=33;gbkey=tRNA;product=tRNA-Ile
+NC_012920.1	RefSeq	exon	4263	4331	.	+	.	ID=id432415;Parent=rna47122;Note=NAR: 0997;Dbxref=GeneID:4565,HGNC:7488,MIM:590045;anticodon=%28pos:4292..4294%29;codons=33;gbkey=tRNA;product=tRNA-Ile

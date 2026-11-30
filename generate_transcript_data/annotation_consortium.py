@@ -189,14 +189,19 @@ class RefSeq(AnnotationConsortium):
             and the tRNA/rRNA genes have no NR_), so we make fake ones from the feature IDs, marked "fake" so
             consumers know there is no transcript sequence (issues #72, #145).
             Some GFFs have 'mRNA' features for the coding genes, however some (eg GRCh37) only have gene and CDS """
+        GENE_PREFIX = "gene-"
+        RNA_PREFIX = "rna-"
         if feature.iv.chrom == self.MITO_CONTIG:
             if feature.type in self.MITO_FAKE_TRANSCRIPT_FEATURES:
-                transcript_accession = "fake-" + feature.attr.get("ID")
+                feature_id = feature.attr.get("ID")
+                # Older GFFs (eg GRCh37 105, GRCh38 109) have numbered IDs (rna47117) rather than gene names, and
+                # some of their tRNA rows have no Parent, so make no fakes from those
+                if not feature_id.startswith(RNA_PREFIX):
+                    return None
+                transcript_accession = "fake-" + feature_id
                 builder.set_fake(transcript_accession)
                 return transcript_accession, None
             elif feature.type == "CDS":
-                GENE_PREFIX = "gene-"
-                RNA_PREFIX = "rna-"
                 if parent := feature.attr.get("Parent"):
                     if parent.startswith(GENE_PREFIX):
                         rna_parent = parent.replace(GENE_PREFIX, RNA_PREFIX)
