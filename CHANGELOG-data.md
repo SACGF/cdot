@@ -27,6 +27,8 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 - #251 - A transcript twice on one contig (eg CAPN8 `NM_001143962.1`, in older RefSeq) mixed the two loci, giving the wrong `cds_end` and an unplaced start codon
 - #251 - `other_chroms` has contig accessions (eg `NC_000024.9`) rather than chromosome names (`Y`) in Ensembl GRCh37
 - #153 - Ensembl transcript `biotype` now has the transcript's own biotype (GTF `transcript_biotype`, or `transcript_type`) rather than its gene's. Eg SCAF4 `ENST00000467731.1` was `["ncRNA", "protein_coding"]` and is now `["ncRNA", "retained_intron"]`, and SOD1 `ENST00000989286.1` is now `["mRNA", "nonsense_mediated_decay"]`. Gene `biotype` still has the gene biotype, and as before also collects the biotypes of its transcripts, so a `protein_coding` gene can now also list eg `retained_intron`. This matches RefSeq, where transcript `biotype` was already the transcript's own type
+- #255 - Ensembl transcripts on scaffolds named by GenBank accession (eg `KI270706.1`) have RefSeq contigs (`NT_187361.1`)
+- #255 - UCSC contig names (eg `chrY`, `chr1_KI270706v1_random`) in a GTF are converted to RefSeq accessions
 
 ## [0.2.36] - 2026-10-06
 

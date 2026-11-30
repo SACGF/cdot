@@ -743,7 +743,7 @@ class Test(unittest.TestCase):
 
     def test_discard_contigs_with_underscores(self):
         """ RefSeq alt locus / scaffold accessions (eg NT_187361.1) are kept, other contig names with an
-            underscore (eg UCSC 'chrUn_KI270742v1') are dropped unless discard_contigs_with_underscores=False """
+            underscore that don't convert to one are dropped unless discard_contigs_with_underscores=False """
         parser = GFF3Parser(self.REFSEQ_GFF3_FILENAME_PAR, "GRCh38", self.FAKE_URL)
         with self.assertLogs(level="WARNING"):
             genes, transcripts = parser.get_genes_and_transcripts()
@@ -755,11 +755,11 @@ class Test(unittest.TestCase):
         self.assertEqual([(e[0], e[1]) for e in build_data["exons"]], [(500, 600), (800, 1000)])
 
         with open(self.REFSEQ_GFF3_FILENAME_PAR) as f:
-            gff = f.read().replace("NT_187361.1", "chrUn_KI270742v1")
+            gff = f.read().replace("NT_187361.1", "unknown_scaffold_1")
         with tempfile.NamedTemporaryFile("w", suffix=".gff") as f:
             f.write(gff)
             f.flush()
-            for discard, expected_discarded in [(True, {"chrUn_KI270742v1": 4}), (False, {})]:
+            for discard, expected_discarded in [(True, {"unknown_scaffold_1": 4}), (False, {})]:
                 parser = GFF3Parser(f.name, "GRCh38", self.FAKE_URL, discard_contigs_with_underscores=discard)
                 with self.assertLogs(level="WARNING"):
                     _, transcripts = parser.get_genes_and_transcripts()

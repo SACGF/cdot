@@ -32,10 +32,12 @@ __all__ = [
     "RESTDataProvider",
     "get_ac_name_map",
     "get_name_ac_map",
+    "get_patch_assembly_name",
 ]
 
 
-def _get_patch_assembly_name(assembly_name):
+def get_patch_assembly_name(assembly_name):
+    """ The bioutils assembly cdot uses for a genome build: the patch release, so it has every contig """
     if assembly_name == "GRCh37":
         assembly_name = 'GRCh37.p13'  # Original build didn't have MT
     elif assembly_name == "GRCh38":
@@ -43,10 +45,10 @@ def _get_patch_assembly_name(assembly_name):
     return assembly_name
 
 def get_ac_name_map(assembly_name):
-    return make_ac_name_map(_get_patch_assembly_name(assembly_name))
+    return make_ac_name_map(get_patch_assembly_name(assembly_name))
 
 def get_name_ac_map(assembly_name):
-    return make_name_ac_map(_get_patch_assembly_name(assembly_name))
+    return make_name_ac_map(get_patch_assembly_name(assembly_name))
 
 
 
