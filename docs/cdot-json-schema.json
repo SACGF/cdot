@@ -220,12 +220,12 @@
     },
     "GenomeBuild": {
       "title": "GenomeBuild",
-      "description": "A transcript's coordinates on one genome build (e.g. ``GRCh38``).",
+      "description": "A transcript's coordinates on one genome build (e.g. ``GRCh38``). ``contig``, ``strand``, ``exons`` and\n``cds_start``/``cds_end`` are the primary alignment, any others are in ``alt_alignments``.",
       "type": "object",
       "properties": {
         "contig": {
           "type": "string",
-          "description": "Chromosome/contig accession, e.g. `'NC_000007.14'`."
+          "description": "Chromosome/contig accession, e.g. `'NC_000007.14'`. A chromosome (`NC_`) when the transcript is on one, chrX for a pseudoautosomal transcript."
         },
         "strand": {
           "type": "string",
@@ -333,7 +333,25 @@
             }
           ],
           "default": null,
-          "description": "Other contigs this transcript also aligns to (e.g. PAR/alt loci)."
+          "description": "Deprecated, use `alt_alignments`. Other contigs this transcript also aligns to (e.g. PAR/alt loci), the contigs of `alt_alignments` other than `contig`. Kept for older readers, and will be removed in the next breaking schema change."
+        },
+        "alt_alignments": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/AltAlignment"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The transcript's other alignments on this build: contig -> alignments on it, in genomic order. These are the chrY copy of a pseudoautosomal (PAR) transcript, alignments to alt loci (`NT_`) and fix/novel patches (`NW_`), and a second copy on a contig (including `contig`). Mostly RefSeq. Absent when there are none. Data schema >= 0.2.37."
         },
         "source": {
           "anyOf": [
@@ -453,6 +471,51 @@
         }
       ],
       "minItems": 5
+    },
+    "AltAlignment": {
+      "title": "AltAlignment",
+      "description": "Another alignment of the transcript on a genome build (``GenomeBuild.alt_alignments``). Has the\nalignment fields of ``GenomeBuild``, the contig being its key in ``alt_alignments``. Data schema >= 0.2.37.",
+      "type": "object",
+      "properties": {
+        "strand": {
+          "type": "string",
+          "description": "`'+'` or `'-'`."
+        },
+        "exons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Exon"
+          }
+        },
+        "cds_start": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0-based genomic CDS start on the contig (coding transcripts only)."
+        },
+        "cds_end": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0-based genomic CDS end on the contig (coding transcripts only)."
+        }
+      },
+      "required": [
+        "strand",
+        "exons"
+      ]
     },
     "GenomeMismatch": {
       "title": "GenomeMismatch",

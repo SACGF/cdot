@@ -167,8 +167,8 @@ class AbstractJSONDataProvider(Interface):
             genome_build=genome_build, cited_position=cited_position)
 
     def _get_transcript_coordinates_for_contig(self, transcript, alt_ac):
-        """ The transcript's coordinates (its ``genome_builds`` entry) on contig ``alt_ac``, or
-            None if the transcript isn't on that contig.
+        """ The transcript's alignment on contig ``alt_ac`` (see _get_first_alignment_by_contig), or None
+            if the transcript isn't on that contig.
 
             Raises HGVSDataNotAvailableError if ``alt_ac`` is not a contig of any assembly this
             provider was constructed with: the same error biocommons hgvs handles for any other
@@ -180,17 +180,33 @@ class AbstractJSONDataProvider(Interface):
                 f"Contig '{alt_ac}' not supported. Supported assemblies: {supported_assemblies}")
 
         if build_data := transcript["genome_builds"].get(assembly):
-            if build_data["contig"] != alt_ac:
-                return None
-        return build_data
+            return self._get_first_alignment_by_contig(build_data).get(alt_ac)
+        return None
 
     @staticmethod
-    def _get_contig_start_end_strand(build_data):
-        contig = build_data["contig"]
-        strand = 1 if build_data["strand"] == "+" else -1
-        start = build_data["exons"][0][0]
-        end = build_data["exons"][-1][1]
-        return contig, start, end, strand
+    def _get_alignments(build_data):
+        """ (contig, alignment) for the primary alignment of a ``genome_builds`` entry, then for each of
+            its ``alt_alignments``. Each alignment has ``strand``, ``exons``, ``cds_start`` and ``cds_end`` """
+        yield build_data["contig"], build_data
+        for contig, alignments in (build_data.get("alt_alignments") or {}).items():
+            for alignment in alignments:
+                yield contig, alignment
+
+    @classmethod
+    def _get_first_alignment_by_contig(cls, build_data):
+        """ {contig: alignment} with one alignment per contig: the primary one on its contig, otherwise
+            the first of ``alt_alignments`` on that contig. This is the alignment get_tx_exons() uses. """
+        alignment_by_contig = {}
+        for contig, alignment in cls._get_alignments(build_data):
+            alignment_by_contig.setdefault(contig, alignment)
+        return alignment_by_contig
+
+    @staticmethod
+    def _get_start_end_strand(alignment):
+        strand = 1 if alignment["strand"] == "+" else -1
+        start = alignment["exons"][0][0]
+        end = alignment["exons"][-1][1]
+        return start, end, strand
 
     def data_version(self):
         return self.required_version
@@ -343,13 +359,12 @@ class AbstractJSONDataProvider(Interface):
         self._check_alt_aln_method(alt_aln_method)
 
         if transcript := self._get_transcript(tx_ac):
-            for build_data in transcript["genome_builds"].values():
-                if alt_ac == build_data["contig"]:
-                    tx_info = self._get_transcript_info(transcript)
-                    tx_info["tx_ac"] = tx_ac
-                    tx_info["alt_ac"] = alt_ac
-                    tx_info["alt_aln_method"] = self.NCBI_ALN_METHOD
-                    return tx_info
+            if self._get_transcript_coordinates_for_contig(transcript, alt_ac):
+                tx_info = self._get_transcript_info(transcript)
+                tx_info["tx_ac"] = tx_ac
+                tx_info["alt_ac"] = alt_ac
+                tx_info["alt_aln_method"] = self.NCBI_ALN_METHOD
+                return tx_info
 
         raise HGVSDataNotAvailableError(
             f"No tx_info for (tx_ac={tx_ac},alt_ac={alt_ac},alt_aln_method={alt_aln_method})"
@@ -359,12 +374,13 @@ class AbstractJSONDataProvider(Interface):
         mapping_options = []
         if transcript := self._get_transcript(tx_ac):
             for build_coordinates in transcript["genome_builds"].values():
-                mo = {
-                    "tx_ac": tx_ac,
-                    "alt_ac": build_coordinates["contig"],
-                    "alt_aln_method": self.NCBI_ALN_METHOD,
-                }
-                mapping_options.append(mo)
+                for contig in self._get_first_alignment_by_contig(build_coordinates):
+                    mo = {
+                        "tx_ac": tx_ac,
+                        "alt_ac": contig,
+                        "alt_aln_method": self.NCBI_ALN_METHOD,
+                    }
+                    mapping_options.append(mo)
         return mapping_options
 
     def get_acs_for_protein_seq(self, seq):
@@ -458,17 +474,18 @@ class LocalDataProvider(AbstractJSONDataProvider):
             # JSONDataProvider) it equals transcript_id, so it's a no-op.
             accession = transcript_data.get("id") or transcript_id
             for build_data in transcript_data["genome_builds"].values():
-                contig, tx_start, tx_end, _ = self._get_contig_start_end_strand(build_data)
-                length = tx_end - tx_start
-                tx_data = {
-                    "hgnc": gene,
-                    "cds_start_i": cds_start_i,
-                    "cds_end_i": cds_end_i,
-                    "tx_ac": accession,
-                    "alt_ac": contig,
-                    "alt_aln_method": self.NCBI_ALN_METHOD,
-                }
-                tx_list.append((length, tx_data))
+                for contig, alignment in self._get_first_alignment_by_contig(build_data).items():
+                    tx_start, tx_end, _ = self._get_start_end_strand(alignment)
+                    length = tx_end - tx_start
+                    tx_data = {
+                        "hgnc": gene,
+                        "cds_start_i": cds_start_i,
+                        "cds_end_i": cds_end_i,
+                        "tx_ac": accession,
+                        "alt_ac": contig,
+                        "alt_aln_method": self.NCBI_ALN_METHOD,
+                    }
+                    tx_list.append((length, tx_data))
 
         return [x[1] for x in sorted(tx_list, key=lambda x: x[0], reverse=True)]
 
@@ -569,10 +586,17 @@ class LocalDataProvider(AbstractJSONDataProvider):
         tx_list = []
         contig_iv_tree = self._get_contig_interval_tree(alt_ac)
         transcript_ids = [interval.data for interval in contig_iv_tree[start_i:end_i+1]]
+        assembly = self.assembly_by_contig.get(alt_ac)
         for transcript_id, transcript_data in self._get_transcripts(transcript_ids).items():
-            build_data = self._get_transcript_coordinates_for_contig(transcript_data, alt_ac)
-            contig, tx_start, tx_end, strand = self._get_contig_start_end_strand(build_data)
-            if contig == alt_ac:
+            if not (build_data := transcript_data["genome_builds"].get(assembly)):
+                continue
+            # Each alignment on the contig that overlaps the region (a transcript can be on a contig twice)
+            for contig, alignment in self._get_alignments(build_data):
+                if contig != alt_ac:
+                    continue
+                tx_start, tx_end, strand = self._get_start_end_strand(alignment)
+                if tx_start > end_i or tx_end <= start_i:
+                    continue
                 tx_list.append({
                     "alt_ac": alt_ac,
                     "alt_aln_method": self.NCBI_ALN_METHOD,
@@ -595,10 +619,9 @@ class LocalDataProvider(AbstractJSONDataProvider):
                 tx_by_gene[gene_name].add(transcript_id)
 
             for build_data in transcript_data["genome_builds"].values():
-                contig = build_data["contig"]
-                tx_start = build_data["exons"][0][0]
-                tx_end = build_data["exons"][-1][1]
-                tx_intervals[contig][tx_start:tx_end] = transcript_id
+                for contig, alignment in AbstractJSONDataProvider._get_alignments(build_data):
+                    tx_start, tx_end, _ = AbstractJSONDataProvider._get_start_end_strand(alignment)
+                    tx_intervals[contig][tx_start:tx_end] = transcript_id
         return tx_by_gene, tx_intervals
 
     @staticmethod

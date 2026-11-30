@@ -10,7 +10,7 @@ from typing import Optional
 import HTSeq
 
 from generate_transcript_data.annotation_consortium import get_annotation_consortium, detect_annotation_consortium
-from generate_transcript_data.transcript_builder import TranscriptBuilder, CONTIG, CODING_FEATURES
+from generate_transcript_data.transcript_builder import TranscriptBuilder, CODING_FEATURES
 
 EXCLUDE_BIOTYPES = {"transcript"}  # feature.type we won't put into biotype
 
@@ -66,13 +66,19 @@ class GFFParser(abc.ABC):
 
             try:
                 contig = feature.iv.chrom
-                if self.discard_contigs_with_underscores and not contig.startswith("NC_") and "_" in contig:
+                if self.discard_contigs_with_underscores and "_" in contig and not self._is_refseq_contig(contig):
                     self.discarded_contigs[contig] += 1
                     continue
                 self.handle_feature(feature)
             except Exception as e:
                 print("Could not parse '%s': %s" % (feature.get_gff_line(), e))
                 raise e
+
+    @staticmethod
+    def _is_refseq_contig(contig) -> bool:
+        """ RefSeq chromosome, alt locus and patch accessions (NC_, NT_, NW_) are kept. Contig names with an
+            underscore (eg UCSC 'chr1_KI270706v1_random', Ensembl 'CHR_HSCHR1_1_CTG3') are discarded """
+        return contig.startswith(("NC_", "NT_", "NW_"))
 
     def get_genes_and_transcripts(self):
         self._parse()
@@ -114,10 +120,10 @@ class GFFParser(abc.ABC):
                 gene_accession = gene_id
         return gene_accession
 
-    def _add_transcript_data(self, transcript_accession, transcript, feature):
+    def _add_transcript_data(self, alignment, feature):
         """ An exon/CDS/codon/cDNA_match row of a transcript """
-        if self.builder.add_feature(transcript_accession, transcript, feature):
-            self.consortium.add_feature_annotations(transcript_accession, feature, self.builder)
+        self.builder.add_feature(alignment, feature)
+        self.consortium.add_feature_annotations(alignment, feature, self.builder)
 
     def _handle_protein_version(self, transcript_accession, feature):
         if protein_accession := self.consortium.get_protein_accession(feature):
@@ -145,19 +151,17 @@ class GTFParser(GFFParser):
             transcript = self.builder.transcripts.get(transcript_accession)
             if transcript is None:
                 transcript = self.builder.create_transcript(feature, transcript_accession, gene_data)
-            else:
-                if feature.iv.chrom != transcript[CONTIG]:
-                    self.builder.store_other_chrom(transcript, feature)
+            # A GTF transcript has one alignment per contig (eg Ensembl GRCh37 repeats PAR transcripts on Y)
+            alignment = self.builder.get_alignment(transcript_accession, feature.iv.chrom, feature)
 
-            # No need to store chrom/strand for each feature, will use transcript
             if feature.type in self.GTF_TRANSCRIPTS_DATA:
-                self._add_transcript_data(transcript_accession, transcript, feature)
+                self._add_transcript_data(alignment, feature)
                 if transcript_support_level := self.consortium.get_transcript_support_level(feature):
                     transcript["transcript_support_level"] = transcript_support_level
                 if ccds := self.consortium.get_ccds(feature):
                     transcript["ccds"] = ccds
             else:
-                self.consortium.handle_transcript_feature(transcript_accession, feature, self.builder)
+                self.consortium.handle_transcript_feature(alignment, feature, self.builder)
 
             # Ensembl GTFs use gene_biotype/transcript_biotype, GENCODE/UCSC use gene_type/transcript_type
             if gene_biotype := feature.attr.get("gene_biotype") or feature.attr.get("gene_type"):
@@ -200,7 +204,7 @@ class GFF3Parser(GFFParser):
 
         if feature.type in self.GFF3_TRANSCRIPTS_DATA:
             if transcript_accession := self._get_transcript_data_accession(feature, parent_id):
-                self._handle_transcript_data(transcript_accession, feature)
+                self._handle_transcript_data(transcript_accession, feature, parent_id)
                 return
 
         # Transcript rows (mRNA, lnc_RNA etc), and data rows whose parent is not a transcript (RefSeq
@@ -236,8 +240,8 @@ class GFF3Parser(GFFParser):
             return None
         return self.transcript_accession_by_feature_id.get(parent_id)
 
-    def _handle_transcript_data(self, transcript_accession, feature):
-        """ An exon/CDS/UTR/cDNA_match row of a transcript """
+    def _handle_transcript_data(self, transcript_accession, feature, parent_id):
+        """ An exon/CDS/UTR/cDNA_match row of a transcript, part of the alignment of its parent transcript row """
         transcript = self.builder.transcripts.get(transcript_accession)
         if not transcript:
             # cDNA_match rows name their transcript in Target, which can be absent from the annotation
@@ -248,7 +252,11 @@ class GFF3Parser(GFFParser):
                 return
             raise ValueError(msg)
         self._handle_protein_version(transcript_accession, feature)
-        self._gff_handle_transcript_data(transcript_accession, transcript, feature)
+        if feature.type == 'cDNA_match':
+            alignment = self.builder.get_overlapping_alignment(transcript_accession, feature)
+        else:
+            alignment = self.builder.get_alignment(transcript_accession, parent_id, feature)
+        self._gff_handle_transcript_data(alignment, transcript, feature)
 
     def _handle_transcript_row(self, feature, parent_id):
         """ A row that creates a transcript. There are so many different transcript ontology terms that this
@@ -268,12 +276,12 @@ class GFF3Parser(GFFParser):
             raise ValueError(f"Don't know how to handle feature type {feature.type} "
                              f"(couldn't find parent gene {parent_id})")
         gene_data = self.builder.genes[gene_accession]
-        self._handle_transcript(gene_data, transcript_accession, feature)
+        alignment = self._handle_transcript(gene_data, transcript_accession, feature)
         transcript = self.builder.transcripts[transcript_accession]
 
         if feature.type == 'CDS':
             # A RefSeq mitochondrial CDS whose parent is the gene: the row is the fake transcript's coding data
-            self._gff_handle_transcript_data(transcript_accession, transcript, feature)
+            self._gff_handle_transcript_data(alignment, transcript, feature)
         else:
             if feature.type not in EXCLUDE_BIOTYPES:
                 transcript["biotype"].add(feature.type)
@@ -291,7 +299,8 @@ class GFF3Parser(GFFParser):
         return self.consortium.get_fake_transcript_accession_and_parent(feature, self.builder)
 
     def _handle_transcript(self, gene_data, transcript_accession, feature):
-        """ Sometimes we can get multiple transcripts in the same file - just taking 1st """
+        """ A transcript can have several rows (PAR, alt loci, or twice on one contig), each with its own ID,
+            which is the key of its alignment. The transcript fields are taken from the first """
         if transcript_accession not in self.builder.transcripts:
             transcript_data = self.builder.create_transcript(feature, transcript_accession, gene_data)
 
@@ -299,11 +308,14 @@ class GFF3Parser(GFFParser):
                 transcript_data["partial"] = 1
 
             self.builder.add_tags(transcript_data, feature)
-            self.consortium.add_transcript_annotations(transcript_accession, feature, self.builder)
-        self.transcript_accession_by_feature_id[feature.attr["ID"]] = transcript_accession
+        feature_id = feature.attr["ID"]
+        alignment = self.builder.get_alignment(transcript_accession, feature_id, feature)
+        self.consortium.add_transcript_annotations(alignment, feature, self.builder)
+        self.transcript_accession_by_feature_id[feature_id] = transcript_accession
+        return alignment
 
-    def _gff_handle_transcript_data(self, transcript_accession, transcript, feature):
+    def _gff_handle_transcript_data(self, alignment, transcript, feature):
         """ Exon/CDS/UTR/cDNA_match coordinates and annotations, for a transcript on any kind of parent row """
-        self._add_transcript_data(transcript_accession, transcript, feature)
+        self._add_transcript_data(alignment, feature)
         if ccds := self.consortium.get_ccds(feature):
             transcript["ccds"] = ccds
