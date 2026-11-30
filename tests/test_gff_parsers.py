@@ -9,7 +9,7 @@ import unittest
 from generate_transcript_data.cdot_json import add_gencode_hgnc, combine_builds, write_cdot_json
 from generate_transcript_data.annotation_consortium import RefSeq, detect_annotation_consortium
 from generate_transcript_data.gff_parser import GTFParser, GFF3Parser
-from generate_transcript_data.transcript_builder import TranscriptBuilder
+from generate_transcript_data.transcript_builder import TranscriptBuilder, AlignmentFeatures
 from generate_transcript_data.transcript_coordinates import get_transcript_range_start, get_transcript_range_end, \
     transcript_position_to_genomic
 
@@ -501,12 +501,13 @@ class Test(unittest.TestCase):
 
         builder = TranscriptBuilder("GRCh38", self.FAKE_URL, {})
         perfect = {"num_mismatch": "0", "gap_count": "0", "pct_identity_gap": "100", "pct_coverage": "100"}
-        RefSeq()._add_alignment_stats("NM_000059.4", Feature(**perfect), builder)
-        self.assertNotIn("NM_000059.4", builder.transcript_genome_mismatch)
+        alignment = AlignmentFeatures("NC_000013.11", "+", 0, 100)
+        RefSeq()._add_alignment_stats(alignment, Feature(**perfect), builder)
+        self.assertEqual(alignment.genome_mismatch, {})
 
         substitution = {**perfect, "num_mismatch": "1", "pct_identity_gap": "99.9"}
-        RefSeq()._add_alignment_stats("NM_001754.5", Feature(**substitution), builder)
-        self.assertEqual(builder.transcript_genome_mismatch["NM_001754.5"]["alignment"],
+        RefSeq()._add_alignment_stats(alignment, Feature(**substitution), builder)
+        self.assertEqual(alignment.genome_mismatch["alignment"],
                          {"num_mismatch": 1, "gap_count": 0, "pct_identity_gap": 99.9, "pct_coverage": 100})
 
     def test_transcript_position_across_coordinate_hole(self):
@@ -692,17 +693,21 @@ class Test(unittest.TestCase):
 
     def test_refseq_gff3_other_chroms(self):
         """ RefSeq annotates the Y copy of a PAR transcript under the same accession. The transcript keeps
-            the first (X) coordinates and records the other chromosome """
+            the X coordinates, and the Y alignment goes in alt_alignments """
         genome_build = "GRCh38"
         parser = GFF3Parser(self.REFSEQ_GFF3_FILENAME_PAR, genome_build, self.FAKE_URL)
         with self.assertLogs(level="WARNING"):  # The UNPL start codon
             genes, transcripts = parser.get_genes_and_transcripts()
         build_data = transcripts["NM_900001.1"]["genome_builds"][genome_build]
         self.assertEqual(build_data["contig"], "NC_000023.11")
-        self.assertEqual(build_data["other_chroms"], {"Y"})
+        self.assertEqual(build_data["other_chroms"], {"NC_000024.10"})
         self.assertEqual([(e[0], e[1]) for e in build_data["exons"]], [(1000, 1100), (2000, 2100), (3000, 3100)])
+        [y_alignment] = build_data["alt_alignments"]["NC_000024.10"]
+        self.assertEqual([(e[0], e[1]) for e in y_alignment["exons"]], [(5000, 5100), (6000, 6100), (7000, 7100)])
+        self.assertEqual((y_alignment["cds_start"], y_alignment["cds_end"]), (5050, 7030))
         self.assertEqual(transcripts["NM_900001.1"]["protein"], "NP_900001.1")
-        self.assertEqual(list(genes), ["90001", "90002"])  # One gene for both copies, scaffold gene discarded
+        self.assertEqual(transcripts["NM_900001.1"]["start_codon"], 50)
+        self.assertEqual(list(genes), ["90001", "90002", "90003"])  # One gene for both copies
 
     def test_gtf_other_chroms(self):
         """ Ensembl GRCh37 GTFs repeat PAR genes on Y with the same gene/transcript IDs """
@@ -713,8 +718,10 @@ class Test(unittest.TestCase):
         transcript = transcripts["ENST00000900001.1"]
         build_data = transcript["genome_builds"][genome_build]
         self.assertEqual(build_data["contig"], "NC_000023.10")
-        self.assertEqual(build_data["other_chroms"], {"Y"})
+        self.assertEqual(build_data["other_chroms"], {"NC_000024.9"})
         self.assertEqual([(e[0], e[1]) for e in build_data["exons"]], [(60000, 60100), (61000, 62000)])
+        [y_alignment] = build_data["alt_alignments"]["NC_000024.9"]
+        self.assertEqual([(e[0], e[1]) for e in y_alignment["exons"]], [(10000, 10100), (11000, 12000)])
         self.assertEqual(transcript["start_codon"], 50)
         self.assertEqual(transcript["stop_codon"], 600)
 
@@ -735,24 +742,29 @@ class Test(unittest.TestCase):
         self.assertIn("mRNA", transcript["biotype"])
 
     def test_discard_contigs_with_underscores(self):
-        """ Rows on contigs with an underscore (unplaced scaffolds, eg NT_187361.1) are dropped by default """
+        """ RefSeq alt locus / scaffold accessions (eg NT_187361.1) are kept, other contig names with an
+            underscore (eg UCSC 'chrUn_KI270742v1') are dropped unless discard_contigs_with_underscores=False """
         parser = GFF3Parser(self.REFSEQ_GFF3_FILENAME_PAR, "GRCh38", self.FAKE_URL)
-        with self.assertLogs(level="WARNING"):
-            genes, transcripts = parser.get_genes_and_transcripts()
-        self.assertEqual(dict(parser.discarded_contigs), {"NT_187361.1": 4})  # gene, lnc_RNA, 2 exons
-        self.assertNotIn("90003", genes)
-        self.assertNotIn("NR_900003.1", transcripts)
-
-        parser = GFF3Parser(self.REFSEQ_GFF3_FILENAME_PAR, "GRCh38", self.FAKE_URL,
-                            discard_contigs_with_underscores=False)
         with self.assertLogs(level="WARNING"):
             genes, transcripts = parser.get_genes_and_transcripts()
         self.assertEqual(dict(parser.discarded_contigs), {})
         self.assertEqual(genes["90003"]["gene_symbol"], "SCAF")
         build_data = transcripts["NR_900003.1"]["genome_builds"]["GRCh38"]
-        self.assertEqual(build_data["contig"], "NT_187361.1")  # Not a chromosome name, so left as is
+        self.assertEqual(build_data["contig"], "NT_187361.1")
         self.assertEqual(build_data["strand"], "-")
         self.assertEqual([(e[0], e[1]) for e in build_data["exons"]], [(500, 600), (800, 1000)])
+
+        with open(self.REFSEQ_GFF3_FILENAME_PAR) as f:
+            gff = f.read().replace("NT_187361.1", "chrUn_KI270742v1")
+        with tempfile.NamedTemporaryFile("w", suffix=".gff") as f:
+            f.write(gff)
+            f.flush()
+            for discard, expected_discarded in [(True, {"chrUn_KI270742v1": 4}), (False, {})]:
+                parser = GFF3Parser(f.name, "GRCh38", self.FAKE_URL, discard_contigs_with_underscores=discard)
+                with self.assertLogs(level="WARNING"):
+                    _, transcripts = parser.get_genes_and_transcripts()
+                self.assertEqual(dict(parser.discarded_contigs), expected_discarded)
+                self.assertEqual("NR_900003.1" in transcripts, not discard)
 
     def test_no_contig_conversion(self):
         """ Genome builds without a bioutils assembly can only be used with no_contig_conversion, which
@@ -766,7 +778,7 @@ class Test(unittest.TestCase):
             _, transcripts = parser.get_genes_and_transcripts()
         build_data = transcripts["NM_900001.1"]["genome_builds"][genome_build]
         self.assertEqual(build_data["contig"], "X")
-        self.assertEqual(build_data["other_chroms"], {"Y"})
+        self.assertEqual(build_data["other_chroms"], {"Y"})  # Not converted either
 
     def test_gtf_row_without_gene_id(self):
         """ Every GTF row needs a gene_id, the error names the row """

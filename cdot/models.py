@@ -139,10 +139,24 @@ class GenomeMismatch(_DictAccessStruct, forbid_unknown_fields=False):
     ``pct_coverage``. Data schema >= 0.2.36."""
 
 
+class AltAlignment(_DictAccessStruct, forbid_unknown_fields=False):
+    """Another alignment of the transcript on a genome build (``GenomeBuild.alt_alignments``). Has the
+    alignment fields of ``GenomeBuild``, the contig being its key in ``alt_alignments``. Data schema >= 0.2.37."""
+    strand: str
+    """``'+'`` or ``'-'``."""
+    exons: List[Exon]
+    cds_start: Optional[int] = None
+    """0-based genomic CDS start on the contig (coding transcripts only)."""
+    cds_end: Optional[int] = None
+    """0-based genomic CDS end on the contig (coding transcripts only)."""
+
+
 class GenomeBuild(_DictAccessStruct, forbid_unknown_fields=False):
-    """A transcript's coordinates on one genome build (e.g. ``GRCh38``)."""
+    """A transcript's coordinates on one genome build (e.g. ``GRCh38``). ``contig``, ``strand``, ``exons`` and
+    ``cds_start``/``cds_end`` are the primary alignment, any others are in ``alt_alignments``."""
     contig: str
-    """Chromosome/contig accession, e.g. ``'NC_000007.14'``."""
+    """Chromosome/contig accession, e.g. ``'NC_000007.14'``. A chromosome (``NC_``) when the transcript is on one,
+    chrX for a pseudoautosomal transcript."""
     strand: str
     """``'+'`` or ``'-'``."""
     exons: List[Exon]
@@ -165,7 +179,13 @@ class GenomeBuild(_DictAccessStruct, forbid_unknown_fields=False):
     spelling before comparison."""
     note: Optional[str] = None
     other_chroms: Optional[List[str]] = None
-    """Other contigs this transcript also aligns to (e.g. PAR/alt loci)."""
+    """Other contigs this transcript also aligns to (e.g. PAR/alt loci), the contigs of ``alt_alignments``
+    other than ``contig``."""
+    alt_alignments: Optional[Dict[str, List[AltAlignment]]] = None
+    """The transcript's other alignments on this build: contig -> alignments on it, in genomic order. These are
+    the chrY copy of a pseudoautosomal (PAR) transcript, alignments to alt loci (``NT_``) and fix/novel patches
+    (``NW_``), and a second copy on a contig (including ``contig``). Mostly RefSeq. Absent when there are none.
+    Data schema >= 0.2.37."""
     source: Optional[Union[str, List[str]]] = None
     """Annotation source (GTF/GFF column 2, e.g. ``'BestRefSeq'``); data schema >= 0.2.32.
     A single string in early 0.2.32 data, a list (e.g. ``['BestRefSeq']``) from 0.2.33 on."""

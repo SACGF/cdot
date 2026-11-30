@@ -48,6 +48,41 @@
    "gene_version": "90001",
    "genome_builds": {
     "CustomBuild": {
+     "alt_alignments": {
+      "Y": [
+       {
+        "cds_end": 7030,
+        "cds_start": 5050,
+        "exons": [
+         [
+          5000,
+          5100,
+          0,
+          1,
+          100,
+          null
+         ],
+         [
+          6000,
+          6100,
+          1,
+          101,
+          200,
+          null
+         ],
+         [
+          7000,
+          7100,
+          2,
+          201,
+          300,
+          null
+         ]
+        ],
+        "strand": "+"
+       }
+      ]
+     },
      "cds_end": 3030,
      "cds_start": 1050,
      "contig": "X",

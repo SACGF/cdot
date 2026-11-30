@@ -19,15 +19,20 @@ CODING_FEATURES = {"CDS", "start_codon", "stop_codon"}  # Use these to work out 
 
 # These are fields that differ per transcript/genome build, anything NOT in here should be a property of
 # the transcript across all builds
-GENOME_BUILD_FIELDS = ["cds_start", "cds_end", "strand", "contig", "exons", "other_chroms", "source",
-                       "tag", "note", "ccds", "transcript_support_level", "genome_mismatch", "warnings"]
+GENOME_BUILD_FIELDS = ["cds_start", "cds_end", "strand", "contig", "exons", "other_chroms", "alt_alignments",
+                       "source", "tag", "note", "ccds", "transcript_support_level", "genome_mismatch", "warnings"]
 
 
 @dataclass
-class TranscriptFeatures:
-    """ The rows collected for one transcript, turned into cdot fields in TranscriptBuilder.finish().
-        Genomic coordinates are 0-based half-open, as HTSeq reads them. Kept apart from the transcript
-        dict as none of this is written out as is """
+class AlignmentFeatures:
+    """ The rows collected for one alignment of a transcript to the genome, turned into cdot fields in
+        TranscriptBuilder.finish(). A transcript can align to several contigs (PAR, alt loci, patches) or
+        twice to one. Genomic coordinates are 0-based half-open, as HTSeq reads them. Kept apart from the
+        transcript dict as none of this is written out as is """
+    contig: str
+    strand: str
+    start: int  # Span of the rows so far
+    end: int
     exons: list[tuple[int, int]] = field(default_factory=list)  # (start, end)
     cdna_matches: list[tuple] = field(default_factory=list)  # (start, end, cdna_start, cdna_end, gap)
     coding_starts: list[int] = field(default_factory=list)  # Of the CDS/start_codon/stop_codon rows
@@ -37,6 +42,8 @@ class TranscriptFeatures:
     ribosomal_slippage_cds: list[tuple[int, int]] = field(default_factory=list)  # (start, end)
     translation_exceptions: list[str] = field(default_factory=list)
     genome_mismatch_exceptions: list[str] = field(default_factory=list)
+    genome_mismatch: dict = field(default_factory=dict)  # Extra genome_mismatch keys, eg note counts
+    note: Optional[str] = None
 
 
 class TranscriptBuilder:
@@ -48,8 +55,7 @@ class TranscriptBuilder:
         self.transcripts = {}
         self.transcript_proteins = {}
         self.fake_transcripts = set()  # No sequence record behind these, eg RefSeq mitochondrial genes
-        self.transcript_genome_mismatch = defaultdict(dict)  # Extra genome_mismatch keys, eg note counts
-        self.transcript_features = defaultdict(TranscriptFeatures)
+        self.alignments = defaultdict(dict)  # transcript accession -> {alignment key: AlignmentFeatures}
         self._warned_about_htseq_tag_attributes = False
 
     # Genes / transcripts
@@ -87,19 +93,32 @@ class TranscriptBuilder:
             "exons": [],
             "biotype": set(),
             "source": set(),
-            CONTIG: feature.iv.chrom,
-            STRAND: feature.iv.strand,
         }
         if hgnc := gene_data.get("hgnc"):
             transcript_data["hgnc"] = hgnc
         self.transcripts[transcript_accession] = transcript_data
         return transcript_data
 
-    @staticmethod
-    def store_other_chrom(data, feature):
-        other_chroms = data.get("other_chroms", set())
-        other_chroms.add(feature.iv.chrom)
-        data["other_chroms"] = other_chroms
+    def get_alignment(self, transcript_accession, key, feature) -> AlignmentFeatures:
+        """ The alignment of the transcript that feature is part of, which the parser names by key
+            (eg the contig, or the ID of the GFF3 transcript row), created if it is the first row of it """
+        alignment = self.alignments[transcript_accession].get(key)
+        if alignment is None:
+            alignment = AlignmentFeatures(feature.iv.chrom, feature.iv.strand, feature.iv.start, feature.iv.end)
+            self.alignments[transcript_accession][key] = alignment
+        else:
+            alignment.start = min(alignment.start, feature.iv.start)
+            alignment.end = max(alignment.end, feature.iv.end)
+        return alignment
+
+    def get_overlapping_alignment(self, transcript_accession, feature) -> AlignmentFeatures:
+        """ For rows that don't name their alignment (RefSeq cDNA_match, which only names the transcript):
+            the alignment on the same contig that overlaps the row, else a new one """
+        for alignment in self.alignments[transcript_accession].values():
+            if alignment.contig == feature.iv.chrom and alignment.start < feature.iv.end \
+                    and feature.iv.start < alignment.end:
+                return alignment
+        return self.get_alignment(transcript_accession, (feature.iv.chrom, feature.attr.get("ID")), feature)
 
     def set_protein(self, transcript_accession, protein_accession):
         self.transcript_proteins[transcript_accession] = protein_accession
@@ -131,14 +150,9 @@ class TranscriptBuilder:
 
     # Exon / CDS rows
 
-    def add_feature(self, transcript_accession, transcript, feature) -> bool:
-        """ An exon/CDS/codon/cDNA_match row. Returns False if it is on another contig to the
-            transcript, in which case only the contig is recorded """
-        if feature.iv.chrom != transcript[CONTIG]:
-            self.store_other_chrom(transcript, feature)
-            return False
-
-        features = self.transcript_features[transcript_accession]
+    @staticmethod
+    def add_feature(features: AlignmentFeatures, feature):
+        """ An exon/CDS/codon/cDNA_match row """
         if feature.type == "cDNA_match":
             target = feature.attr.get("Target")  # Target=NM_001304717.2 1 1110 +
             t_cols = target.split()
@@ -154,35 +168,43 @@ class TranscriptBuilder:
             features.coding_ends.append(feature.iv.end)
 
         if note := feature.attr.get("Note"):
-            transcript["note"] = note
-        return True
+            features.note = note
 
     def add_exon_coordinates(self, transcript_accession, feature):
-        """ Use a row's coordinates as an exon, without the row itself being one """
-        self.transcript_features[transcript_accession].exons.append((feature.iv.start, feature.iv.end))
+        """ Use a row's coordinates as an exon, without the row itself being one. The row is its own
+            alignment, keyed by its ID as a GFF3 transcript row is """
+        alignment = self.get_alignment(transcript_accession, feature.attr.get("ID"), feature)
+        alignment.exons.append((feature.iv.start, feature.iv.end))
 
-    # Translation annotations, converted to codon numbers in finish() once the exons and CDS are known
+    # Translation annotations, converted to codon numbers in finish() once the exons and CDS are known.
+    # Only those of the primary alignment are written out
 
-    def add_transl_except(self, transcript_accession, start, end, amino_acid):
+    @staticmethod
+    def add_transl_except(alignment: AlignmentFeatures, start, end, amino_acid):
         """ A codon that codes for amino_acid rather than what the translation table says """
-        self.transcript_features[transcript_accession].transl_except.append((start, end, amino_acid))
+        alignment.transl_except.append((start, end, amino_acid))
 
-    def set_transl_table(self, transcript_accession, transl_table: int):
-        self.transcript_features[transcript_accession].transl_table = transl_table
+    @staticmethod
+    def set_transl_table(alignment: AlignmentFeatures, transl_table: int):
+        alignment.transl_table = transl_table
 
-    def add_ribosomal_slippage_cds(self, transcript_accession, feature):
+    @staticmethod
+    def add_ribosomal_slippage_cds(alignment: AlignmentFeatures, feature):
         """ A CDS row marked as having a ribosomal frameshift """
-        self.transcript_features[transcript_accession].ribosomal_slippage_cds.append((feature.iv.start, feature.iv.end))
+        alignment.ribosomal_slippage_cds.append((feature.iv.start, feature.iv.end))
 
-    def add_translation_exception(self, transcript_accession, exception):
-        self.transcript_features[transcript_accession].translation_exceptions.append(exception)
+    @staticmethod
+    def add_translation_exception(alignment: AlignmentFeatures, exception):
+        alignment.translation_exceptions.append(exception)
 
-    def add_genome_mismatch_exception(self, transcript_accession, exception):
-        self.transcript_features[transcript_accession].genome_mismatch_exceptions.append(exception)
+    @staticmethod
+    def add_genome_mismatch_exception(alignment: AlignmentFeatures, exception):
+        alignment.genome_mismatch_exceptions.append(exception)
 
-    def set_genome_mismatch(self, transcript_accession, key, value):
+    @staticmethod
+    def set_genome_mismatch(alignment: AlignmentFeatures, key, value):
         """ Stored in the transcript's genome_mismatch, eg 'transcript': {'substitutions': 1} """
-        self.transcript_genome_mismatch[transcript_accession][key] = value
+        alignment.genome_mismatch[key] = value
 
     # Finishing
 
@@ -210,56 +232,63 @@ class TranscriptBuilder:
                 if value is not None:
                     genome_build_coordinates[field_name] = value
 
-            # Make sure contig uses accession not chromosome names
-            contig = genome_build_coordinates["contig"]
-            genome_build_coordinates["contig"] = self.name_ac_map.get(contig, contig)
             transcript_data["genome_builds"] = {self.genome_build: genome_build_coordinates}
 
         return self.genes, self.transcripts
 
     def _build_transcripts(self):
         for transcript_accession, transcript_data in self.transcripts.items():
-            features = self.transcript_features.get(transcript_accession, TranscriptFeatures())
+            alignments = list(self.alignments[transcript_accession].values())
+            for alignment in alignments:
+                # Make sure contig uses accession not chromosome names
+                alignment.contig = self.name_ac_map.get(alignment.contig, alignment.contig)
+            # The primary alignment is the one on a chromosome (chrX for PAR), the rest go in alt_alignments
+            alignments.sort(key=lambda a: (not a.contig.startswith("NC_"), a.contig, a.start))
+            primary = alignments[0]
 
-            # Store coding start/stop transcript positions
-            # For RefSeq, we need to deal with alignment gaps, so easiest is to convert exons w/o gaps
-            # into cDNA match objects, so the same objects/algorithm can be used
-            forward_strand = transcript_data[STRAND] == '+'
-            if features.cdna_matches:
-                cdna_matches_stranded_order = sorted(features.cdna_matches, key=operator.itemgetter(0))
-                if not forward_strand:
-                    cdna_matches_stranded_order.reverse()
-                # Need to add exon ID
-                exons_stranded_order = create_cdna_exons(cdna_matches_stranded_order)
-            else:
-                raw_exon_stranded_order = sorted(features.exons, key=operator.itemgetter(0))
-                if not forward_strand:
-                    raw_exon_stranded_order.reverse()
-                exons_stranded_order = create_perfect_exons(raw_exon_stranded_order)
+            transcript_data[CONTIG] = primary.contig
+            transcript_data[STRAND] = primary.strand
+            if primary.note:
+                transcript_data["note"] = primary.note
+            alt_alignments = defaultdict(list)
+            codon_positions = defaultdict(list)
+            codon_errors = {}
+            for alignment in alignments:  # Primary first, then alt_alignments in genomic order
+                if alignment is primary:
+                    data = transcript_data
+                else:
+                    data = {STRAND: alignment.strand}
+                    alt_alignments[alignment.contig].append(data)
+                exons_stranded_order = self._build_alignment(alignment, data)
+                if alignment is primary:
+                    primary_exons_stranded_order = exons_stranded_order
+                if "cds_start" in data:
+                    # The transcript positions where the CDS range starts and ends
+                    for codon, get_position in (("start_codon", get_transcript_range_start),
+                                                ("stop_codon", get_transcript_range_end)):
+                        try:
+                            codon_positions[codon].append(get_position(alignment.strand == '+', exons_stranded_order,
+                                                                       data["cds_start"], data["cds_end"]))
+                        except ValueError as e:
+                            codon_errors[codon] = e
 
-            if features.coding_starts:
-                cds_min = min(features.coding_starts)
-                cds_max = max(features.coding_ends)
-
-                transcript_data["cds_start"] = cds_min
-                transcript_data["cds_end"] = cds_max
-
-                # The transcript positions where the CDS range starts and ends
-                for codon, get_position in (("start_codon", get_transcript_range_start),
-                                            ("stop_codon", get_transcript_range_end)):
-                    try:
-                        transcript_data[codon] = get_position(forward_strand, exons_stranded_order, cds_min, cds_max)
-                    except ValueError as e:
-                        logging.warning("Couldn't set %s transcript position: %s", codon, e)
+            if "cds_start" in transcript_data:
+                # A partial alignment (eg CAPN8 NM_001143962.1, split over 2 loci) has its CDS end at the edge of
+                # the alignment rather than at the codon, so take the outermost position of any alignment
+                for codon, outermost in (("start_codon", min), ("stop_codon", max)):
+                    if positions := codon_positions[codon]:
+                        transcript_data[codon] = outermost(positions)
+                    else:
+                        logging.warning("Couldn't set %s transcript position: %s", codon, codon_errors[codon])
                         self._add_warning(transcript_data, "codons_unplaced", codon)
 
-            self._add_translation(transcript_accession, transcript_data, features, forward_strand,
-                                  exons_stranded_order)
+            self._add_translation(transcript_accession, transcript_data, primary, primary.strand == '+',
+                                  primary_exons_stranded_order)
 
-            exons_genomic_order = exons_stranded_order
-            if not forward_strand:
-                exons_genomic_order.reverse()
-            transcript_data["exons"] = exons_genomic_order
+            if alt_alignments:
+                transcript_data["alt_alignments"] = dict(alt_alignments)
+                if other_chroms := set(alt_alignments) - {primary.contig}:
+                    transcript_data["other_chroms"] = other_chroms
 
             if "cds_start" in transcript_data:
                 biotype = "mRNA"
@@ -270,6 +299,31 @@ class TranscriptBuilder:
             if gene_accession := transcript_data.get("gene_version"):
                 gene_data = self.genes[gene_accession]
                 gene_data["biotype"].update(transcript_data["biotype"])
+
+    @staticmethod
+    def _build_alignment(alignment: AlignmentFeatures, data) -> list:
+        """ Sets exons (genomic order) and cds_start/cds_end in data, returns the exons in stranded order """
+        # For RefSeq, we need to deal with alignment gaps, so easiest is to convert exons w/o gaps
+        # into cDNA match objects, so the same objects/algorithm can be used
+        forward_strand = alignment.strand == '+'
+        if alignment.cdna_matches:
+            cdna_matches_stranded_order = sorted(alignment.cdna_matches, key=operator.itemgetter(0))
+            if not forward_strand:
+                cdna_matches_stranded_order.reverse()
+            # Need to add exon ID
+            exons_stranded_order = create_cdna_exons(cdna_matches_stranded_order)
+        else:
+            raw_exon_stranded_order = sorted(alignment.exons, key=operator.itemgetter(0))
+            if not forward_strand:
+                raw_exon_stranded_order.reverse()
+            exons_stranded_order = create_perfect_exons(raw_exon_stranded_order)
+
+        if alignment.coding_starts:
+            data["cds_start"] = min(alignment.coding_starts)
+            data["cds_end"] = max(alignment.coding_ends)
+
+        data["exons"] = exons_stranded_order if forward_strand else exons_stranded_order[::-1]
+        return exons_stranded_order
 
     @staticmethod
     def _add_warning(transcript_data, warning, value=None):
@@ -288,7 +342,7 @@ class TranscriptBuilder:
             genome differs from the transcript, which depends on the genome build """
         return amino_acid in {"Sec", "TERM", "Other"} or codon == 1
 
-    def _add_translation(self, transcript_accession, transcript_data, features: TranscriptFeatures, forward_strand,
+    def _add_translation(self, transcript_accession, transcript_data, features: AlignmentFeatures, forward_strand,
                          exons_stranded_order):
         translation = {}
         genome_mismatch = {}
@@ -329,7 +383,7 @@ class TranscriptBuilder:
             translation["exceptions"] = sorted(set(features.translation_exceptions))
         if features.genome_mismatch_exceptions:
             genome_mismatch["exceptions"] = sorted(set(features.genome_mismatch_exceptions))
-        genome_mismatch.update(self.transcript_genome_mismatch.get(transcript_accession, {}))
+        genome_mismatch.update(features.genome_mismatch)
 
         if translation:
             transcript_data["translation"] = translation

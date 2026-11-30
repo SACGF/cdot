@@ -63,11 +63,12 @@ How to translate a transcript's CDS (`Transcript.translation`). Data schema >= 0
 
 ## GenomeBuild
 
-A transcript's coordinates on one genome build (e.g. `GRCh38`).
+A transcript's coordinates on one genome build (e.g. `GRCh38`). `contig`, `strand`, `exons` and
+`cds_start`/`cds_end` are the primary alignment, any others are in `alt_alignments`.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `contig` | string | yes | Chromosome/contig accession, e.g. `'NC_000007.14'`. |
+| `contig` | string | yes | Chromosome/contig accession, e.g. `'NC_000007.14'`. A chromosome (`NC_`) when the transcript is on one, chrX for a pseudoautosomal transcript. |
 | `strand` | string | yes | `'+'` or `'-'`. |
 | `exons` | array of [Exon](#exon) | yes |  |
 | `url` | string or null | no | Source annotation file the transcript was extracted from. |
@@ -77,12 +78,25 @@ A transcript's coordinates on one genome build (e.g. `GRCh38`).
 | `stop` | integer or null | no | 0-based genomic end of the transcript on the contig. |
 | `tag` | string or null | no | Comma-separated tags (e.g. `'MANE_Select,Ensembl_canonical'`), verbatim from the source GTF/GFF. Spelling differs by consortium: RefSeq uses spaces (`'MANE Select'`, `'RefSeq Select'`) while Ensembl uses underscores (`'MANE_Select'`, `'Ensembl_canonical'`), so a raw-JSON consumer must handle both. To rank/compare tags across sources use `cdot.hgvs.gene_hgvs`, which normalises spelling before comparison. |
 | `note` | string or null | no |  |
-| `other_chroms` | array of string or null | no | Other contigs this transcript also aligns to (e.g. PAR/alt loci). |
+| `other_chroms` | array of string or null | no | Other contigs this transcript also aligns to (e.g. PAR/alt loci), the contigs of `alt_alignments` other than `contig`. |
+| `alt_alignments` | object (array of [AltAlignment](#altalignment) values) or null | no | The transcript's other alignments on this build: contig -> alignments on it, in genomic order. These are the chrY copy of a pseudoautosomal (PAR) transcript, alignments to alt loci (`NT_`) and fix/novel patches (`NW_`), and a second copy on a contig (including `contig`). Mostly RefSeq. Absent when there are none. Data schema >= 0.2.37. |
 | `source` | string or array of string or null | no | Annotation source (GTF/GFF column 2, e.g. `'BestRefSeq'`); data schema >= 0.2.32. A single string in early 0.2.32 data, a list (e.g. `['BestRefSeq']`) from 0.2.33 on. |
 | `ccds` | string or null | no | CCDS id, when present; data schema >= 0.2.33. |
 | `transcript_support_level` | string or null | no | Ensembl transcript support level (TSL); data schema >= 0.2.33. |
 | `genome_mismatch` | [GenomeMismatch](#genomemismatch) or null | no | Where the source says the transcript differs from this genome; data schema >= 0.2.35. A transcript sequence built from the genome (eg `FastaSeqFetcher`) won't match the real one. |
 | `warnings` | object (any values) or null | no | Problems cdot hit converting this transcript from the source annotation on this build, keyed by warning type. Absent when there were none; data schema >= 0.2.35. Types: `'transl_except_unplaced'`: amino acids (eg `['Sec']`) the source gives a translation exception for, but that cdot couldn't place as a codon of the CDS (eg a CDS that starts out of frame), so `transl_except` is missing some or all of their codons. `'ribosomal_slippage_unplaced'`: `True` when the source says the CDS has a ribosomal frameshift, but cdot couldn't find or place it. `'codons_unplaced'`: which of `['start_codon', 'stop_codon']` couldn't be placed on the transcript, so the transcript has a CDS but is missing them. |
+
+## AltAlignment
+
+Another alignment of the transcript on a genome build (`GenomeBuild.alt_alignments`). Has the
+alignment fields of `GenomeBuild`, the contig being its key in `alt_alignments`. Data schema >= 0.2.37.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `strand` | string | yes | `'+'` or `'-'`. |
+| `exons` | array of [Exon](#exon) | yes |  |
+| `cds_start` | integer or null | no | 0-based genomic CDS start on the contig (coding transcripts only). |
+| `cds_end` | integer or null | no | 0-based genomic CDS end on the contig (coding transcripts only). |
 
 ## GenomeMismatch
 
