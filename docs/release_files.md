@@ -43,7 +43,7 @@ annotation:
 | RefSeq | GRCh37 | `cdot-0.2.37.Homo_sapiens_GRCh37_RefSeq_105.20201022.gff.json.gz` |
 | RefSeq | GRCh37 | `cdot-0.2.37.Homo_sapiens_GRCh37_RefSeq_105.20220307.gff.json.gz` |
 | RefSeq | GRCh38 | `cdot-0.2.37.Homo_sapiens_GRCh38_RefSeq_110.gff.json.gz` |
-| RefSeq | GRCh38 | `cdot-0.2.37.Homo_sapiens_GRCh38_RefSeq_RS_2025_08.gff.json.gz` |
+| RefSeq | GRCh38 | `cdot-0.2.37.Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff.json.gz` |
 
 The list of released files is set in
 [`.github/workflows/data_release.yml`](../.github/workflows/data_release.yml) (step "Assemble release
