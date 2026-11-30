@@ -179,8 +179,9 @@ class GenomeBuild(_DictAccessStruct, forbid_unknown_fields=False):
     spelling before comparison."""
     note: Optional[str] = None
     other_chroms: Optional[List[str]] = None
-    """Other contigs this transcript also aligns to (e.g. PAR/alt loci), the contigs of ``alt_alignments``
-    other than ``contig``."""
+    """Deprecated, use ``alt_alignments``. Other contigs this transcript also aligns to (e.g. PAR/alt loci),
+    the contigs of ``alt_alignments`` other than ``contig``. Kept for older readers, and will be removed in the
+    next breaking schema change."""
     alt_alignments: Optional[Dict[str, List[AltAlignment]]] = None
     """The transcript's other alignments on this build: contig -> alignments on it, in genomic order. These are
     the chrY copy of a pseudoautosomal (PAR) transcript, alignments to alt loci (``NT_``) and fix/novel patches

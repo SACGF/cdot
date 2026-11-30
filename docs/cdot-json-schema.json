@@ -333,7 +333,7 @@
             }
           ],
           "default": null,
-          "description": "Other contigs this transcript also aligns to (e.g. PAR/alt loci), the contigs of `alt_alignments` other than `contig`."
+          "description": "Deprecated, use `alt_alignments`. Other contigs this transcript also aligns to (e.g. PAR/alt loci), the contigs of `alt_alignments` other than `contig`. Kept for older readers, and will be removed in the next breaking schema change."
         },
         "alt_alignments": {
           "anyOf": [
