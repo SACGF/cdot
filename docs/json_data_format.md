@@ -156,7 +156,7 @@ Gene-level metadata (present when the source provided gene info).
 | `url` | string or null | no |  |
 | `source` | array of string or null | no |  |
 | `transcripts` | array of string or null | no | Transcript accessions belonging to this gene (when provided). |
-| `genome_builds` | object (array of [GeneExtent](#geneextent) values) or null | no | Build name -> where the gene is on it: one entry per contig and strand its transcripts are on (eg chrX and chrY for a pseudoautosomal gene), sorted by contig. The union of all alignments (including `alt_alignments`) of the gene's transcripts in this file. `get_gene_extents()` works this out for any cdot file. Data schema >= 0.2.37. |
+| `genome_builds` | object (array of [GeneExtent](#geneextent) values) or null | no | Build name -> where the gene is on it: one entry per contig and strand its transcripts are on (eg chrX and chrY for a pseudoautosomal gene), sorted by contig. The union of all alignments (including `alt_alignments`) of the gene's transcripts in this file. Data schema >= 0.2.37. |
 
 ## GeneExtent
 

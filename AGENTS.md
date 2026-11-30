@@ -14,6 +14,8 @@ Performance comparison: UTA public DB ~1s/transcript vs cdot JSON.gz ~500-1000 t
 
 **PyHGVS is abandoned — prefer biocommons HGVS.** The `cdot/pyhgvs/` integration exists for legacy compatibility but PyHGVS is no longer maintained. Do not write new features that require significant PyHGVS-specific work. Focus new development on the biocommons HGVS path (`cdot/hgvs/dataproviders/`). If a feature is straightforward to support in both libraries, fine; if it requires real effort for PyHGVS, skip it and biocommons-only is acceptable.
 
+**Keep the client library small; data-building code belongs in `generate_transcript_data/`.** `pip install cdot` ships only `cdot/`, and everything public there is API we have to keep. Code that only produces the JSON (computing derived fields, merging, converting sources) goes in `generate_transcript_data/`, even when it is a generic helper over cdot data. Put a function in `cdot/` only when client code (the data providers, PyHGVS factories, `clean_hgvs`, etc) calls it. A helper used by both the client and the build can live in `cdot/` and be imported by the build scripts, never the other way round. Don't add client utilities "so users can compute this themselves for older data" unless an issue asks for it. When reviewing a change, check each new name added to `cdot/` has a caller in `cdot/`, and move it out if its only callers are the build scripts or tests.
+
 **Keep the changelogs up to date.** There are two, because code and data are released separately, on independent version numbers:
 
 - `CHANGELOG.md` is for users of the client code (`pip install cdot`), versioned by `cdot.__version__` and released to PyPI. Client API/behaviour changes, dependency/compatibility changes (eg dropping a Python version).

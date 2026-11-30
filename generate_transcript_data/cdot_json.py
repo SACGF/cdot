@@ -10,7 +10,7 @@ import sys
 from argparse import ArgumentParser
 from collections import defaultdict, Counter
 from csv import DictReader
-from cdot.models import get_gene_extents
+from cdot.models import get_alignments, get_span
 from generate_transcript_data.annotation_consortium import CONSORTIA
 from generate_transcript_data.gff_parser import GTFParser, GFF3Parser
 from generate_transcript_data.json_encoders import SortedSetEncoder
@@ -372,6 +372,27 @@ def _cigar_to_gap_and_length(cigar):
 
     gap = " ".join(gap_ops)
     return gap, exon_length
+
+
+def get_gene_extents(transcripts) -> dict:
+    """{gene_version: {build: [{"contig", "strand", "start", "stop"}]}}, the ``Gene.genome_builds`` of each
+    gene named by a transcript's ``gene_version``, from ``transcripts`` ({accession: transcript}, typed or
+    dicts, eg ``CdotData.transcripts``)"""
+    spans = defaultdict(lambda: defaultdict(dict))  # gene -> build -> (contig, strand) -> (start, stop)
+    for transcript in transcripts.values():
+        if gene_version := transcript.get("gene_version"):
+            for build, build_data in transcript["genome_builds"].items():
+                build_spans = spans[gene_version][build]
+                for contig, alignment in get_alignments(build_data):
+                    start, stop = get_span(alignment)
+                    key = (contig, alignment["strand"])
+                    if existing := build_spans.get(key):
+                        start, stop = min(start, existing[0]), max(stop, existing[1])
+                    build_spans[key] = (start, stop)
+    return {gene_version: {build: [{"contig": contig, "strand": strand, "start": start, "stop": stop}
+                                   for (contig, strand), (start, stop) in sorted(build_spans.items())]
+                           for build, build_spans in gene_builds.items()}
+            for gene_version, gene_builds in spans.items()}
 
 
 def write_cdot_json(filename: str, method: str, input_files, genes, transcript_versions, genome_builds,

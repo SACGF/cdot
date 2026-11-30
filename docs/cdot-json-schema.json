@@ -863,7 +863,7 @@
             }
           ],
           "default": null,
-          "description": "Build name -> where the gene is on it: one entry per contig and strand its transcripts are on (eg chrX and chrY for a pseudoautosomal gene), sorted by contig. The union of all alignments (including `alt_alignments`) of the gene's transcripts in this file. `get_gene_extents()` works this out for any cdot file. Data schema >= 0.2.37."
+          "description": "Build name -> where the gene is on it: one entry per contig and strand its transcripts are on (eg chrX and chrY for a pseudoautosomal gene), sorted by contig. The union of all alignments (including `alt_alignments`) of the gene's transcripts in this file. Data schema >= 0.2.37."
         }
       },
       "required": []
