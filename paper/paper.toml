@@ -35,6 +35,8 @@ unused_ok = [
     "benchmark_fullscale.hot_*",
     "benchmark_fullscale.cold_tps",
     "benchmark_fullscale.n_runs",
+    # the full-ClinVar resolution rate is cited from clinvar_vcf (the same run)
+    "benchmark_fullscale.resolved_pct",
     # per-decile and UTR breakdowns behind Figure S1 and Supplementary S4; the text
     # cites a few of them
     "positional_drift.*",

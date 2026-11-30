@@ -22,7 +22,7 @@ Read it, then `outline.md` in this directory, before doing anything.
    as short notes, with real numbers filled in (look them up in
    `paper/empirical_results/*.csv`). The author asked for this context. Without it the
    beats are hard to write from.
-2. **The author dictates.** The text arrives as speech-to-text, with slips ("HTVS",
+2. **The author dictates** (or types: on 2026-11-30 he typed the Results). Dictation arrives as speech-to-text, with slips ("HTVS",
    "Ensemble", "CDOT"), false starts and filler.
 3. **Record the dictation verbatim** in `outline.md` under "Your version (as dictated)".
 4. **Make a draft by cutting and joining only.** The author's rule: *you may chop, cut,
@@ -101,16 +101,16 @@ of Methods was moved to Supplementary Methods for the same reason.
   Supplementary Methods, as "... (detail)" subsections, which stay AI text for now, to be
   lightly edited later. Some of it overlaps the older supplementary subsections, which needs
   tidying.
-  **Results in progress.** Restructured on 2026-11-26 to seven paragraphs (R1, R2a, R2b, R3,
-  R4a, R4b, R5, matching the `## R1` to `## R5` headings), each with one central result about
-  cdot. The restructure is applied in the files: details not about cdot moved to a new
-  Supplementary Results section in `supplementary.md`, the LOVD/VariantValidator/Mutalyzer
-  numbers moved from the Discussion into R4b, the two-corpora point moved to the start of the
-  Discussion (for D1), and the claims sidecars moved with their sentences. R1 is his accepted
-  text. R2a to R5 still hold the old AI wording, cut, as placeholders.
-  **Next:** he dictates R2a to R5 from `results_briefs.md` (one brief per paragraph, numbers
-  filled in), in one go if he likes. Record each dictation in `outline.md`, cut and join it,
-  then give feedback on the set and swap the accepted text into `results.md`.
+- **Results: done (2026-11-30).** Seven paragraphs (R1, R2a, R2b, R3, R4a, R4b, R5), each
+  with one central result about cdot, all typed by him (not dictated), cut and joined, and in
+  `results.md` with `results.claims.toml` rewritten. The Ensembl 818-pair sentence was cut
+  from R2a (a separate ClinGen MANE test set whose result is R1's); its numbers are in
+  Supplementary Results. New facts made for it: `clinvar_submitted.not_current_in_uta_pct`
+  (UTA holds 76.1% of the non-current versions cdot holds 99.3% of) and
+  `benchmark.cdot_rest_prefetch_vs_uta_remote_ratio` (5,738). Methods M6 (Evaluation) was
+  put into past tense; M1 to M5 stay present because they describe how the software works.
+  Results is past tense. Main text is 3,362 words.
+  **Next:** the Discussion, then an informality pass over Results and the Discussion.
 - **Informality pass: Introduction and Methods done.** The written text keeps spoken register ("you",
   contractions, "So"/"And"/"But" openers, "a bit of", "many, many"). Claude gives three
   informal sentences at a time with the reason, he re-dictates them, and they are swapped in
@@ -139,9 +139,9 @@ of Methods was moved to Supplementary Methods for the same reason.
 
 ## Open questions for the author
 
-- I3 says "cdot was split out of the Australian Genomics Shariant project". It was strictly
-  extracted from VariantGrid, the software Shariant runs on. He hasn't decided whether to
-  change it.
+- I3 "split out of the Australian Genomics Shariant project": settled (2026-11-30), keep it.
+  VariantGrid is the software, but Shariant is the project that had the team collect the
+  labs' historical data, which is what cdot came from.
 - I1b ("One of the surprising things we've seen...") and the I3 search-box paragraph make
   overlapping observations. He hasn't decided whether to trim one.
 - `todo.md` lists the remaining before-submission items.

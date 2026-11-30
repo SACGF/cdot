@@ -115,9 +115,11 @@ python paper/scripts/build_clinvar_submitted_pairs.py \
     --xml ClinVarVCVRelease_2026-10.xml.gz clinvar_20261025.GRCh38.vcf.gz \
     clinvar_submitted_pairs.GRCh38.tsv
 
-# version age vs the current annotation release (RS_2025_08): 74.65% not-current
+# version age vs the current annotation release (RS_2025_08): 74.65% not-current;
+# of those, cdot GRCh38 holds 99.26% and UTA GRCh38 76.08% (--uta-grch38 added 2026-11-30)
 python paper/scripts/compute_submitted_version_age.py clinvar_submitted_pairs.GRCh38.tsv \
-    --refseq-grch38 cdot-0.2.36.refseq.GRCh38.json.gz --refseq-allbuilds ...
+    --refseq-grch38 cdot-0.2.36.refseq.GRCh38.json.gz --refseq-allbuilds ... \
+    --uta-grch38 Homo_sapiens_GRCh38_UTA_20241220.csv
 
 # full-corpus resolution (VCF-coordinate scoring), cdot (1 h 25 min wall, 634 HGVS/s)
 # then UTA (3 h 19 min, 272 HGVS/s):
@@ -473,8 +475,8 @@ committed file). Against the 0.2.36 snapshot every row moves by 3% or less (loca
 run-to-run variation; one local UTA repeat dropped to 107 HGVS/s, which the median
 absorbs.
 
-The derived facts `cdot_local_vs_uta_local_ratio`, `cdot_rest_vs_uta_remote_ratio` and
-`rest_prefetch_vs_local_diff_pct` feed the R3 and abstract wording ("about four times",
+The derived facts `cdot_local_vs_uta_local_ratio`, `cdot_rest_vs_uta_remote_ratio`,
+`cdot_rest_prefetch_vs_uta_remote_ratio` and `rest_prefetch_vs_local_diff_pct` feed the R3 and abstract wording ("about four times",
 "nearly three orders of magnitude", "within 2%"). A full run computes them from the
 unrounded medians; the committed values were computed from the rounded medians above with
 `compute_benchmark.py --derive-only benchmark.csv`, which is also the step to run after

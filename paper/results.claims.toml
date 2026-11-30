@@ -1,88 +1,72 @@
 # Claims for results.md (vibepaper claims sidecar, see the
 # README's "Claims sidecars"). A quote must match one sentence.
 
-[[claim]]
-quote = "UTA stores no Ensembl alignments at all"
-assert = "clinvar.uta_ensembl_pct == 0"
-message = "'UTA stores no Ensembl alignments at all'"
-
 [[ok]]
-quote = "resolving every c.HGVS in ClinVar's variant_summary … effectively all RefSeq"
-reason = "'every c.HGVS' describes the corpus; clinvar_source_breakdown.csv has no Ensembl rows"
+quote = "variant summary … pairs, almost all RefSeq)"
+reason = "'almost all' describes the corpus; clinvar_source_breakdown.csv has no Ensembl rows"
 
 [[claim]]
-quote = "is dominated by indel-representation differences and by paralog and copy-number transcripts"
+quote = "that resolved to a different coordinate than ClinVar were mostly differences in indel representation, and paralog transcripts"
 assert = "clinvar_vcf_residual.indel_mismatch * 2 > clinvar_vcf_residual.n_incorrect and clinvar_vcf_residual.snv_diff_pos > [clinvar_vcf_residual.unaligned_between_exons, clinvar_vcf_residual.long_cdot_allele, clinvar_vcf_residual.ambiguity_code_allele, clinvar_vcf_residual.identity_or_symbolic] | max"
-message = "residual 'dominated by' indels (over half of Table S4) and paralog SNVs (the next class)"
-
-[[ok]]
-quote = "map to more than one genomic locus"
-reason = "describes paralog and copy-number transcripts, not a result"
+message = "mismatches 'mostly' indels (over half of Table S4), then paralog SNVs (the next class)"
 
 [[claim]]
-quote = "reproducing ClinVar's VCF coordinate for … versus … for the same locally loaded UTA"
-assert = "clinvar_submitted.cdot_resolved_pct > clinvar_submitted.uta_resolved_pct"
-message = "cdot X% 'versus' UTA Y% on the submitted pairs"
+quote = "cdot had … of the historical transcript versions used (vs UTA … ) and matched … (vs UTA at …"
+assert = "clinvar_submitted.not_current_in_cdot_pct > clinvar_submitted.not_current_in_uta_pct and clinvar_submitted.cdot_resolved_pct > clinvar_submitted.uta_resolved_pct"
+message = "submitted pairs: cdot holds and resolves more than UTA"
 
 [[claim]]
-quote = "With only the transcript-data layer swapped … versus … for UTA"
+quote = "cdot resolved … vs UTA … (we had no ground truth genomic coordinate for these, so test conversion only)"
 assert = "historical.cdot_resolved_pct > historical.uta_resolved_pct"
-message = "historical corpus: cdot X% 'versus' UTA Y%"
+message = "Shariant: cdot X% 'vs' UTA Y%; 'no ground truth' and 'only' describe the corpus"
 
-[[ok]]
-quote = "over many years ( … of the … distinct transcripts are cited at more than"
-reason = "method wording: 'over many years', 'more than one version', 'only the transcript-data layer swapped', 'holds no GRCh38 alignment', 'no ground truth'"
+[[claim]]
+quote = "outperformed UTA by a factor of"
+assert = "3.5 <= benchmark.cdot_local_vs_uta_local_ratio < 4.5"
+message = "local JSON vs local UTA rounds to 'a factor of 4'"
+
+[[claim]]
+quote = "HGVS/s against public UTA's … x faster)"
+assert = "benchmark.cdot_rest_vs_uta_remote_ratio > 1"
+message = "REST 'faster' than public UTA"
+
+[[claim]]
+quote = "cdot REST ran at similar speeds to local JSON … x faster than public UTA"
+assert = "benchmark.rest_prefetch_vs_local_diff_pct < 2 and benchmark.cdot_rest_prefetch_vs_uta_remote_ratio > 1"
+message = "prefetched REST 'similar' to local JSON (within 2%) and 'faster' than public UTA"
 
 [[ok]]
 quote = "HGVS/s over … timed passes"
-reason = "'over' is a preposition"
-
-[[claim]]
-quote = "about a quarter of local-JSON throughput"
-assert = "3.6 <= benchmark.cdot_local_vs_uta_local_ratio <= 4.4"
-message = "local UTA 'about a quarter of local-JSON throughput'"
-
-[[claim]]
-quote = "failed as-submitted) with … regressions"
-assert = "cleaning_corpus.regressions == 0"
-message = "'with zero regressions'"
-
-[[claim]]
-quote = "strings rescued, about … of those that failed as-submitted"
-assert = "(cleaning_corpus.rescued / (cleaning_corpus.corpus_n * cleaning_corpus.failed_pp / 100) * 100 - cleaning_corpus.rescued_share_pct) | abs < 1"
-message = "rescued 'about X% of those that failed as-submitted' (rescued / failed)"
+reason = "'over' is a preposition (Table 1 caption)"
 
 [[ok]]
-quote = "preserved every coding"
-reason = "'preserved every coding coordinate' defines the preserving category"
+quote = "A local process resolved all"
+reason = "'all' describes the full corpus run"
+
+[[claim]]
+quote = "Those parseable by biocommons HGVS rose from"
+assert = "cleaning_corpus.after_pct > cleaning_corpus.as_submitted_pct"
+message = "parseable rate 'rose'"
+
+[[claim]]
+quote = "All parseable strings remained so after cleaning."
+assert = "cleaning_corpus.regressions == 0"
+message = "no parseable string failed after cleaning"
+
+[[check]]
+assert = "cleaning.inject_total_recovered == cleaning.inject_total_attempted"
+message = "'our own data set (which we tuned our own tool to fix)': clean_hgvs() recovers every injected case"
+
+[[claim]]
+quote = "None altered a valid input."
+assert = "lovd_comparison.cdot_false_corrections == 0 and lovd_comparison.lovd_false_corrections == 0 and vv_mutalyzer_comparison.vv_false_corrections == 0 and vv_mutalyzer_comparison.mut_false_corrections == 0"
+message = "no tool altered a valid input"
 
 [[ok]]
 quote = "was never aligned"
 reason = "'never aligned' describes the case the check handles"
 
 [[claim]]
-quote = "every one that resolves under the substitute"
+quote = "resolved to identical coordinates under a substitute, and"
 assert = "version_safety_validation.n_coordinate_changes == 0"
-message = "'every one that resolves under the substitute gives the same genomic coordinate'"
-
-[[ok]]
-quote = "offline, no reference sequence"
-reason = "'no reference sequence' describes the checker"
-
-[[check]]
-assert = "cleaning.inject_total_recovered == cleaning.inject_total_attempted"
-message = "'clean_hgvs() recovers every case by construction'"
-
-[[claim]]
-quote = "neither tool altered any valid input"
-assert = "lovd_comparison.cdot_false_corrections == 0 and lovd_comparison.lovd_false_corrections == 0"
-message = "'neither tool altered any valid input'"
-
-[[ok]]
-quote = "Run over their public REST"
-reason = "'over' is a preposition"
-
-[[claim]]
-quote = "neither falsely corrected a valid input"
-assert = "vv_mutalyzer_comparison.vv_false_corrections == 0 and vv_mutalyzer_comparison.mut_false_corrections == 0"
-message = "'neither falsely corrected a valid input' (VariantValidator, Mutalyzer)"
+message = "every accepted substitution that resolves gives the same coordinate"

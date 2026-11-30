@@ -74,22 +74,22 @@ when available, and fall back on the FASTA file.
 
 Results from this paper that involve public data can be reproduced from a pipeline in this
 repository (`paper/scripts`, described in the Supplementary Methods). For HGVS resolution,
-we use ClinVar version {{ clinvar_vcf._prov.tools.clinvar }} and the VCV XML as historical
+we used ClinVar version {{ clinvar_vcf._prov.tools.clinvar }} and the VCV XML as historical
 data, which contain the original c.HGVS with the transcript versions provided by labs at
-submission time. We score converting c.HGVS to genomic coordinates against ClinVar's own
-VCF coordinate (CHROM/POS/REF/ALT). For a performance benchmark, we run
+submission time. We scored converting c.HGVS to genomic coordinates against ClinVar's own
+genomic coordinate (CHROM/POS/REF/ALT). For a performance benchmark, we ran
 {{ benchmark.n_pairs | int }} ClinVar pairs through the cdot local JSON, REST and the UTA
-local. We run only {{ benchmark.uta_remote_n | int }} pairs on the public UTA instance
-for performance reasons. The HGVS engine and sequence source are held consistent between
-runs. We use two data sets to test cleaning functionality: our own production search bar collection, which
+local. We ran only {{ benchmark.uta_remote_n | int }} pairs on the public UTA instance
+for performance reasons. The HGVS engine and sequence source were held consistent between
+runs. We used two data sets to test cleaning functionality: our own production search bar collection, which
 is {{ cleaning_corpus.corpus_n | commas }} queries and private data, and the
 {{ cleaning.inject_sample_size | commas }} clean public ClinVar strings with synthetically
 injected errors, {{ lovd_comparison.n_cases | commas }} cases in total. The synthetic data
-is also run on third-party cleaners LOVD [@LovdHgvsChecker], VariantValidator
-[@Freeman2018], and Mutalyzer [@Lefter2021]. We check transcript version substitution
+was also run on third-party cleaners LOVD [@LovdHgvsChecker], VariantValidator
+[@Freeman2018], and Mutalyzer [@Lefter2021]. We checked transcript version substitution
 safety by comparing consecutive versions of {{ version_stability.sample_n | commas }}
 transcripts each from both RefSeq and Ensembl GRCh38. The invalid HGVS from production
 searches, used as examples of real-world data cleaning, are private because they contain
-clinical information. The HGVS sent from clinical labs into Shariant [@Tudini2022] are
+clinical information. The HGVS sent from clinical labs into Shariant [@Tudini2022] were
 also used as a benchmark. We cannot provide this as it is private clinical data. We have
 converted this to aggregate counts which are included in the repository.

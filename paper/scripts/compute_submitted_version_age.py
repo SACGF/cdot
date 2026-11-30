@@ -26,8 +26,10 @@ RefSeq annotation release contains exactly one version per accession:
 version_not_current + base_retired together are the strings whose cited version
 is absent from the current annotation, i.e. resolvable only via historical
 transcript data. Of those, the script also reports how many the cdot GRCh38 file
-actually carries, and how many of the remainder appear in the merged all-builds
-file (GRCh37-era depth).
+actually carries, how many of the remainder appear in the merged all-builds
+file (GRCh37-era depth), and (with --uta-grch38) how many UTA has a GRCh38
+alignment for, by membership of the accession.version in the UTA dump's ``ac``
+column.
 
 The cdot JSONs are scanned with a streaming regex (transcript key -> first
 in-entry URL), not json.load, so peak memory stays low.
@@ -40,6 +42,7 @@ Usage:
         clinvar_submitted_pairs.GRCh38.tsv \
         --refseq-grch38 cdot-0.2.34.refseq.GRCh38.json.gz \
         --refseq-allbuilds cdot-0.2.34.all-builds-refseq-....json.gz \
+        --uta-grch38 Homo_sapiens_GRCh38_UTA_20241220.csv \
         --out output/facts/clinvar_submitted_version_age.csv
 """
 import argparse
@@ -103,6 +106,7 @@ def main():
     ap.add_argument("pairs", help="submitted-pairs corpus TSV (build_clinvar_submitted_pairs.py)")
     ap.add_argument("--refseq-grch38", required=True, help="cdot RefSeq GRCh38 JSON.gz (reference for current/historical)")
     ap.add_argument("--refseq-allbuilds", help="cdot all-builds RefSeq JSON.gz (extra depth check)")
+    ap.add_argument("--uta-grch38", help="UTA GRCh38 alignment dump CSV (membership of the 'ac' column)")
     ap.add_argument("--out", default="output/facts/clinvar_submitted_version_age.csv")
     args = ap.parse_args()
 
@@ -110,6 +114,12 @@ def main():
     tx_url = scan_transcript_urls(args.refseq_grch38)
     tag = current_release_tag(tx_url.values())
     print(f"  {len(tx_url):,} transcript versions; current release tag: {tag}", file=sys.stderr)
+
+    uta_acs = set()
+    if args.uta_grch38:
+        csv.field_size_limit(10**9)
+        with open(args.uta_grch38, newline="") as fh:
+            uta_acs = {row["ac"] for row in csv.DictReader(fh)}
 
     versions_of = defaultdict(dict)  # base -> {version:int -> url}
     for acc, url in tx_url.items():
@@ -127,7 +137,7 @@ def main():
 
     n_pairs = n_refseq = n_unversioned = 0
     n_current = n_not_current = n_base_retired = 0
-    n_not_current_in_cdot = n_absent_cdot = 0
+    n_not_current_in_cdot = n_not_current_in_uta = n_absent_cdot = 0
     scv_refseq_versioned = scv_not_current = 0
     absent_accessions = set()
     with open(args.pairs) as fh:
@@ -155,6 +165,8 @@ def main():
                     n_base_retired += 1
                 if in_cdot:
                     n_not_current_in_cdot += 1
+                if f"{base}.{ver}" in uta_acs:
+                    n_not_current_in_uta += 1
             if not in_cdot:
                 n_absent_cdot += 1
                 absent_accessions.add(f"{base}.{ver}")
@@ -184,6 +196,9 @@ def main():
         "base_retired_pct": pct(n_base_retired, n_versioned),
         "n_not_current_in_cdot": n_not_current_in_cdot,
         "not_current_in_cdot_pct": pct(n_not_current_in_cdot, n_not_current),
+        **({"n_not_current_in_uta": n_not_current_in_uta,
+            "not_current_in_uta_pct": pct(n_not_current_in_uta, n_not_current)}
+           if args.uta_grch38 else {}),
         "n_absent_cdot_grch38": n_absent_cdot,
         "absent_cdot_grch38_pct": pct(n_absent_cdot, n_versioned),
         "n_absent_but_in_allbuilds": n_absent_in_allbuilds,

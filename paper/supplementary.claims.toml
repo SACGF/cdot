@@ -143,3 +143,8 @@ reason = "'over' is a preposition, not a qualifier"
 [[ok]]
 quote = ["every configuration resolves the identical committed set … so only the transcript-data layer", "over … passes and reported as median (IQR), steady-state resolution only", "cdotlib.org over the"]
 reason = "protocol description: 'every configuration', 'only the transcript-data layer', 'only' steady state, 'over' passes"
+
+[[claim]]
+quote = "UTA stores no Ensembl alignments, so on the Ensembl set it resolves"
+assert = "clinvar.uta_ensembl_pct == 0 and clinvar.cdot_ensembl_pct > clinvar.uta_ensembl_pct"
+message = "UTA resolves no Ensembl pairs; cdot does"

@@ -886,7 +886,25 @@ placeholders until his dictation replaces them; the dictation briefs are in
      [@Landrum2025].
 - **Must keep:** the facts above; `[@Landrum2025]`. *Checked:* "effectively all RefSeq" (an
   [[ok]]), "UTA stores no Ensembl alignments" (`clinvar.uta_ensembl_pct == 0`).
-- **Your version:**
+- **Your version (as typed, 2026-11-30):** As a test of real world c.HGVS, we used ClinVar
+  (2026-X?) VCV XML variant summary (4.58M pairs, almost all RefSeq). Cdot was able to resolve
+  99.5%, and 99.95% of those that resolved matched ClinVar's provided genomic (VCF)
+  coordinates. The 0.05% that could not be resolved were mostly indel representations, and
+  paralog transcripts with multiple loci. See Supp Table S4. ClinVar had 818 Ensembl pairs and
+  cdot was able to resolve 99.8% of them (UTA was unable to resolve these)
+  *Corrections (as typed):* "The 0.05% that resolved to a different coordinate than ClinVar
+  were mostly indel representations... ". "As a test of resolving c.HGVS to genomic
+  coordinates...". "mostly differences in indel representation" if that's accurate [it is:
+  1,248 of 2,082]. Leave out the Ensembl bit (separate 818-pair ClinGen MANE set, and its
+  result is R1's; it stays in Supplementary Results).
+- **Accepted (your words, cut and joined only):** As a test of resolving c.HGVS to genomic
+  coordinates, we used ClinVar ({{ clinvar_vcf._prov.tools.clinvar }}) variant summary
+  [@Landrum2025] ({{ clinvar_vcf.n_pairs | commas }} pairs, almost all RefSeq). cdot was able
+  to resolve {{ clinvar_vcf.resolved_pct | pct(1) }}, and
+  {{ clinvar_vcf.matched_of_resolved_pct | pct(2) }} of those that resolved matched ClinVar's
+  provided genomic (VCF) coordinates. The {{ clinvar_vcf.incorrect_pct | pct(2) }} that
+  resolved to a different coordinate than ClinVar were mostly differences in indel
+  representation, and paralog transcripts with multiple loci (Supplementary Table S4).
 
 ### R2b. Labs cite old transcript versions, which cdot has and UTA doesn't
 
@@ -910,7 +928,34 @@ placeholders until his dictation replaces them; the dictation briefs are in
   pairs, and on Shariant.
 - **Watch:** 99.3% appears twice (versions held, and strings resolved). Say them so they
   aren't confused.
-- **Your version:**
+- **Your version (as typed, 2026-11-30):** ClinVar provide a VCV XML which contains historical
+  submissions, including the original c.HGVS and transcript provided by the lab at submission
+  time (of which 74.7% use non-current transcript versions). We use these 3.2M unique pairs as
+  a historical test. cdot has 99.3% of the historical transcript versions used (vs UTA 82.1%)
+  and resolves 99.3% (vs uta_20241220 at 81.9%). From our own Shariant historical submissions
+  from Australian clinical labs (36,010) cdot resolves 99.6% vs UTA 93.7% (we have no ground
+  truth genomic coordinate for these, so test conversion only)
+  *Corrections (as typed):* UTA versions held measured properly (new fact
+  `clinvar_submitted.not_current_in_uta_pct` = 76.1%, replaces 82.1%). Everything past tense
+  (Methods too). Use UTA instead of uta_20241220. Keep the VCV XML mention. Add after
+  "submission time (of which ...)": ", compared to the ClinVar summary VCF which uses current
+  versions."
+  *Corrections (as typed):* "compared to the ClinVar variant summary file which uses current
+  versions". [Methods: "ClinVar's own VCF coordinate" -> "ClinVar's own genomic coordinate".]
+- **Accepted (your words, cut and joined only):** ClinVar provide a VCV XML which contains
+  historical submissions, including the original c.HGVS and transcript provided by the lab at
+  submission time (of which {{ clinvar_submitted.version_not_current_pct | pct(1) }} used
+  non-current transcript versions), compared to the ClinVar variant summary file which uses
+  current versions. We used these {{ clinvar_submitted.full_n | commas }} unique pairs as a
+  historical test. cdot had {{ clinvar_submitted.not_current_in_cdot_pct | pct(1) }} of the
+  historical transcript versions used (vs UTA
+  {{ clinvar_submitted.not_current_in_uta_pct | pct(1) }}) and matched
+  {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} (vs UTA at
+  {{ clinvar_submitted.uta_resolved_pct | pct(1) }}). From our own Shariant [@Tudini2022]
+  historical submissions from Australian clinical labs ({{ historical.n_lines | commas }})
+  cdot resolved {{ historical.cdot_resolved_pct | pct(1) }} vs UTA
+  {{ historical.uta_resolved_pct | pct(1) }} (we had no ground truth genomic coordinate for
+  these, so test conversion only).
 
 ### R3. cdot is faster than UTA
 
@@ -928,7 +973,25 @@ placeholders until his dictation replaces them; the dictation briefs are in
   4. GRCh38 file loads in about 5 s (`benchmark.grch38_load_time_s`), then all of ClinVar.
 - **Must keep:** the facts above. *Checked:* "about a quarter of local-JSON throughput".
 - **Overlap:** I2b already gives UTA remote at 0.13 HGVS/s. Don't repeat it, use the ratio.
-- **Your version:**
+- **Your version (as typed, 2026-11-30):** Using local resources, cdot JSON resolves 741 HGVS/s,
+  and outperforms UTA by a factor of 4x. Using remote without batch requests, cdot REST runs at
+  108 HGVS/s against public UTA's 0.13 (830x faster). Using batch pre-fetching cdot REST runs at
+  similar speeds to local JSON (746 HGVS/s) - 5,738x faster. A local process resolved all 4.5M
+  ClinVar pairs in 121 minutes. We estimate the same run would take over a year using remote UTA
+  *Corrections (as typed):* "...(746 HGVS/s), 5,738x faster than public UTA." [New fact
+  `benchmark.cdot_rest_prefetch_vs_uta_remote_ratio`.]
+- **Accepted (your words, cut and joined only):** Using local resources, cdot JSON resolved
+  {{ benchmark.cdot_local_tps | int }} HGVS/s, and outperformed UTA by a factor of
+  {{ benchmark.cdot_local_vs_uta_local_ratio | dp(0) }}. Using remote without batch requests,
+  cdot REST ran at {{ benchmark.cdot_rest_tps | int }} HGVS/s against public UTA's
+  {{ benchmark.uta_remote_tps | dp(2) }}
+  ({{ benchmark.cdot_rest_vs_uta_remote_ratio | int }}x faster). Using batch pre-fetching,
+  cdot REST ran at similar speeds to local JSON
+  ({{ benchmark.cdot_rest_prefetch_tps | int }} HGVS/s),
+  {{ benchmark.cdot_rest_prefetch_vs_uta_remote_ratio | int | commas }}x faster than public
+  UTA. A local process resolved all {{ benchmark_fullscale.n_pairs | commas }} ClinVar pairs in
+  {{ benchmark_fullscale.wall_min | int }} minutes. We estimate the same run would take
+  {{ benchmark_fullscale.uta_remote_days | approx(per=365, noun='year') }} using remote UTA.
 
 ### R4a. Cleaning makes most failing real-world queries usable [private data]
 
@@ -948,7 +1011,27 @@ placeholders until his dictation replaces them; the dictation briefs are in
   4. Optional clause: what still fails is mostly incomplete input (Table S6).
 - **Must keep:** the facts above; `[@VariantGrid]`. *Checked:* "rescued, about … of those that
   failed".
-- **Your version:**
+- **Your version (as typed, 2026-11-30):** We evaluate our invalid HGVS fixing against our
+  private real-world corpus of 32,671 hgvs-like strings entered into production search boxes by
+  users searching for variants. These are typically white-space and non-printable characters
+  from copy/pasting from Word and PDFs, lost casing, re-arranged syntax and genes and protein
+  pasted before/after (See Table 2). Those resolvable by biocommons HGVS rises from 91.7% to
+  87.3% after cleaning (additional 1,828 strings rescued, 67% of those that failed originally).
+  *Corrections (as typed):* "Those parseable by biocommons HGVS rose from 91.7% to 97.3%"
+  *Corrections (as typed):* "Errors are typically white-space and non-printable characters"
+  *Corrections (as typed):* "that failed originally). All parseable strings remained so after
+  cleaning" [checked 2026-11-30 on the private corpus, counts only: 0 of 29,956 parseable
+  strings fail after cleaning; 239 are changed, all deliberate case/accession-form repairs]
+- **Accepted (your words, cut and joined only):** We evaluated our invalid HGVS fixing against
+  our private real-world corpus of {{ cleaning_corpus.corpus_n | commas }} HGVS-like strings
+  entered into production search boxes by users searching for variants. Errors are typically
+  white-space and non-printable characters from copy/pasting from Word and PDFs, lost casing,
+  re-arranged syntax and genes and protein pasted before/after (Table 2). Those parseable by
+  biocommons HGVS rose from {{ cleaning_corpus.as_submitted_pct | pct(1) }} to
+  {{ cleaning_corpus.after_pct | pct(1) }} after cleaning (additional
+  {{ cleaning_corpus.rescued | commas }} strings rescued,
+  {{ cleaning_corpus.rescued_share_pct | pct(0) }} of those that failed originally). All
+  parseable strings remained so after cleaning.
 
 ### R4b. Other tools repair only part of the same errors
 
@@ -972,7 +1055,25 @@ placeholders until his dictation replaces them; the dictation briefs are in
   `[@LovdHgvsChecker]`, `[@Freeman2018]`, `[@Lefter2021]`. *Checked:* "no tool falsely
   corrected a valid input".
 - **Moves from:** the Discussion (D3/D4 keep only what the numbers mean).
-- **Your version:**
+- **Your version (as typed, 2026-11-30):** We produced a synthetic test set of invalid HGVS
+  strings with errors matching those seen in our production data. It is an unfair comparison to
+  benchmark other tools using our own data set (which we tuned our own tool to fix), though
+  doing so using their public APIs in August 2026, LOVD fixes 69%, VariantValidator 54% and
+  Mutalyzer 34%. None alter a valid input. See Supp Table S5
+  *Corrections (as typed):* We produced a synthetic test set of invalid HGVS strings with errors
+  weighted by our production data. It is an unfair comparison to benchmark other tools using
+  our own data set (which we tuned our own tool to fix), though doing so LOVD fixes 69%, and
+  using their public APIs in August 2026 VariantValidator 54% and Mutalyzer 34%. See Supp
+  Table S5. None alter a valid input. [The weighting is applied to the per-type scores, not the
+  sampling; the result is the same, so the wording stands.]
+- **Accepted (your words, cut and joined only):** We produced a synthetic test set of invalid
+  HGVS strings with errors weighted by our production data. It is an unfair comparison to
+  benchmark other tools using our own data set (which we tuned our own tool to fix), though
+  doing so LOVD fixed {{ lovd_comparison.lovd_top1_weighted_pct | pct(0) }}, and using their
+  public APIs in August 2026 VariantValidator
+  {{ vv_mutalyzer_comparison.vv_weighted_pct | pct(0) }} and Mutalyzer
+  {{ vv_mutalyzer_comparison.mut_weighted_pct | pct(0) }} (Supplementary Table S5). None
+  altered a valid input.
 
 ### R5. Version substitution: risky without a check, safe with cdot's
 
@@ -993,7 +1094,31 @@ placeholders until his dictation replaces them; the dictation briefs are in
      (`n_resolved_under_w`), 0 coordinate changes. Figure S1 pointer for how drift happens.
 - **Must keep:** the facts above. *Checked:* "every one that resolves under the substitute",
   "was never aligned".
-- **Your version:**
+- **Your version (as typed, 2026-11-30):** We report the risks of transcript version
+  substitution: Checking 19,393 consecutive RefSeq version pairs, 4% move. In 12,377 Ensembl
+  pairs, 2% move. Details are in Supp Results and Figure S1. Comparing transcript structures
+  across genome builds, 99.4% of RefSeq and 100% of Ensembl are identical across GRCh37, GRCh38
+  and T2T, so the check is robust even if the requested transcript version was never aligned
+  to your desired build. Evaluating cdots check on 8.4M ClinVar variants, 8.4M resolve to
+  identical coordinates under a substitute, and 0 give different coordinates.
+  *Corrections (as typed):* "Evaluating cdot's check on 8.4M ClinVar transcript version
+  substitutions"
+  *Corrections (as typed):* "so the check (Methods M4) is robust" [as "(Methods)", the paper's
+  convention]. "4% moved coordinates."
+- **Accepted (your words, cut and joined only):** We report the risks of transcript version
+  substitution: Checking {{ version_stability.refseq_pairs | commas }} consecutive RefSeq
+  version pairs, {{ 100 - version_stability.refseq_preserving_pct }}% moved coordinates. In
+  {{ version_stability.ensembl_pairs | commas }} Ensembl pairs,
+  {{ 100 - version_stability.ensembl_preserving_pct }}% moved. Details are in Supplementary
+  Results and Supplementary Figure S1. Comparing transcript structures across genome builds,
+  {{ version_stability.refseq_struct_portable_pct | pct(1) }} of RefSeq and
+  {{ version_stability.ensembl_struct_portable_pct | pct(0) }} of Ensembl are identical across
+  GRCh37, GRCh38 and T2T, so the check (Methods) is robust even if the requested transcript
+  version was never aligned to your desired build. Evaluating cdot's check on
+  {{ version_safety_validation.n_safe_substitutions }} ClinVar transcript version
+  substitutions, {{ version_safety_validation.n_resolved_under_w }} resolved to identical
+  coordinates under a substitute, and {{ version_safety_validation.n_coordinate_changes }} gave
+  different coordinates.
 
 ---
 
