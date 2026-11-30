@@ -8,6 +8,7 @@ from hgvs.exceptions import HGVSDataNotAvailableError
 
 from cdot import models
 from cdot.hgvs.dataproviders import JSONDataProvider
+from generate_transcript_data.cdot_json import get_gene_extents
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
 
 GOLDEN_DIR = os.path.join(os.path.dirname(__file__), "test_data", "gff_parser_golden")
@@ -81,7 +82,7 @@ class TestAltAlignments(unittest.TestCase):
 
     def test_get_gene_extents(self):
         """ #246 - one extent per contig, including alt_alignments, a gene twice on a contig gets one """
-        extents = models.get_gene_extents(self.hdp.transcripts)
+        extents = get_gene_extents(self.hdp.transcripts)
         self.assertEqual(extents["90001"]["GRCh38"], [
             {"contig": CHRX, "strand": "+", "start": 1000, "stop": 3100},
             {"contig": CHRY, "strand": "+", "start": 5000, "stop": 7100}])

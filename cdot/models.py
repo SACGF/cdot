@@ -28,7 +28,6 @@ from __future__ import annotations
 
 import contextlib
 import gzip
-from collections import defaultdict
 from typing import Any, Dict, List, Optional, Union
 
 import msgspec
@@ -286,8 +285,7 @@ class Gene(_DictAccessStruct, forbid_unknown_fields=False):
     genome_builds: Optional[Dict[str, List[GeneExtent]]] = None
     """Build name -> where the gene is on it: one entry per contig and strand its transcripts are on (eg chrX
     and chrY for a pseudoautosomal gene), sorted by contig. The union of all alignments (including
-    ``alt_alignments``) of the gene's transcripts in this file. ``get_gene_extents()`` works this out for any
-    cdot file. Data schema >= 0.2.37."""
+    ``alt_alignments``) of the gene's transcripts in this file. Data schema >= 0.2.37."""
 
     def __post_init__(self):
         # Convert the legacy comma-separated str biotype (<= 0.2.19) to a list so
@@ -365,24 +363,3 @@ def get_span(alignment) -> tuple[int, int]:
         exons = alignment["exons"]
         start, stop = exons[0][0], exons[-1][1]
     return start, stop
-
-
-def get_gene_extents(transcripts) -> dict:
-    """{gene_version: {build: [{"contig", "strand", "start", "stop"}]}}, the ``Gene.genome_builds`` of each
-    gene named by a transcript's ``gene_version``, from ``transcripts`` ({accession: transcript}, typed or
-    dicts, eg ``CdotData.transcripts``)"""
-    spans = defaultdict(lambda: defaultdict(dict))  # gene -> build -> (contig, strand) -> (start, stop)
-    for transcript in transcripts.values():
-        if gene_version := transcript.get("gene_version"):
-            for build, build_data in transcript["genome_builds"].items():
-                build_spans = spans[gene_version][build]
-                for contig, alignment in get_alignments(build_data):
-                    start, stop = get_span(alignment)
-                    key = (contig, alignment["strand"])
-                    if existing := build_spans.get(key):
-                        start, stop = min(start, existing[0]), max(stop, existing[1])
-                    build_spans[key] = (start, stop)
-    return {gene_version: {build: [{"contig": contig, "strand": strand, "start": start, "stop": stop}
-                                   for (contig, strand), (start, stop) in sorted(build_spans.items())]
-                           for build, build_spans in gene_builds.items()}
-            for gene_version, gene_builds in spans.items()}
