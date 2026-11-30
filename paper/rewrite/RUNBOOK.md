@@ -90,6 +90,14 @@ Results at about 1,090 and the Discussion at about 650, so the budget is no long
 Keep an eye on `vibepaper wordcount` as Results and the Discussion are rewritten. The detail
 of Methods was moved to Supplementary Methods for the same reason.
 
+## Rules for the Discussion
+
+Agreed 2026-11-30. Open on the main finding, answering the Introduction's question. One
+point per paragraph, opening on the topic and landing the point (one line, like the Results
+rule). Interpret, don't repeat: refer back to Results instead of restating numbers. No new
+results. Compare with prior work and say why they differ. Each limitation comes with what it
+means. Close on the implication, not a summary.
+
 ## Current state
 
 - **Introduction: done.** All 11 paragraphs are accepted and in `introduction.md`, with
@@ -111,23 +119,26 @@ of Methods was moved to Supplementary Methods for the same reason.
   put into past tense; M1 to M5 stay present because they describe how the software works.
   Results is past tense. Main text is 3,362 words.
   **Next:** the Discussion, then an informality pass over Results and the Discussion.
-- **Where we left off (2026-11-30).** Results finished in one session (R2a to R5, six
-  paragraphs). He typed rather than dictated, and asked for one paragraph at a time, with
-  "anything I missed or could do better with a slight change" feedback after each. The work
-  is committed and pushed on branch `paper-r2b-uta-versions-112`; no PR opened yet (he asked
-  for commit and push only). Next session starts at **D1** ("What the results show"): write
-  `results_briefs.md`-style briefs for D1 to D6 from the outline entries (numbers filled in,
-  "Where you are", one-line point, beats, what not to repeat from Results), then present D1.
+- **Where we left off (2026-11-30, before lunch).** Results is finished (R2a to R5 typed by
+  him in one session, one paragraph at a time, with "anything I missed or could do better"
+  feedback after each). The Discussion is **restructured, not yet written**: five paragraphs
+  (D1 two corpora, two failure modes; D2 general source; D3 other repair tools; D4
+  limitations; D5 what cdot makes possible), with outline entries in `outline.md`, one brief
+  each in `discussion_briefs.md`, and `discussion.md` cut to the new shape as AI
+  placeholders under `## D1` to `## D5` headings. The 1,468 submitted-string cleaning count
+  moved from the Discussion to Supplementary Results. **Next:** present D1 from its brief
+  ("Where you are" first), and he types it. All work is committed and pushed on branch
+  `paper-r2b-uta-versions-112`; no PR yet.
   Pending decisions for him:
   - `todo.md` still has a review item for the old AI R5 sentence about drift being
     concentrated in a few accessions (`*_accessions_drift_pct`, `*_top5_drift_share_pct`).
-    His R5 replaced it. Delete the item unless he wants that point back (in R5 or the
-    Discussion).
-  - Optional link for R5 or D1: the structure check flags 99.9% of drifting RefSeq pairs
-    and 100% of Ensembl (`version_stability.*_drift_struct_flagged_pct`, in Supplementary
-    Methods). He was told it is available; not used yet.
+    His R5 replaced it. Delete the item unless he wants that point back.
+  - Optional link for R5: the structure check flags 99.9% of drifting RefSeq pairs and
+    100% of Ensembl (`version_stability.*_drift_struct_flagged_pct`, in Supplementary
+    Methods). Not used yet.
   - The Table 2 caption could say the provider-verified prefix fix (1 rescue) needs the
     transcript data; he left that point out of R4a.
+
 - **Informality pass: Introduction and Methods done.** The written text keeps spoken register ("you",
   contractions, "So"/"And"/"But" openers, "a bit of", "many, many"). Claude gives three
   informal sentences at a time with the reason, he re-dictates them, and they are swapped in
@@ -142,7 +153,7 @@ of Methods was moved to Supplementary Methods for the same reason.
     ("cleaning … collecting … and conversion"); I4 "server" twice.
   - Do another pass over Results and the Discussion once they are written. After the passes
     he prints the paper and edits it by hand.
-- **Discussion, Abstract: not started.** Their outline entries describe the target
+- **Abstract: not started.** (Discussion: see above.) Their outline entries describe the target
   structure. The LOVD/VariantValidator/Mutalyzer move into Results is done; the Discussion's
   first paragraph is the moved two-corpora point, a placeholder for D1. Do the Abstract last.
 - **Supplementary Results** is AI text moved from Results, joined lightly. Tidy it with the

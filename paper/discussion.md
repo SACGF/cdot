@@ -1,50 +1,17 @@
 # Discussion
 
-The submitted strings are largely well-formed, so cleaning has little to rescue
-(`fix_hgvs()` repaired {{ clinvar_submitted.rescued_by_fix | commas }} strings, with
-{{ clinvar_submitted.regressions | int }} regressions). The public submitted-string
-corpus (R2) is the complement of the production corpus, and the two corpora locate the
-two failure axes: formal database submissions are largely well-formed and fail by
-transcript-version age, whereas interactive human-typed input carries the formatting
-damage cleaning repairs.
+## D1: Two corpora, two failure modes
 
-cdot is, first, a general-purpose source of versioned transcript-to-genome alignments:
-RefSeq and Ensembl together, across GRCh37, GRCh38, and T2T-CHM13v2.0, with the full
-release history, in a JSON format that loads in seconds and can be read from any
-language, not only Python. The per-release JSON on
-the GitHub releases page is a faster-loading drop-in for the corresponding GTF/GFF, and
-the REST API returns transcript coordinates on demand and in batches, so thin clients
-need not bundle large annotation downloads. For biocommons/hgvs users specifically, it
-removes UTA's constraints (a PostgreSQL database, RefSeq only, limited history) with a
-drop-in provider; for pipelines that require Ensembl's own authoritative source,
-`EnsemblTarkDataProvider` exposes the Ensembl Transcript Archive (TARK) through the
-same interface.
+Formal database submissions are largely well-formed and fail by transcript-version age,
+whereas interactive human-typed input carries the formatting damage cleaning repairs
+(Supplementary Results). The public submitted-string corpus (R2) is the complement of the
+production corpus (R4), and the two corpora locate the two failure axes.
 
-cdot is not the first tool to repair broken HGVS. VariantValidator [@Freeman2018],
-built on biocommons/hgvs with a self-hosted copy of UTA, corrects the mistakes it can
-interpret; Mutalyzer's Name Checker returned a corrected description for
-~{{ literature.mutalyzer_autocorrect_pct | pct(0) }} of the unique descriptions in its
-production logs [@Lefter2021]; the LOVD HGVS syntax checker [@LovdHgvsChecker] suggests
-ranked corrections without needing a reference sequence; and the ClinGen Allele
-Registry [@Pawliczek2018] normalises descriptions on registration. For these tools
-repair happens inside validation or registration, usually behind a web service.
-`clean_hgvs()` differs in placement: an offline function that repairs the string before
-parsing, returns every change as an auditable `HGVSFix`, and never breaks a description
-that already parsed. cdot is complementary to these services, supplying the
-transcript-coordinate layer, not validation.
+## D2: A general source of versioned alignments
 
-These services answer a different question from
-`clean_hgvs()`: they validate a description against the reference sequence, so a string
-that cannot be parsed is an error to report, not text to repair. The roles are
-converging, though. Since release 4.0.0 (June 2026) VariantValidator embeds the LOVD
-syntax checker [@VariantValidator400], and its responses for input it cannot parse
-carry the checker's ranked suggestions alongside the validation error, although the
-service does not apply them. The LOVD measurement above therefore also characterises
-the syntax-repair layer surfaced by a current VariantValidator pipeline.
-
-The general-purpose value of the format shows in reuse beyond Python and beyond
-biocommons/hgvs. Where Ensembl's own REST service serves only Ensembl transcripts, cdot
-serves both consortia with history. A search of public GitHub
+cdot is a general-purpose source of versioned transcript-to-genome alignments: RefSeq and
+Ensembl together, across GRCh37, GRCh38, and T2T-CHM13v2.0, with the full release history,
+in a JSON format that can be read from any language. A search of public GitHub
 ({{ adoption.census_date }}) found {{ adoption.n_projects | number_word }} projects
 outside our group whose code uses cdot, a lower bound since private use is not visible.
 {{ adoption.n_python_projects | number_word | capitalize }} use its Python data
@@ -54,16 +21,33 @@ directly as their transcript-to-genome alignment source, needing only a JSON par
 mehari variant-effect annotator [@Hartmann2026], hgvs-rs, a port of biocommons/hgvs
 [@HgvsRs], and ferro-hgvs, an independent HGVS parser and normaliser [@FerroHgvs].
 
-cdot separates unambiguous string cleaning, safe to apply automatically, from
-heuristics that can be wrong (an adjacent transcript version, a canonical transcript
-for a gene symbol), which are opt-in and always reported as an `HGVSFix` the caller can
-inspect or reject. The main limitation is currency: a transcript version published
-after the most recent ingested release is not covered until the dataset is regenerated.
-Automating that regeneration so each new RefSeq and Ensembl release is ingested and
-published without manual intervention is a planned improvement. Two further limits are
-visible in the results. A share of the residue in every corpus is valid HGVS the
-biocommons/hgvs grammar does not parse (repeat and allele notation; Supplementary
-Tables S6 and S8), a parser limitation cdot does not address. And the full-ClinVar
-scale check inherits ClinVar's submitter bias toward current RefSeq versions
-(Supplementary Table S4), so it is a reproducible check at scale rather than an
-unbiased sample of the transcripts clinical laboratories use.
+## D3: Other tools that repair HGVS
+
+cdot is not the first tool to repair broken HGVS. VariantValidator [@Freeman2018], built
+on biocommons/hgvs with a self-hosted copy of UTA, corrects the mistakes it can interpret;
+Mutalyzer [@Lefter2021] returns corrected descriptions; the LOVD HGVS syntax checker
+[@LovdHgvsChecker] suggests ranked corrections without needing a reference sequence; and
+the ClinGen Allele Registry [@Pawliczek2018] normalises descriptions on registration. These
+services validate a description against the reference sequence, so a string that cannot
+be parsed is an error to report. Since release 4.0.0 (June 2026) VariantValidator embeds
+the LOVD syntax checker [@VariantValidator400] and returns its ranked suggestions alongside
+the validation error, although it does not apply them. `clean_hgvs()` is an offline
+function that repairs the string before parsing and returns every change as an auditable
+`HGVSFix`, so cdot is complementary to these services.
+
+## D4: Limitations
+
+The main limitation is currency: a transcript version published after the most recent
+ingested release is not covered until the dataset is regenerated. Automating that
+regeneration is a planned improvement. A share of the residue in every corpus is valid
+HGVS the biocommons/hgvs grammar does not parse (repeat and allele notation;
+Supplementary Tables S6 and S8), a parser limitation cdot does not address. ClinVar is
+almost all RefSeq, so Ensembl accuracy rests on a smaller test set (Supplementary
+Results).
+
+## D5: Safe by default, heuristics opt-in
+
+cdot separates unambiguous string cleaning, safe to apply automatically, from heuristics
+that can be wrong (an adjacent transcript version, a canonical transcript for a gene
+symbol), which are opt-in and always reported as an `HGVSFix` the caller can inspect or
+reject.

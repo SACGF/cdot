@@ -1124,93 +1124,90 @@ placeholders until his dictation replaces them; the dictation briefs are in
 
 # Discussion
 
-**Flow:** what we showed (D1) → others already use it as a general source (D2) → other tools
-that repair HGVS (D3) → how they compare and why they differ (D4) → limitations (D5) → the
-design principle to take away (D6).
+**Restructured 2026-11-30** from six paragraphs to five, against the Discussion rules in
+`RUNBOOK.md`: open on the main finding, one point per paragraph, interpret rather than repeat
+Results, no new results, compare with prior work, limitations with what they mean, close on
+the implication. Old D1 was four beats (now only the two-corpora point; the data-format beat
+went to D2, and its 1,468 cleaning count went to Supplementary Results). Old D3 and D4 (other
+tools, and why they score differently) are merged into D3. Old D6 restated Methods; D5 now
+lands on what cdot makes possible.
 
-### D1. What the results show
+**Flow:** what fails in real-world HGVS and why (D1) → cdot as a general source others
+already use (D2) → how it fits with other repair tools (D3) → limitations (D4) → what it makes
+possible (D5).
 
-- **Job:** Open the Discussion on findings rather than a product description.
-- **Opens with:** the main result: on what labs actually submitted, cdot resolves far more than
-  UTA, because of history depth.
-- **Lands on:** it is a general source of versioned alignments, not tied to Python or
-  biocommons/hgvs. This leads into D2.
+### D1. Two corpora, two failure modes
+
+- **One-line point:** real-world HGVS fails in two different ways, depending on where it
+  comes from: database submissions are well-formed but cite old transcript versions, and
+  typed input is damaged formatting. cdot handles both.
+- **Opens with:** the main finding, framed as the answer to the Introduction's problem
+  (resolving historical, messy HGVS such as Shariant's).
+- **Lands on:** both are needed: history depth for submissions, cleaning for typed input.
 - **Beats:**
-  1. Historical strings: the gain is in old transcript versions (R2b).
-  2. Speed: fast enough locally and over REST that no database is needed (R3).
-  3. Cleaning: rescues typed input without breaking valid input (R4a). Moved in from old R4.4:
-     the two corpora fail differently. Database submissions are well-formed and fail on old
-     transcript versions (cleaning repaired only 1,468 submitted strings, 0 regressions,
-     `clinvar_submitted.rescued_by_fix`, `clinvar_submitted.regressions`); typed input fails
-     on formatting.
-  4. The data itself: RefSeq + Ensembl, three builds, full history, JSON readable from any
-     language. The per-release JSON can replace a GTF/GFF, and REST serves thin clients.
-- **Must keep:** no facts needed. Refer back to results rather than repeating numbers.
+  1. Submitted strings (R2b): well-formed, fail on version age. Cleaning repaired only
+     1,468 of 3,245,277 (0.05%), against 1,828 of 32,671 (5.6%) typed queries (Supplementary
+     Results; refer to it, don't restate).
+  2. Typed input (R4a): fails on formatting damage, which cleaning repairs.
+- **Must keep:** nothing fact-bound (refer back to R2b, R4a and Supplementary Results).
 - **Your version:**
 
-### D2. Use beyond Python
+### D2. A general source of versioned alignments
 
-- **Job:** Evidence for "general source".
-- **Opens with:** others already use it this way.
+- **One-line point:** cdot is used as a general source of versioned alignments beyond Python
+  and biocommons HGVS.
+- **Opens with:** the data itself: RefSeq and Ensembl, three builds, full history, in JSON any
+  language can read (from old D1 beat 4).
 - **Lands on:** the Rust projects read cdot JSON directly with only a JSON parser.
-- **Beats:** GitHub search (date N): N projects outside our group (a lower bound). N use the
-  Python providers, including MaveDB [@Rubin2025]. N are Rust: mehari [@Hartmann2026], hgvs-rs
-  [@HgvsRs], ferro-hgvs [@FerroHgvs].
-- **Must keep:** `adoption.census_date`, `adoption.n_projects`,
-  `adoption.n_python_projects`, `adoption.n_rust_projects`; the four citations. *Checked:* "The
-  other … are written in Rust".
+- **Beats:** GitHub search (2026-11-20): 12 projects outside our group (a lower bound). 9 use
+  the Python providers, including MaveDB [@Rubin2025]. 3 are Rust: mehari [@Hartmann2026],
+  hgvs-rs [@HgvsRs], ferro-hgvs [@FerroHgvs].
+- **Must keep:** `adoption.census_date`, `adoption.n_projects`, `adoption.n_python_projects`,
+  `adoption.n_rust_projects`; the four citations. *Checked:* "The other … are written in
+  Rust".
+- **Watch:** the Introduction already names MaveDB as a data-provider adopter.
 - **Your version:**
 
 ### D3. Other tools that repair HGVS
 
-- **Job:** Related work, and where `clean_hgvs()` fits.
+- **One-line point:** the other tools validate against the reference and report what they
+  can't parse; `clean_hgvs()` repairs the string before parsing, so they complement each
+  other.
 - **Opens with:** cdot isn't the first to repair HGVS.
-- **Lands on:** `clean_hgvs()` runs offline before parsing, reports every change, and never
-  breaks a string that already parsed.
+- **Lands on:** complementary (cdot supplies the coordinate layer and pre-parse repair).
 - **Beats:** VariantValidator [@Freeman2018] (biocommons + own UTA) corrects what it can
-  interpret. Mutalyzer (I1b already gives its number) [@Lefter2021]. LOVD [@LovdHgvsChecker]
-  suggests ranked corrections without a reference. ClinGen Allele Registry [@Pawliczek2018]
-  normalises on registration. In all of these, repair happens inside validation or
-  registration, usually behind a web service.
-- **Must keep:** `[@Freeman2018]`, `[@Lefter2021]`, `[@LovdHgvsChecker]`, `[@Pawliczek2018]`.
-  `literature.mutalyzer_autocorrect_pct` can be dropped here, since it is in I1b.
+  interpret. Mutalyzer [@Lefter2021] (its rates are in I1b, don't repeat). LOVD
+  [@LovdHgvsChecker] suggests ranked corrections without a reference. ClinGen Allele Registry
+  [@Pawliczek2018] normalises on registration. Why they scored lower in R4b: they validate,
+  so an unparseable string is an error. Since VV 4.0.0 (June 2026) it embeds the LOVD checker
+  [@VariantValidator400] and returns its suggestions with the error, without applying them.
+- **Must keep:** `[@Freeman2018]`, `[@Lefter2021]`, `[@LovdHgvsChecker]`, `[@Pawliczek2018]`,
+  `[@VariantValidator400]`.
 - **Your version:**
 
-### D4. Why the tools score differently, and where they're heading
+### D4. Limitations
 
-- **Job:** Interpret R4b.
-- **Opens with:** VariantValidator and Mutalyzer validate against the reference, so an
-  unparseable string is an error for them to report.
-- **Lands on:** the LOVD figure also describes the syntax-repair layer of current
-  VariantValidator.
-- **Beats:** LOVD is the closest comparator (offline, no reference). Since VV 4.0.0 (June 2026)
-  it embeds the LOVD checker [@VariantValidator400] and returns its suggestions with the
-  error, but doesn't apply them. cdot supplies the coordinate layer these services sit on, so
-  it complements them.
-- **Must keep:** `[@VariantValidator400]`. *Checked:* "offline, no reference sequence".
-- **Your version:**
-
-### D5. Limitations
-
-- **Job:** Honest limits.
+- **One-line point:** what cdot doesn't cover, and what each limit means.
 - **Opens with:** the main limit is currency.
-- **Lands on:** ClinVar's submitter bias (Table S4), so the scale check is not an unbiased
-  sample.
-- **Beats:** a version released after the last ingest isn't covered until regeneration
-  (automating that is planned). Some residue is valid HGVS biocommons doesn't parse (repeats,
-  alleles; Tables S6, S8). ClinVar submitter bias toward current RefSeq.
+- **Lands on:** your call; the Ensembl test set is the natural last item.
+- **Beats:**
+  1. Currency: a version released after the last ingest isn't covered until regeneration;
+     automating it is planned.
+  2. Grammar: some residue is valid HGVS that biocommons doesn't parse (repeats, alleles;
+     Tables S6, S8). A parser limit, not a data one.
+  3. Ensembl evidence: ClinVar is almost all RefSeq, so Ensembl accuracy rests on the
+     818-pair MANE set (Supplementary Results), and Shariant has no ground truth.
 - **Must keep:** nothing fact-bound.
 - **Your version:**
 
-### D6. Closing: safe by default, heuristics opt-in
+### D5. Closing: what cdot makes possible
 
-- **Job:** The takeaway.
-- **Opens with:** cdot separates unambiguous cleaning (automatic) from heuristics that can be
-  wrong.
-- **Lands on:** your call. Possibly what this makes possible, eg pooled clinical histories
-  like Shariant become usable.
-- **Beats:** adjacent version and canonical transcript are opt-in and always reported as an
-  `HGVSFix` the caller can inspect or reject.
+- **One-line point:** your call. Possibly: pooled clinical histories like Shariant become
+  usable, safely.
+- **Opens with:** safe by default: unambiguous cleaning is automatic, heuristics (adjacent
+  version, canonical transcript) are opt-in and reported as an `HGVSFix`. One clause; Methods
+  already explains it.
+- **Lands on:** the implication.
 - **Must keep:** nothing.
 - **Your version:**
 

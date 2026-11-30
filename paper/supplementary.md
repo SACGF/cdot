@@ -342,6 +342,13 @@ submissions, {{ clinvar_submitted.era_mid_cdot_pct | pct(1) }} of 2016-2020 and
 {{ clinvar_submitted.era_recent_uta_pct | pct(1) }}: lowest on the oldest submissions,
 which cite the most superseded versions, and lower on the newest than on 2016-2020.
 
+Cleaning has little to rescue on these strings: `fix_hgvs()` repaired
+{{ clinvar_submitted.rescued_by_fix | commas }} of the
+{{ clinvar_submitted.full_n | commas }}, with
+{{ clinvar_submitted.regressions | int }} regressions, against
+{{ cleaning_corpus.rescued | commas }} of the {{ cleaning_corpus.corpus_n | commas }}
+typed search-box queries (Results R4).
+
 The residual {{ clinvar_submitted.residual_pct | pct(1) }} after cleaning and version
 substitution ({{ clinvar_submitted.residual_n | commas }} of
 {{ clinvar_submitted.full_n | commas }}) is dominated by historical-version effects:
