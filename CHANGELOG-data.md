@@ -22,6 +22,7 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 - #251 - RefSeq transcripts that are only on alt loci or patches (`NT_`/`NW_`)
 - #246 - Transcript `start`/`stop` per genome build and on each `alt_alignments` entry
 - #246 - Gene `genome_builds`: the gene's extent per build, one `{contig, strand, start, stop}` per contig and strand its transcripts are on
+- #255 - Ensembl GRCh38 transcripts on patch and haplotype contigs (`CHR_HSCHR...`, from Ensembl 81), about 17,500 transcripts on RefSeq `NT_`/`NW_` contigs
 
 ### Changed
 
