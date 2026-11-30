@@ -22,6 +22,10 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 - #246 - Transcript `start`/`stop` per genome build and on each `alt_alignments` entry
 - #246 - Gene `genome_builds`: the gene's extent per build, one `{contig, strand, start, stop}` per contig and strand its transcripts are on
 
+### Changed
+
+- #251 - `other_chroms` is deprecated, use `alt_alignments`. It will be removed in the next breaking schema change
+
 ### Fixed
 
 - #251 - A transcript twice on one contig (eg CAPN8 `NM_001143962.1`, in older RefSeq) mixed the two loci, giving the wrong `cds_end` and an unplaced start codon
