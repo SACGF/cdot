@@ -167,9 +167,8 @@ class AbstractJSONDataProvider(Interface):
             genome_build=genome_build, cited_position=cited_position)
 
     def _get_transcript_coordinates_for_contig(self, transcript, alt_ac):
-        """ The transcript's alignment on contig ``alt_ac``, or None if the transcript isn't on that
-            contig: its ``genome_builds`` entry if ``alt_ac`` is the primary contig, otherwise the first
-            of its ``alt_alignments`` on ``alt_ac`` (as a dict with ``contig`` set).
+        """ The transcript's alignment on contig ``alt_ac`` (see _get_first_alignment_by_contig), or None
+            if the transcript isn't on that contig.
 
             Raises HGVSDataNotAvailableError if ``alt_ac`` is not a contig of any assembly this
             provider was constructed with: the same error biocommons hgvs handles for any other
@@ -181,15 +180,19 @@ class AbstractJSONDataProvider(Interface):
                 f"Contig '{alt_ac}' not supported. Supported assemblies: {supported_assemblies}")
 
         if build_data := transcript["genome_builds"].get(assembly):
-            if build_data["contig"] == alt_ac:
-                return build_data
-            if alt_alignments := (build_data.get("alt_alignments") or {}).get(alt_ac):
-                alignment = alt_alignments[0]
-                return {"contig": alt_ac, "strand": alignment["strand"], "exons": alignment["exons"],
-                        "cds_start": alignment.get("cds_start"), "cds_end": alignment.get("cds_end")}
+            return self._get_first_alignment_by_contig(build_data).get(alt_ac)
         return None
 
     _get_alignments = staticmethod(models.get_alignments)
+
+    @classmethod
+    def _get_first_alignment_by_contig(cls, build_data):
+        """ {contig: alignment} with one alignment per contig: the primary one on its contig, otherwise
+            the first of ``alt_alignments`` on that contig. This is the alignment get_tx_exons() uses. """
+        alignment_by_contig = {}
+        for contig, alignment in cls._get_alignments(build_data):
+            alignment_by_contig.setdefault(contig, alignment)
+        return alignment_by_contig
 
     @staticmethod
     def _get_start_end_strand(alignment):
@@ -363,8 +366,7 @@ class AbstractJSONDataProvider(Interface):
         mapping_options = []
         if transcript := self._get_transcript(tx_ac):
             for build_coordinates in transcript["genome_builds"].values():
-                # One per contig, as get_tx_exons() only returns one alignment per contig
-                for contig in dict(self._get_alignments(build_coordinates)):
+                for contig in self._get_first_alignment_by_contig(build_coordinates):
                     mo = {
                         "tx_ac": tx_ac,
                         "alt_ac": contig,
@@ -464,11 +466,7 @@ class LocalDataProvider(AbstractJSONDataProvider):
             # JSONDataProvider) it equals transcript_id, so it's a no-op.
             accession = transcript_data.get("id") or transcript_id
             for build_data in transcript_data["genome_builds"].values():
-                # One per contig, the first alignment on it, as get_tx_exons() returns
-                alignment_by_contig = {}
-                for contig, alignment in self._get_alignments(build_data):
-                    alignment_by_contig.setdefault(contig, alignment)
-                for contig, alignment in alignment_by_contig.items():
+                for contig, alignment in self._get_first_alignment_by_contig(build_data).items():
                     tx_start, tx_end, _ = self._get_start_end_strand(alignment)
                     length = tx_end - tx_start
                     tx_data = {
@@ -580,10 +578,9 @@ class LocalDataProvider(AbstractJSONDataProvider):
         tx_list = []
         contig_iv_tree = self._get_contig_interval_tree(alt_ac)
         transcript_ids = [interval.data for interval in contig_iv_tree[start_i:end_i+1]]
+        assembly = self.assembly_by_contig.get(alt_ac)
         for transcript_id, transcript_data in self._get_transcripts(transcript_ids).items():
-            assembly = self.assembly_by_contig.get(alt_ac)
-            build_data = transcript_data["genome_builds"].get(assembly)
-            if not build_data:
+            if not (build_data := transcript_data["genome_builds"].get(assembly)):
                 continue
             # Each alignment on the contig that overlaps the region (a transcript can be on a contig twice)
             for contig, alignment in self._get_alignments(build_data):
