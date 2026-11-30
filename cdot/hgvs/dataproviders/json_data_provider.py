@@ -183,14 +183,12 @@ class AbstractJSONDataProvider(Interface):
             return self._get_first_alignment_by_contig(build_data).get(alt_ac)
         return None
 
-    _get_alignments = staticmethod(models.get_alignments)
-
-    @classmethod
-    def _get_first_alignment_by_contig(cls, build_data):
+    @staticmethod
+    def _get_first_alignment_by_contig(build_data):
         """ {contig: alignment} with one alignment per contig: the primary one on its contig, otherwise
             the first of ``alt_alignments`` on that contig. This is the alignment get_tx_exons() uses. """
         alignment_by_contig = {}
-        for contig, alignment in cls._get_alignments(build_data):
+        for contig, alignment in models.get_alignments(build_data):
             alignment_by_contig.setdefault(contig, alignment)
         return alignment_by_contig
 
@@ -583,7 +581,7 @@ class LocalDataProvider(AbstractJSONDataProvider):
             if not (build_data := transcript_data["genome_builds"].get(assembly)):
                 continue
             # Each alignment on the contig that overlaps the region (a transcript can be on a contig twice)
-            for contig, alignment in self._get_alignments(build_data):
+            for contig, alignment in models.get_alignments(build_data):
                 if contig != alt_ac:
                     continue
                 tx_start, tx_end, strand = self._get_start_end_strand(alignment)
