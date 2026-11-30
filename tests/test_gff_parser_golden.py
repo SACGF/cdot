@@ -61,6 +61,8 @@ FIXTURES = [
      {"no_contig_conversion": True, "discard_contigs_with_underscores": False}, "no_contig_conversion"),
     # Synthetic: Ensembl GRCh37 GTFs repeat PAR genes on Y with the same IDs (alt_alignments)
     ("ensembl_test.GRCh37.87.par.gtf", GTFParser, "GRCh37", {}),
+    # Synthetic: Ensembl scaffold (GenBank accession) and patch ('CHR_' name) contigs convert to RefSeq
+    ("ensembl_test.GRCh38.116.scaffolds.gtf", GTFParser, "GRCh38", {}),
 ]
 
 

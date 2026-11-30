@@ -3,12 +3,13 @@
     the two consortia write differently. See issue #101 """
 import abc
 import logging
-from bioutils.assemblies import make_name_ac_map
+from bioutils.assemblies import get_assembly
 from collections import Counter
 from typing import Optional
 
 import HTSeq
 
+from cdot.hgvs.dataproviders.json_data_provider import _get_patch_assembly_name
 from generate_transcript_data.annotation_consortium import get_annotation_consortium, detect_annotation_consortium
 from generate_transcript_data.transcript_builder import TranscriptBuilder, CODING_FEATURES
 
@@ -16,9 +17,15 @@ EXCLUDE_BIOTYPES = {"transcript"}  # feature.type we won't put into biotype
 
 
 def get_name_ac_map(assembly_name):
-    if assembly_name == "GRCh37":
-        assembly_name = 'GRCh37.p13'  # Original build didn't have MT
-    return make_name_ac_map(assembly_name)
+    """ Maps sequence names (eg '1'), GenBank accessions (Ensembl scaffolds eg 'GL000008.2') and Ensembl
+        patch/haplotype names ('CHR_' + GRC name eg 'CHR_HSCHR1_1_CTG3') to RefSeq accessions """
+    name_ac_map = {}
+    for sequence in get_assembly(_get_patch_assembly_name(assembly_name))["sequences"]:
+        refseq_ac = sequence["refseq_ac"]
+        name_ac_map[sequence["name"]] = refseq_ac
+        name_ac_map[sequence["genbank_ac"]] = refseq_ac
+        name_ac_map["CHR_" + sequence["name"]] = refseq_ac
+    return name_ac_map
 
 
 class GFFParser(abc.ABC):
@@ -66,7 +73,8 @@ class GFFParser(abc.ABC):
 
             try:
                 contig = feature.iv.chrom
-                if self.discard_contigs_with_underscores and "_" in contig and not self._is_refseq_contig(contig):
+                if (self.discard_contigs_with_underscores and "_" in contig
+                        and not self._is_refseq_contig(self.name_ac_map.get(contig, contig))):
                     self.discarded_contigs[contig] += 1
                     continue
                 self.handle_feature(feature)
@@ -77,7 +85,7 @@ class GFFParser(abc.ABC):
     @staticmethod
     def _is_refseq_contig(contig) -> bool:
         """ RefSeq chromosome, alt locus and patch accessions (NC_, NT_, NW_) are kept. Contig names with an
-            underscore (eg UCSC 'chr1_KI270706v1_random', Ensembl 'CHR_HSCHR1_1_CTG3') are discarded """
+            underscore (eg UCSC 'chr1_KI270706v1_random') are discarded unless they convert to one """
         return contig.startswith(("NC_", "NT_", "NW_"))
 
     def get_genes_and_transcripts(self):

@@ -16,10 +16,11 @@ PARX = "NM_900001.1"  # Synthetic, on X and Y
 CAPN8 = "NM_001143962.1"  # Twice on chr1: 223541608-223558167 (primary) and 223609152-223665734
 
 
-def _make_provider():
+def _make_provider(goldens=("refseq_test.par_and_unplaced_codon.gff.json", "refseq_test.GRCh38.106.CAPN8.gff.json")):
+    """ JSONDataProvider for GRCh38 golden parser outputs """
     transcripts = {}
     genes = {}
-    for golden in ["refseq_test.par_and_unplaced_codon.gff.json", "refseq_test.GRCh38.106.CAPN8.gff.json"]:
+    for golden in goldens:
         with open(os.path.join(GOLDEN_DIR, golden)) as f:
             data = json.load(f)
         transcripts.update(data["transcripts"])

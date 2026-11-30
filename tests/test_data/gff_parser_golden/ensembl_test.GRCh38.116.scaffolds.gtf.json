@@ -1,0 +1,120 @@
+{
+ "genes": {
+  "ENSG00000900002.1": {
+   "biotype": [
+    "mRNA",
+    "protein_coding"
+   ],
+   "description": null,
+   "gene_symbol": "FAKESCAF2",
+   "source": [
+    "ensembl"
+   ],
+   "url": "http://fake.url"
+  },
+  "ENSG00000900003.1": {
+   "biotype": [
+    "mRNA",
+    "protein_coding"
+   ],
+   "description": null,
+   "gene_symbol": "FAKESCAF3",
+   "source": [
+    "ensembl"
+   ],
+   "url": "http://fake.url"
+  }
+ },
+ "transcripts": {
+  "ENST00000900002.1": {
+   "biotype": [
+    "mRNA",
+    "protein_coding"
+   ],
+   "gene_name": "FAKESCAF2",
+   "gene_version": "ENSG00000900002.1",
+   "genome_builds": {
+    "GRCh38": {
+     "cds_end": 2500,
+     "cds_start": 1050,
+     "contig": "NT_187361.1",
+     "exons": [
+      [
+       1000,
+       1100,
+       0,
+       1,
+       100,
+       null
+      ],
+      [
+       2000,
+       3000,
+       1,
+       101,
+       1100,
+       null
+      ]
+     ],
+     "source": [
+      "ensembl"
+     ],
+     "start": 1000,
+     "stop": 3000,
+     "strand": "+",
+     "tag": "basic",
+     "url": "http://fake.url"
+    }
+   },
+   "id": "ENST00000900002.1",
+   "protein": "ENSP00000900002.1",
+   "start_codon": 50,
+   "stop_codon": 600
+  },
+  "ENST00000900003.1": {
+   "biotype": [
+    "mRNA",
+    "protein_coding"
+   ],
+   "gene_name": "FAKESCAF3",
+   "gene_version": "ENSG00000900003.1",
+   "genome_builds": {
+    "GRCh38": {
+     "cds_end": 2500,
+     "cds_start": 1050,
+     "contig": "NT_187515.1",
+     "exons": [
+      [
+       1000,
+       1100,
+       0,
+       1,
+       100,
+       null
+      ],
+      [
+       2000,
+       3000,
+       1,
+       101,
+       1100,
+       null
+      ]
+     ],
+     "source": [
+      "ensembl"
+     ],
+     "start": 1000,
+     "stop": 3000,
+     "strand": "+",
+     "tag": "basic",
+     "url": "http://fake.url"
+    }
+   },
+   "id": "ENST00000900003.1",
+   "protein": "ENSP00000900003.1",
+   "start_codon": 50,
+   "stop_codon": 600
+  }
+ }
+}
