@@ -6,6 +6,7 @@
 
 - #251 - Biocommons data providers use the data's `alt_alignments`, so a PAR transcript works on chrY and RefSeq transcripts on alt loci and patches (`NT_`/`NW_`), in `get_tx_exons`, `get_tx_info`, `get_tx_for_region`, `get_tx_for_gene` and `get_tx_mapping_options`
 - #246 - `models.get_span()` (transcript start/stop, from the exons for older data), `models.get_gene_extents()` and `models.Gene.genome_builds`
+- #255 - `get_patch_assembly_name()` in `cdot.hgvs.dataproviders`, the bioutils assembly cdot uses for a genome build (eg `GRCh38.p14`)
 
 ## [0.2.37] - 2026-11-05
 

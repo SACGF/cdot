@@ -9,7 +9,7 @@ from typing import Optional
 
 import HTSeq
 
-from cdot.hgvs.dataproviders.json_data_provider import _get_patch_assembly_name
+from cdot.hgvs.dataproviders.json_data_provider import get_patch_assembly_name
 from generate_transcript_data.annotation_consortium import get_annotation_consortium, detect_annotation_consortium
 from generate_transcript_data.transcript_builder import TranscriptBuilder, CODING_FEATURES
 
@@ -17,14 +17,17 @@ EXCLUDE_BIOTYPES = {"transcript"}  # feature.type we won't put into biotype
 
 
 def get_name_ac_map(assembly_name):
-    """ Maps sequence names (eg '1'), GenBank accessions (Ensembl scaffolds eg 'GL000008.2') and Ensembl
-        patch/haplotype names ('CHR_' + GRC name eg 'CHR_HSCHR1_1_CTG3') to RefSeq accessions """
+    """ Maps sequence names (eg '1'), UCSC names (eg 'chr1', 'chr1_KI270706v1_random'), GenBank accessions
+        (Ensembl scaffolds eg 'GL000008.2') and Ensembl patch/haplotype names ('CHR_' + GRC name eg
+        'CHR_HSCHR1_1_CTG3') to RefSeq accessions """
     name_ac_map = {}
-    for sequence in get_assembly(_get_patch_assembly_name(assembly_name))["sequences"]:
+    for sequence in get_assembly(get_patch_assembly_name(assembly_name))["sequences"]:
         refseq_ac = sequence["refseq_ac"]
         name_ac_map[sequence["name"]] = refseq_ac
         name_ac_map[sequence["genbank_ac"]] = refseq_ac
         name_ac_map["CHR_" + sequence["name"]] = refseq_ac
+        for alias in sequence["aliases"]:
+            name_ac_map[alias] = refseq_ac
     return name_ac_map
 
 
@@ -85,7 +88,7 @@ class GFFParser(abc.ABC):
     @staticmethod
     def _is_refseq_contig(contig) -> bool:
         """ RefSeq chromosome, alt locus and patch accessions (NC_, NT_, NW_) are kept. Contig names with an
-            underscore (eg UCSC 'chr1_KI270706v1_random') are discarded unless they convert to one """
+            underscore that don't convert to one (eg a contig of another assembly) are discarded """
         return contig.startswith(("NC_", "NT_", "NW_"))
 
     def get_genes_and_transcripts(self):

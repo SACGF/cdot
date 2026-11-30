@@ -20,6 +20,7 @@ from .json_data_provider import (
     RESTDataProvider,
     get_ac_name_map,
     get_name_ac_map,
+    get_patch_assembly_name,
 )
 from .seqfetcher import (
     AbstractTranscriptSeqFetcher,
@@ -72,6 +73,7 @@ __all__ = [
     "EnsemblTarkSeqFetcher",
     "get_ac_name_map",
     "get_name_ac_map",
+    "get_patch_assembly_name",
     "PrefixSeqFetcher",
     "MultiSeqFetcher",
     "ChainedSeqFetcher",

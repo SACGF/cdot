@@ -46,7 +46,7 @@
     "GRCh37": {
      "cds_end": 297426,
      "cds_start": 245101,
-     "contig": "chrY",
+     "contig": "NC_000024.9",
      "exons": [
       [
        244667,
@@ -176,7 +176,7 @@
     "GRCh37": {
      "cds_end": 166002,
      "cds_start": 150854,
-     "contig": "chrY",
+     "contig": "NC_000024.9",
      "exons": [
       [
        148060,
@@ -256,7 +256,7 @@
    "gene_version": "PPP2R3B-AS1",
    "genome_builds": {
     "GRCh37": {
-     "contig": "chrY",
+     "contig": "NC_000024.9",
      "exons": [
       [
        231384,
@@ -286,7 +286,7 @@
    "gene_version": "PPP2R3B-AS1",
    "genome_builds": {
     "GRCh37": {
-     "contig": "chrY",
+     "contig": "NC_000024.9",
      "exons": [
       [
        231384,
@@ -316,7 +316,7 @@
    "gene_version": "PLCXD1",
    "genome_builds": {
     "GRCh37": {
-     "contig": "chrY",
+     "contig": "NC_000024.9",
      "exons": [
       [
        142990,
