@@ -9,7 +9,7 @@ from typing import Optional
 
 import HTSeq
 
-from cdot.hgvs.dataproviders.json_data_provider import get_patch_assembly_name
+from cdot.hgvs.dataproviders.json_data_provider import _get_patch_assembly_name
 from generate_transcript_data.annotation_consortium import get_annotation_consortium, detect_annotation_consortium
 from generate_transcript_data.transcript_builder import TranscriptBuilder, CODING_FEATURES
 
@@ -21,7 +21,7 @@ def get_name_ac_map(assembly_name):
         (Ensembl scaffolds eg 'GL000008.2') and Ensembl patch/haplotype names ('CHR_' + GRC name eg
         'CHR_HSCHR1_1_CTG3') to RefSeq accessions """
     name_ac_map = {}
-    for sequence in get_assembly(get_patch_assembly_name(assembly_name))["sequences"]:
+    for sequence in get_assembly(_get_patch_assembly_name(assembly_name))["sequences"]:
         refseq_ac = sequence["refseq_ac"]
         name_ac_map[sequence["name"]] = refseq_ac
         name_ac_map[sequence["genbank_ac"]] = refseq_ac
