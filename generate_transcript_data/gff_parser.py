@@ -10,6 +10,7 @@ from typing import Optional
 import HTSeq
 
 from cdot.hgvs.dataproviders.json_data_provider import _get_patch_assembly_name
+from generate_transcript_data.alt_scaffold_placement import ENSEMBL_PATCH_PREFIX, get_ensembl_patch_placements
 from generate_transcript_data.annotation_consortium import get_annotation_consortium, detect_annotation_consortium
 from generate_transcript_data.transcript_builder import TranscriptBuilder, CODING_FEATURES
 
@@ -17,15 +18,14 @@ EXCLUDE_BIOTYPES = {"transcript"}  # feature.type we won't put into biotype
 
 
 def get_name_ac_map(assembly_name):
-    """ Maps sequence names (eg '1'), UCSC names (eg 'chr1', 'chr1_KI270706v1_random'), GenBank accessions
-        (Ensembl scaffolds eg 'GL000008.2') and Ensembl patch/haplotype names ('CHR_' + GRC name eg
-        'CHR_HSCHR1_1_CTG3') to RefSeq accessions """
+    """ Maps sequence names (eg '1'), UCSC names (eg 'chr1', 'chr1_KI270706v1_random') and GenBank accessions
+        (Ensembl scaffolds eg 'GL000008.2') to RefSeq accessions. Ensembl patch/haplotype names ('CHR_' + GRC
+        name) also need their coordinates converted, see alt_scaffold_placement.py """
     name_ac_map = {}
     for sequence in get_assembly(_get_patch_assembly_name(assembly_name))["sequences"]:
         refseq_ac = sequence["refseq_ac"]
         name_ac_map[sequence["name"]] = refseq_ac
         name_ac_map[sequence["genbank_ac"]] = refseq_ac
-        name_ac_map["CHR_" + sequence["name"]] = refseq_ac
         for alias in sequence["aliases"]:
             name_ac_map[alias] = refseq_ac
     return name_ac_map
@@ -44,12 +44,16 @@ class GFFParser(abc.ABC):
         self.url = url
         self.discard_contigs_with_underscores = discard_contigs_with_underscores
         self.skip_missing_parents = skip_missing_parents
+        self.no_contig_conversion = no_contig_conversion
 
         self.discarded_contigs = Counter()
+        self.off_scaffold_alignments = Counter()  # Ensembl patch alignments not within their scaffold
         self.skipped_features_no_parents = Counter()  # if skip_missing_parents
 
         name_ac_map = {}
+        self.patch_placements = {}
         if not no_contig_conversion:
+            self.patch_placements = get_ensembl_patch_placements(genome_build)
             try:
                 name_ac_map = get_name_ac_map(genome_build)
             except FileNotFoundError as e:
@@ -76,6 +80,12 @@ class GFFParser(abc.ABC):
 
             try:
                 contig = feature.iv.chrom
+                if placement := self.patch_placements.get(contig):
+                    self._move_to_scaffold(feature, placement)
+                    contig = feature.iv.chrom
+                elif contig.startswith(ENSEMBL_PATCH_PREFIX) and not self.no_contig_conversion:
+                    self.discarded_contigs[contig] += 1  # Patch whose scaffold placement is unknown
+                    continue
                 if (self.discard_contigs_with_underscores and "_" in contig
                         and not self._is_refseq_contig(self.name_ac_map.get(contig, contig))):
                     self.discarded_contigs[contig] += 1
@@ -86,6 +96,26 @@ class GFFParser(abc.ABC):
                 raise e
 
     @staticmethod
+    def _move_to_scaffold(feature, placement):
+        """ Converts an Ensembl patch/haplotype row (chromosome coordinates) to its RefSeq scaffold """
+        start, end, strand = placement.to_scaffold(feature.iv.start, feature.iv.end, feature.iv.strand)
+        feature.iv.chrom = placement.accession
+        feature.iv.start = start
+        feature.iv.end = end
+        feature.iv.strand = strand
+
+    def _discard_off_scaffold_alignments(self):
+        """ Ensembl patch alignments that go past the end of the scaffold they are placed on (the rest of
+            the chromosome-like sequence) can't be put on the scaffold """
+        placements = {p.accession: p for p in self.patch_placements.values()}
+        for transcript_accession, alignments in list(self.builder.alignments.items()):
+            for key, alignment in list(alignments.items()):
+                placement = placements.get(alignment.contig)
+                if placement and not placement.contains(alignment.start, alignment.end):
+                    self.off_scaffold_alignments[alignment.contig] += 1
+                    self.builder.discard_alignment(transcript_accession, key)
+
+    @staticmethod
     def _is_refseq_contig(contig) -> bool:
         """ RefSeq chromosome, alt locus and patch accessions (NC_, NT_, NW_) are kept. Contig names with an
             underscore that don't convert to one (eg a contig of another assembly) are discarded """
@@ -93,10 +123,14 @@ class GFFParser(abc.ABC):
 
     def get_genes_and_transcripts(self):
         self._parse()
+        self._discard_off_scaffold_alignments()
         genes, transcripts = self.builder.finish()
 
         if self.discarded_contigs:
             print("Discarded contigs: %s" % self.discarded_contigs)
+
+        if self.off_scaffold_alignments:
+            print("Discarded alignments off the end of their patch scaffold: %s" % self.off_scaffold_alignments)
 
         if self.skipped_features_no_parents:
             print("Skipped features w/o parents: %s" % self.skipped_features_no_parents)

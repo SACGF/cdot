@@ -120,6 +120,16 @@ class TranscriptBuilder:
                 return alignment
         return self.get_alignment(transcript_accession, (feature.iv.chrom, feature.attr.get("ID")), feature)
 
+    def discard_alignment(self, transcript_accession, key):
+        """ Removes an alignment, and the transcript if it has no others """
+        alignments = self.alignments[transcript_accession]
+        del alignments[key]
+        if not alignments:
+            del self.alignments[transcript_accession]
+            del self.transcripts[transcript_accession]
+            self.transcript_proteins.pop(transcript_accession, None)
+            self.fake_transcripts.discard(transcript_accession)
+
     def set_protein(self, transcript_accession, protein_accession):
         self.transcript_proteins[transcript_accession] = protein_accession
 
