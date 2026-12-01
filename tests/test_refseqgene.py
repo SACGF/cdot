@@ -10,6 +10,7 @@ import unittest
 from unittest import mock
 
 import hgvs.parser
+from hgvs.exceptions import HGVSDataNotAvailableError
 from hgvs.variantmapper import VariantMapper
 
 from cdot.hgvs.dataproviders import JSONDataProvider, RESTDataProvider
@@ -194,6 +195,7 @@ class TestRefSeqGeneRESTDataProvider(unittest.TestCase):
         refseqgene.update({rsg["lrg"]: rsg for rsg in list(refseqgene.values())})
         urls = {f"/transcript/{ac}": transcript for ac, transcript in transcripts.items()}
         urls.update({f"/refseqgene/{ac}": rsg for ac, rsg in refseqgene.items()})
+        urls["/capabilities"] = self.capabilities = {"features": ["lrg"], "data_version": "0.2.38"}
 
         self.seqfetcher = mock.Mock()
         self.hdp = RESTDataProvider(url="https://example.org", seqfetcher=self.seqfetcher)
@@ -224,3 +226,15 @@ class TestRefSeqGeneRESTDataProvider(unittest.TestCase):
         self.assertIsNone(self.hdp._get_refseqgene_for_lrg("LRG_999999"))
         self.assertIsNone(self.hdp._get_refseqgene_for_lrg("LRG_999999"))
         self.assertEqual(self.requested.count("https://example.org/refseqgene/LRG_999999"), 1)
+
+    def test_server_without_lrg(self):
+        """ A clear error, rather than the LRG looking like it doesn't exist """
+        for capabilities in [{}, {"features": [], "data_version": "0.2.38"}, {"features": ["lrg"], "data_version": "0.2.37"}]:
+            self.capabilities.clear()
+            self.capabilities.update(capabilities)
+            self.hdp.__dict__.pop("capabilities", None)  # reset lazy
+            with self.assertRaisesRegex(HGVSDataNotAvailableError, "does not support LRGs"):
+                self.hdp.get_tx_info("LRG_1097t3", CHR7, "splign")
+            with self.assertRaisesRegex(HGVSDataNotAvailableError, "does not support LRGs"):
+                self.hdp.get_tx_exons(BRCA1, "LRG_292", "splign")
+        self.assertIsNotNone(self.hdp.get_tx_info(PEG10, CHR7, "splign"))  # Non-LRG unaffected

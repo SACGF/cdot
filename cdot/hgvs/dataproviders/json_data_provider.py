@@ -850,6 +850,8 @@ class RESTDataProvider(AbstractJSONDataProvider):
     DEFAULT_ASSEMBLIES = ["GRCh37", "GRCh38", "T2T-CHM13v2.0"]
     # Seconds - passed to requests as both the connect and read timeout
     DEFAULT_TIMEOUT = 30
+    # First data release with LRGs and RefSeqGenes (NG_)
+    LRG_DATA_VERSION = (0, 2, 38)
 
     def __init__(self, url: Optional[str] = None, secure: bool = True, mode: Optional[str] = None,
                  cache: Optional[str] = None, seqfetcher=None, assemblies: Optional[list[str]] = None,
@@ -901,11 +903,29 @@ class RESTDataProvider(AbstractJSONDataProvider):
             return response.json()
         raise ValueError("Non-json response received for '%s' - are you behind a firewall?" % url)
 
+    @lazy
+    def capabilities(self) -> dict:
+        """ What the server supports, from its ``/capabilities`` endpoint: ``features`` (eg "lrg") and the
+            ``data_version`` it has loaded (None while loading). {} for a server without the endpoint """
+        return self._get_from_url(self.url + "/capabilities") or {}
+
+    def _check_lrg_supported(self):
+        """ Raise HGVSDataNotAvailableError if the server can't serve LRGs, rather than LRGs looking
+            like they don't exist """
+        data_version = self.capabilities.get("data_version")
+        if "lrg" not in self.capabilities.get("features", []) or \
+                (data_version and tuple(int(v) for v in data_version.split(".")) < self.LRG_DATA_VERSION):
+            raise HGVSDataNotAvailableError(
+                f"cdot REST server '{self.url}' does not support LRGs (needs the 'lrg' feature and data "
+                f">= {'.'.join(map(str, self.LRG_DATA_VERSION))}, server has {self.capabilities})")
+
     def _get_transcript(self, tx_ac):
         # We store None for 404 on REST (_get_from_url raises for other errors, so they aren't cached)
         if tx_ac in self.transcripts:
             return self.transcripts[tx_ac]
 
+        if tx_ac.startswith("LRG_"):
+            self._check_lrg_supported()
         transcript = self._get_from_url(self.url + "/transcript/" + tx_ac)
         self.transcripts[tx_ac] = transcript
         return transcript
@@ -913,6 +933,7 @@ class RESTDataProvider(AbstractJSONDataProvider):
     def _get_refseqgene_for_lrg(self, lrg):
         # We store None for 404, like _get_transcript
         if lrg not in self.refseqgene_by_lrg:
+            self._check_lrg_supported()
             refseqgene = self._get_from_url(self.url + "/refseqgene/" + lrg)
             self.refseqgene_by_lrg[lrg] = refseqgene and refseqgene["accession"]
         return self.refseqgene_by_lrg[lrg]
