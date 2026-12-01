@@ -39,15 +39,16 @@ cannot see the files until you press Publish.
    and makes the release visible to `cdot.data_release` clients. There is no tag-first flow: the
    tag is a product of publishing, not a trigger.
 6. The cdotlib.org REST server ([cdot_rest](https://github.com/SACGF/cdot_rest)) loads the new
-   release itself within a day: a daily timer runs `import_transcript_json latest --if-newer --clear`.
+   release itself within a day: a daily timer runs `import_transcript_json latest --clear`, which does nothing if that
+   release is already loaded.
    This only works if the cdot installed on the server reads the data's schema major.minor, so a
    schema bump needs cdot upgraded there first. See also the next section.
 
 ## When the data needs a newer client on the server
 
 The REST server builds its indexes (eg the per-contig transcript interval trees used for region
-queries) at import time, with the cdot client installed on it, and `--if-newer` imports each data
-version only once. If a release has data that only a newer client indexes (eg `alt_alignments` in
+queries) at import time, with the cdot client installed on it, and `import_transcript_json latest` imports
+each data version only once. If a release has data that only a newer client indexes (eg `alt_alignments` in
 data 0.2.37, which client 0.2.38 adds to region queries), release in this order:
 
 1. Release the client to PyPI.
@@ -56,7 +57,7 @@ data 0.2.37, which client 0.2.38 adds to region queries), release in this order:
 3. Publish the data release.
 
 If the data was published first, the server keeps the version indexed with the old client. After
-deploying, run `import_transcript_json latest --clear` (without `--if-newer`) on the server to
+deploying, run `import_transcript_json latest --clear --force` on the server to
 reload it. The API returns 503 while it loads, about 20 minutes.
 
 ## Retrying failures
