@@ -292,6 +292,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "superoxide dismutase 1",
    "gene_name": "SOD1",
    "gene_version": "6647",
    "genome_builds": {
@@ -362,6 +363,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "SR-related CTD associated factor 4, transcript variant 2",
    "gene_name": "SCAF4",
    "gene_version": "57466",
    "genome_builds": {
@@ -544,6 +546,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "SR-related CTD associated factor 4, transcript variant 3",
    "gene_name": "SCAF4",
    "gene_version": "57466",
    "genome_builds": {
@@ -734,6 +737,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "melanocortin 2 receptor accessory protein, transcript variant 3",
    "gene_name": "MRAP",
    "gene_version": "56246",
    "genome_builds": {
@@ -795,6 +799,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "melanocortin 2 receptor accessory protein, transcript variant 4",
    "gene_name": "MRAP",
    "gene_version": "56246",
    "genome_builds": {
@@ -850,6 +855,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "hormonally up-regulated Neu-associated kinase",
    "gene_name": "HUNK",
    "gene_version": "30811",
    "genome_builds": {
@@ -968,6 +974,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "URB1 ribosome biogenesis factor",
    "gene_name": "URB1",
    "gene_version": "9875",
    "genome_builds": {
@@ -1310,6 +1317,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "MIS18 kinetochore protein A",
    "gene_name": "MIS18A",
    "gene_version": "54069",
    "genome_builds": {
@@ -1380,6 +1388,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "SR-related CTD associated factor 4, transcript variant 1",
    "gene_name": "SCAF4",
    "gene_version": "57466",
    "genome_builds": {
@@ -1571,6 +1580,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "melanocortin 2 receptor accessory protein, transcript variant 1",
    "gene_name": "MRAP",
    "gene_version": "56246",
    "genome_builds": {
@@ -1641,6 +1651,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "melanocortin 2 receptor accessory protein, transcript variant 2",
    "gene_name": "MRAP",
    "gene_version": "56246",
    "genome_builds": {
@@ -1712,6 +1723,7 @@
     "ncRNA",
     "snoRNA"
    ],
+   "description": "small nucleolar RNA, H/ACA box 80A",
    "gene_name": "SNORA80A",
    "gene_version": "677846",
    "genome_builds": {
@@ -1744,6 +1756,7 @@
     "lnc_RNA",
     "ncRNA"
    ],
+   "description": "URB1 antisense RNA 1 (head to head)",
    "gene_name": "URB1-AS1",
    "gene_version": "84996",
    "genome_builds": {
@@ -1776,6 +1789,7 @@
     "lnc_RNA",
     "ncRNA"
    ],
+   "description": "long intergenic non-protein coding RNA 159",
    "gene_name": "LINC00159",
    "gene_version": "100551499",
    "genome_builds": {
@@ -1816,6 +1830,7 @@
     "lnc_RNA",
     "ncRNA"
    ],
+   "description": "MIS18A antisense RNA 1",
    "gene_name": "MIS18A-AS1",
    "gene_version": "100874202",
    "genome_builds": {
@@ -1848,6 +1863,7 @@
     "lnc_RNA",
     "ncRNA"
    ],
+   "description": "TIAM1 antisense RNA 1",
    "gene_name": "TIAM1-AS1",
    "gene_version": "150051",
    "genome_builds": {
@@ -1888,6 +1904,7 @@
     "lnc_RNA",
     "ncRNA"
    ],
+   "description": "MRAP antisense RNA 1",
    "gene_name": "MRAP-AS1",
    "gene_version": "105372779",
    "genome_builds": {
@@ -1928,6 +1945,7 @@
     "lnc_RNA",
     "ncRNA"
    ],
+   "description": "SOD1 divergent transcript",
    "gene_name": "SOD1-DT",
    "gene_version": "102724449",
    "genome_builds": {
@@ -1990,6 +2008,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "SR-related CTD associated factor 4, transcript variant X3",
    "gene_name": "SCAF4",
    "gene_version": "57466",
    "genome_builds": {
@@ -2170,6 +2189,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "SR-related CTD associated factor 4, transcript variant X1",
    "gene_name": "SCAF4",
    "gene_version": "57466",
    "genome_builds": {
@@ -2358,6 +2378,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "SR-related CTD associated factor 4, transcript variant X2",
    "gene_name": "SCAF4",
    "gene_version": "57466",
    "genome_builds": {
@@ -2546,6 +2567,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "hormonally up-regulated Neu-associated kinase, transcript variant X1",
    "gene_name": "HUNK",
    "gene_version": "30811",
    "genome_builds": {
@@ -2654,6 +2676,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "MIS18 kinetochore protein A, transcript variant X1",
    "gene_name": "MIS18A",
    "gene_version": "54069",
    "genome_builds": {
@@ -2722,6 +2745,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "MIS18 kinetochore protein A, transcript variant X2",
    "gene_name": "MIS18A",
    "gene_version": "54069",
    "genome_builds": {
@@ -2790,6 +2814,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "SR-related CTD associated factor 4, transcript variant X5",
    "gene_name": "SCAF4",
    "gene_version": "57466",
    "genome_builds": {
@@ -2970,6 +2995,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "SR-related CTD associated factor 4, transcript variant X4",
    "gene_name": "SCAF4",
    "gene_version": "57466",
    "genome_builds": {
@@ -3150,6 +3176,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "SR-related CTD associated factor 4, transcript variant X6",
    "gene_name": "SCAF4",
    "gene_version": "57466",
    "genome_builds": {
@@ -3331,6 +3358,7 @@
     "lnc_RNA",
     "ncRNA"
    ],
+   "description": "uncharacterized LOC107985488",
    "gene_name": "LOC107985488",
    "gene_version": "107985488",
    "genome_builds": {
@@ -3377,6 +3405,7 @@
    "biotype": [
     "ncRNA"
    ],
+   "description": "MIS18 kinetochore protein A, transcript variant X3",
    "gene_name": "MIS18A",
    "gene_version": "54069",
    "genome_builds": {
@@ -3441,6 +3470,7 @@
     "lnc_RNA",
     "ncRNA"
    ],
+   "description": "uncharacterized LOC124905008",
    "gene_name": "LOC124905008",
    "gene_version": "124905008",
    "genome_builds": {
@@ -3480,6 +3510,7 @@
     "lnc_RNA",
     "ncRNA"
    ],
+   "description": "uncharacterized LOC124905009",
    "gene_name": "LOC124905009",
    "gene_version": "124905009",
    "genome_builds": {
@@ -3519,6 +3550,7 @@
     "ncRNA",
     "snoRNA"
    ],
+   "description": "small nucleolar RNA SNORA81",
    "gene_name": "LOC124900469",
    "gene_version": "124900469",
    "genome_builds": {

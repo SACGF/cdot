@@ -280,6 +280,12 @@ class Test(unittest.TestCase):
         for transcript_accession, transcript in transcripts.items():
             self.assertNotIn("fake", transcript, transcript_accession)
 
+    def test_refseq_description(self):
+        """ RefSeq transcript description from the GFF product, URL-decoded (#260) """
+        parser = GFF3Parser(self.REFSEQ_GFF3_FILENAME_GRCH37_ACTN3, "GRCh37", self.FAKE_URL)
+        _, transcripts = parser.get_genes_and_transcripts()
+        self.assertEqual(transcripts["NM_001104.4"]["description"], "actinin alpha 3, transcript variant 1, coding")
+
     def test_mito_mrna(self):
         """ Need to make fake MT transcripts for RefSeq @see https://github.com/SACGF/cdot/issues/72 """
         transcripts = self._test_mito(self.REFSEQ_GFF3_FILENAME_GRCH38_MT, "GRCh38")

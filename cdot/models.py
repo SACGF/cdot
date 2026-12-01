@@ -237,6 +237,9 @@ class Transcript(_DictAccessStruct, forbid_unknown_fields=False):
     """0-based transcript (cDNA) coordinate of the CDS end, exclusive (coding only).
     Passed through unchanged as biocommons ``cds_end_i``."""
     hgnc: Optional[str] = None
+    description: Optional[str] = None
+    """RefSeq transcript description, the GFF ``product`` of the transcript row, eg
+    ``'actinin alpha 3, transcript variant 1, coding'``. Absent for Ensembl. Data schema >= 0.2.38."""
     cdot: Optional[str] = None
     """cdot version that generated/last touched this transcript record."""
     source: Optional[List[str]] = None

@@ -44,6 +44,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "pseudoautosomal test protein",
    "gene_name": "PARX",
    "gene_version": "90001",
    "genome_builds": {
@@ -137,6 +138,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "unplaced start codon test protein",
    "gene_name": "UNPL",
    "gene_version": "90002",
    "genome_builds": {
@@ -185,6 +187,7 @@
     "lnc_RNA",
     "ncRNA"
    ],
+   "description": "scaffold test RNA",
    "gene_name": "SCAF",
    "gene_version": "90003",
    "genome_builds": {

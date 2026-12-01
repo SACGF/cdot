@@ -57,6 +57,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "acyl-Coenzyme A dehydrogenase, C-4 to C-12 straight chain",
    "gene_name": "ACADM",
    "gene_version": "34",
    "genome_builds": {
@@ -182,6 +183,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "acyl-Coenzyme A dehydrogenase, C-4 to C-12 straight chain, transcript variant 1",
    "gene_name": "ACADM",
    "gene_version": "34",
    "genome_builds": {
@@ -307,6 +309,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "amylo-1, 6-glucosidase, 4-alpha-glucanotransferase (glycogen debranching enzyme, glycogen storage disease type III), transcript variant 4",
    "gene_name": "AGL",
    "gene_version": "178",
    "genome_builds": {
@@ -627,6 +630,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "complement component 8, beta polypeptide",
    "gene_name": "C8B",
    "gene_version": "732",
    "genome_builds": {
@@ -766,6 +770,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "natriuretic peptide precursor B",
    "gene_name": "NPPB",
    "gene_version": "4879",
    "genome_builds": {

@@ -317,6 +317,8 @@ class GFF3Parser(GFFParser):
 
             if feature.attr.get("partial"):
                 transcript_data["partial"] = 1
+            if description := self.consortium.get_transcript_description(feature):
+                transcript_data["description"] = description
 
             self.builder.add_tags(transcript_data, feature)
         feature_id = feature.attr["ID"]

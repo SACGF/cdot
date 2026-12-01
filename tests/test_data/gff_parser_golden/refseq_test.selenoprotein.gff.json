@@ -19,6 +19,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "selenoprotein M",
    "gene_name": "SELENOM",
    "gene_version": "140606",
    "genome_builds": {
