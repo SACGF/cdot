@@ -6,12 +6,12 @@
     is used for files from neither (eg UCSC GTFs), which only have the standard columns.
 
     Issue #101 """
-import gzip
 import logging
 import re
 from typing import Optional
 from urllib.parse import unquote
 
+from generate_transcript_data.file_utils import open_text
 from generate_transcript_data.transcript_builder import TranscriptBuilder, AlignmentFeatures
 
 
@@ -280,9 +280,8 @@ _DETECT_MAX_LINES = 1000
 def detect_annotation_consortium(filename: str) -> str:
     """ Sniff the first rows of a GTF/GFF3: Ensembl uses ENSG/ENST accessions, RefSeq puts
         'GeneID:' in Dbxref (GFF3) or db_xref (GTF). Anything else is generic """
-    opener = gzip.open if filename.endswith(".gz") else open
     name = AnnotationConsortium.name
-    with opener(filename, "rt") as f:
+    with open_text(filename) as f:
         for i, line in enumerate(f):
             if i >= _DETECT_MAX_LINES:
                 break

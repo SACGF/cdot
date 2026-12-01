@@ -4,7 +4,6 @@
     and the RefSeq transcript/protein of each LRG transcript (LRG_1t1 = NM_000088.3). The refseqgene
     alignments GFF3 places each NG_ on the build's contigs. A transcript inside a placement gets its
     alignment on the NG_ in alt_alignments, worked out from its primary alignment """
-import gzip
 from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Optional
@@ -12,10 +11,7 @@ from typing import Optional
 from intervaltree import IntervalTree
 
 from cdot.models import get_span
-
-
-def _open(filename):
-    return gzip.open(filename, "rt") if filename.endswith(".gz") else open(filename)
+from generate_transcript_data.file_utils import open_text
 
 
 def read_lrg_refseqgene(filename) -> tuple[dict, dict]:
@@ -24,7 +20,7 @@ def read_lrg_refseqgene(filename) -> tuple[dict, dict]:
         rows can list other NG_s of the gene). A transcript can have a row with and without the 'p' """
     transcript_lrg = defaultdict(dict)
     refseqgene_lrg = {}
-    with _open(filename) as f:
+    with open_text(filename) as f:
         header = f.readline().lstrip("#").rstrip("\n").split("\t")
         for line in f:
             row = dict(zip(header, line.rstrip("\n").split("\t")))
@@ -106,7 +102,7 @@ def read_refseqgene_alignments(filename) -> list[Placement]:
     """ NCBI refseqgene alignments GFF3: 'match' rows on a contig, Target=NG_ start end strand. The Gap
         ops go along the contig, so on a '-' NG_ the NG_ position goes down """
     placements = []
-    with _open(filename) as f:
+    with open_text(filename) as f:
         for line in f:
             if line.startswith("#"):
                 continue
