@@ -690,7 +690,7 @@ class JSONDataProvider(LocalDataProvider):
             from hgvs.assemblymapper import AssemblyMapper
             from cdot.hgvs.dataproviders import JSONDataProvider
 
-            hdp = JSONDataProvider(["cdot-0.2.37.refseq.GRCh38.json.gz"])
+            hdp = JSONDataProvider(["cdot-0.2.38.refseq.GRCh38.json.gz"])
             am = AssemblyMapper(hdp, assembly_name="GRCh38", alt_aln_method="splign")
 
         :param file_or_filename_list: cdot JSON files to load, each a filename (``.json`` or
