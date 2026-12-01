@@ -206,3 +206,11 @@ refseqgene:
   alignments:
     GRCh37: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.25_105.20201022_refseqgene_alignments.gff3"
     GRCh38: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20211119_refseqgene_alignments.gff3"
+
+# NCBI-suppressed RefSeq transcripts, marked in the merged RefSeq files (#266). Each RefSeq release's
+# release<N>.removed-records.gz lists what was removed since the previous release, so every release is read.
+# The current release is in release_catalog_url, earlier ones in its archive/. There were no releases
+# 100-199. Add the new release number when a RefSeq release comes out (check_new_sources.py reports it)
+refseq_removed_records:
+  release_catalog_url: "https://ftp.ncbi.nlm.nih.gov/refseq/release/release-catalog/"
+  releases: [[3, 99], [200, 238]]

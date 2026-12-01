@@ -15,6 +15,7 @@ from generate_transcript_data.annotation_consortium import CONSORTIA
 from generate_transcript_data.gff_parser import GTFParser, GFF3Parser
 from generate_transcript_data.json_encoders import SortedSetEncoder
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
+from generate_transcript_data.refseq_suppressed import add_suppressed
 from generate_transcript_data.refseqgene import add_refseqgene
 from generate_transcript_data.transcript_coordinates import transcript_position_to_genomic
 
@@ -68,6 +69,8 @@ def _setup_arg_parser():
     parser_historical.add_argument('--lrg-refseqgene', help="NCBI LRG_RefSeqGene, adds the LRG names")
     parser_historical.add_argument('--refseqgene-alignments',
                                    help="NCBI refseqgene alignments GFF3 for the build, adds the NG_ alignments")
+    parser_historical.add_argument('--refseq-suppressed',
+                                   help="Table from refseq_suppressed.py, marks the transcripts NCBI suppressed")
 
     parser_builds = subparsers.add_parser("combine_builds",
                                           help="Merge JSON files from different genome builds (any one or more)")
@@ -495,7 +498,11 @@ def merge_historical(args):
     # The NCBI files are current, so are applied to the merged transcripts rather than each source
     refseqgene = add_refseqgene(transcript_versions, args.genome_build,
                                 args.lrg_refseqgene, args.refseqgene_alignments)
-    input_files = args.json_filenames + [f for f in [args.lrg_refseqgene, args.refseqgene_alignments] if f]
+    if args.refseq_suppressed:
+        num_suppressed = add_suppressed(transcript_versions, args.refseq_suppressed)
+        print(f"Marked {num_suppressed} suppressed transcripts")
+    ncbi_files = [args.lrg_refseqgene, args.refseqgene_alignments, args.refseq_suppressed]
+    input_files = args.json_filenames + [f for f in ncbi_files if f]
     method = "Merge historical"
     write_cdot_json(args.output, method, input_files,
                     genes, transcript_versions, [args.genome_build], refseqgene=refseqgene)

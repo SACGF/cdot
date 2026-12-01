@@ -61,6 +61,14 @@ gene_info_json_filename = f"Homo_sapiens.gene-info-{cdot_data_version}.{today}.j
 refseqgene_config = config["refseqgene"]
 lrg_refseqgene_filename = os.path.join("downloads/refseqgene", f"LRG_RefSeqGene.{today}")
 
+# NCBI-suppressed RefSeq transcripts, marked in the merged RefSeq files (#266). Every RefSeq release's
+# removed-records file is needed. They don't change once released, so are kept (human rows only)
+refseq_removed_records_config = config["refseq_removed_records"]
+refseq_removed_records_releases = [release for first, last in refseq_removed_records_config["releases"]
+                                   for release in range(first, last + 1)]
+refseq_suppressed_filename = os.path.join("downloads/refseq_removed_records",
+                                          f"refseq_suppressed.release{refseq_removed_records_releases[-1]}.tsv")
+
 all_urls = {}
 name_uta = {}
 multi_urls = {}  # name -> list of URLs, downloaded then concatenated in list order (eg historical #51)
@@ -164,11 +172,12 @@ rule cdot_merge_annotation_consortium:
         """
 
 
-def get_refseqgene_inputs(wildcards):
-    """ LRG_RefSeqGene and the build's NG_ alignments, for RefSeq only """
+def get_refseq_ncbi_inputs(wildcards):
+    """ LRG_RefSeqGene, the build's NG_ alignments and suppressed transcripts, for RefSeq only """
     inputs = {}
     if wildcards.annotation_consortium == "refseq":
         inputs["lrg_refseqgene"] = lrg_refseqgene_filename
+        inputs["refseq_suppressed"] = refseq_suppressed_filename
         if wildcards.genome_build in refseqgene_config["alignments"]:
             inputs["refseqgene_alignments"] = f"downloads/refseqgene/{wildcards.genome_build}_refseqgene_alignments.gff3"
     return inputs
@@ -178,12 +187,12 @@ rule cdot_merge_historical_json:
     # Merges multiple files together for 1 build
     input:
         json=get_build_input_files,
-        refseqgene=lambda wc: list(get_refseqgene_inputs(wc).values())
+        refseq_ncbi=lambda wc: list(get_refseq_ncbi_inputs(wc).values())
     output:
         "{annotation_consortium}/cdot-" + cdot_data_version + ".{annotation_consortium}" + ".{genome_build}.json.gz"
     params:
-        refseqgene_args=lambda wc: " ".join(f'--{arg.replace("_", "-")}="{filename}"'
-                                            for arg, filename in get_refseqgene_inputs(wc).items())
+        refseq_ncbi_args=lambda wc: " ".join(f'--{arg.replace("_", "-")}="{filename}"'
+                                             for arg, filename in get_refseq_ncbi_inputs(wc).items())
     shell:
         """
             PYTHONPATH={cdot_dir} \
@@ -191,7 +200,7 @@ rule cdot_merge_historical_json:
                 merge_historical \
                 {input.json} \
                 --genome-build={wildcards.genome_build} \
-                {params.refseqgene_args} \
+                {params.refseq_ncbi_args} \
                 --output {output}
         """
 
@@ -368,6 +377,39 @@ rule download_refseqgene_alignments:
         url=lambda wc: refseqgene_config["alignments"][wc.genome_build]
     shell:
         "curl --fail --show-error -L -o {output} {params.url}"
+
+
+rule download_refseq_removed_records:
+    # Only the human rows are kept, the full files are about 1.4G in all
+    output:
+        protected("downloads/refseq_removed_records/release{release}.removed-records.9606.tsv")
+    wildcard_constraints:
+        release=r"\d+"
+    params:
+        release_catalog_url=refseq_removed_records_config["release_catalog_url"]
+    shell:
+        """
+            download={output}.download.gz
+            filename=release{wildcards.release}.removed-records.gz
+            # Earlier releases are in archive/, the current one isn't
+            curl --fail --silent --show-error -L -o $download {params.release_catalog_url}archive/$filename \
+                || curl --fail --show-error -L -o $download {params.release_catalog_url}$filename
+            zcat $download | awk -F'\\t' '$1 == "9606"' > {output}
+            rm $download
+        """
+
+
+rule refseq_suppressed:
+    input:
+        expand("downloads/refseq_removed_records/release{release}.removed-records.9606.tsv",
+               release=refseq_removed_records_releases)
+    output:
+        refseq_suppressed_filename
+    shell:
+        """
+            PYTHONPATH={cdot_dir} \
+            python3 {cdot_dir}/generate_transcript_data/refseq_suppressed.py {input} --output {output}
+        """
 
 
 rule download_gene_info:

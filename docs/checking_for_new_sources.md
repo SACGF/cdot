@@ -38,6 +38,7 @@ RefSeq GRCh37                yaml has RS_2024_09     upstream latest RS_2024_09 
 RefSeq GRCh38                yaml has RS_2025_08     upstream latest RS_2025_08     up to date
 RefSeq T2T-CHM13v2.0         yaml has RS_2025_08     upstream latest RS_2025_08     up to date
 RefSeq GRCh38 historical     yaml has RS_2024_08     upstream latest RS_2024_08     up to date
+RefSeq removed-records       yaml has 238            upstream latest 238            up to date
 UTA                          yaml has uta_20241220   upstream latest uta_20241220   up to date
 GENCODE (for HGNC IDs)       yaml has 50             upstream latest 50             up to date
 ```
@@ -53,6 +54,7 @@ If the script errors (a site changed its layout), check these by hand:
 | Ensembl T2T | <https://ftp.ensembl.org/pub/rapid-release/species/Homo_sapiens/GCA_009914755.4/ensembl/geneset/> | a new `YYYY_MM/` directory |
 | RefSeq (all builds) | <https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/> | a new `<assembly>-RS_YYYY_MM/`. `GCF_000001405.25` is GRCh37, `GCF_000001405.40` is GRCh38, `GCF_009914755.1` is T2T-CHM13v2.0 |
 | RefSeq GRCh38 historical alignments (#51) | <https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/historical/GRCh38/> | a new `GCF_000001405.40-RS_YYYY_MM_historical/` |
+| RefSeq removed-records (#266) | <https://ftp.ncbi.nlm.nih.gov/refseq/release/RELEASE_NUMBER> | a higher number. Each release's `release<N>.removed-records.gz` is in <https://ftp.ncbi.nlm.nih.gov/refseq/release/release-catalog/> |
 | UTA | <https://hub.docker.com/r/biocommons/uta/tags> | a new `uta_YYYYMMDD` tag |
 | GENCODE | <https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/> | a new `release_N/` (only used to look up HGNC IDs for an Ensembl release) |
 
@@ -94,6 +96,15 @@ earlier releases are a good template: `git log --oneline -- generate_transcript_
 3. Update the `RS_` example in [create_data_from_scratch.md](create_data_from_scratch.md).
 4. Parse check (below).
 5. `CHANGELOG-data.md`: an `### Added` entry.
+
+### New RefSeq release (removed-records)
+
+This is the RefSeq release number (eg 238), which is not the same thing as an `RS_` annotation
+release and comes out more often (about every 2 months). The merged RefSeq files mark suppressed
+transcripts from every release's removed-records file, so:
+
+1. `cdot_transcripts.yaml`: raise the last number in `refseq_removed_records: releases` to the new
+   release. The pipeline downloads the new file and keeps the ones it already has.
 
 ### New historical alignments, UTA schema, or Ensembl T2T geneset
 

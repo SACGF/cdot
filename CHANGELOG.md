@@ -1,5 +1,9 @@
 ## [unreleased]
 
+### Added
+
+- #266 - `models.Transcript.suppressed`, set on RefSeq transcripts NCBI has suppressed (needs data schema >= 0.2.39)
+
 ## [0.2.39] - 2026-12-01
 
 ### Added

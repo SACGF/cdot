@@ -261,6 +261,11 @@ class Transcript(_DictAccessStruct, forbid_unknown_fields=False):
     ``LRG_RefSeqGene``. Data schema >= 0.2.38."""
     lrg_protein: Optional[str] = None
     """LRG protein of ``lrg``, eg ``'LRG_1p1'``. Data schema >= 0.2.38."""
+    suppressed: Optional[str] = None
+    """Set when NCBI has suppressed this RefSeq transcript version, to the reason in the RefSeq release
+    catalog's removed-records: ``'permanently suppressed'`` or ``'temporarily suppressed'``. Absent otherwise.
+    Merged RefSeq files only. cdot still returns suppressed transcripts from gene and region queries,
+    leaving it to clients to filter them out. Data schema >= 0.2.39."""
 
 
 class GeneExtent(_DictAccessStruct, forbid_unknown_fields=False):

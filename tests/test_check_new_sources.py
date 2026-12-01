@@ -63,7 +63,7 @@ class TestCheckNewSources(unittest.TestCase):
                     self.assertTrue(check_new_sources.source_urls(config, consortium, build))
         for check in [check_new_sources.check_ensembl_grch38, check_new_sources.check_ensembl_grch37,
                       check_new_sources.check_ensembl_t2t, check_new_sources.check_refseq_historical,
-                      check_new_sources.check_uta]:
+                      check_new_sources.check_refseq_removed_records, check_new_sources.check_uta]:
             with self.subTest(check=check.__name__), self.assertRaises(AssertionError) as cm:
                 check(config)  # Gets as far as the (patched) network
             self.assertEqual(str(cm.exception), "no network in tests")
