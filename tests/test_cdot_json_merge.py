@@ -241,7 +241,8 @@ class TestCdotJsonMerge(unittest.TestCase):
                 "100": {"gene_symbol": "DUPE", "url": refseq_url},
             },
             "transcripts": {
-                "NM_007294.3": self._transcript("NM_007294.3", "BRCA1", "672", refseq_url),
+                "NM_007294.3": self._transcript("NM_007294.3", "BRCA1", "672", refseq_url)
+                | {"description": "BRCA1 DNA repair associated, transcript variant 1"},
             },
         }
         uta = {
@@ -284,6 +285,9 @@ class TestCdotJsonMerge(unittest.TestCase):
         # Latest transcript data (UTA) is kept
         self.assertEqual("http://example.com/uta.csv",
                          merged["transcripts"]["NM_007294.3"]["genome_builds"]["GRCh38"]["url"])
+        # UTA has no description, the older file's is kept (#260)
+        self.assertEqual("BRCA1 DNA repair associated, transcript variant 1",
+                         merged["transcripts"]["NM_007294.3"]["description"])
 
         for other in outputs[1:]:
             self.assertEqual(merged["transcripts"], other["transcripts"])

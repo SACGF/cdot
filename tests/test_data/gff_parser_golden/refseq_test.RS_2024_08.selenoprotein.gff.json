@@ -32,6 +32,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "glutathione peroxidase 4, transcript variant 1",
    "gene_name": "GPX4",
    "gene_version": "2879",
    "genome_builds": {
@@ -126,6 +127,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "selenoprotein P, transcript variant 1",
    "gene_name": "SELENOP",
    "gene_version": "6414",
    "genome_builds": {

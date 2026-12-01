@@ -157,6 +157,18 @@
           ],
           "default": null
         },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "RefSeq transcript description, the GFF `product` of the transcript row, eg `'actinin alpha 3, transcript variant 1, coding'`. Absent for Ensembl. Data schema >= 0.2.38."
+        },
         "cdot": {
           "anyOf": [
             {

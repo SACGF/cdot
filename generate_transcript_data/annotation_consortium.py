@@ -32,6 +32,10 @@ class AnnotationConsortium:
     def get_transcript_support_level(self, feature) -> Optional[str]:
         return None
 
+    def get_transcript_description(self, feature) -> Optional[str]:
+        """ Description of the transcript, from the row that creates it """
+        return None
+
     def get_protein_accession(self, feature) -> Optional[str]:
         """ Versioned protein accession from a CDS row, or None for other rows """
         if feature.type == "CDS":
@@ -97,6 +101,13 @@ class RefSeq(AnnotationConsortium):
 
     def get_ccds(self, feature) -> Optional[str]:
         return self._get_dbxref(feature).get("CCDS")
+
+    def get_transcript_description(self, feature) -> Optional[str]:
+        """ 'product' of transcript rows, eg 'actinin alpha 3%2C transcript variant 1%2C coding'. Not of CDS
+            rows (the mitochondrial fakes), which name the protein """
+        if feature.type != "CDS" and (product := feature.attr.get("product")):
+            return unquote(product)
+        return None
 
     @staticmethod
     def _parse_exception(exception):

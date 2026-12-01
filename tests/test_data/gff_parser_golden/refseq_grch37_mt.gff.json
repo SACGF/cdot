@@ -1035,6 +1035,7 @@
     "ncRNA",
     "rRNA"
    ],
+   "description": "s-rRNA",
    "fake": true,
    "gene_name": "RNR1",
    "gene_version": "4549",
@@ -1069,6 +1070,7 @@
     "ncRNA",
     "rRNA"
    ],
+   "description": "l-rRNA",
    "fake": true,
    "gene_name": "RNR2",
    "gene_version": "4550",
@@ -1103,6 +1105,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Ala",
    "fake": true,
    "gene_name": "TRNA",
    "gene_version": "4553",
@@ -1137,6 +1140,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Cys",
    "fake": true,
    "gene_name": "TRNC",
    "gene_version": "4511",
@@ -1171,6 +1175,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Asp",
    "fake": true,
    "gene_name": "TRND",
    "gene_version": "4555",
@@ -1205,6 +1210,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Glu",
    "fake": true,
    "gene_name": "TRNE",
    "gene_version": "4556",
@@ -1239,6 +1245,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Phe",
    "fake": true,
    "gene_name": "TRNF",
    "gene_version": "4558",
@@ -1273,6 +1280,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Gly",
    "fake": true,
    "gene_name": "TRNG",
    "gene_version": "4563",
@@ -1307,6 +1315,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-His",
    "fake": true,
    "gene_name": "TRNH",
    "gene_version": "4564",
@@ -1341,6 +1350,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Ile",
    "fake": true,
    "gene_name": "TRNI",
    "gene_version": "4565",
@@ -1375,6 +1385,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Lys",
    "fake": true,
    "gene_name": "TRNK",
    "gene_version": "4566",
@@ -1409,6 +1420,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Leu",
    "fake": true,
    "gene_name": "TRNL1",
    "gene_version": "4567",
@@ -1443,6 +1455,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Leu",
    "fake": true,
    "gene_name": "TRNL2",
    "gene_version": "4568",
@@ -1477,6 +1490,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Met",
    "fake": true,
    "gene_name": "TRNM",
    "gene_version": "4569",
@@ -1511,6 +1525,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Asn",
    "fake": true,
    "gene_name": "TRNN",
    "gene_version": "4570",
@@ -1545,6 +1560,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Pro",
    "fake": true,
    "gene_name": "TRNP",
    "gene_version": "4571",
@@ -1579,6 +1595,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Gln",
    "fake": true,
    "gene_name": "TRNQ",
    "gene_version": "4572",
@@ -1613,6 +1630,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Arg",
    "fake": true,
    "gene_name": "TRNR",
    "gene_version": "4573",
@@ -1647,6 +1665,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Ser",
    "fake": true,
    "gene_name": "TRNS1",
    "gene_version": "4574",
@@ -1681,6 +1700,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Ser",
    "fake": true,
    "gene_name": "TRNS2",
    "gene_version": "4575",
@@ -1715,6 +1735,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Thr",
    "fake": true,
    "gene_name": "TRNT",
    "gene_version": "4576",
@@ -1749,6 +1770,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Val",
    "fake": true,
    "gene_name": "TRNV",
    "gene_version": "4577",
@@ -1783,6 +1805,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Trp",
    "fake": true,
    "gene_name": "TRNW",
    "gene_version": "4578",
@@ -1817,6 +1840,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Tyr",
    "fake": true,
    "gene_name": "TRNY",
    "gene_version": "4579",

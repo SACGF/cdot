@@ -2,6 +2,7 @@
 
 ### Added
 
+- #260 - `models.Transcript.description` (needs data schema >= 0.2.38)
 - #259 - `JSONDataProvider` accepts LRG transcripts (`LRG_1t1`) and genomic LRG/RefSeqGene contigs (`LRG_1`, `NG_007400.1`), with data schema >= 0.2.38
 - #259 - `models.Transcript.lrg`/`lrg_protein`, `models.RefSeqGene`, `models.CdotData.refseqgene`
 

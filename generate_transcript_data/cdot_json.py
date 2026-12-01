@@ -480,6 +480,10 @@ def merge_historical(args):
                     if fixed_ga:
                         gene_accession = fixed_ga
                 historical_transcript_version["gene_version"] = gene_accession
+                # UTA has no description, keep the one from an earlier GFF
+                if "description" not in historical_transcript_version:
+                    if description := transcript_versions.get(transcript_accession, {}).get("description"):
+                        historical_transcript_version["description"] = description
                 transcript_versions[transcript_accession] = historical_transcript_version
 
     genes = {}  # Only keep those that are used in kept transcript versions

@@ -18,6 +18,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "calpain 8",
    "gene_name": "CAPN8",
    "gene_version": "388743",
    "genome_builds": {
