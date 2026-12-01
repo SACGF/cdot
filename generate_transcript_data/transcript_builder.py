@@ -15,6 +15,9 @@ from generate_transcript_data.transcript_coordinates import create_perfect_exons
 
 CONTIG = "contig"
 STRAND = "strand"
+# Transcript and gene records store the gene symbol under different keys
+TRANSCRIPT_GENE_SYMBOL = "gene_name"  # models.Transcript.gene_name
+GENE_SYMBOL = "gene_symbol"  # models.Gene.gene_symbol
 CODING_FEATURES = {"CDS", "start_codon", "stop_codon"}  # Use these to work out cds_start/cds_end
 
 # These are fields that differ per transcript/genome build, anything NOT in here should be a property of
@@ -76,7 +79,7 @@ class TranscriptBuilder:
                 source_set.add(feature.source)
 
             gene_data = {
-                "gene_symbol": gene_name,
+                GENE_SYMBOL: gene_name,
                 "biotype": biotype_set,
                 "source": source_set,
                 "id": gene_accession,
@@ -88,7 +91,7 @@ class TranscriptBuilder:
     def create_transcript(self, feature, transcript_accession, gene_data):
         transcript_data = {
             "id": transcript_accession,
-            "gene_name": gene_data.get("gene_symbol"),
+            TRANSCRIPT_GENE_SYMBOL: gene_data.get(GENE_SYMBOL),
             "gene_version": gene_data.get("id"),
             "exons": [],
             "biotype": set(),

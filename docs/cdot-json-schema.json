@@ -156,7 +156,7 @@
             }
           ],
           "default": null,
-          "description": "HGNC ID of the transcript's gene, without the `HGNC:` prefix, eg `'19316'`. Ensembl transcripts get it from GENCODE, and in merged files (data schema >= 0.2.39) from the HGNC record of their Ensembl gene."
+          "description": "HGNC ID of the transcript's gene, without the `HGNC:` prefix, eg `'19316'`. Ensembl transcripts get it from GENCODE (Ensembl 97 onwards, GRCh38 only), and in merged files (data schema >= 0.2.39) from the HGNC record of their Ensembl gene."
         },
         "description": {
           "anyOf": [

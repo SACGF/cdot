@@ -18,6 +18,7 @@ from generate_transcript_data.json_encoders import SortedSetEncoder
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
 from generate_transcript_data.refseq_suppressed import add_suppressed
 from generate_transcript_data.refseqgene import add_refseqgene
+from generate_transcript_data.transcript_builder import GENE_SYMBOL, TRANSCRIPT_GENE_SYMBOL
 from generate_transcript_data.transcript_coordinates import transcript_position_to_genomic
 
 # genome build -> combine_builds command line argument (the Snakefile uses this mapping too)
@@ -104,13 +105,13 @@ def add_gene_info(gene_info_filename: str, genes):
             refseq_gene_summary_api_retrieval_date = gene_info_data["api_retrieval_date"]
             gene_info_by_symbol = {}
             for gi in gene_info.values():
-                if gene_symbol := gi.pop("gene_symbol", None):  # Remove so that we don't copy via update
+                if gene_symbol := gi.pop(GENE_SYMBOL, None):  # Remove so that we don't copy via update
                     gene_info_by_symbol[gene_symbol] = gi
 
         for gene_id, gene in genes.items():
             gi = gene_info.get(gene_id)
             if not gi:
-                if gene_symbol := gene.get("gene_symbol"):
+                if gene_symbol := gene.get(GENE_SYMBOL):
                     gi = gene_info_by_symbol.get(gene_symbol)
             if gi:
                 gene.update(gi)
@@ -147,7 +148,8 @@ def add_gencode_hgnc(gencode_hgnc_filename: str, genes, transcripts):
                     transcript_accession, hgnc_symbol, raw_hgnc = columns
                 elif num_columns == 2:
                     if not given_2_col_warning:
-                        logging.warning("Only 2 TSV columns in '%s'", line)
+                        logging.warning("No HGNC ID in '%s' (GENCODE before v31 has none). Merging with "
+                                        "--hgnc-complete-set fills them in", line)
                         given_2_col_warning = True
                     continue
                 else:
@@ -158,7 +160,7 @@ def add_gencode_hgnc(gencode_hgnc_filename: str, genes, transcripts):
                     raise ValueError(f"Bad Gencode HGNC line: '{line}'")
                 num_gencode_transcripts += 1
                 if transcript_data := transcripts.get(transcript_accession):
-                    if gene_symbol := transcript_data.get("gene_symbol"):
+                    if gene_symbol := transcript_data.get(TRANSCRIPT_GENE_SYMBOL):
                         if gene_symbol != hgnc_symbol:
                             logging.warning("%s: symbol '%s' does not match GTF symbol: '%s'. GTF/gencode mismatch?",
                                             raw_hgnc, hgnc_symbol, gene_symbol)
@@ -268,7 +270,7 @@ def uta_to_json(args):
         gene = genes_by_id.get(fake_gene_version)
         if gene is None:
             genes_by_id[fake_gene_version] = {
-                "gene_symbol": gene_symbol,
+                GENE_SYMBOL: gene_symbol,
                 "transcripts": [transcript_accession],
                 "url": args.url,
             }
@@ -286,7 +288,7 @@ def uta_to_json(args):
         }
         transcript_data = {
             "id": transcript_accession,
-            "gene_name": gene_symbol,
+            TRANSCRIPT_GENE_SYMBOL: gene_symbol,
             "gene_version": fake_gene_version,
         }
         if cds_start_i := data["cds_start_i"]:
@@ -463,7 +465,7 @@ def merge_historical(args):
             for gene_accession, gene_version in ijson.kvitems(f, "genes", use_float=True):
                 gene_versions[gene_accession] = gene_version
                 if not gene_accession.startswith("_"):
-                    gene_accessions_for_symbol[gene_version["gene_symbol"]].add(gene_accession)
+                    gene_accessions_for_symbol[gene_version[GENE_SYMBOL]].add(gene_accession)
 
             f.seek(0)  # Reset for next ijson call
             for transcript_accession, historical_transcript_version in ijson.kvitems(f, "transcripts", use_float=True):
@@ -479,7 +481,7 @@ def merge_historical(args):
                     if previous_tv := transcript_versions.get(transcript_accession):
                         fixed_ga = previous_tv.get("gene_version")
                     if not fixed_ga:
-                        gene_symbol = gene_version["gene_symbol"]
+                        gene_symbol = gene_version[GENE_SYMBOL]
                         if potential_ga := gene_accessions_for_symbol.get(gene_symbol):
                             # Several genes can share a symbol. Take the lowest accession (string order) so
                             # the output does not depend on set iteration order (PYTHONHASHSEED)

@@ -239,7 +239,8 @@ class Transcript(_DictAccessStruct, forbid_unknown_fields=False):
     Passed through unchanged as biocommons ``cds_end_i``."""
     hgnc: Optional[str] = None
     """HGNC ID of the transcript's gene, without the ``HGNC:`` prefix, eg ``'19316'``. Ensembl transcripts get it
-    from GENCODE, and in merged files (data schema >= 0.2.39) from the HGNC record of their Ensembl gene."""
+    from GENCODE (Ensembl 97 onwards, GRCh38 only), and in merged files (data schema >= 0.2.39) from the HGNC
+    record of their Ensembl gene."""
     description: Optional[str] = None
     """RefSeq transcript description, the GFF ``product`` of the transcript row, eg
     ``'actinin alpha 3, transcript variant 1, coding'``. Absent for Ensembl. Data schema >= 0.2.38."""

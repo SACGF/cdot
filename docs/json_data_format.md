@@ -44,7 +44,7 @@ A single transcript and its per-build coordinates.
 | `protein` | string or null | no | Protein accession (coding transcripts only). |
 | `start_codon` | integer or null | no | 0-based transcript (cDNA) coordinate of the CDS start (coding only). Together with `stop_codon` this is a half-open interval, so `seq[start_codon:stop_codon]` is the CDS. Passed through unchanged as biocommons `cds_start_i`. |
 | `stop_codon` | integer or null | no | 0-based transcript (cDNA) coordinate of the CDS end, exclusive (coding only). Passed through unchanged as biocommons `cds_end_i`. |
-| `hgnc` | string or null | no | HGNC ID of the transcript's gene, without the `HGNC:` prefix, eg `'19316'`. Ensembl transcripts get it from GENCODE, and in merged files (data schema >= 0.2.39) from the HGNC record of their Ensembl gene. |
+| `hgnc` | string or null | no | HGNC ID of the transcript's gene, without the `HGNC:` prefix, eg `'19316'`. Ensembl transcripts get it from GENCODE (Ensembl 97 onwards, GRCh38 only), and in merged files (data schema >= 0.2.39) from the HGNC record of their Ensembl gene. |
 | `description` | string or null | no | RefSeq transcript description, the GFF `product` of the transcript row, eg `'actinin alpha 3, transcript variant 1, coding'`. Absent for Ensembl. Data schema >= 0.2.38. |
 | `cdot` | string or null | no | cdot version that generated/last touched this transcript record. |
 | `source` | array of string or null | no | Annotation source(s) this transcript came from (e.g. `['NCBI']`). |

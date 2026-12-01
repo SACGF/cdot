@@ -8,6 +8,8 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import Optional
 
+from generate_transcript_data.transcript_builder import GENE_SYMBOL
+
 HGNC_PREFIX = "HGNC:"
 
 
@@ -62,8 +64,8 @@ def add_hgnc(hgnc_filename, genes: dict, transcripts: dict) -> Counter:
                 gene["hgnc"] = hgnc_id
                 counts["gene_hgnc_added"] += 1
         if record := records.get(hgnc_id):
-            if gene.get("gene_symbol") != record.symbol:
-                gene["gene_symbol"] = record.symbol
+            if gene.get(GENE_SYMBOL) != record.symbol:
+                gene[GENE_SYMBOL] = record.symbol
                 counts["gene_symbol_updated"] += 1
             if record.previous_symbols:
                 gene["previous_symbols"] = record.previous_symbols
