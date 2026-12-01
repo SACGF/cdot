@@ -20,7 +20,7 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 ### Fixed
 
 - #265 - Ensembl patch and haplotype alignments (`NT_`/`NW_`) had chromosome coordinates. They are now in the scaffold's own coordinates, on the scaffold's strand for scaffolds placed in reverse (eg `ENST00000383404.6` on `NT_167248.2` starts at 2,986,391, not 31,720,798). Alignments that run past the end of their scaffold are dropped
-- #267 - Merged Ensembl files: transcripts and genes from older releases without an HGNC ID get it from their Ensembl gene ID, and gene records have the current HGNC symbol (eg `ENSG00000141076.13` is `UTP4`, not `CIRH1A`). Gene records in merged RefSeq files also use the current HGNC symbol
+- #267 - Merged Ensembl files: transcripts and genes without an HGNC ID get it from their Ensembl gene ID (GENCODE, the source of the rest, has no HGNC IDs before v31, so Ensembl 81-96 and all GRCh37 Ensembl transcripts had none), and gene records have the current HGNC symbol (eg `ENSG00000141076.13` is `UTP4`, not `CIRH1A`). Gene records in merged RefSeq files also use the current HGNC symbol
 
 ## [0.2.38] - 2026-12-01
 
