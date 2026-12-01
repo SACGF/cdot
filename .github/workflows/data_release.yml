@@ -188,6 +188,14 @@ jobs:
           pattern: source-*
           merge-multiple: true
           path: data
+      # Every RefSeq release's removed-records (#266, about 1.4G in all). Released files don't change, so
+      # restore the last run's and only download new releases
+      - name: Cache RefSeq removed-records
+        uses: actions/cache@v4
+        with:
+          path: data/downloads/refseq_removed_records/release*.removed-records.9606.tsv
+          key: refseq-removed-records-${{ hashFiles('generate_transcript_data/cdot_transcripts.yaml') }}
+          restore-keys: refseq-removed-records-
       - name: Merge historical and combine builds
         run: |
           set -o pipefail  # so a snakemake failure is not hidden by tee

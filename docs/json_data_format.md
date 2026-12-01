@@ -53,6 +53,7 @@ A single transcript and its per-build coordinates.
 | `translation` | [Translation](#translation) or null | no | How to translate the CDS where the standard genetic code isn't enough (coding only). The same on every genome build. Absent when the source has nothing to add. Data schema >= 0.2.35. |
 | `lrg` | string or null | no | LRG transcript this RefSeq transcript version is, eg `'LRG_1t1'` on `NM_000088.3`. From NCBI `LRG_RefSeqGene`. Data schema >= 0.2.38. |
 | `lrg_protein` | string or null | no | LRG protein of `lrg`, eg `'LRG_1p1'`. Data schema >= 0.2.38. |
+| `suppressed` | string or null | no | Set when NCBI has suppressed this RefSeq transcript version, to the reason in the RefSeq release catalog's removed-records: `'permanently suppressed'` or `'temporarily suppressed'`. Absent otherwise. Merged RefSeq files only. cdot still returns suppressed transcripts from gene and region queries, leaving it to clients to filter them out. Data schema >= 0.2.39. |
 
 ## Translation
 

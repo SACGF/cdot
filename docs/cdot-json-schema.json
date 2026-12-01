@@ -255,6 +255,18 @@
           ],
           "default": null,
           "description": "LRG protein of `lrg`, eg `'LRG_1p1'`. Data schema >= 0.2.38."
+        },
+        "suppressed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Set when NCBI has suppressed this RefSeq transcript version, to the reason in the RefSeq release catalog's removed-records: `'permanently suppressed'` or `'temporarily suppressed'`. Absent otherwise. Merged RefSeq files only. cdot still returns suppressed transcripts from gene and region queries, leaving it to clients to filter them out. Data schema >= 0.2.39."
         }
       },
       "required": [

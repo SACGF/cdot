@@ -11,6 +11,10 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ## [unreleased]
 
+### Added
+
+- #266 - Merged RefSeq files mark transcripts NCBI has suppressed, eg `"suppressed": "permanently suppressed"`, from the RefSeq release catalog's removed-records files
+
 ## [0.2.38] - 2026-12-01
 
 ### Added
