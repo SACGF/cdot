@@ -1,5 +1,9 @@
 ## [unreleased]
 
+### Added
+
+- #260 - `models.Transcript.description` (needs data schema >= 0.2.38)
+
 ## [0.2.38] - 2026-11-30
 
 ### Added

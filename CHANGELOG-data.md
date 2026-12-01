@@ -11,6 +11,10 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ## [unreleased]
 
+### Added
+
+- #260 - RefSeq transcript `description`, the GFF `product` (eg `actinin alpha 3, transcript variant 1, coding`)
+
 ## [0.2.37] - 2026-11-30
 
 ### Added

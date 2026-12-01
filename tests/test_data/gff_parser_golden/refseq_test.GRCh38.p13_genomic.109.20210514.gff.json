@@ -32,6 +32,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "BRCA1 DNA repair associated, transcript variant 1",
    "gene_name": "BRCA1",
    "gene_version": "672",
    "genome_builds": {
@@ -247,6 +248,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "ALMS1 centrosome and basal body associated protein, transcript variant 1",
    "gene_name": "ALMS1",
    "gene_version": "7840",
    "genome_builds": {

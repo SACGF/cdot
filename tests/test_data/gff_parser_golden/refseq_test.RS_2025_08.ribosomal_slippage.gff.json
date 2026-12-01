@@ -45,6 +45,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "ornithine decarboxylase antizyme 2, transcript variant 1",
    "gene_name": "OAZ2",
    "gene_version": "4947",
    "genome_builds": {
@@ -127,6 +128,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "ornithine decarboxylase antizyme 1, transcript variant 1",
    "gene_name": "OAZ1",
    "gene_version": "4946",
    "genome_builds": {
@@ -209,6 +211,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "paternally expressed 10, transcript variant 1",
    "gene_name": "PEG10",
    "gene_version": "23089",
    "genome_builds": {
