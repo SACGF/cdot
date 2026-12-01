@@ -69,8 +69,9 @@ def _setup_arg_parser():
                                    help="Save <5% space by not storing gene/version information")
     parser_historical.add_argument('--genome-build', required=True, help="'GRCh37' or 'GRCh38'")
     parser_historical.add_argument('--lrg-refseqgene', help="NCBI LRG_RefSeqGene, adds the LRG names")
-    parser_historical.add_argument('--refseqgene-alignments',
-                                   help="NCBI refseqgene alignments GFF3 for the build, adds the NG_ alignments")
+    parser_historical.add_argument('--refseqgene-alignments', action="append",
+                                   help="NCBI refseqgene alignments GFF3 for the build, adds the NG_ alignments. "
+                                        "Repeat for each file, OLDEST to NEWEST (newest is kept for each NG_)")
     parser_historical.add_argument('--refseq-suppressed',
                                    help="Table from refseq_suppressed.py, marks the transcripts NCBI suppressed")
     parser_historical.add_argument('--hgnc-complete-set',
@@ -511,7 +512,8 @@ def merge_historical(args):
     if args.hgnc_complete_set:
         hgnc_counts = add_hgnc(args.hgnc_complete_set, genes, transcript_versions)
         print(f"HGNC: {dict(hgnc_counts)}")
-    current_files = [args.lrg_refseqgene, args.refseqgene_alignments, args.refseq_suppressed, args.hgnc_complete_set]
+    current_files = [args.lrg_refseqgene, *(args.refseqgene_alignments or []), args.refseq_suppressed,
+                     args.hgnc_complete_set]
     input_files = args.json_filenames + [f for f in current_files if f]
     method = "Merge historical"
     write_cdot_json(args.output, method, input_files,

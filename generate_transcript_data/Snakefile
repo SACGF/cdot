@@ -65,6 +65,8 @@ hgnc_complete_set_filename = os.path.join("downloads/hgnc", f"hgnc_complete_set.
 # date stamped like gene info. The alignments are archived and don't change
 refseqgene_config = config["refseqgene"]
 lrg_refseqgene_filename = os.path.join("downloads/refseqgene", f"LRG_RefSeqGene.{today}")
+refseqgene_alignments_urls = {os.path.basename(url): url
+                              for urls in refseqgene_config["alignments"].values() for url in urls}
 
 # NCBI-suppressed RefSeq transcripts, marked in the merged RefSeq files (#266). Every RefSeq release's
 # removed-records file is needed. They don't change once released, so are kept (human rows only)
@@ -178,14 +180,14 @@ rule cdot_merge_annotation_consortium:
 
 
 def get_current_data_inputs(wildcards):
-    """ Current (not per source) data applied to the merged file: HGNC, and for RefSeq LRG_RefSeqGene, the
-        build's NG_ alignments and suppressed transcripts """
-    inputs = {"hgnc_complete_set": hgnc_complete_set_filename}
+    """ (arg, filename) of the current (not per source) data applied to the merged file: HGNC, and for RefSeq
+        LRG_RefSeqGene, the build's NG_ alignments (oldest first) and suppressed transcripts """
+    inputs = [("hgnc_complete_set", hgnc_complete_set_filename)]
     if wildcards.annotation_consortium == "refseq":
-        inputs["lrg_refseqgene"] = lrg_refseqgene_filename
-        inputs["refseq_suppressed"] = refseq_suppressed_filename
-        if wildcards.genome_build in refseqgene_config["alignments"]:
-            inputs["refseqgene_alignments"] = f"downloads/refseqgene/{wildcards.genome_build}_refseqgene_alignments.gff3"
+        inputs.append(("lrg_refseqgene", lrg_refseqgene_filename))
+        inputs.append(("refseq_suppressed", refseq_suppressed_filename))
+        for url in refseqgene_config["alignments"].get(wildcards.genome_build, []):
+            inputs.append(("refseqgene_alignments", f"downloads/refseqgene/{os.path.basename(url)}"))
     return inputs
 
 
@@ -193,12 +195,12 @@ rule cdot_merge_historical_json:
     # Merges multiple files together for 1 build
     input:
         json=get_build_input_files,
-        current_data=lambda wc: list(get_current_data_inputs(wc).values())
+        current_data=lambda wc: [filename for _, filename in get_current_data_inputs(wc)]
     output:
         "{annotation_consortium}/cdot-" + cdot_data_version + ".{annotation_consortium}" + ".{genome_build}.json.gz"
     params:
         current_data_args=lambda wc: " ".join(f'--{arg.replace("_", "-")}="{filename}"'
-                                              for arg, filename in get_current_data_inputs(wc).items())
+                                              for arg, filename in get_current_data_inputs(wc))
     shell:
         """
             PYTHONPATH={cdot_dir} \
@@ -387,9 +389,9 @@ rule download_lrg_refseqgene:
 
 rule download_refseqgene_alignments:
     output:
-        protected("downloads/refseqgene/{genome_build}_refseqgene_alignments.gff3")
+        protected("downloads/refseqgene/{name}_refseqgene_alignments.gff3")
     params:
-        url=lambda wc: refseqgene_config["alignments"][wc.genome_build]
+        url=lambda wc: refseqgene_alignments_urls[f"{wc.name}_refseqgene_alignments.gff3"]
     shell:
         "curl --fail --show-error -L -o {output} {params.url}"
 
