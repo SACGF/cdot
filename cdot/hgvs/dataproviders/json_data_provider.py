@@ -869,6 +869,7 @@ class RESTDataProvider(AbstractJSONDataProvider):
         self.session = session
         self.transcripts = {}
         self.genes = {}
+        self.refseqgene_by_lrg = {}
 
     def _get_from_url(self, url):
         """ Returns the parsed JSON response, or None if the server says it doesn't exist (404).
@@ -908,6 +909,13 @@ class RESTDataProvider(AbstractJSONDataProvider):
         transcript = self._get_from_url(self.url + "/transcript/" + tx_ac)
         self.transcripts[tx_ac] = transcript
         return transcript
+
+    def _get_refseqgene_for_lrg(self, lrg):
+        # We store None for 404, like _get_transcript
+        if lrg not in self.refseqgene_by_lrg:
+            refseqgene = self._get_from_url(self.url + "/refseqgene/" + lrg)
+            self.refseqgene_by_lrg[lrg] = refseqgene and refseqgene["accession"]
+        return self.refseqgene_by_lrg[lrg]
 
     def get_tx_versions(self, accession: str, genome_build: str = None) -> list[int]:
         """ For a versionless accession (eg "NM_000059") the /transcript/<ac> endpoint returns

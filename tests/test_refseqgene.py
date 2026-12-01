@@ -12,7 +12,7 @@ from unittest import mock
 import hgvs.parser
 from hgvs.variantmapper import VariantMapper
 
-from cdot.hgvs.dataproviders import JSONDataProvider
+from cdot.hgvs.dataproviders import JSONDataProvider, RESTDataProvider
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
 from generate_transcript_data.refseqgene import add_refseqgene, get_refseqgene_alignment, read_lrg_refseqgene, \
     read_refseqgene_alignments
@@ -182,3 +182,45 @@ class TestRefSeqGeneDataProvider(unittest.TestCase):
             ("NM_007294.4:c.100C>T", "LRG_292", "LRG_292:g.102224C>T"),
         ]:
             self.assertEqual(str(vm.c_to_g(hp.parse_hgvs_variant(c_hgvs), contig)), expected)
+
+
+class TestRefSeqGeneRESTDataProvider(unittest.TestCase):
+    """ #263 - Serves the URLs a cdot REST server would, from the same data """
+    def setUp(self):
+        data = _make_cdot_data()
+        transcripts = data["transcripts"]
+        transcripts["LRG_1097t3"] = transcripts[PEG10]
+        refseqgene = {ng: dict(rsg, accession=ng) for ng, rsg in data["refseqgene"].items()}
+        refseqgene.update({rsg["lrg"]: rsg for rsg in list(refseqgene.values())})
+        urls = {f"/transcript/{ac}": transcript for ac, transcript in transcripts.items()}
+        urls.update({f"/refseqgene/{ac}": rsg for ac, rsg in refseqgene.items()})
+
+        self.seqfetcher = mock.Mock()
+        self.hdp = RESTDataProvider(url="https://example.org", seqfetcher=self.seqfetcher)
+        self.requested = []
+
+        def _get_from_url(url):
+            self.requested.append(url)
+            return urls.get(url.removeprefix(self.hdp.url))
+
+        self.hdp._get_from_url = _get_from_url
+
+    def test_lrg_transcript(self):
+        self.assertEqual(self.hdp.get_tx_info("LRG_1097t3", CHR7, "splign")["tx_ac"], "LRG_1097t3")
+        self.assertEqual(self.hdp.get_pro_ac_for_tx_ac("LRG_1097t3"), "LRG_1097p3")
+
+    def test_lrg_contig(self):
+        exons = self.hdp.get_tx_exons(BRCA1, BRCA1_NG, "splign")
+        self.assertEqual([e["alt_start_i"] for e in self.hdp.get_tx_exons(BRCA1, "LRG_292", "splign")],
+                         [e["alt_start_i"] for e in exons])
+        self.hdp.get_seq("LRG_292", 0, 10)
+        self.seqfetcher.fetch_seq.assert_called_with(BRCA1_NG, 0, 10)
+        hp = hgvs.parser.Parser()
+        vm = VariantMapper(self.hdp, replace_reference=False, prevalidation_level=None)
+        var_g = vm.c_to_g(hp.parse_hgvs_variant("NM_007294.4:c.100C>T"), "LRG_292")
+        self.assertEqual(str(var_g), "LRG_292:g.102224C>T")
+
+    def test_unknown_lrg_cached(self):
+        self.assertIsNone(self.hdp._get_refseqgene_for_lrg("LRG_999999"))
+        self.assertIsNone(self.hdp._get_refseqgene_for_lrg("LRG_999999"))
+        self.assertEqual(self.requested.count("https://example.org/refseqgene/LRG_999999"), 1)
