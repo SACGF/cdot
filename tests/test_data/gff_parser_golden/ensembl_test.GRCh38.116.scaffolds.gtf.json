@@ -23,6 +23,29 @@
     "ensembl"
    ],
    "url": "http://fake.url"
+  },
+  "ENSG00000900004.1": {
+   "biotype": [
+    "lncRNA",
+    "ncRNA"
+   ],
+   "description": null,
+   "gene_symbol": "FAKESCAF4",
+   "source": [
+    "ensembl"
+   ],
+   "url": "http://fake.url"
+  },
+  "ENSG00000900005.1": {
+   "biotype": [
+    "lncRNA"
+   ],
+   "description": null,
+   "gene_symbol": "FAKESCAF5",
+   "source": [
+    "ensembl"
+   ],
+   "url": "http://fake.url"
   }
  },
  "transcripts": {
@@ -115,6 +138,45 @@
    "protein": "ENSP00000900003.1",
    "start_codon": 50,
    "stop_codon": 600
+  },
+  "ENST00000900004.1": {
+   "biotype": [
+    "lncRNA",
+    "ncRNA"
+   ],
+   "gene_name": "FAKESCAF4",
+   "gene_version": "ENSG00000900004.1",
+   "genome_builds": {
+    "GRCh38": {
+     "contig": "NT_187690.1",
+     "exons": [
+      [
+       1000,
+       1100,
+       1,
+       1001,
+       1100,
+       null
+      ],
+      [
+       2000,
+       3000,
+       0,
+       1,
+       1000,
+       null
+      ]
+     ],
+     "source": [
+      "ensembl"
+     ],
+     "start": 1000,
+     "stop": 3000,
+     "strand": "-",
+     "url": "http://fake.url"
+    }
+   },
+   "id": "ENST00000900004.1"
   }
  }
 }

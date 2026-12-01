@@ -12,8 +12,10 @@ config:
         url: "https://ftp.ensembl.org/pub/grch37/release-82/gtf/homo_sapiens/Homo_sapiens.GRCh37.82.gtf.gz"
       Homo_sapiens_GRCh37_Ensembl_85.gtf:
         url: "https://ftp.ensembl.org/pub/grch37/release-85/gtf/homo_sapiens/Homo_sapiens.GRCh37.85.gtf.gz"
+      # 87 is the last GRCh37 geneset. The chr_patch_hapl_scaff GTF also has the patch and haplotype
+      # transcripts, the plain one only the primary assembly
       Homo_sapiens_GRCh37_Ensembl_87.gtf:
-        url: "https://ftp.ensembl.org/pub/grch37/release-87/gtf/homo_sapiens/Homo_sapiens.GRCh37.87.gtf.gz"
+        url: "https://ftp.ensembl.org/pub/grch37/release-87/gtf/homo_sapiens/Homo_sapiens.GRCh37.87.chr_patch_hapl_scaff.gtf.gz"
 
     GRCh38:
       Homo_sapiens_GRCh38_Ensembl_81.gtf:

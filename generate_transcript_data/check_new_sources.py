@@ -102,7 +102,7 @@ def check_ensembl_grch37(config):
     """ GRCh37 is frozen at geneset 87 and re-published in every grch37/release-N, so look at the
         geneset version in the GTF filename, not the directory number """
     have = [int(m.group(1)) for u in source_urls(config, "ensembl", "GRCh37")
-            if (m := re.search(r"GRCh37\.(\d+)\.gtf", u))]
+            if (m := re.search(r"GRCh37\.(\d+)\.(?:chr_patch_hapl_scaff\.)?gtf", u))]
     have_latest = latest_configured(have)
     latest_dir = max(int(d.split("-")[1]) for d in list_dirs(f"{ENSEMBL_FTP}/grch37/") if re.fullmatch(r"release-\d+", d))
     listing = fetch(f"{ENSEMBL_FTP}/grch37/release-{latest_dir}/gtf/homo_sapiens/")
