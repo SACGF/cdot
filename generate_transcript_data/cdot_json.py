@@ -15,6 +15,7 @@ from generate_transcript_data.annotation_consortium import CONSORTIA
 from generate_transcript_data.gff_parser import GTFParser, GFF3Parser
 from generate_transcript_data.json_encoders import SortedSetEncoder
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
+from generate_transcript_data.refseqgene import add_refseqgene
 from generate_transcript_data.transcript_coordinates import transcript_position_to_genomic
 
 # genome build -> combine_builds command line argument (the Snakefile uses this mapping too)
@@ -64,6 +65,9 @@ def _setup_arg_parser():
     parser_historical.add_argument("--no-genes", action='store_true',
                                    help="Save <5% space by not storing gene/version information")
     parser_historical.add_argument('--genome-build', required=True, help="'GRCh37' or 'GRCh38'")
+    parser_historical.add_argument('--lrg-refseqgene', help="NCBI LRG_RefSeqGene, adds the LRG names")
+    parser_historical.add_argument('--refseqgene-alignments',
+                                   help="NCBI refseqgene alignments GFF3 for the build, adds the NG_ alignments")
 
     parser_builds = subparsers.add_parser("combine_builds",
                                           help="Merge JSON files from different genome builds (any one or more)")
@@ -396,7 +400,7 @@ def get_gene_extents(transcripts) -> dict:
 
 
 def write_cdot_json(filename: str, method: str, input_files, genes, transcript_versions, genome_builds,
-                    refseq_gene_summary_api_retrieval_date=None, extra_metadata=None):
+                    refseq_gene_summary_api_retrieval_date=None, extra_metadata=None, refseqgene=None):
     """ extra_metadata: anything else the conversion wants to record in "metadata" """
     print(f"Writing cdot file: '{filename}'")
     data = {
@@ -410,6 +414,8 @@ def write_cdot_json(filename: str, method: str, input_files, genes, transcript_v
             if gene_data := genes.get(gene_accession):
                 gene_data["genome_builds"] = gene_genome_builds
         data["genes"] = genes
+    if refseqgene:
+        data["refseqgene"] = refseqgene
     if refseq_gene_summary_api_retrieval_date:
         data["refseq_gene_summary_api_retrieval_date"] = refseq_gene_summary_api_retrieval_date
 
@@ -486,9 +492,13 @@ def merge_historical(args):
             if gene_accession := tv.get("gene_version"):
                 genes[gene_accession] = gene_versions[gene_accession]
 
+    # The NCBI files are current, so are applied to the merged transcripts rather than each source
+    refseqgene = add_refseqgene(transcript_versions, args.genome_build,
+                                args.lrg_refseqgene, args.refseqgene_alignments)
+    input_files = args.json_filenames + [f for f in [args.lrg_refseqgene, args.refseqgene_alignments] if f]
     method = "Merge historical"
-    write_cdot_json(args.output, method, args.json_filenames,
-                    genes, transcript_versions, [args.genome_build])
+    write_cdot_json(args.output, method, input_files,
+                    genes, transcript_versions, [args.genome_build], refseqgene=refseqgene)
 
 
 def combine_builds(args):
@@ -503,6 +513,7 @@ def combine_builds(args):
     urls_different_coding = defaultdict(list)
     genes = {}
     transcript_versions = {}
+    refseqgene = defaultdict(dict)
     for genome_build, filename in genome_build_filename.items():
         with gzip.open(filename) as f:
             # TODO: Check cdot versions
@@ -536,9 +547,17 @@ def combine_builds(args):
             for gene_id, gene_data in ijson.kvitems(f, "genes", use_float=True):
                 genes[gene_id] = gene_data
 
+            f.seek(0)  # Reset for next ijson call
+            for refseqgene_accession, build_refseqgene in ijson.kvitems(f, "refseqgene", use_float=True):
+                combined = refseqgene[refseqgene_accession]
+                if lrg := build_refseqgene.get("lrg"):
+                    combined["lrg"] = lrg
+                if placements := build_refseqgene.get("genome_builds"):
+                    combined.setdefault("genome_builds", {}).update(placements)
+
     method = "Combine multiple genome builds"
     write_cdot_json(args.output, method, list(genome_build_filename.values()),
-                    genes, transcript_versions, list(genome_build_filename.keys()))
+                    genes, transcript_versions, list(genome_build_filename.keys()), refseqgene=dict(refseqgene))
 
     if urls_different_coding:
         print("Some transcripts were removed as they had different coding coordinates from latest")
