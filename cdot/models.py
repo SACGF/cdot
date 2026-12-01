@@ -238,6 +238,8 @@ class Transcript(_DictAccessStruct, forbid_unknown_fields=False):
     """0-based transcript (cDNA) coordinate of the CDS end, exclusive (coding only).
     Passed through unchanged as biocommons ``cds_end_i``."""
     hgnc: Optional[str] = None
+    """HGNC ID of the transcript's gene, without the ``HGNC:`` prefix, eg ``'19316'``. Ensembl transcripts get it
+    from GENCODE, and in merged files (data schema >= 0.2.39) from the HGNC record of their Ensembl gene."""
     description: Optional[str] = None
     """RefSeq transcript description, the GFF ``product`` of the transcript row, eg
     ``'actinin alpha 3, transcript variant 1, coding'``. Absent for Ensembl. Data schema >= 0.2.38."""
@@ -283,6 +285,10 @@ class Gene(_DictAccessStruct, forbid_unknown_fields=False):
     """Gene-level metadata (present when the source provided gene info)."""
     gene_symbol: Optional[str] = None
     aliases: Optional[str] = None
+    """Comma separated other symbols for the gene, from NCBI gene (previous symbols and aliases together)."""
+    previous_symbols: Optional[List[str]] = None
+    """Symbols HGNC previously approved for the gene (HGNC ``prev_symbol``), eg ``['LEPRE1']`` for ``P3H1``. Absent
+    when there are none, or for genes without an HGNC ID. In merged files, data schema >= 0.2.39."""
     # gene biotype is a list[str] in current releases but a comma-separated bare str
     # in older data (<= 0.2.19; it became a list in 0.2.20 - see issue #111). The
     # data schema int wasn't bumped, so old and new releases are indistinguishable by
@@ -290,6 +296,8 @@ class Gene(_DictAccessStruct, forbid_unknown_fields=False):
     biotype: Optional[Union[List[str], str]] = None
     description: Optional[str] = None
     hgnc: Optional[str] = None
+    """HGNC ID without the ``HGNC:`` prefix, eg ``'19316'``. In merged files (data schema >= 0.2.39)
+    ``gene_symbol`` is the current HGNC symbol of this ID."""
     map_location: Optional[str] = None
     summary: Optional[str] = None
     url: Optional[str] = None

@@ -13,6 +13,7 @@ from csv import DictReader
 from cdot.models import get_alignments, get_span
 from generate_transcript_data.annotation_consortium import CONSORTIA
 from generate_transcript_data.gff_parser import GTFParser, GFF3Parser
+from generate_transcript_data.hgnc import add_hgnc
 from generate_transcript_data.json_encoders import SortedSetEncoder
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
 from generate_transcript_data.refseq_suppressed import add_suppressed
@@ -71,6 +72,9 @@ def _setup_arg_parser():
                                    help="NCBI refseqgene alignments GFF3 for the build, adds the NG_ alignments")
     parser_historical.add_argument('--refseq-suppressed',
                                    help="Table from refseq_suppressed.py, marks the transcripts NCBI suppressed")
+    parser_historical.add_argument('--hgnc-complete-set',
+                                   help="HGNC complete set TSV, for current gene symbols, previous symbols and "
+                                        "the HGNC IDs of Ensembl genes")
 
     parser_builds = subparsers.add_parser("combine_builds",
                                           help="Merge JSON files from different genome builds (any one or more)")
@@ -501,8 +505,12 @@ def merge_historical(args):
     if args.refseq_suppressed:
         num_suppressed = add_suppressed(transcript_versions, args.refseq_suppressed)
         print(f"Marked {num_suppressed} suppressed transcripts")
-    ncbi_files = [args.lrg_refseqgene, args.refseqgene_alignments, args.refseq_suppressed]
-    input_files = args.json_filenames + [f for f in ncbi_files if f]
+    # HGNC is current too. Older sources have the gene symbols of their release, older Ensembl no HGNC IDs
+    if args.hgnc_complete_set:
+        hgnc_counts = add_hgnc(args.hgnc_complete_set, genes, transcript_versions)
+        print(f"HGNC: {dict(hgnc_counts)}")
+    current_files = [args.lrg_refseqgene, args.refseqgene_alignments, args.refseq_suppressed, args.hgnc_complete_set]
+    input_files = args.json_filenames + [f for f in current_files if f]
     method = "Merge historical"
     write_cdot_json(args.output, method, input_files,
                     genes, transcript_versions, [args.genome_build], refseqgene=refseqgene)

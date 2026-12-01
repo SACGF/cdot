@@ -56,6 +56,11 @@ today = os.environ.get("CDOT_GENE_INFO_DATE") or datetime.now().date().isoformat
 gene_info_download_filename = os.path.join("downloads/gene_info", f"Homo_sapiens.gene_info.{today}.gz")
 gene_info_json_filename = f"Homo_sapiens.gene-info-{cdot_data_version}.{today}.json.gz"
 
+# HGNC complete set, for current gene symbols, previous symbols and Ensembl HGNC IDs in the merged files
+# (#267, #268). Updated daily, so is date stamped like gene info
+hgnc_complete_set_url = "https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt"
+hgnc_complete_set_filename = os.path.join("downloads/hgnc", f"hgnc_complete_set.{today}.txt")
+
 # RefSeqGene/LRG data, added to the merged RefSeq files (#259). LRG_RefSeqGene is updated weekly, so is
 # date stamped like gene info. The alignments are archived and don't change
 refseqgene_config = config["refseqgene"]
@@ -172,9 +177,10 @@ rule cdot_merge_annotation_consortium:
         """
 
 
-def get_refseq_ncbi_inputs(wildcards):
-    """ LRG_RefSeqGene, the build's NG_ alignments and suppressed transcripts, for RefSeq only """
-    inputs = {}
+def get_current_data_inputs(wildcards):
+    """ Current (not per source) data applied to the merged file: HGNC, and for RefSeq LRG_RefSeqGene, the
+        build's NG_ alignments and suppressed transcripts """
+    inputs = {"hgnc_complete_set": hgnc_complete_set_filename}
     if wildcards.annotation_consortium == "refseq":
         inputs["lrg_refseqgene"] = lrg_refseqgene_filename
         inputs["refseq_suppressed"] = refseq_suppressed_filename
@@ -187,12 +193,12 @@ rule cdot_merge_historical_json:
     # Merges multiple files together for 1 build
     input:
         json=get_build_input_files,
-        refseq_ncbi=lambda wc: list(get_refseq_ncbi_inputs(wc).values())
+        current_data=lambda wc: list(get_current_data_inputs(wc).values())
     output:
         "{annotation_consortium}/cdot-" + cdot_data_version + ".{annotation_consortium}" + ".{genome_build}.json.gz"
     params:
-        refseq_ncbi_args=lambda wc: " ".join(f'--{arg.replace("_", "-")}="{filename}"'
-                                             for arg, filename in get_refseq_ncbi_inputs(wc).items())
+        current_data_args=lambda wc: " ".join(f'--{arg.replace("_", "-")}="{filename}"'
+                                              for arg, filename in get_current_data_inputs(wc).items())
     shell:
         """
             PYTHONPATH={cdot_dir} \
@@ -200,7 +206,7 @@ rule cdot_merge_historical_json:
                 merge_historical \
                 {input.json} \
                 --genome-build={wildcards.genome_build} \
-                {params.refseq_ncbi_args} \
+                {params.current_data_args} \
                 --output {output}
         """
 
@@ -359,6 +365,15 @@ rule process_gene_info_json:
                 --output {output} \
                 --email cdot@cdotlib.org
         """
+
+
+rule download_hgnc_complete_set:
+    output:
+        protected(hgnc_complete_set_filename)
+    params:
+        url=hgnc_complete_set_url
+    shell:
+        "curl --fail --show-error -L -o {output} {params.url}"
 
 
 rule download_lrg_refseqgene:

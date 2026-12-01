@@ -155,7 +155,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "HGNC ID of the transcript's gene, without the `HGNC:` prefix, eg `'19316'`. Ensembl transcripts get it from GENCODE, and in merged files (data schema >= 0.2.39) from the HGNC record of their Ensembl gene."
         },
         "description": {
           "anyOf": [
@@ -800,7 +801,23 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Comma separated other symbols for the gene, from NCBI gene (previous symbols and aliases together)."
+        },
+        "previous_symbols": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Symbols HGNC previously approved for the gene (HGNC `prev_symbol`), eg `['LEPRE1']` for `P3H1`. Absent when there are none, or for genes without an HGNC ID. In merged files, data schema >= 0.2.39."
         },
         "biotype": {
           "anyOf": [
@@ -839,7 +856,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "HGNC ID without the `HGNC:` prefix, eg `'19316'`. In merged files (data schema >= 0.2.39) `gene_symbol` is the current HGNC symbol of this ID."
         },
         "map_location": {
           "anyOf": [

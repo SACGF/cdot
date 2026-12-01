@@ -1,0 +1,7 @@
+hgnc_id	symbol	name	status	alias_symbol	prev_symbol	entrez_id	ensembl_gene_id
+HGNC:19316	P3H1	prolyl 3-hydroxylase 1	Approved	GROS1|LEPRECAN|MGC117314	LEPRE1	64175	ENSG00000117385
+HGNC:10471	RUNX1	RUNX family transcription factor 1	Approved	PEBP2A2|AMLCR1	AML1|CBFA2	861	ENSG00000159216
+HGNC:11577	TAFAZZIN	tafazzin, phospholipid-lysophospholipid transacylase	Approved	BTHS|G4.5|TAZ1	CMD3A|EFE2|EFE|TAZ	6901	ENSG00000102125
+HGNC:1983	UTP4	UTP4 small subunit processome component	Approved	NAIC|FLJ14728|KIAA1988|TEX292|CIRHIN	CIRH1A	84916	ENSG00000141076
+HGNC:900001	FAKE1	synthetic	Approved				ENSG00000900001
+HGNC:900002	FAKE2	synthetic	Approved				ENSG00000900001
