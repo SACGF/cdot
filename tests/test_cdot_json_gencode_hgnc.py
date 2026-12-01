@@ -24,7 +24,7 @@ class TestAddGencodeHGNC(unittest.TestCase):
     @staticmethod
     def _genes_and_transcripts():
         genes = {"ENSG00000012048.23": {"gene_symbol": "BRCA1"}}
-        transcripts = {"ENST00000357654.9": {"gene_symbol": "BRCA1", "gene_version": "ENSG00000012048.23"}}
+        transcripts = {"ENST00000357654.9": {"gene_name": "BRCA1", "gene_version": "ENSG00000012048.23"}}
         return genes, transcripts
 
     def test_blank_lines_skipped(self):
@@ -40,3 +40,10 @@ class TestAddGencodeHGNC(unittest.TestCase):
         genes, transcripts = self._genes_and_transcripts()
         with self.assertRaisesRegex(ValueError, "Expected 2 or 3 TSV values"):
             add_gencode_hgnc(filename, genes, transcripts)
+
+    def test_symbol_mismatch_warning(self):
+        filename = self._write("ENST00000357654.9\tNOTBRCA1\tHGNC:1100\n")
+        genes, transcripts = self._genes_and_transcripts()
+        with self.assertLogs(level="WARNING") as logs:
+            add_gencode_hgnc(filename, genes, transcripts)
+        self.assertIn("symbol 'NOTBRCA1' does not match GTF symbol: 'BRCA1'", logs.output[0])
