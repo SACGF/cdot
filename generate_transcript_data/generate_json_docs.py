@@ -26,7 +26,8 @@ from cdot import models, __version__
 
 # Document the structures top-down
 STRUCTS = [models.CdotData, models.Transcript, models.Translation, models.GenomeBuild,
-           models.AltAlignment, models.GenomeMismatch, models.Exon, models.Gene, models.GeneExtent]
+           models.AltAlignment, models.GenomeMismatch, models.Exon, models.Gene, models.GeneExtent,
+           models.RefSeqGene, models.RefSeqGenePlacement]
 
 # Curated notes for "strangeness" that can't be read off the struct types (issue #77):
 # how the object maps are keyed, and source-specific quirks.

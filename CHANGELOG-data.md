@@ -11,6 +11,12 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ## [unreleased]
 
+### Added
+
+- #259 - RefSeq transcript `lrg`/`lrg_protein` (eg `NM_000088.3` is `LRG_1t1`/`LRG_1p1`), from NCBI `LRG_RefSeqGene`
+- #259 - RefSeq transcript alignments on RefSeqGenes (`NG_`) in `alt_alignments`, GRCh37 and GRCh38
+- #259 - Top level `refseqgene`: each `NG_`'s LRG and where it is on GRCh37/GRCh38
+
 ## [0.2.37] - 2026-11-30
 
 ### Added

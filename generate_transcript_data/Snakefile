@@ -56,6 +56,11 @@ today = os.environ.get("CDOT_GENE_INFO_DATE") or datetime.now().date().isoformat
 gene_info_download_filename = os.path.join("downloads/gene_info", f"Homo_sapiens.gene_info.{today}.gz")
 gene_info_json_filename = f"Homo_sapiens.gene-info-{cdot_data_version}.{today}.json.gz"
 
+# RefSeqGene/LRG data, added to the merged RefSeq files (#259). LRG_RefSeqGene is updated weekly, so is
+# date stamped like gene info. The alignments are archived and don't change
+refseqgene_config = config["refseqgene"]
+lrg_refseqgene_filename = os.path.join("downloads/refseqgene", f"LRG_RefSeqGene.{today}")
+
 all_urls = {}
 name_uta = {}
 multi_urls = {}  # name -> list of URLs, downloaded then concatenated in list order (eg historical #51)
@@ -159,19 +164,34 @@ rule cdot_merge_annotation_consortium:
         """
 
 
+def get_refseqgene_inputs(wildcards):
+    """ LRG_RefSeqGene and the build's NG_ alignments, for RefSeq only """
+    inputs = {}
+    if wildcards.annotation_consortium == "refseq":
+        inputs["lrg_refseqgene"] = lrg_refseqgene_filename
+        if wildcards.genome_build in refseqgene_config["alignments"]:
+            inputs["refseqgene_alignments"] = f"downloads/refseqgene/{wildcards.genome_build}_refseqgene_alignments.gff3"
+    return inputs
+
+
 rule cdot_merge_historical_json:
     # Merges multiple files together for 1 build
     input:
-        get_build_input_files,
+        json=get_build_input_files,
+        refseqgene=lambda wc: list(get_refseqgene_inputs(wc).values())
     output:
         "{annotation_consortium}/cdot-" + cdot_data_version + ".{annotation_consortium}" + ".{genome_build}.json.gz"
+    params:
+        refseqgene_args=lambda wc: " ".join(f'--{arg.replace("_", "-")}="{filename}"'
+                                            for arg, filename in get_refseqgene_inputs(wc).items())
     shell:
         """
             PYTHONPATH={cdot_dir} \
             {cdot_json} \
                 merge_historical \
-                {input} \
+                {input.json} \
                 --genome-build={wildcards.genome_build} \
+                {params.refseqgene_args} \
                 --output {output}
         """
 
@@ -330,6 +350,24 @@ rule process_gene_info_json:
                 --output {output} \
                 --email cdot@cdotlib.org
         """
+
+
+rule download_lrg_refseqgene:
+    output:
+        protected(lrg_refseqgene_filename)
+    params:
+        url=refseqgene_config["lrg_refseqgene_url"]
+    shell:
+        "curl --fail --show-error -L -o {output} {params.url}"
+
+
+rule download_refseqgene_alignments:
+    output:
+        protected("downloads/refseqgene/{genome_build}_refseqgene_alignments.gff3")
+    params:
+        url=lambda wc: refseqgene_config["alignments"][wc.genome_build]
+    shell:
+        "curl --fail --show-error -L -o {output} {params.url}"
 
 
 rule download_gene_info:

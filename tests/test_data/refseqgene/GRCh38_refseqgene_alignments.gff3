@@ -1,0 +1,6 @@
+##gff-version 3
+#!gff-spec-version 1.21
+#!processor NCBI annotwriter
+NC_000017.11	RefSeq	match	43024295	43217981	193655	+	.	ID=91a21796-a35b-4aae-aca1-9c5410591f60;Target=NG_005905.2 1 193689 -;bit_score=360408;e_value=0;gap_count=3;num_ident=193679;num_mismatch=7;pct_coverage=99.9985;pct_identity_gap=99.9943;pct_identity_gapopen_only=99.9948;pct_identity_ungap=99.9964;Gap=M177885 I1 M344 D1 M2289 I2 M13168
+NC_000007.14	RefSeq	match	94651325	94671695	20371	+	.	ID=8e8d0638-f737-493d-be32-78aacc0b619f;Target=NG_011340.1 1 20371 +;bit_score=37913;e_value=0;gap_count=0;num_ident=20371;num_mismatch=0;pct_coverage=100;pct_identity_gap=100;pct_identity_gapopen_only=100;pct_identity_ungap=100
+NC_000002.12	RefSeq	match	233755273	233775299	20027	+	.	ID=0e5807a0-5929-4003-854e-b75b52c5cea0;Target=NG_033238.1 1 20027 +;bit_score=37272.8;e_value=0;gap_count=0;num_ident=20027;num_mismatch=0;pct_coverage=100;pct_identity_gap=100;pct_identity_gapopen_only=100;pct_identity_ungap=100

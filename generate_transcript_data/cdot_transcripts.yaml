@@ -196,3 +196,13 @@ config:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/GCF_009914755.1-RS_2025_08/GCF_009914755.1_T2T-CHM13v2.0_genomic.gff.gz"
       Homo_sapiens_T2T-CHM13v2.0_RefSeq_RS_2026_11.gff:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/GCF_009914755.1-RS_2026_11/GCF_009914755.1_T2T-CHM13v2.0_genomic.gff.gz"
+
+# RefSeqGene (NG_) and LRG data, added to the merged RefSeq files (#259)
+refseqgene:
+  # Current LRG transcripts/proteins and their RefSeqGene, downloaded each release
+  lrg_refseqgene_url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/RefSeqGene/LRG_RefSeqGene"
+  # Where each NG_ is on the build. NCBI stopped updating these in Feb 2024 (alignments/ARCHIVE-NOTICE),
+  # these are the last for each build. There is none for T2T, which only gets the LRG names
+  alignments:
+    GRCh37: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.25_105.20201022_refseqgene_alignments.gff3"
+    GRCh38: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20211119_refseqgene_alignments.gff3"

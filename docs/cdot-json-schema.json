@@ -31,6 +31,14 @@
           "default": {},
           "description": "Keyed by **gene ID** (e.g. RefSeq `80167`), *not* the symbol - the symbol is in each gene's `gene_symbol` field. For UTA-sourced data the gene ID is unknown, so a placeholder symbol is used as the key instead."
         },
+        "refseqgene": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/RefSeqGene"
+          },
+          "default": {},
+          "description": "`NG_` accession -> RefSeqGene (RefSeq only). Data schema >= 0.2.38."
+        },
         "metadata": {
           "anyOf": [
             {
@@ -211,6 +219,30 @@
           ],
           "default": null,
           "description": "How to translate the CDS where the standard genetic code isn't enough (coding only). The same on every genome build. Absent when the source has nothing to add. Data schema >= 0.2.35."
+        },
+        "lrg": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "LRG transcript this RefSeq transcript version is, eg `'LRG_1t1'` on `NM_000088.3`. From NCBI `LRG_RefSeqGene`. Data schema >= 0.2.38."
+        },
+        "lrg_protein": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "LRG protein of `lrg`, eg `'LRG_1p1'`. Data schema >= 0.2.38."
         }
       },
       "required": [
@@ -351,7 +383,7 @@
             }
           ],
           "default": null,
-          "description": "The transcript's other alignments on this build: contig -> alignments on it, in genomic order. These are the chrY copy of a pseudoautosomal (PAR) transcript, alignments to alt loci (`NT_`) and fix/novel patches (`NW_`), and a second copy on a contig (including `contig`). Mostly RefSeq. Absent when there are none. Data schema >= 0.2.37."
+          "description": "The transcript's other alignments on this build: contig -> alignments on it, in genomic order. These are the chrY copy of a pseudoautosomal (PAR) transcript, alignments to alt loci (`NT_`) and fix/novel patches (`NW_`), a second copy on a contig (including `contig`), and RefSeq transcripts on a RefSeqGene (`NG_`, the same on every build, see `CdotData.refseqgene`). Mostly RefSeq. Absent when there are none. Data schema >= 0.2.37, `NG_` >= 0.2.38."
         },
         "source": {
           "anyOf": [
@@ -894,6 +926,84 @@
         "strand",
         "start",
         "stop"
+      ]
+    },
+    "RefSeqGene": {
+      "title": "RefSeqGene",
+      "description": "A RefSeqGene (``NG_``), a genomic reference sequence for a gene (``CdotData.refseqgene``). The alignments\nof transcripts on it are in their ``GenomeBuild.alt_alignments``. Data schema >= 0.2.38.",
+      "type": "object",
+      "properties": {
+        "lrg": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The LRG with this sequence, eg `'LRG_1'` (LRG genomic coordinates are the same as the `NG_`'s)."
+        },
+        "genome_builds": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/RefSeqGenePlacement"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Build name -> where the `NG_` is on it (more than one on alt loci and patches)."
+        }
+      },
+      "required": []
+    },
+    "RefSeqGenePlacement": {
+      "title": "RefSeqGenePlacement",
+      "description": "Where a RefSeqGene (``NG_``) is on a contig of one genome build (``RefSeqGene.genome_builds``). From the\nNCBI refseqgene alignments. Data schema >= 0.2.38.",
+      "type": "object",
+      "properties": {
+        "contig": {
+          "type": "string"
+        },
+        "start": {
+          "type": "integer",
+          "description": "0-based genomic start on the contig."
+        },
+        "stop": {
+          "type": "integer",
+          "description": "0-based genomic end on the contig (exclusive)."
+        },
+        "strand": {
+          "type": "string",
+          "description": "`'+'` or `'-'`, the strand of the contig the `NG_` is on."
+        },
+        "gap": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Alignment gap as a GFF3 Gap string along the contig, eg `'M455067 I1 M289445'` (`I` is `NG_` only bases, `D` contig only), `None` if it aligns without gaps."
+        }
+      },
+      "required": [
+        "contig",
+        "start",
+        "stop",
+        "strand"
       ]
     }
   }

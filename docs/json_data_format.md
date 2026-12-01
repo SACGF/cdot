@@ -27,6 +27,7 @@ The top-level contents of a cdot JSON(.gz) file.
 | `genome_builds` | array of string | yes |  |
 | `transcripts` | object ([Transcript](#transcript) values) | no | Keyed by transcript accession (e.g. `NM_001637.3`). |
 | `genes` | object ([Gene](#gene) values) | no | Keyed by **gene ID** (e.g. RefSeq `80167`), *not* the symbol - the symbol is in each gene's `gene_symbol` field. For UTA-sourced data the gene ID is unknown, so a placeholder symbol is used as the key instead. |
+| `refseqgene` | object ([RefSeqGene](#refseqgene) values) | no | `NG_` accession -> RefSeqGene (RefSeq only). Data schema >= 0.2.38. |
 | `metadata` | object (any values) or null | no | Release provenance (input_files, method, sys.argv, url_counts, ...); freeform, present in merged release files. |
 
 ## Transcript
@@ -49,6 +50,8 @@ A single transcript and its per-build coordinates.
 | `partial` | integer or null | no | Non-zero if the transcript is annotated as partial/incomplete. |
 | `fake` | boolean or null | no | `True` for a transcript cdot made up because the annotation has none: the RefSeq mitochondrial genes (`fake-rna-ND1`, `fake-rna-TRNF` etc on `NC_012920.1`), which have no NM_/NR_ accession. It has coordinates (and a protein for the 13 coding genes) but there is no transcript sequence record, so don't write `c.`/`n.` HGVS against it, use `NC_012920.1:m.` instead. The ID has no version. Absent (not `False`) for real transcripts. Data schema >= 0.2.37. |
 | `translation` | [Translation](#translation) or null | no | How to translate the CDS where the standard genetic code isn't enough (coding only). The same on every genome build. Absent when the source has nothing to add. Data schema >= 0.2.35. |
+| `lrg` | string or null | no | LRG transcript this RefSeq transcript version is, eg `'LRG_1t1'` on `NM_000088.3`. From NCBI `LRG_RefSeqGene`. Data schema >= 0.2.38. |
+| `lrg_protein` | string or null | no | LRG protein of `lrg`, eg `'LRG_1p1'`. Data schema >= 0.2.38. |
 
 ## Translation
 
@@ -79,7 +82,7 @@ A transcript's coordinates on one genome build (e.g. `GRCh38`). `contig`, `stran
 | `tag` | string or null | no | Comma-separated tags (e.g. `'MANE_Select,Ensembl_canonical'`), verbatim from the source GTF/GFF. Spelling differs by consortium: RefSeq uses spaces (`'MANE Select'`, `'RefSeq Select'`) while Ensembl uses underscores (`'MANE_Select'`, `'Ensembl_canonical'`), so a raw-JSON consumer must handle both. To rank/compare tags across sources use `cdot.hgvs.gene_hgvs`, which normalises spelling before comparison. |
 | `note` | string or null | no |  |
 | `other_chroms` | array of string or null | no | Deprecated, use `alt_alignments`. Other contigs this transcript also aligns to (e.g. PAR/alt loci), the contigs of `alt_alignments` other than `contig`. Kept for older readers, and will be removed in the next breaking schema change. |
-| `alt_alignments` | object (array of [AltAlignment](#altalignment) values) or null | no | The transcript's other alignments on this build: contig -> alignments on it, in genomic order. These are the chrY copy of a pseudoautosomal (PAR) transcript, alignments to alt loci (`NT_`) and fix/novel patches (`NW_`), and a second copy on a contig (including `contig`). Mostly RefSeq. Absent when there are none. Data schema >= 0.2.37. |
+| `alt_alignments` | object (array of [AltAlignment](#altalignment) values) or null | no | The transcript's other alignments on this build: contig -> alignments on it, in genomic order. These are the chrY copy of a pseudoautosomal (PAR) transcript, alignments to alt loci (`NT_`) and fix/novel patches (`NW_`), a second copy on a contig (including `contig`), and RefSeq transcripts on a RefSeqGene (`NG_`, the same on every build, see `CdotData.refseqgene`). Mostly RefSeq. Absent when there are none. Data schema >= 0.2.37, `NG_` >= 0.2.38. |
 | `source` | string or array of string or null | no | Annotation source (GTF/GFF column 2, e.g. `'BestRefSeq'`); data schema >= 0.2.32. A single string in early 0.2.32 data, a list (e.g. `['BestRefSeq']`) from 0.2.33 on. |
 | `ccds` | string or null | no | CCDS id, when present; data schema >= 0.2.33. |
 | `transcript_support_level` | string or null | no | Ensembl transcript support level (TSL); data schema >= 0.2.33. |
@@ -168,6 +171,29 @@ Where a gene is on one contig and strand (`Gene.genome_builds`). Data schema >= 
 | `strand` | string | yes | `'+'` or `'-'`. |
 | `start` | integer | yes | 0-based genomic start, the lowest start of the gene's transcripts on this contig and strand. |
 | `stop` | integer | yes | 0-based genomic end (exclusive), the highest end of the gene's transcripts on this contig and strand. |
+
+## RefSeqGene
+
+A RefSeqGene (`NG_`), a genomic reference sequence for a gene (`CdotData.refseqgene`). The alignments
+of transcripts on it are in their `GenomeBuild.alt_alignments`. Data schema >= 0.2.38.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `lrg` | string or null | no | The LRG with this sequence, eg `'LRG_1'` (LRG genomic coordinates are the same as the `NG_`'s). |
+| `genome_builds` | object (array of [RefSeqGenePlacement](#refseqgeneplacement) values) or null | no | Build name -> where the `NG_` is on it (more than one on alt loci and patches). |
+
+## RefSeqGenePlacement
+
+Where a RefSeqGene (`NG_`) is on a contig of one genome build (`RefSeqGene.genome_builds`). From the
+NCBI refseqgene alignments. Data schema >= 0.2.38.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `contig` | string | yes |  |
+| `start` | integer | yes | 0-based genomic start on the contig. |
+| `stop` | integer | yes | 0-based genomic end on the contig (exclusive). |
+| `strand` | string | yes | `'+'` or `'-'`, the strand of the contig the `NG_` is on. |
+| `gap` | string or null | no | Alignment gap as a GFF3 Gap string along the contig, eg `'M455067 I1 M289445'` (`I` is `NG_` only bases, `D` contig only), `None` if it aligns without gaps. |
 
 ## Source-specific notes
 
