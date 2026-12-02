@@ -131,7 +131,7 @@ Adding a source touches more than the yaml. Checklist:
 
 ### Release Management
 
-**Releases are done manually by the maintainer.** Do not tag, publish to PyPI, publish a GitHub release (including the data-release draft), or start the data-release workflow unless the user explicitly asks for that specific step in that message. Preparing a release (version bumps, changelog headings, building to check) is fine when asked; answering a question about release tooling is not permission to release.
+**Releases are done manually by the maintainer.** You may start the data-release workflow to build a draft data release, eg to check data changes. Do not tag, publish to PyPI, or publish a GitHub release (including taking the data-release draft out of draft) unless the user explicitly asks for that specific step in that message. Preparing a release (version bumps, changelog headings, building to check) is fine when asked; answering a question about release tooling is not permission to release.
 
 To check for new upstream annotation releases (Ensembl, RefSeq, UTA, GENCODE) and add them, follow `docs/checking_for_new_sources.md`.
 
