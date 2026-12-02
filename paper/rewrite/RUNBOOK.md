@@ -119,6 +119,10 @@ means. Close on the implication, not a summary.
   put into past tense; M1 to M5 stay present because they describe how the software works.
   Results is past tense. Main text is 3,362 words.
   **Next:** the Discussion, then an informality pass over Results and the Discussion.
+- **Introduction edits (2026-12-02).** I3 now states the central goal (resolve as many HGVS
+  strings as possible: valid strings fail on missing data, and many real-world strings are
+  invalid) and I4 says cdot extends existing libraries instead of resolving HGVS itself.
+  "HGVSs" became "HGVS strings". D1 answers the I3 sentence directly.
 - **Where we left off (2026-11-30, before lunch).** Results is finished (R2a to R5 typed by
   him in one session, one paragraph at a time, with "anything I missed or could do better"
   feedback after each). The Discussion is **restructured, not yet written**: five paragraphs
@@ -139,6 +143,20 @@ means. Close on the implication, not a summary.
   - The Table 2 caption could say the provider-verified prefix fix (1 rescue) needs the
     transcript data; he left that point out of R4a.
 
+- **Discussion: D1 and D2 accepted (2026-12-03), D3 next.** Both typed by him, cut and
+  joined, and recorded in `outline.md` and `discussion_briefs.md`; `discussion.md` still
+  holds the placeholders until all five are done. D1 dropped the two-corpora contrast
+  sentence ("These are distinct problems" was cut at his request), so the 1,468 vs 1,828
+  cleaning counts are not referred to from the Discussion. D2 now opens on what an HGVS
+  library needs and carries the deployment point (his third "thing cdot does": more
+  transcripts, cleaning, simpler deployment). The briefs for D2 and D4 were extended the
+  same day: D4 gains his two limitations (mismatches are not stored, so `FastaSeqFetcher`
+  gives the genome's base for RefSeq; version substitution checks structure, not sequence).
+  With version substitution in D4, D5 can skip "safe by default".
+  A size comparison against UTA and SeqRepo was considered for D2 and dropped (he found the
+  local Postgres cluster was only 24 MB, and no SeqRepo snapshot was found on the dev
+  machine). cdot files are 90 to 149 MB in data_v0.2.38. "large" in D2 has no number behind
+  it.
 - **Informality pass: Introduction and Methods done.** The written text keeps spoken register ("you",
   contractions, "So"/"And"/"But" openers, "a bit of", "many, many"). Claude gives three
   informal sentences at a time with the reason, he re-dictates them, and they are swapped in
@@ -159,6 +177,30 @@ means. Close on the implication, not a summary.
 - **Supplementary Results** is AI text moved from Results, joined lightly. Tidy it with the
   rest of the supplement later.
 - **Figure caption, table captions, supplement:** optional, later.
+
+## After the humanizing pass (agreed 2026-12-03)
+
+In this order, once the Discussion and Abstract are in his words:
+
+1. **Formality pass over the whole main text.** The same method as the "informality pass"
+   below (three sentences at a time that are too spoken for a journal, with the reason, he
+   re-types them, swapped in by cutting only). Results and the Discussion have not had it.
+   The Introduction and Methods have, so for those only pick up what the first pass left,
+   including the "Left for his paper edit" list and the paragraphs changed on 2026-12-02.
+2. **Review every past version of the paper for ideas that were cut.** `paper/` has about
+   135 commits going back to 2023-03-01 (`git log --all --follow -- paper/<section>.md`),
+   and the early files were deleted or replaced (`paper/notes.md`, the first `methods.md`
+   and `results.md`, `HGVS cleaning.ipynb`). For each section, list the distinct ideas,
+   claims and numbers each version made, and mark where each one is now: main text,
+   supplement, or gone. Present the "gone" and "supplement only" lists to him and he decides
+   what comes back. Known cuts to include: R1b alignment gaps, the Ensembl 818-pair
+   sentence, drift concentrated in a few accessions (old R5), the version-removal ablation,
+   old D6, the 1,468 submitted-string cleaning count, and the Methods detail now in
+   Supplementary Methods. Anything that comes back is given to him as a brief and written
+   in his words, not restored as old text.
+
+Both come before Pangram and the printed hand edit. If the review brings text back, that
+text needs the formality pass too.
 
 ## Tooling notes
 

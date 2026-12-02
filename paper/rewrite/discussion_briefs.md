@@ -30,7 +30,16 @@ formatting. cdot handles both.
 
 **Don't repeat:** the R2b and R4a percentages.
 
-**Your text:**
+**Your text:** (accepted 2026-12-03)
+
+Clinical high-throughput sequencing is in its second decade, and many labs are sitting on many
+years of reports, with results stored against HGVS. It is important for auditing and data
+sharing to be able to resolve these years later. These HGVS strings are almost all valid, but
+due to legacy transcript versions, a fraction were previously unresolvable. cdot recovers nearly
+all of them (Results R2). There are also invalid HGVS strings moving through labs, being copied
+out of reports, or typed by hand. Our private free-text search for HGVS gives us real production
+examples, allowing us to quantify the types of errors, and provide fixes to rescue a large
+proportion of these (Results R4).
 
 ---
 
@@ -45,6 +54,10 @@ beyond Python and biocommons HGVS.
 **Beats:**
 - the data: RefSeq and Ensembl, GRCh37, GRCh38 and T2T, full history, JSON any language can
   read
+- deployment (added 2026-12-03, his third "thing cdot does"; nowhere else in the
+  Discussion): a file or an HTTPS call instead of a PostgreSQL server, so it works behind
+  a firewall and without a sysadmin. We didn't measure ease of deployment, so the adoption
+  below is the evidence for it
 - GitHub search (20 November 2026): 12 projects outside our group use cdot, a lower bound
 - 9 use the Python data providers, including MaveDB
 - 3 are Rust and read cdot JSON directly with just a JSON parser: mehari (variant-effect
@@ -54,7 +67,17 @@ beyond Python and biocommons HGVS.
 **Don't repeat:** the Introduction already names MaveDB as a data-provider adopter, so say
 it briefly or leave it out.
 
-**Your text:**
+**Your text:** (accepted 2026-12-03)
+
+HGVS libraries require sources of transcript alignments, and transcript and DNA sequences.
+Existing solutions require large, complicated local deployments, or slow internet retrieval
+which is often blocked by workplace firewalls. cdot reduces the complexity of this down to a
+single transcript file and a genome FASTA most labs already have, or allows zero local
+deployment via high-throughput internet resource (cdot REST). This has proven useful to the
+community, demonstrated by adoption by {{ adoption.n_projects }} projects outside our lab
+(GitHub search November 2026). {{ adoption.n_python_projects | number_word | capitalize }} use
+Python data providers. There are {{ adoption.n_rust_projects }} Rust projects [@Hartmann2026;
+@HgvsRs; @FerroHgvs] that use the JSON data, showing usefulness outside Python ecosystem.
 
 ---
 
@@ -92,6 +115,16 @@ other.
 **One-line point:** what cdot doesn't cover, and what each limit means.
 
 **Beats:**
+- sequence (added 2026-12-03, his point): cdot stores alignment gaps but not mismatches,
+  the single bases where a RefSeq transcript differs from the genome. `FastaSeqFetcher`
+  builds the transcript from the genome, so at those positions it gives the genome's base.
+  Ensembl isn't affected. What it means: where the exact RefSeq sequence matters, use
+  SeqRepo first (`ChainedSeqFetcher`). Methods M5 says FASTA "might have some troubles with
+  RefSeq"; this is where you say what the trouble is
+- version substitution (added 2026-12-03, his point): the check compares structure (exons,
+  gaps, UTR lengths), not sequence, and it was validated on ClinVar only (R5). A substitute
+  can have the same coordinates and a different base. What it means: that's why it is
+  opt-in and flagged, and a substituted result should be reviewed, not trusted silently
 - currency: a version released after the last ingest isn't covered until the data is
   regenerated. Automating that is planned
 - grammar: some of what's left in every corpus is valid HGVS that biocommons HGVS can't

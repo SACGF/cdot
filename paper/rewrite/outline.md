@@ -1173,7 +1173,44 @@ possible (D5).
      Results; refer to it, don't restate).
   2. Typed input (R4a): fails on formatting damage, which cleaning repairs.
 - **Must keep:** nothing fact-bound (refer back to R2b, R4a and Supplementary Results).
-- **Your version:**
+- **Your version:** (as typed, first pass; feedback given, not yet accepted)
+
+  (typed 2026-12-03) Clinical high throughput sequencing is in its second decade, and many labs
+  are sitting on many years of reports, with results stored against HGVS. It is important for
+  auditing and data sharing to be able to resolve these years later. These HGVS strings are
+  valid, but due to legacy transcript versions were previously unresolvable. There are also
+  invalid HGVS strings moving through labs, being copied out of reports, or typed by hand. cdot
+  helps with both.
+
+  (typed 2026-12-03, replaces sentence 3) These HGVS strings are almost all valid, but due to
+  legacy transcript versions, a fraction were previously unresolvable. cdot recovers almost all
+  of them (Results X).
+
+  (typed 2026-12-03) Yes turn to nearly all of them. "or typed by hand. Our private free text
+  search for HGVS provides real production use, allowing us to quantify the types of errors, and
+  provide fixes to rescue a <large/whatever> proportion of these (results ZZ). If you think we
+  need a sentence to say they are different: "cdot helps with both" -> "These are distinct
+  problems, cdot helps with both by providing existing HGVS libraries more transcripts, and a
+  preprocessing fixing step"
+
+  (typed 2026-12-03) I'm happy to cut last sentence really
+
+  (typed 2026-12-03) "Our private free-text search for HGVS gives us real production examples of
+  invalid HGVS stirngs"
+
+  (2026-12-03) Asked whether "These are distinct problems" was needed, then: "Cut it. Also cut
+  invalid hgvs strings duplication"
+
+- **Accepted 2026-12-03 (his words, cut and joined only):**
+
+  Clinical high-throughput sequencing is in its second decade, and many labs are sitting on many
+  years of reports, with results stored against HGVS. It is important for auditing and data
+  sharing to be able to resolve these years later. These HGVS strings are almost all valid, but
+  due to legacy transcript versions, a fraction were previously unresolvable. cdot recovers
+  nearly all of them (Results R2). There are also invalid HGVS strings moving through labs,
+  being copied out of reports, or typed by hand. Our private free-text search for HGVS gives us
+  real production examples, allowing us to quantify the types of errors, and provide fixes to
+  rescue a large proportion of these (Results R4).
 
 ### D2. A general source of versioned alignments
 
@@ -1189,7 +1226,44 @@ possible (D5).
   `adoption.n_rust_projects`; the four citations. *Checked:* "The other … are written in
   Rust".
 - **Watch:** the Introduction already names MaveDB as a data-provider adopter.
-- **Your version:**
+- **Your version:** (as typed, first pass; feedback given, not yet accepted)
+
+  (typed 2026-12-03) HGVS libraries require sources of transcript alignments, and transcript and
+  DNA sequences. Existing solutions required large, complicated local deployments, or slow
+  internet retrieval which was often blocked by workplace firewalls. cdot significantly reduces
+  the complexity of this down to a single file, or allows high throughput internet resource
+  (cdot REST). This has proven useful to the community, demonstrated by adoption by 12 groups
+  outside our lab (Github search November 2026). Nine use Python data providers and 3 read the
+  JSON data (including 2 Rust projects)
+
+  Aside he asked with it: have we compared the size of SeqRepo / UTA vs cdot? Not yet. cdot
+  data_v0.2.38 files are 90 MB (RefSeq GRCh38), 104 MB (Ensembl GRCh38), 135 and 149 MB (all
+  builds). UTA and SeqRepo sizes not measured.
+
+  (typed 2026-12-03) There are 3 Rust projects that use the JSON data, showing usefulness
+  outside Python ecosystem. "Adoption by 12 projects outside our lab". "cdot reduces the
+  complexity of this down to a single transcript file and a geome fasta most labs already have."
+  "or allows zero local deployment via high throughput internet resource (cdot REST). Change
+  tense
+
+- **Accepted 2026-12-03 (his words, cut and joined only):**
+
+  HGVS libraries require sources of transcript alignments, and transcript and DNA sequences.
+  Existing solutions require large, complicated local deployments, or slow internet retrieval
+  which is often blocked by workplace firewalls. cdot reduces the complexity of this down to a
+  single transcript file and a genome FASTA most labs already have, or allows zero local
+  deployment via high-throughput internet resource (cdot REST). This has proven useful to the
+  community, demonstrated by adoption by {{ adoption.n_projects }} projects outside our lab
+  (GitHub search November 2026). {{ adoption.n_python_projects | number_word | capitalize }} use
+  Python data providers. There are {{ adoption.n_rust_projects }} Rust projects [@Hartmann2026;
+  @HgvsRs; @FerroHgvs] that use the JSON data, showing usefulness outside Python ecosystem.
+
+  Notes: citations for mehari, hgvs-rs and ferro-hgvs added as markup; he did not name them.
+  MaveDB [@Rubin2025] is no longer cited here (it is in the Introduction).
+  `adoption.census_date` is not used (he wrote "November 2026"), so handle it under lint
+  --unused when the section goes in. Left for his paper edit: missing articles ("via high-
+  throughput internet resource", "outside Python ecosystem"); "large" has no number behind it
+  until the UTA and SeqRepo sizes are measured.
 
 ### D3. Other tools that repair HGVS
 
