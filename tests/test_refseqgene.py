@@ -166,6 +166,16 @@ class TestRefSeqGeneData(unittest.TestCase):
         self.assertEqual(genome_builds["GRCh37"]["alt_alignments"]["NT_187361.1"], contig_alignment)
         self.assertEqual(genome_builds["T2T-CHM13v2.0"], {})
 
+    def test_least_gapped_needs_same_transcript_coordinates(self):
+        """ #284 - An NG_ alignment is only replaced by one with the same transcript coordinates """
+        grch37 = [{"strand": "+", "exons": [[100, 200, 0, 1, 101, "M50 I1 M50"], [300, 400, 1, 102, 201, None]]}]
+        grch38 = [{"strand": "+", "exons": [[100, 200, 0, 1, 100, None], [300, 400, 1, 101, 200, None]]}]
+        genome_builds = {"GRCh37": {"alt_alignments": {"NG_000001.1": grch37}},
+                         "GRCh38": {"alt_alignments": {"NG_000001.1": grch38}}}
+        use_least_gapped_refseqgene_alignments(genome_builds)
+        self.assertIs(genome_builds["GRCh37"]["alt_alignments"]["NG_000001.1"], grch37)
+        self.assertIs(genome_builds["GRCh38"]["alt_alignments"]["NG_000001.1"], grch38)
+
     def _resolve_repeat_gaps(self, strand, gap, transcript_sequence, ng_sequence, comparisons=None):
         """ An NG_ alignment of a 1 exon transcript on NG_000001.1 bases 100-112 """
         exon = [100, 112, 0, 1, len(transcript_sequence), gap]

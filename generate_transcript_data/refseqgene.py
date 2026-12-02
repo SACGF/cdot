@@ -217,20 +217,36 @@ def _gapped_bases(ng_alignments) -> int:
                for op in exon[5].split() if op[0] in "ID")
 
 
+def _transcript_coordinates(ng_alignments) -> tuple:
+    """ (transcript start, transcript end) of every exon """
+    coordinates = []
+    for alignment in ng_alignments:
+        for exon in alignment["exons"]:
+            _alt_start, _alt_end, _exon_id, transcript_start, transcript_end, _gap = exon
+            coordinates.append((transcript_start, transcript_end))
+    return tuple(coordinates)
+
+
 def use_least_gapped_refseqgene_alignments(genome_builds: dict):
     """ A transcript's alignment on an NG_ doesn't depend on the build, so where it was composed through more than
-        one build, every build gets the one with the fewest gapped bases (ties go to the newest build).
-        genome_builds is ordered oldest first """
-    best = {}
+        one build with the same transcript coordinates for every exon, every one of those builds gets the alignment
+        with the fewest gapped bases (ties go to the newest build). genome_builds is ordered oldest first """
+    least_gapped = {}  # (NG_, transcript coordinates): alignments
     for build_data in genome_builds.values():
         for refseqgene, ng_alignments in build_data.get("alt_alignments", {}).items():
-            if refseqgene.startswith("NG_") and \
-                    (refseqgene not in best or _gapped_bases(ng_alignments) <= _gapped_bases(best[refseqgene])):
-                best[refseqgene] = ng_alignments
+            if not refseqgene.startswith("NG_"):
+                continue
+            same_alignment = (refseqgene, _transcript_coordinates(ng_alignments))
+            current = least_gapped.get(same_alignment)
+            if current is None or _gapped_bases(ng_alignments) <= _gapped_bases(current):
+                least_gapped[same_alignment] = ng_alignments
+
     for build_data in genome_builds.values():
         alt_alignments = build_data.get("alt_alignments", {})
-        for refseqgene in alt_alignments.keys() & best.keys():
-            alt_alignments[refseqgene] = best[refseqgene]
+        for refseqgene, ng_alignments in alt_alignments.items():
+            if refseqgene.startswith("NG_"):
+                same_alignment = (refseqgene, _transcript_coordinates(ng_alignments))
+                alt_alignments[refseqgene] = least_gapped[same_alignment]
 
 
 EFETCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
