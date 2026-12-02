@@ -103,8 +103,9 @@ This is the RefSeq release number (eg 238), which is not the same thing as an `R
 release and comes out more often (about every 2 months). The merged RefSeq files mark suppressed
 transcripts from every release's removed-records file, so:
 
-1. `cdot_transcripts.yaml`: raise the last number in `refseq_removed_records: releases` to the new
-   release. The pipeline downloads the new file and keeps the ones it already has.
+1. `cdot_transcripts.yaml`: add the new release number to `refseq_removed_records: releases`. Releases up
+   to `mirror_last_release` come from a mirror of their human rows (a cdot build input release), and the
+   pipeline downloads each release listed after that from NCBI.
 
 ### New historical alignments, UTA schema, or Ensembl T2T geneset
 

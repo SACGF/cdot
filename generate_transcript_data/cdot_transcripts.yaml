@@ -227,8 +227,12 @@ refseqgene:
 
 # NCBI-suppressed RefSeq transcripts, marked in the merged RefSeq files (#266). Each RefSeq release's
 # release<N>.removed-records.gz lists what was removed since the previous release, so every release is read.
-# The current release is in release_catalog_url, earlier ones in its archive/. There were no releases
-# 100-199. Add the new release number when a RefSeq release comes out (check_new_sources.py reports it)
+# The human rows of releases up to mirror_last_release (from 3, there were no releases 100-199) are mirrored
+# in a cdot build input release, as released files don't change and the full files are about 1.4G. Later
+# releases are downloaded from NCBI: the current one from release_catalog_url, earlier ones from its archive/.
+# Add the new release number to releases when a RefSeq release comes out (check_new_sources.py reports it)
 refseq_removed_records:
+  mirror_url: "https://github.com/SACGF/cdot/releases/download/refseq_removed_records_238/refseq_removed_records.9606.release3-238.tsv.gz"
+  mirror_last_release: 238
   release_catalog_url: "https://ftp.ncbi.nlm.nih.gov/refseq/release/release-catalog/"
-  releases: [[3, 99], [200, 238]]
+  releases: []

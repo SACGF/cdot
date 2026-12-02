@@ -7,8 +7,11 @@
     directories, status, length and the reason, eg 'permanently suppressed', 'temporarily suppressed' or
     'replaced by NM_xxx'. Older files also have a GI column after the accession.
 
-    Run as a script, this reads every release's file and writes a table of the human NM_/NR_ transcript
-    versions whose last removal reason is a suppression: accession.version, reason, release """
+    Released files don't change, so the human rows of earlier releases can be read from one mirror file,
+    each line the release number, a tab, then the removed-records row.
+
+    Run as a script, this reads the mirror and every later release's file and writes a table of the human NM_/NR_
+    transcript versions whose last removal reason is a suppression: accession.version, reason, release """
 import csv
 import re
 import sys
@@ -27,22 +30,35 @@ def _release_number(filename) -> int:
     raise ValueError(f"No release number in '{filename}', expected eg 'release238.removed-records.gz'")
 
 
-def read_removed_records(filenames) -> dict[str, tuple[str, int]]:
-    """ {accession.version: (suppression reason, release)} for human NM_/NR_ transcripts. The files are read
-        in release order and a later row for an accession.version replaces an earlier one, so a transcript
-        temporarily suppressed then replaced is not suppressed """
-    removed = {}
+def _release_lines(filenames, mirror_filename=None):
+    """ (release, line) for each row of the mirror (which is in release order), then of each file in release
+        order """
+    if mirror_filename:
+        with open_text(mirror_filename) as f:
+            for line in f:
+                release, line = line.split("\t", 1)
+                yield int(release), line
     for filename in sorted(filenames, key=_release_number):
         release = _release_number(filename)
         with open_text(filename) as f:
             for line in f:
-                columns = line.rstrip("\n").split("\t")
-                if len(columns) < 7:
-                    continue
-                # Older files have a GI column after the accession, the reason is always last
-                tax_id, accession, reason = columns[0], columns[2], columns[-1]
-                if tax_id == HUMAN_TAX_ID and accession.startswith(TRANSCRIPT_PREFIXES):
-                    removed[accession] = (reason, release)
+                yield release, line
+
+
+def read_removed_records(filenames, mirror_filename=None) -> dict[str, tuple[str, int]]:
+    """ {accession.version: (suppression reason, release)} for human NM_/NR_ transcripts. Rows are read in
+        release order (the mirror's releases must be earlier than the files') and a later row for an
+        accession.version replaces an earlier one, so a transcript temporarily suppressed then replaced is
+        not suppressed """
+    removed = {}
+    for release, line in _release_lines(filenames, mirror_filename):
+        columns = line.rstrip("\n").split("\t")
+        if len(columns) < 7:
+            continue
+        # Older files have a GI column after the accession, the reason is always last
+        tax_id, accession, reason = columns[0], columns[2], columns[-1]
+        if tax_id == HUMAN_TAX_ID and accession.startswith(TRANSCRIPT_PREFIXES):
+            removed[accession] = (reason, release)
     return {accession: (reason, release) for accession, (reason, release) in removed.items()
             if reason.endswith("suppressed")}
 
@@ -74,12 +90,15 @@ def add_suppressed(transcript_versions: dict, suppressed_filename) -> int:
 
 def main():
     parser = ArgumentParser(description="Table of suppressed human RefSeq transcripts from NCBI removed-records")
-    parser.add_argument("removed_records", nargs="+",
-                        help="release<N>.removed-records(.gz) files, every release (can be filtered to human)")
+    parser.add_argument("removed_records", nargs="*",
+                        help="release<N>.removed-records(.gz) files, every release after the mirror's "
+                             "(can be filtered to human)")
+    parser.add_argument("--mirror", help="Human removed-records rows of earlier releases, the release number "
+                                         "then the row on each line")
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
 
-    suppressed = read_removed_records(args.removed_records)
+    suppressed = read_removed_records(args.removed_records, args.mirror)
     write_suppressed(args.output, suppressed)
     print(f"Wrote {len(suppressed)} suppressed transcripts to '{args.output}'")
 

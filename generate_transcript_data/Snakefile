@@ -69,12 +69,15 @@ refseqgene_alignments_urls = {os.path.basename(url): url
                               for urls in refseqgene_config["alignments"].values() for url in urls}
 
 # NCBI-suppressed RefSeq transcripts, marked in the merged RefSeq files (#266). Every RefSeq release's
-# removed-records file is needed. They don't change once released, so are kept (human rows only)
+# removed-records file is needed: the mirror (human rows of earlier releases), then each later release.
+# They don't change once released, so are kept (human rows only)
 refseq_removed_records_config = config["refseq_removed_records"]
-refseq_removed_records_releases = [release for first, last in refseq_removed_records_config["releases"]
-                                   for release in range(first, last + 1)]
+refseq_removed_records_mirror_filename = os.path.join("downloads/refseq_removed_records",
+                                                      os.path.basename(refseq_removed_records_config["mirror_url"]))
+refseq_removed_records_last_release = max([refseq_removed_records_config["mirror_last_release"],
+                                           *refseq_removed_records_config["releases"]])
 refseq_suppressed_filename = os.path.join("downloads/refseq_removed_records",
-                                          f"refseq_suppressed.release{refseq_removed_records_releases[-1]}.tsv")
+                                          f"refseq_suppressed.release{refseq_removed_records_last_release}.tsv")
 
 all_urls = {}
 name_uta = {}
@@ -396,8 +399,17 @@ rule download_refseqgene_alignments:
         "curl --fail --show-error -L -o {output} {params.url}"
 
 
+rule download_refseq_removed_records_mirror:
+    output:
+        protected(refseq_removed_records_mirror_filename)
+    params:
+        url=refseq_removed_records_config["mirror_url"]
+    shell:
+        "curl --fail --show-error -L -o {output} {params.url}"
+
+
 rule download_refseq_removed_records:
-    # Only the human rows are kept, the full files are about 1.4G in all
+    # Only the human rows are kept
     output:
         protected("downloads/refseq_removed_records/release{release}.removed-records.9606.tsv")
     wildcard_constraints:
@@ -418,14 +430,16 @@ rule download_refseq_removed_records:
 
 rule refseq_suppressed:
     input:
-        expand("downloads/refseq_removed_records/release{release}.removed-records.9606.tsv",
-               release=refseq_removed_records_releases)
+        mirror=refseq_removed_records_mirror_filename,
+        releases=expand("downloads/refseq_removed_records/release{release}.removed-records.9606.tsv",
+                        release=refseq_removed_records_config["releases"])
     output:
         refseq_suppressed_filename
     shell:
         """
             PYTHONPATH={cdot_dir} \
-            python3 {cdot_dir}/generate_transcript_data/refseq_suppressed.py {input} --output {output}
+            python3 {cdot_dir}/generate_transcript_data/refseq_suppressed.py --mirror {input.mirror} \
+                {input.releases} --output {output}
         """
 
 

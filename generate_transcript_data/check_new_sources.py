@@ -153,8 +153,8 @@ def check_refseq_historical(config):
 
 def check_refseq_removed_records(_config):
     """ The suppressed transcripts (#266) need every RefSeq release's removed-records file """
-    releases = load_yaml()["refseq_removed_records"]["releases"]
-    have = releases[-1][1]
+    removed_records = load_yaml()["refseq_removed_records"]
+    have = max([removed_records["mirror_last_release"], *removed_records["releases"]])
     latest = int(fetch(NCBI_REFSEQ_RELEASE_NUMBER).strip())
     newer = [str(r) for r in range(have + 1, latest + 1)]
     return report("RefSeq removed-records", str(have), str(latest), newer)
