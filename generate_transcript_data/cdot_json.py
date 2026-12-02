@@ -13,7 +13,7 @@ from itertools import chain
 from csv import DictReader
 from cdot.models import get_alignments, get_span
 from generate_transcript_data.annotation_consortium import CONSORTIA
-from generate_transcript_data.gff_parser import GTFParser, GFF3Parser
+from generate_transcript_data.gff_parser import GTFParser, GFF3Parser, get_name_ac_map
 from generate_transcript_data.hgnc import add_hgnc
 from generate_transcript_data.json_encoders import SortedSetEncoder
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
@@ -239,38 +239,53 @@ def _gff_to_json(args, parser_class, filename, method):
                     refseq_gene_summary_api_retrieval_date=refseq_gene_summary_api_retrieval_date)
 
 
-def _add_cds_start_end(genome_build, transcript_data):
-    """ Replace cds_start/cds_end with values generated from start/stop codons
-        as some data sources (eg UTA) do not provide cds_start/cds_end.
-        Values are 0-based half-open in genomic order, matching the GFF parser """
-
-    build_coordinates = transcript_data["genome_builds"][genome_build]
-    strand = build_coordinates["strand"]
-    exons = build_coordinates["exons"]
+def _add_cds_start_end(alignment, start_codon, stop_codon):
+    """ Set an alignment's cds_start/cds_end from the start/stop codon transcript positions, as some data
+        sources (eg UTA) do not provide them. Values are 0-based half-open in genomic order, matching the
+        GFF parser """
+    strand = alignment["strand"]
+    exons = alignment["exons"]
     # First and last CDS bases (0-based transcript positions)
-    first_cds_base = transcript_position_to_genomic(strand, exons, transcript_data["start_codon"])
-    last_cds_base = transcript_position_to_genomic(strand, exons, transcript_data["stop_codon"] - 1)
+    first_cds_base = transcript_position_to_genomic(strand, exons, start_codon)
+    last_cds_base = transcript_position_to_genomic(strand, exons, stop_codon - 1)
     if strand == '-':
         (first_cds_base, last_cds_base) = (last_cds_base, first_cds_base)
 
-    build_coordinates["cds_start"] = first_cds_base
-    build_coordinates["cds_end"] = last_cds_base + 1
+    alignment["cds_start"] = first_cds_base
+    alignment["cds_end"] = last_cds_base + 1
+
+
+def _uta_alignment(data) -> dict:
+    exons = _convert_uta_exons(data["exon_starts"], data["exon_ends"], data["cigars"])
+    return {
+        "strand": "+" if data["strand"] == "1" else "-",
+        "exons": exons,
+        "start": exons[0][0],
+        "stop": exons[-1][1],
+    }
 
 
 def uta_to_json(args):
+    """ The UTA query has a row per transcript and contig. Contigs of other assemblies are skipped, the chromosome
+        (chrX for PAR) is the primary alignment and patches and alt loci go in alt_alignments, as from a GFF """
+    build_contigs = set(get_name_ac_map(args.genome_build).values())
     genes_by_id = {}
     transcripts_by_id = {}
     skipped_rows = Counter()  # reason -> count, written to the metadata
 
+    rows_by_transcript = defaultdict(list)
     for data in DictReader(open(args.uta_csv_filename)):
-        contig = data["contig"]
-        if "," in contig:
-            skipped_rows["multiple_contigs"] += 1  # query returned both chrX/Y (PAR genes)
-            continue
         transcript_accession = data["ac"]
         if "/" in transcript_accession:
             skipped_rows["accession_with_range"] += 1  # eg "NM_001202404.1/111..1620"
-            continue
+        elif data["contig"] not in build_contigs:
+            skipped_rows["other_assembly"] += 1
+        else:
+            rows_by_transcript[transcript_accession].append(data)
+
+    for transcript_accession, rows in rows_by_transcript.items():
+        rows.sort(key=lambda r: (not r["contig"].startswith("NC_"), r["contig"]))
+        data = rows[0]
         gene_symbol = data["hgnc"]
 
         # PyReference expects a gene versions etc - we don't know these so will make a fake one.
@@ -286,38 +301,36 @@ def uta_to_json(args):
         elif transcript_accession not in gene["transcripts"]:
             gene["transcripts"].append(transcript_accession)
 
-        exons = _convert_uta_exons(data["exon_starts"], data["exon_ends"], data["cigars"])
-        genome_build_coordinates = {
-            "url": args.url,
-            "contig": contig,
-            "strand": "+" if data["strand"] == "1" else "-",
-            "exons": exons,
-            "start": exons[0][0],
-            "stop": exons[-1][1],
-        }
+        genome_build_coordinates = {"url": args.url, "contig": data["contig"]} | _uta_alignment(data)
         transcript_data = {
             "id": transcript_accession,
             TRANSCRIPT_GENE_SYMBOL: gene_symbol,
             "gene_version": fake_gene_version,
         }
+        alt_alignments = {row["contig"]: [_uta_alignment(row)] for row in rows[1:]}
         if cds_start_i := data["cds_start_i"]:
-            transcript_data["start_codon"] = int(cds_start_i)
-            transcript_data["stop_codon"] = int(data["cds_end_i"])
+            start_codon = transcript_data["start_codon"] = int(cds_start_i)
+            stop_codon = transcript_data["stop_codon"] = int(data["cds_end_i"])
+            try:
+                _add_cds_start_end(genome_build_coordinates, start_codon, stop_codon)
+            except ValueError as ve:
+                print(f"Warning: Skipped {transcript_accession} due to exception: {ve}")
+                skipped_rows["cds_outside_exons"] += len(rows)
+                continue
+            for contig, (alignment,) in list(alt_alignments.items()):
+                try:
+                    _add_cds_start_end(alignment, start_codon, stop_codon)
+                except ValueError:
+                    skipped_rows["alt_alignment_cds_outside_exons"] += 1
+                    del alt_alignments[contig]
 
         if protein := data["protein"]:
             protein = protein.split(",")[0]  # only want 1
             transcript_data["protein"] = protein
 
+        if alt_alignments:
+            _set_alt_alignments(genome_build_coordinates, alt_alignments)
         transcript_data["genome_builds"] = {args.genome_build: genome_build_coordinates}
-
-        if "start_codon" in transcript_data:
-            try:
-                _add_cds_start_end(args.genome_build, transcript_data)
-            except ValueError as ve:
-                print(f"Warning: Skipped {transcript_accession} due to exception: {ve}")
-                skipped_rows["cds_outside_exons"] += 1
-                continue
-
         transcripts_by_id[transcript_accession] = transcript_data
 
     print("Writing UTA to cdot JSON.gz")
@@ -528,10 +541,12 @@ def merge_historical(args):
                     if fixed_ga:
                         gene_accession = fixed_ga
                 historical_transcript_version["gene_version"] = gene_accession
-                # UTA has no description, keep the one from an earlier GFF
-                if "description" not in historical_transcript_version:
-                    if description := transcript_versions.get(transcript_accession, {}).get("description"):
-                        historical_transcript_version["description"] = description
+                if previous_tv := transcript_versions.get(transcript_accession):
+                    # UTA has no description, keep the one from an earlier GFF
+                    if "description" not in historical_transcript_version:
+                        if description := previous_tv.get("description"):
+                            historical_transcript_version["description"] = description
+                    _keep_alt_alignments(previous_tv, historical_transcript_version, args.genome_build)
                 transcript_versions[transcript_accession] = historical_transcript_version
 
     genes = {}  # Only keep those that are used in kept transcript versions
@@ -555,6 +570,29 @@ def merge_historical(args):
     method = "Merge historical"
     write_cdot_json(args.output, method, input_files,
                     genes, transcript_versions, [args.genome_build])
+
+
+def _keep_alt_alignments(previous_tv, transcript_version, genome_build):
+    """ Adds the earlier source's alt_alignments on contigs the later source doesn't align to, eg patches
+        missing from UTA. Only when the CDS is the same, as alt_alignments have genomic CDS coordinates """
+    if any(previous_tv.get(codon) != transcript_version.get(codon) for codon in ("start_codon", "stop_codon")):
+        return
+    previous_alts = previous_tv["genome_builds"][genome_build].get("alt_alignments")
+    if not previous_alts:
+        return
+    build_data = transcript_version["genome_builds"][genome_build]
+    alt_alignments = build_data.get("alt_alignments") or {}
+    have_contigs = set(alt_alignments) | {build_data["contig"]}
+    if missing := {c: a for c, a in previous_alts.items() if c not in have_contigs}:
+        _set_alt_alignments(build_data, alt_alignments | missing)
+
+
+def _set_alt_alignments(build_data, alt_alignments: dict):
+    """ alt_alignments sorted by contig, and other_chroms (the contigs besides the primary one), as the GFF
+        transcript builder writes them """
+    build_data["alt_alignments"] = dict(sorted(alt_alignments.items()))
+    if other_chroms := set(alt_alignments) - {build_data["contig"]}:
+        build_data["other_chroms"] = other_chroms
 
 
 def combine_builds(args):

@@ -29,6 +29,7 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 - #273 - Transcripts are aligned to an `NG_` when an exon with its own gap crosses a gap in the `NG_`'s placement
 - #278 - `NG_` alignments no longer have adjacent gaps that cancel out, and use the build with the fewest gaps where the transcript coordinates are the same
 - #280 - `NG_` alignments with an insertion and deletion a few bases apart in a repeat, where the transcript and `NG_` bases are the same, are a match
+- #291 - Patch and alt locus (`NW_`/`NT_`) alignments were lost when a later source had the transcript without them, and were missing from UTA transcripts. UTA pseudoautosomal transcripts are now included
 
 ## [0.2.38] - 2026-12-01
 
