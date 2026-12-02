@@ -52,6 +52,18 @@ class TestRefSeqSuppressed(unittest.TestCase):
         self.assertEqual(read_removed_records(REMOVED_RECORDS), expected)
         self.assertEqual(read_removed_records(reversed(REMOVED_RECORDS)), expected)
 
+    def test_mirror(self):
+        """ Release 10 from a mirror (release number then the row), 238 from its file, gives the same table """
+        mirror_filename = self._path("mirror.tsv")
+        with open(REMOVED_RECORDS[1]) as f, open(mirror_filename, "w") as mirror:
+            mirror.writelines(f"10\t{line}" for line in f)
+        suppressed_filename = self._path("suppressed.tsv")
+        self._run(REFSEQ_SUPPRESSED, "--mirror", mirror_filename, REMOVED_RECORDS[0], "--output", suppressed_filename)
+        expected_filename = self._path("expected.tsv")
+        write_suppressed(expected_filename, read_removed_records(REMOVED_RECORDS))
+        with open(suppressed_filename) as f, open(expected_filename) as expected:
+            self.assertEqual(f.read(), expected.read())
+
     def test_release_number_required(self):
         with self.assertRaises(ValueError):
             read_removed_records(["removed-records.gz"])
