@@ -317,6 +317,11 @@ three-part answer (I3) → what the paper provides and tests (I4).
   Accepted, cut only, as the first sentence of the "We had to solve a number of problems"
   paragraph: "cdot appears to do many things but they are all in service of the central goal
   of correctly resolving as many HGVS strings as possible."
+- **Added 2026-12-02 (the two ways strings fail, typed by him while thinking about D1):**
+  "Valid HGVS strings can fail to resolve (lack of data or tool support) and many real world
+  strings are invalid. We aim to fix both". Accepted after the goal sentence, with "or tool
+  support" cut (he agreed): valid HGVS that biocommons can't parse, repeats and alleles, is a
+  D4 limitation, and a trailing count such as "dup5" is invalid and is a cleaning fix.
 - **2026-12-02:** he approved changing every "HGVSs" in `introduction.md` to "HGVS strings".
   The dictations and accepted text above are left as recorded.
 
