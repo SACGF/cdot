@@ -99,21 +99,31 @@ class TestRefSeqGeneData(unittest.TestCase):
 
 
     def test_move_refseqgene_alignments(self):
-        """ #286 - NG_ alignments go to the RefSeqGene, from the first build with them. Other contigs stay """
-        def ng_alignment(gap):
-            return [{"strand": "+", "exons": [[100, 200, 0, 1, 100, gap]]}]
+        """ #286 - NG_ alignments go to the RefSeqGene, other contigs stay. #293 - from the build whose alignment
+            covers the most transcript bases, then has the fewest gapped bases, ties to the newest build """
+        def ng_alignment(gap, transcript_end=100):
+            return [{"strand": "+", "exons": [[100, 200, 0, 1, transcript_end, gap]]}]
 
         contig_alignment = [{"strand": "+", "exons": [[0, 100, 0, 1, 100, None]]}]
+        grch38_tie = ng_alignment(None)
         transcripts = {"NM_000001.1": {"genome_builds": {
-            "GRCh37": {"alt_alignments": {"NG_000001.1": ng_alignment("M50 I1 M49"), "NT_187361.1": contig_alignment}},
-            "GRCh38": {"alt_alignments": {"NG_000001.1": ng_alignment(None), "NG_000002.1": ng_alignment(None)}},
+            "GRCh37": {"alt_alignments": {"NG_000001.1": ng_alignment("M50 I1 M49"), "NT_187361.1": contig_alignment,
+                                          "NG_000003.1": ng_alignment("M50 I1 M49"),
+                                          "NG_000004.1": ng_alignment(None)}},
+            "GRCh38": {"alt_alignments": {"NG_000001.1": ng_alignment(None), "NG_000002.1": ng_alignment(None),
+                                          "NG_000003.1": ng_alignment(None, transcript_end=60),
+                                          "NG_000004.1": grch38_tie}},
         }}}
         refseqgene = {"NG_000001.1": {"lrg": "LRG_1"}}
         move_refseqgene_alignments(transcripts, refseqgene)
         self.assertEqual(refseqgene, {
-            "NG_000001.1": {"lrg": "LRG_1", "transcripts": {"NM_000001.1": ng_alignment("M50 I1 M49")}},
+            "NG_000001.1": {"lrg": "LRG_1", "transcripts": {"NM_000001.1": ng_alignment(None)}},  # Fewer gaps
             "NG_000002.1": {"transcripts": {"NM_000001.1": ng_alignment(None)}},
+            "NG_000003.1": {"transcripts": {"NM_000001.1": ng_alignment("M50 I1 M49")}},  # More transcript bases
+            "NG_000004.1": {"transcripts": {"NM_000001.1": ng_alignment(None)}},
         })
+        # Tie goes to the newest build
+        self.assertIs(refseqgene["NG_000004.1"]["transcripts"]["NM_000001.1"], grch38_tie)
         self.assertEqual(transcripts["NM_000001.1"]["genome_builds"],
                          {"GRCh37": {"alt_alignments": {"NT_187361.1": contig_alignment}}, "GRCh38": {}})
 

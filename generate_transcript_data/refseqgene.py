@@ -430,15 +430,27 @@ def add_refseqgene(transcripts: dict, refseqgene_alignments_filenames: dict, lrg
     return dict(refseqgene)
 
 
+def _alignment_quality(ng_alignments) -> tuple:
+    """ (transcript bases aligned, -gapped bases), higher is better """
+    aligned = sum(transcript_end - transcript_start + 1
+                  for transcript_start, transcript_end in _transcript_coordinates(ng_alignments))
+    return aligned, -_gapped_bases(ng_alignments)
+
+
 def move_refseqgene_alignments(transcripts: dict, refseqgene: dict):
     """ Moves the NG_ alt_alignments out of transcripts into their RefSeqGene's 'transcripts':
-        {transcript accession: alignments}. NG_ coordinates don't depend on the build, so each transcript gets the
-        alignments of its first build that has them """
+        {transcript accession: alignments}. NG_ coordinates don't depend on the build, but a build missing part of
+        the gene gives a partial alignment, so each transcript gets the alignments covering the most transcript
+        bases, then with the fewest gapped bases (ties go to the newest build). genome_builds is ordered oldest
+        first """
     for transcript_accession, transcript in transcripts.items():
         for build_data in transcript["genome_builds"].values():
             alt_alignments = build_data.get("alt_alignments", {})
             for contig in [c for c in alt_alignments if c.startswith("NG_")]:
                 ng_transcripts = refseqgene.setdefault(contig, {}).setdefault("transcripts", {})
-                ng_transcripts.setdefault(transcript_accession, alt_alignments.pop(contig))
+                ng_alignments = alt_alignments.pop(contig)
+                current = ng_transcripts.get(transcript_accession)
+                if current is None or _alignment_quality(ng_alignments) >= _alignment_quality(current):
+                    ng_transcripts[transcript_accession] = ng_alignments
             if "alt_alignments" in build_data and not alt_alignments:
                 del build_data["alt_alignments"]
