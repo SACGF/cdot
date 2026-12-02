@@ -393,6 +393,27 @@ class TestCdotJsonMerge(unittest.TestCase):
         self.assertEqual(merged["transcripts"]["NM_007300.4"]["genome_builds"]["GRCh38"]["alt_alignments"],
                          {"NT_000002.1": [patch]})
 
+    def test_merge_historical_keeps_chromosome_placement(self):
+        """ #291 - a later source with the transcript only on a patch doesn't replace an earlier one on the
+            chromosome, its alignment is added to alt_alignments """
+        old_url = "http://example.com/old.gff3"
+        new_url = "http://example.com/uta.csv"
+        patch = {"strand": "-", "exons": [[10, 110, 1, 0, 100, None]], "start": 10, "stop": 110}
+        old_tx = self._transcript("NM_007294.3", "BRCA1", "672", old_url)
+        new_tx = self._transcript("NM_007294.3", "BRCA1", "_BRCA1", new_url)
+        new_tx["genome_builds"]["GRCh38"] |= {"contig": "NW_000001.1"} | patch
+        old = {"genome_builds": ["GRCh38"], "genes": {"672": {"gene_symbol": "BRCA1", "url": old_url}},
+               "transcripts": {"NM_007294.3": old_tx}}
+        new = {"genome_builds": ["GRCh38"], "genes": {"_BRCA1": {"gene_symbol": "BRCA1", "url": new_url}},
+               "transcripts": {"NM_007294.3": new_tx}}
+        input_filenames = [self._write("old.json.gz", old), self._write("new.json.gz", new)]
+        output_filename = self._path("merged.json.gz")
+        self._run("merge_historical", *input_filenames, "--genome-build=GRCh38", "--output", output_filename)
+        build_data = self._load(output_filename)["transcripts"]["NM_007294.3"]["genome_builds"]["GRCh38"]
+        self.assertEqual(build_data["url"], old_url)
+        self.assertEqual(build_data["contig"], "NC_000017.11")
+        self.assertEqual(build_data["alt_alignments"], {"NW_000001.1": [patch]})
+
     def test_merge_historical_no_genes(self):
         input_filenames = self._merge_inputs()
         output_filename = self._path("merged.json.gz")

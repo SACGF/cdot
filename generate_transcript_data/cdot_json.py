@@ -542,11 +542,20 @@ def merge_historical(args):
                         gene_accession = fixed_ga
                 historical_transcript_version["gene_version"] = gene_accession
                 if previous_tv := transcript_versions.get(transcript_accession):
+                    if _on_chromosome(previous_tv, args.genome_build) and \
+                            not _on_chromosome(historical_transcript_version, args.genome_build):
+                        # eg UTA has a transcript only on a patch, keep the earlier source's chromosome placement
+                        new_build_data = historical_transcript_version["genome_builds"][args.genome_build]
+                        _add_missing_alt_alignments(previous_tv, historical_transcript_version, args.genome_build,
+                                                    _all_alignments(new_build_data))
+                        continue
                     # UTA has no description, keep the one from an earlier GFF
                     if "description" not in historical_transcript_version:
                         if description := previous_tv.get("description"):
                             historical_transcript_version["description"] = description
-                    _keep_alt_alignments(previous_tv, historical_transcript_version, args.genome_build)
+                    previous_alts = previous_tv["genome_builds"][args.genome_build].get("alt_alignments") or {}
+                    _add_missing_alt_alignments(historical_transcript_version, previous_tv, args.genome_build,
+                                                previous_alts)
                 transcript_versions[transcript_accession] = historical_transcript_version
 
     genes = {}  # Only keep those that are used in kept transcript versions
@@ -572,18 +581,26 @@ def merge_historical(args):
                     genes, transcript_versions, [args.genome_build])
 
 
-def _keep_alt_alignments(previous_tv, transcript_version, genome_build):
-    """ Adds the earlier source's alt_alignments on contigs the later source doesn't align to, eg patches
+def _on_chromosome(transcript_version, genome_build) -> bool:
+    return transcript_version["genome_builds"][genome_build]["contig"].startswith("NC_")
+
+
+def _all_alignments(build_data) -> dict:
+    """ alt_alignments plus the primary alignment, by contig """
+    primary = {k: build_data[k] for k in ("strand", "exons", "start", "stop", "cds_start", "cds_end")
+               if k in build_data}
+    return (build_data.get("alt_alignments") or {}) | {build_data["contig"]: [primary]}
+
+
+def _add_missing_alt_alignments(transcript_version, other_tv, genome_build, other_alignments: dict):
+    """ Adds the other source's alignments on contigs transcript_version doesn't align to, eg patches
         missing from UTA. Only when the CDS is the same, as alt_alignments have genomic CDS coordinates """
-    if any(previous_tv.get(codon) != transcript_version.get(codon) for codon in ("start_codon", "stop_codon")):
-        return
-    previous_alts = previous_tv["genome_builds"][genome_build].get("alt_alignments")
-    if not previous_alts:
+    if any(other_tv.get(codon) != transcript_version.get(codon) for codon in ("start_codon", "stop_codon")):
         return
     build_data = transcript_version["genome_builds"][genome_build]
     alt_alignments = build_data.get("alt_alignments") or {}
     have_contigs = set(alt_alignments) | {build_data["contig"]}
-    if missing := {c: a for c, a in previous_alts.items() if c not in have_contigs}:
+    if missing := {c: a for c, a in other_alignments.items() if c not in have_contigs}:
         _set_alt_alignments(build_data, alt_alignments | missing)
 
 
