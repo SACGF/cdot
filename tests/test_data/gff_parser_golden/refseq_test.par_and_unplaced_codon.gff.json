@@ -24,6 +24,19 @@
     "BestRefSeq"
    ],
    "url": "http://fake.url"
+  },
+  "90003": {
+   "biotype": [
+    "lncRNA",
+    "lnc_RNA",
+    "ncRNA"
+   ],
+   "description": null,
+   "gene_symbol": "SCAF",
+   "source": [
+    "BestRefSeq"
+   ],
+   "url": "http://fake.url"
   }
  },
  "transcripts": {
@@ -31,10 +44,48 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "pseudoautosomal test protein",
    "gene_name": "PARX",
    "gene_version": "90001",
    "genome_builds": {
     "GRCh38": {
+     "alt_alignments": {
+      "NC_000024.10": [
+       {
+        "cds_end": 7030,
+        "cds_start": 5050,
+        "exons": [
+         [
+          5000,
+          5100,
+          0,
+          1,
+          100,
+          null
+         ],
+         [
+          6000,
+          6100,
+          1,
+          101,
+          200,
+          null
+         ],
+         [
+          7000,
+          7100,
+          2,
+          201,
+          300,
+          null
+         ]
+        ],
+        "start": 5000,
+        "stop": 7100,
+        "strand": "+"
+       }
+      ]
+     },
      "cds_end": 3030,
      "cds_start": 1050,
      "contig": "NC_000023.11",
@@ -65,11 +116,13 @@
       ]
      ],
      "other_chroms": [
-      "Y"
+      "NC_000024.10"
      ],
      "source": [
       "BestRefSeq"
      ],
+     "start": 1000,
+     "stop": 3100,
      "strand": "+",
      "tag": "RefSeq Select",
      "url": "http://fake.url"
@@ -85,6 +138,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "unplaced start codon test protein",
    "gene_name": "UNPL",
    "gene_version": "90002",
    "genome_builds": {
@@ -113,6 +167,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 10000,
+     "stop": 11100,
      "strand": "+",
      "url": "http://fake.url",
      "warnings": {
@@ -125,6 +181,46 @@
    "id": "NM_900002.1",
    "protein": "NP_900002.1",
    "stop_codon": 150
+  },
+  "NR_900003.1": {
+   "biotype": [
+    "lnc_RNA",
+    "ncRNA"
+   ],
+   "description": "scaffold test RNA",
+   "gene_name": "SCAF",
+   "gene_version": "90003",
+   "genome_builds": {
+    "GRCh38": {
+     "contig": "NT_187361.1",
+     "exons": [
+      [
+       500,
+       600,
+       1,
+       201,
+       300,
+       null
+      ],
+      [
+       800,
+       1000,
+       0,
+       1,
+       200,
+       null
+      ]
+     ],
+     "source": [
+      "BestRefSeq"
+     ],
+     "start": 500,
+     "stop": 1000,
+     "strand": "-",
+     "url": "http://fake.url"
+    }
+   },
+   "id": "NR_900003.1"
   }
  }
 }

@@ -10,10 +10,16 @@ import sys
 from argparse import ArgumentParser
 from collections import defaultdict, Counter
 from csv import DictReader
+from cdot.models import get_alignments, get_span
 from generate_transcript_data.annotation_consortium import CONSORTIA
 from generate_transcript_data.gff_parser import GTFParser, GFF3Parser
+from generate_transcript_data.hgnc import add_hgnc
 from generate_transcript_data.json_encoders import SortedSetEncoder
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
+from generate_transcript_data.refseq_suppressed import add_suppressed
+from generate_transcript_data.refseqgene import add_refseqgene, read_repeat_gaps, resolve_refseqgene_repeat_gaps, \
+    use_least_gapped_refseqgene_alignments, write_repeat_gaps
+from generate_transcript_data.transcript_builder import GENE_SYMBOL, TRANSCRIPT_GENE_SYMBOL
 from generate_transcript_data.transcript_coordinates import transcript_position_to_genomic
 
 # genome build -> combine_builds command line argument (the Snakefile uses this mapping too)
@@ -63,11 +69,24 @@ def _setup_arg_parser():
     parser_historical.add_argument("--no-genes", action='store_true',
                                    help="Save <5% space by not storing gene/version information")
     parser_historical.add_argument('--genome-build', required=True, help="'GRCh37' or 'GRCh38'")
+    parser_historical.add_argument('--lrg-refseqgene', help="NCBI LRG_RefSeqGene, adds the LRG names")
+    parser_historical.add_argument('--refseqgene-alignments', action="append",
+                                   help="NCBI refseqgene alignments GFF3 for the build, adds the NG_ alignments. "
+                                        "Repeat for each file, OLDEST to NEWEST (newest is kept for each NG_)")
+    parser_historical.add_argument('--refseq-suppressed',
+                                   help="Table from refseq_suppressed.py, marks the transcripts NCBI suppressed")
+    parser_historical.add_argument('--hgnc-complete-set',
+                                   help="HGNC complete set TSV, for current gene symbols, previous symbols and "
+                                        "the HGNC IDs of Ensembl genes")
 
     parser_builds = subparsers.add_parser("combine_builds",
                                           help="Merge JSON files from different genome builds (any one or more)")
     for genome_build, arg in COMBINE_BUILDS_ARGS.items():
         parser_builds.add_argument(f'--{arg}', help=f'cdot JSON.gz for {genome_build}')
+    parser_builds.add_argument('--refseqgene-repeat-gaps',
+                               help="Stored NG_ repeat gap sequence comparisons (TSV), fetched from NCBI if missing")
+    parser_builds.add_argument('--refseqgene-repeat-gaps-output',
+                               help="Write the stored and newly fetched NG_ repeat gap sequence comparisons here")
 
     parser_release_notes = subparsers.add_parser("release_notes", help="JSON file to retrieve release notes")
     parser_release_notes.add_argument("json_filename", help="cdot JSON file")
@@ -92,13 +111,13 @@ def add_gene_info(gene_info_filename: str, genes):
             refseq_gene_summary_api_retrieval_date = gene_info_data["api_retrieval_date"]
             gene_info_by_symbol = {}
             for gi in gene_info.values():
-                if gene_symbol := gi.pop("gene_symbol", None):  # Remove so that we don't copy via update
+                if gene_symbol := gi.pop(GENE_SYMBOL, None):  # Remove so that we don't copy via update
                     gene_info_by_symbol[gene_symbol] = gi
 
         for gene_id, gene in genes.items():
             gi = gene_info.get(gene_id)
             if not gi:
-                if gene_symbol := gene.get("gene_symbol"):
+                if gene_symbol := gene.get(GENE_SYMBOL):
                     gi = gene_info_by_symbol.get(gene_symbol)
             if gi:
                 gene.update(gi)
@@ -135,7 +154,8 @@ def add_gencode_hgnc(gencode_hgnc_filename: str, genes, transcripts):
                     transcript_accession, hgnc_symbol, raw_hgnc = columns
                 elif num_columns == 2:
                     if not given_2_col_warning:
-                        logging.warning("Only 2 TSV columns in '%s'", line)
+                        logging.warning("No HGNC ID in '%s' (GENCODE before v31 has none). Merging with "
+                                        "--hgnc-complete-set fills them in", line)
                         given_2_col_warning = True
                     continue
                 else:
@@ -146,7 +166,7 @@ def add_gencode_hgnc(gencode_hgnc_filename: str, genes, transcripts):
                     raise ValueError(f"Bad Gencode HGNC line: '{line}'")
                 num_gencode_transcripts += 1
                 if transcript_data := transcripts.get(transcript_accession):
-                    if gene_symbol := transcript_data.get("gene_symbol"):
+                    if gene_symbol := transcript_data.get(TRANSCRIPT_GENE_SYMBOL):
                         if gene_symbol != hgnc_symbol:
                             logging.warning("%s: symbol '%s' does not match GTF symbol: '%s'. GTF/gencode mismatch?",
                                             raw_hgnc, hgnc_symbol, gene_symbol)
@@ -256,22 +276,25 @@ def uta_to_json(args):
         gene = genes_by_id.get(fake_gene_version)
         if gene is None:
             genes_by_id[fake_gene_version] = {
-                "gene_symbol": gene_symbol,
+                GENE_SYMBOL: gene_symbol,
                 "transcripts": [transcript_accession],
                 "url": args.url,
             }
         elif transcript_accession not in gene["transcripts"]:
             gene["transcripts"].append(transcript_accession)
 
+        exons = _convert_uta_exons(data["exon_starts"], data["exon_ends"], data["cigars"])
         genome_build_coordinates = {
             "url": args.url,
             "contig": contig,
             "strand": "+" if data["strand"] == "1" else "-",
-            "exons": _convert_uta_exons(data["exon_starts"], data["exon_ends"], data["cigars"]),
+            "exons": exons,
+            "start": exons[0][0],
+            "stop": exons[-1][1],
         }
         transcript_data = {
             "id": transcript_accession,
-            "gene_name": gene_symbol,
+            TRANSCRIPT_GENE_SYMBOL: gene_symbol,
             "gene_version": fake_gene_version,
         }
         if cds_start_i := data["cds_start_i"]:
@@ -370,8 +393,29 @@ def _cigar_to_gap_and_length(cigar):
     return gap, exon_length
 
 
+def get_gene_extents(transcripts) -> dict:
+    """{gene_version: {build: [{"contig", "strand", "start", "stop"}]}}, the ``Gene.genome_builds`` of each
+    gene named by a transcript's ``gene_version``, from ``transcripts`` ({accession: transcript}, typed or
+    dicts, eg ``CdotData.transcripts``)"""
+    spans = defaultdict(lambda: defaultdict(dict))  # gene -> build -> (contig, strand) -> (start, stop)
+    for transcript in transcripts.values():
+        if gene_version := transcript.get("gene_version"):
+            for build, build_data in transcript["genome_builds"].items():
+                build_spans = spans[gene_version][build]
+                for contig, alignment in get_alignments(build_data):
+                    start, stop = get_span(alignment)
+                    key = (contig, alignment["strand"])
+                    if existing := build_spans.get(key):
+                        start, stop = min(start, existing[0]), max(stop, existing[1])
+                    build_spans[key] = (start, stop)
+    return {gene_version: {build: [{"contig": contig, "strand": strand, "start": start, "stop": stop}
+                                   for (contig, strand), (start, stop) in sorted(build_spans.items())]
+                           for build, build_spans in gene_builds.items()}
+            for gene_version, gene_builds in spans.items()}
+
+
 def write_cdot_json(filename: str, method: str, input_files, genes, transcript_versions, genome_builds,
-                    refseq_gene_summary_api_retrieval_date=None, extra_metadata=None):
+                    refseq_gene_summary_api_retrieval_date=None, extra_metadata=None, refseqgene=None):
     """ extra_metadata: anything else the conversion wants to record in "metadata" """
     print(f"Writing cdot file: '{filename}'")
     data = {
@@ -381,7 +425,12 @@ def write_cdot_json(filename: str, method: str, input_files, genes, transcript_v
         "transcripts": transcript_versions,
     }
     if genes:
+        for gene_accession, gene_genome_builds in get_gene_extents(transcript_versions).items():
+            if gene_data := genes.get(gene_accession):
+                gene_data["genome_builds"] = gene_genome_builds
         data["genes"] = genes
+    if refseqgene:
+        data["refseqgene"] = refseqgene
     if refseq_gene_summary_api_retrieval_date:
         data["refseq_gene_summary_api_retrieval_date"] = refseq_gene_summary_api_retrieval_date
 
@@ -422,7 +471,7 @@ def merge_historical(args):
             for gene_accession, gene_version in ijson.kvitems(f, "genes", use_float=True):
                 gene_versions[gene_accession] = gene_version
                 if not gene_accession.startswith("_"):
-                    gene_accessions_for_symbol[gene_version["gene_symbol"]].add(gene_accession)
+                    gene_accessions_for_symbol[gene_version[GENE_SYMBOL]].add(gene_accession)
 
             f.seek(0)  # Reset for next ijson call
             for transcript_accession, historical_transcript_version in ijson.kvitems(f, "transcripts", use_float=True):
@@ -438,7 +487,7 @@ def merge_historical(args):
                     if previous_tv := transcript_versions.get(transcript_accession):
                         fixed_ga = previous_tv.get("gene_version")
                     if not fixed_ga:
-                        gene_symbol = gene_version["gene_symbol"]
+                        gene_symbol = gene_version[GENE_SYMBOL]
                         if potential_ga := gene_accessions_for_symbol.get(gene_symbol):
                             # Several genes can share a symbol. Take the lowest accession (string order) so
                             # the output does not depend on set iteration order (PYTHONHASHSEED)
@@ -446,6 +495,10 @@ def merge_historical(args):
                     if fixed_ga:
                         gene_accession = fixed_ga
                 historical_transcript_version["gene_version"] = gene_accession
+                # UTA has no description, keep the one from an earlier GFF
+                if "description" not in historical_transcript_version:
+                    if description := transcript_versions.get(transcript_accession, {}).get("description"):
+                        historical_transcript_version["description"] = description
                 transcript_versions[transcript_accession] = historical_transcript_version
 
     genes = {}  # Only keep those that are used in kept transcript versions
@@ -454,9 +507,22 @@ def merge_historical(args):
             if gene_accession := tv.get("gene_version"):
                 genes[gene_accession] = gene_versions[gene_accession]
 
+    # The NCBI files are current, so are applied to the merged transcripts rather than each source
+    refseqgene = add_refseqgene(transcript_versions, args.genome_build,
+                                args.lrg_refseqgene, args.refseqgene_alignments)
+    if args.refseq_suppressed:
+        num_suppressed = add_suppressed(transcript_versions, args.refseq_suppressed)
+        print(f"Marked {num_suppressed} suppressed transcripts")
+    # HGNC is current too. Older sources have the gene symbols of their release, older Ensembl no HGNC IDs
+    if args.hgnc_complete_set:
+        hgnc_counts = add_hgnc(args.hgnc_complete_set, genes, transcript_versions)
+        print(f"HGNC: {dict(hgnc_counts)}")
+    current_files = [args.lrg_refseqgene, *(args.refseqgene_alignments or []), args.refseq_suppressed,
+                     args.hgnc_complete_set]
+    input_files = args.json_filenames + [f for f in current_files if f]
     method = "Merge historical"
-    write_cdot_json(args.output, method, args.json_filenames,
-                    genes, transcript_versions, [args.genome_build])
+    write_cdot_json(args.output, method, input_files,
+                    genes, transcript_versions, [args.genome_build], refseqgene=refseqgene)
 
 
 def combine_builds(args):
@@ -471,6 +537,7 @@ def combine_builds(args):
     urls_different_coding = defaultdict(list)
     genes = {}
     transcript_versions = {}
+    refseqgene = defaultdict(dict)
     for genome_build, filename in genome_build_filename.items():
         with gzip.open(filename) as f:
             # TODO: Check cdot versions
@@ -504,9 +571,27 @@ def combine_builds(args):
             for gene_id, gene_data in ijson.kvitems(f, "genes", use_float=True):
                 genes[gene_id] = gene_data
 
+            f.seek(0)  # Reset for next ijson call
+            for refseqgene_accession, build_refseqgene in ijson.kvitems(f, "refseqgene", use_float=True):
+                combined = refseqgene[refseqgene_accession]
+                if lrg := build_refseqgene.get("lrg"):
+                    combined["lrg"] = lrg
+                if placements := build_refseqgene.get("genome_builds"):
+                    combined.setdefault("genome_builds", {}).update(placements)
+
+    for transcript in transcript_versions.values():
+        use_least_gapped_refseqgene_alignments(transcript["genome_builds"])
+    repeat_gaps = read_repeat_gaps(args.refseqgene_repeat_gaps)
+    num_stored = len(repeat_gaps)
+    num_resolved = resolve_refseqgene_repeat_gaps(transcript_versions, repeat_gaps)
+    print(f"NG_ alignments: {num_resolved} gap pairs in repeats written as matches, "
+          f"{len(repeat_gaps) - num_stored} sequence comparisons fetched")
+    if args.refseqgene_repeat_gaps_output:
+        write_repeat_gaps(args.refseqgene_repeat_gaps_output, repeat_gaps)
+
     method = "Combine multiple genome builds"
     write_cdot_json(args.output, method, list(genome_build_filename.values()),
-                    genes, transcript_versions, list(genome_build_filename.keys()))
+                    genes, transcript_versions, list(genome_build_filename.keys()), refseqgene=dict(refseqgene))
 
     if urls_different_coding:
         print("Some transcripts were removed as they had different coding coordinates from latest")

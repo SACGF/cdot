@@ -138,6 +138,7 @@ class UTAToJSONTestCase(unittest.TestCase):
         self.assertEqual(build_data["strand"], "+")
         self.assertEqual(build_data["exons"], [[1000, 1100, 0, 1, 100, None], [2000, 2100, 1, 101, 200, None]])
         self.assertEqual((build_data["cds_start"], build_data["cds_end"]), (2001, 2060))
+        self.assertEqual((build_data["start"], build_data["stop"]), (1000, 2100))
 
         runx1 = data["transcripts"]["NM_001754.5"]
         build_data = runx1["genome_builds"]["GRCh38"]
@@ -152,10 +153,15 @@ class UTAToJSONTestCase(unittest.TestCase):
             self.assertNotIn(key, ncrna)
         self.assertNotIn("cds_start", ncrna["genome_builds"]["GRCh38"])
 
-        # Fake genes (not real accessions, so merge_historical swaps them for real ones) list their transcripts
+        # Fake genes (not real accessions, so merge_historical swaps them for real ones) list their transcripts.
+        # Extents are the union of the transcripts written, so BADCDS (skipped) has none
         self.assertEqual(data["genes"], {
-            "_BRCA2": {"gene_symbol": "BRCA2", "transcripts": ["NM_000059.4", "NR_000001.1"], "url": self.URL},
-            "_RUNX1": {"gene_symbol": "RUNX1", "transcripts": ["NM_001754.5"], "url": self.URL},
+            "_BRCA2": {"gene_symbol": "BRCA2", "transcripts": ["NM_000059.4", "NR_000001.1"], "url": self.URL,
+                       "genome_builds": {"GRCh38": [{"contig": "NC_000013.11", "strand": "+",
+                                                     "start": 1000, "stop": 5100}]}},
+            "_RUNX1": {"gene_symbol": "RUNX1", "transcripts": ["NM_001754.5"], "url": self.URL,
+                       "genome_builds": {"GRCh38": [{"contig": "NC_000021.9", "strand": "-",
+                                                     "start": 1000, "stop": 3100}]}},
             "_BADCDS": {"gene_symbol": "BADCDS", "transcripts": ["NM_000002.1"], "url": self.URL},
         })
         self.assertTrue(any(p.startswith("Warning: Skipped NM_000002.1") for p in self.printed), self.printed)

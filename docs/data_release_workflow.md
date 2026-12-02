@@ -38,8 +38,27 @@ cannot see the files until you press Publish.
 5. Spot-check the draft release files, then Publish. Publishing creates the `data_v<version>` tag
    and makes the release visible to `cdot.data_release` clients. There is no tag-first flow: the
    tag is a product of publishing, not a trigger.
-6. The cdotlib.org REST server ([cdot_rest](https://github.com/SACGF/cdot_rest)) is deployed
-   separately and needs its data updated through its own process.
+6. The cdotlib.org REST server ([cdot_rest](https://github.com/SACGF/cdot_rest)) loads the new
+   release itself within a day: a daily timer runs `import_transcript_json latest --clear`, which does nothing if that
+   release is already loaded.
+   This only works if the cdot installed on the server reads the data's schema major.minor, so a
+   schema bump needs cdot upgraded there first. See also the next section.
+
+## When the data needs a newer client on the server
+
+The REST server builds its indexes (eg the per-contig transcript interval trees used for region
+queries) at import time, with the cdot client installed on it, and `import_transcript_json latest` imports
+each data version only once. If a release has data that only a newer client indexes (eg `alt_alignments` in
+data 0.2.37, which client 0.2.38 adds to region queries), release in this order:
+
+1. Release the client to PyPI.
+2. Bump cdot in cdot_rest (`requirements.in`, then `uv pip compile --upgrade-package cdot` for
+   `requirements.txt` and `requirements-test.txt`) and deploy it to cdotlib.org.
+3. Publish the data release.
+
+If the data was published first, the server keeps the version indexed with the old client. After
+deploying, run `import_transcript_json latest --clear --force` on the server to
+reload it. The API returns 503 while it loads, about 20 minutes.
 
 ## Retrying failures
 
@@ -71,3 +90,11 @@ Individual jobs fail occasionally (source download hiccups, UTA server outages).
   [`github_release_upload.sh`](../generate_transcript_data/github_release_upload.sh) (the pre-CI
   manual upload script). The merge log and generated release notes are kept in the run's
   `release-files` artifact.
+- RefSeqGene alignments with an `I` and `D` of the same length a few bases apart (gaps placed at
+  different ends of a repeat, #280) are written as a match where the transcript and `NG_` bases are
+  the same. The comparisons are stored in the `refseqgene_repeat_gaps` build input release
+  (`repeat_gaps_url` in `cdot_transcripts.yaml`, treated as empty until it exists). The RefSeq
+  combine step fetches the bases of any pair not in it from NCBI E-utilities (about 2 requests a
+  pair, under 3 a second) and writes all the comparisons to `refseqgene_repeat_gaps.tsv.gz` in the
+  `release-files` artifact. When that has new rows, upload it to the `refseqgene_repeat_gaps`
+  release, replacing the old file.

@@ -10,6 +10,19 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
   of accessions (`version_stability.ensembl_accessions_drift_pct`,
   `*_top5_drift_share_pct`), the facts "a short, identifiable list" rests on (PR #245).
 
+## Re-measure on client 0.2.38 / data 0.2.37
+
+The paper's numbers are from client 0.2.35/0.2.36 and data 0.2.36. Once both are released,
+re-run on the PyPI client and the published data, then read `vibepaper diff`.
+
+- Transcript counts (`coverage.csv`) will move. Data 0.2.37 adds RefSeq RS_2026_11 (GRCh38 and
+  T2T), the 24 mitochondrial tRNA/rRNA fake transcripts (#145) and RefSeq transcripts that are
+  only on alt loci or patches (#251). Check the per-source counts against the release notes'
+  `url_counts`.
+- The client now resolves on `alt_alignments` (#251): chrY PAR copies and RefSeq alignments on
+  `NT_`/`NW_` contigs. Look for ClinVar pairs that were `no_data` or wrong-contig failures and
+  now resolve, and whether the resolution rates or failure classes change.
+
 ## Before submission
 
 - Author list and corresponding author. Core: Dave Lawrence and the Shariant team who helped

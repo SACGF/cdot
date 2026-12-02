@@ -36,6 +36,7 @@ __all__ = [
 
 
 def _get_patch_assembly_name(assembly_name):
+    """ The bioutils assembly cdot uses for a genome build: the patch release, so it has every contig """
     if assembly_name == "GRCh37":
         assembly_name = 'GRCh37.p13'  # Original build didn't have MT
     elif assembly_name == "GRCh38":
@@ -166,31 +167,68 @@ class AbstractJSONDataProvider(Interface):
             self, f"{accession}.{requested_version}", f"{accession}.{substitute_version}",
             genome_build=genome_build, cited_position=cited_position)
 
+    def _get_refseqgene_for_lrg(self, lrg):
+        """ RefSeqGene (NG_) accession of an LRG (eg 'LRG_1'), None if unknown """
+        return None
+
+    def _get_refseqgene_accession(self, alt_ac):
+        """ alt_ac if it is a RefSeqGene (NG_), the RefSeqGene of an LRG, otherwise None """
+        if alt_ac.startswith("NG_"):
+            return alt_ac
+        if alt_ac.startswith("LRG_"):
+            return self._get_refseqgene_for_lrg(alt_ac)
+        return None
+
+    @staticmethod
+    def _is_repeated_refseqgene(contig, seen: set) -> bool:
+        """ Whether contig is a RefSeqGene (NG_) already in seen, adding it """
+        if contig.startswith("NG_"):
+            if contig in seen:
+                return True
+            seen.add(contig)
+        return False
+
+    def _get_build_data_for_contig(self, transcript, contig):
+        """ The transcript's GenomeBuild for contig: the build of an assembly contig, for a RefSeqGene (NG_,
+            the same on every build) the first build that has it. None if neither """
+        if assembly := self.assembly_by_contig.get(contig):
+            return transcript["genome_builds"].get(assembly)
+        for build_data in transcript["genome_builds"].values():
+            if contig in (build_data.get("alt_alignments") or {}):
+                return build_data
+        return None
+
     def _get_transcript_coordinates_for_contig(self, transcript, alt_ac):
-        """ The transcript's coordinates (its ``genome_builds`` entry) on contig ``alt_ac``, or
-            None if the transcript isn't on that contig.
+        """ The transcript's alignment on contig ``alt_ac`` (see _get_first_alignment_by_contig), or None
+            if the transcript isn't on that contig. ``alt_ac`` can be a RefSeqGene (NG_) or LRG.
 
             Raises HGVSDataNotAvailableError if ``alt_ac`` is not a contig of any assembly this
             provider was constructed with: the same error biocommons hgvs handles for any other
             missing data (and that get_tx_info raises for a contig the transcript isn't on). """
-        assembly = self.assembly_by_contig.get(alt_ac)
-        if assembly is None:
+        contig = alt_ac
+        if contig not in self.assembly_by_contig and not (contig := self._get_refseqgene_accession(alt_ac)):
             supported_assemblies = ", ".join(self.assembly_maps.keys())
             raise HGVSDataNotAvailableError(
                 f"Contig '{alt_ac}' not supported. Supported assemblies: {supported_assemblies}")
 
-        if build_data := transcript["genome_builds"].get(assembly):
-            if build_data["contig"] != alt_ac:
-                return None
-        return build_data
+        if build_data := self._get_build_data_for_contig(transcript, contig):
+            return self._get_first_alignment_by_contig(build_data).get(contig)
+        return None
 
     @staticmethod
-    def _get_contig_start_end_strand(build_data):
-        contig = build_data["contig"]
-        strand = 1 if build_data["strand"] == "+" else -1
-        start = build_data["exons"][0][0]
-        end = build_data["exons"][-1][1]
-        return contig, start, end, strand
+    def _get_first_alignment_by_contig(build_data):
+        """ {contig: alignment} with one alignment per contig: the primary one on its contig, otherwise
+            the first of ``alt_alignments`` on that contig. This is the alignment get_tx_exons() uses. """
+        alignment_by_contig = {}
+        for contig, alignment in models.get_alignments(build_data):
+            alignment_by_contig.setdefault(contig, alignment)
+        return alignment_by_contig
+
+    @staticmethod
+    def _get_start_end_strand(alignment):
+        strand = 1 if alignment["strand"] == "+" else -1
+        start, end = models.get_span(alignment)
+        return start, end, strand
 
     def data_version(self):
         return self.required_version
@@ -211,6 +249,12 @@ class AbstractJSONDataProvider(Interface):
         return self.seqfetcher.source
 
     def get_seq(self, ac, start_i=None, end_i=None):
+        """ LRG sequences are fetched as their RefSeq transcript or RefSeqGene """
+        if ac.startswith("LRG_"):
+            if transcript := self._get_transcript(ac):
+                ac = transcript["id"]
+            elif refseqgene := self._get_refseqgene_for_lrg(ac):
+                ac = refseqgene
         return self.seqfetcher.fetch_seq(ac, start_i, end_i)
 
     @staticmethod
@@ -343,13 +387,12 @@ class AbstractJSONDataProvider(Interface):
         self._check_alt_aln_method(alt_aln_method)
 
         if transcript := self._get_transcript(tx_ac):
-            for build_data in transcript["genome_builds"].values():
-                if alt_ac == build_data["contig"]:
-                    tx_info = self._get_transcript_info(transcript)
-                    tx_info["tx_ac"] = tx_ac
-                    tx_info["alt_ac"] = alt_ac
-                    tx_info["alt_aln_method"] = self.NCBI_ALN_METHOD
-                    return tx_info
+            if self._get_transcript_coordinates_for_contig(transcript, alt_ac):
+                tx_info = self._get_transcript_info(transcript)
+                tx_info["tx_ac"] = tx_ac
+                tx_info["alt_ac"] = alt_ac
+                tx_info["alt_aln_method"] = self.NCBI_ALN_METHOD
+                return tx_info
 
         raise HGVSDataNotAvailableError(
             f"No tx_info for (tx_ac={tx_ac},alt_ac={alt_ac},alt_aln_method={alt_aln_method})"
@@ -358,13 +401,17 @@ class AbstractJSONDataProvider(Interface):
     def get_tx_mapping_options(self, tx_ac):
         mapping_options = []
         if transcript := self._get_transcript(tx_ac):
+            refseqgenes = set()  # A RefSeqGene (NG_) is in every build, list it once
             for build_coordinates in transcript["genome_builds"].values():
-                mo = {
-                    "tx_ac": tx_ac,
-                    "alt_ac": build_coordinates["contig"],
-                    "alt_aln_method": self.NCBI_ALN_METHOD,
-                }
-                mapping_options.append(mo)
+                for contig in self._get_first_alignment_by_contig(build_coordinates):
+                    if self._is_repeated_refseqgene(contig, refseqgenes):
+                        continue
+                    mo = {
+                        "tx_ac": tx_ac,
+                        "alt_ac": contig,
+                        "alt_aln_method": self.NCBI_ALN_METHOD,
+                    }
+                    mapping_options.append(mo)
         return mapping_options
 
     def get_acs_for_protein_seq(self, seq):
@@ -396,9 +443,12 @@ class AbstractJSONDataProvider(Interface):
         return gene_info
 
     def get_pro_ac_for_tx_ac(self, tx_ac):
+        """ The LRG protein (eg LRG_1p1) for an LRG transcript (LRG_1t1) """
         pro_ac = None
         if transcript := self._get_transcript(tx_ac):
-            pro_ac = transcript.get("protein")
+            if tx_ac.startswith("LRG_"):
+                pro_ac = transcript.get("lrg_protein")
+            pro_ac = pro_ac or transcript.get("protein")
         return pro_ac
 
     def get_similar_transcripts(self, tx_ac):
@@ -457,18 +507,22 @@ class LocalDataProvider(AbstractJSONDataProvider):
             # rather than "NM_000059"; for already-versioned providers (eg
             # JSONDataProvider) it equals transcript_id, so it's a no-op.
             accession = transcript_data.get("id") or transcript_id
+            refseqgenes = set()  # A RefSeqGene (NG_) is in every build, list it once
             for build_data in transcript_data["genome_builds"].values():
-                contig, tx_start, tx_end, _ = self._get_contig_start_end_strand(build_data)
-                length = tx_end - tx_start
-                tx_data = {
-                    "hgnc": gene,
-                    "cds_start_i": cds_start_i,
-                    "cds_end_i": cds_end_i,
-                    "tx_ac": accession,
-                    "alt_ac": contig,
-                    "alt_aln_method": self.NCBI_ALN_METHOD,
-                }
-                tx_list.append((length, tx_data))
+                for contig, alignment in self._get_first_alignment_by_contig(build_data).items():
+                    if self._is_repeated_refseqgene(contig, refseqgenes):
+                        continue
+                    tx_start, tx_end, _ = self._get_start_end_strand(alignment)
+                    length = tx_end - tx_start
+                    tx_data = {
+                        "hgnc": gene,
+                        "cds_start_i": cds_start_i,
+                        "cds_end_i": cds_end_i,
+                        "tx_ac": accession,
+                        "alt_ac": contig,
+                        "alt_aln_method": self.NCBI_ALN_METHOD,
+                    }
+                    tx_list.append((length, tx_data))
 
         return [x[1] for x in sorted(tx_list, key=lambda x: x[0], reverse=True)]
 
@@ -567,12 +621,19 @@ class LocalDataProvider(AbstractJSONDataProvider):
             return []  # no alignments by that method, as UTA returns
 
         tx_list = []
-        contig_iv_tree = self._get_contig_interval_tree(alt_ac)
+        contig = self._get_refseqgene_accession(alt_ac) or alt_ac
+        contig_iv_tree = self._get_contig_interval_tree(contig)
         transcript_ids = [interval.data for interval in contig_iv_tree[start_i:end_i+1]]
         for transcript_id, transcript_data in self._get_transcripts(transcript_ids).items():
-            build_data = self._get_transcript_coordinates_for_contig(transcript_data, alt_ac)
-            contig, tx_start, tx_end, strand = self._get_contig_start_end_strand(build_data)
-            if contig == alt_ac:
+            if not (build_data := self._get_build_data_for_contig(transcript_data, contig)):
+                continue
+            # Each alignment on the contig that overlaps the region (a transcript can be on a contig twice)
+            for alignment_contig, alignment in models.get_alignments(build_data):
+                if alignment_contig != contig:
+                    continue
+                tx_start, tx_end, strand = self._get_start_end_strand(alignment)
+                if tx_start > end_i or tx_end <= start_i:
+                    continue
                 tx_list.append({
                     "alt_ac": alt_ac,
                     "alt_aln_method": self.NCBI_ALN_METHOD,
@@ -595,10 +656,9 @@ class LocalDataProvider(AbstractJSONDataProvider):
                 tx_by_gene[gene_name].add(transcript_id)
 
             for build_data in transcript_data["genome_builds"].values():
-                contig = build_data["contig"]
-                tx_start = build_data["exons"][0][0]
-                tx_end = build_data["exons"][-1][1]
-                tx_intervals[contig][tx_start:tx_end] = transcript_id
+                for contig, alignment in models.get_alignments(build_data):
+                    tx_start, tx_end = models.get_span(alignment)
+                    tx_intervals[contig][tx_start:tx_end] = transcript_id
         return tx_by_gene, tx_intervals
 
     @staticmethod
@@ -630,7 +690,7 @@ class JSONDataProvider(LocalDataProvider):
             from hgvs.assemblymapper import AssemblyMapper
             from cdot.hgvs.dataproviders import JSONDataProvider
 
-            hdp = JSONDataProvider(["cdot-0.2.36.refseq.GRCh38.json.gz"])
+            hdp = JSONDataProvider(["cdot-0.2.38.refseq.GRCh38.json.gz"])
             am = AssemblyMapper(hdp, assembly_name="GRCh38", alt_aln_method="splign")
 
         :param file_or_filename_list: cdot JSON files to load, each a filename (``.json`` or
@@ -658,6 +718,7 @@ class JSONDataProvider(LocalDataProvider):
         assemblies = set()
         self.transcripts = {}
         self.genes = {}
+        self.refseqgene = {}
         for file_or_filename in file_or_filename_list:
             # msgspec decodes ~2.5x faster than json.load and into more compact typed
             # structs (see cdot/models.py). The structs are dict-read-compatible, so the
@@ -669,6 +730,7 @@ class JSONDataProvider(LocalDataProvider):
                 for g in genes.values():
                     if gene_symbol := g.gene_symbol:
                         self.genes[gene_symbol] = g
+            self.refseqgene.update(data.refseqgene)
             cdot_data_version_str = data.cdot_version
             self._validate_schema_compatibility(cdot_data_version_str)
             self.cdot_data_version = tuple(int(v) for v in cdot_data_version_str.split("."))
@@ -676,7 +738,23 @@ class JSONDataProvider(LocalDataProvider):
         super().__init__(assemblies=assemblies, mode=mode, cache=cache, seqfetcher=seqfetcher)
 
     def _get_transcript(self, tx_ac):
-        return self.transcripts.get(tx_ac)
+        transcript = self.transcripts.get(tx_ac)
+        if transcript is None and tx_ac.startswith("LRG_"):
+            if transcript_accession := self._transcript_accession_by_lrg.get(tx_ac):
+                transcript = self.transcripts[transcript_accession]
+        return transcript
+
+    def _get_refseqgene_for_lrg(self, lrg):
+        return self._refseqgene_by_lrg.get(lrg)
+
+    @lazy
+    def _transcript_accession_by_lrg(self):
+        return {transcript.lrg: transcript_accession for transcript_accession, transcript in self.transcripts.items()
+                if transcript.lrg}
+
+    @lazy
+    def _refseqgene_by_lrg(self):
+        return {refseqgene.lrg: accession for accession, refseqgene in self.refseqgene.items() if refseqgene.lrg}
 
     def get_tx_versions(self, accession: str, genome_build: str = None) -> list[int]:
         versions = []
@@ -772,6 +850,8 @@ class RESTDataProvider(AbstractJSONDataProvider):
     DEFAULT_ASSEMBLIES = ["GRCh37", "GRCh38", "T2T-CHM13v2.0"]
     # Seconds - passed to requests as both the connect and read timeout
     DEFAULT_TIMEOUT = 30
+    # First data release with LRGs and RefSeqGenes (NG_)
+    LRG_DATA_VERSION = (0, 2, 38)
 
     def __init__(self, url: Optional[str] = None, secure: bool = True, mode: Optional[str] = None,
                  cache: Optional[str] = None, seqfetcher=None, assemblies: Optional[list[str]] = None,
@@ -791,6 +871,7 @@ class RESTDataProvider(AbstractJSONDataProvider):
         self.session = session
         self.transcripts = {}
         self.genes = {}
+        self.refseqgene_by_lrg = {}
 
     def _get_from_url(self, url):
         """ Returns the parsed JSON response, or None if the server says it doesn't exist (404).
@@ -822,14 +903,40 @@ class RESTDataProvider(AbstractJSONDataProvider):
             return response.json()
         raise ValueError("Non-json response received for '%s' - are you behind a firewall?" % url)
 
+    @lazy
+    def capabilities(self) -> dict:
+        """ What the server supports, from its ``/capabilities`` endpoint: ``features`` (eg "lrg") and the
+            ``data_version`` it has loaded (None while loading). {} for a server without the endpoint """
+        return self._get_from_url(self.url + "/capabilities") or {}
+
+    def _check_lrg_supported(self):
+        """ Raise HGVSDataNotAvailableError if the server can't serve LRGs, rather than LRGs looking
+            like they don't exist """
+        data_version = self.capabilities.get("data_version")
+        if "lrg" not in self.capabilities.get("features", []) or \
+                (data_version and tuple(int(v) for v in data_version.split(".")) < self.LRG_DATA_VERSION):
+            raise HGVSDataNotAvailableError(
+                f"cdot REST server '{self.url}' does not support LRGs (needs the 'lrg' feature and data "
+                f">= {'.'.join(map(str, self.LRG_DATA_VERSION))}, server has {self.capabilities})")
+
     def _get_transcript(self, tx_ac):
         # We store None for 404 on REST (_get_from_url raises for other errors, so they aren't cached)
         if tx_ac in self.transcripts:
             return self.transcripts[tx_ac]
 
+        if tx_ac.startswith("LRG_"):
+            self._check_lrg_supported()
         transcript = self._get_from_url(self.url + "/transcript/" + tx_ac)
         self.transcripts[tx_ac] = transcript
         return transcript
+
+    def _get_refseqgene_for_lrg(self, lrg):
+        # We store None for 404, like _get_transcript
+        if lrg not in self.refseqgene_by_lrg:
+            self._check_lrg_supported()
+            refseqgene = self._get_from_url(self.url + "/refseqgene/" + lrg)
+            self.refseqgene_by_lrg[lrg] = refseqgene and refseqgene["accession"]
+        return self.refseqgene_by_lrg[lrg]
 
     def get_tx_versions(self, accession: str, genome_build: str = None) -> list[int]:
         """ For a versionless accession (eg "NM_000059") the /transcript/<ac> endpoint returns

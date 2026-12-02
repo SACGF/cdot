@@ -23,6 +23,35 @@
    "gene_version": "ENSG00000900001.1",
    "genome_builds": {
     "GRCh37": {
+     "alt_alignments": {
+      "NC_000024.9": [
+       {
+        "cds_end": 11500,
+        "cds_start": 10050,
+        "exons": [
+         [
+          10000,
+          10100,
+          0,
+          1,
+          100,
+          null
+         ],
+         [
+          11000,
+          12000,
+          1,
+          101,
+          1100,
+          null
+         ]
+        ],
+        "start": 10000,
+        "stop": 12000,
+        "strand": "+"
+       }
+      ]
+     },
      "cds_end": 61500,
      "cds_start": 60050,
      "contig": "NC_000023.10",
@@ -45,11 +74,13 @@
       ]
      ],
      "other_chroms": [
-      "Y"
+      "NC_000024.9"
      ],
      "source": [
       "ensembl_havana"
      ],
+     "start": 60000,
+     "stop": 62000,
      "strand": "+",
      "tag": "basic",
      "url": "http://fake.url"

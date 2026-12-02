@@ -102,6 +102,8 @@
      "source": [
       "havana"
      ],
+     "start": 1103993,
+     "stop": 1106779,
      "strand": "+",
      "tag": "CCDS,seleno,gencode_basic,gencode_primary,MANE_Select,Ensembl_canonical",
      "transcript_support_level": "1 (assigned to previous version 12)",
@@ -169,6 +171,8 @@
      "source": [
       "havana"
      ],
+     "start": 57741681,
+     "stop": 57743038,
      "strand": "+",
      "tag": "seleno,cds_start_NF,mRNA_start_NF",
      "transcript_support_level": "2",

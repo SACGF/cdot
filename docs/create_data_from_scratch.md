@@ -54,5 +54,5 @@ snakemake --snakefile ../generate_transcript_data/Snakefile --cores 4
 ```
 
 Outputs land under `data/refseq/` and `data/ensembl/`. To build a single file, name it as the target,
-eg `refseq/GRCh38/cdot-<data version>.Homo_sapiens_GRCh38_RefSeq_RS_2025_08.gff.json.gz`
+eg `refseq/GRCh38/cdot-<data version>.Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff.json.gz`
 (`cdot_json.py --version` prints the data version).

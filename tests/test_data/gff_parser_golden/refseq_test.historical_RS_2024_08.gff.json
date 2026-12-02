@@ -57,6 +57,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "acyl-Coenzyme A dehydrogenase, C-4 to C-12 straight chain",
    "gene_name": "ACADM",
    "gene_version": "34",
    "genome_builds": {
@@ -166,6 +167,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 75724596,
+     "stop": 75763498,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -180,6 +183,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "acyl-Coenzyme A dehydrogenase, C-4 to C-12 straight chain, transcript variant 1",
    "gene_name": "ACADM",
    "gene_version": "34",
    "genome_builds": {
@@ -289,6 +293,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 75724357,
+     "stop": 75763490,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -303,6 +309,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "amylo-1, 6-glucosidase, 4-alpha-glucanotransferase (glycogen debranching enzyme, glycogen storage disease type III), transcript variant 4",
    "gene_name": "AGL",
    "gene_version": "178",
    "genome_builds": {
@@ -607,6 +614,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 99850488,
+     "stop": 99924020,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -621,6 +630,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "complement component 8, beta polypeptide",
    "gene_name": "C8B",
    "gene_version": "732",
    "genome_builds": {
@@ -745,6 +755,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 56929211,
+     "stop": 56965976,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -758,6 +770,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "natriuretic peptide precursor B",
    "gene_name": "NPPB",
    "gene_version": "4879",
    "genome_builds": {
@@ -810,6 +823,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 11857466,
+     "stop": 11858931,
      "strand": "-",
      "url": "http://fake.url"
     }

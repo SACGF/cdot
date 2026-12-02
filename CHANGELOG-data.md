@@ -13,12 +13,52 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ### Added
 
-- #145 - Fake transcripts for the 22 mitochondrial tRNA and 2 rRNA genes in RefSeq (`fake-rna-TRNF`, `fake-rna-RNR1` etc, from the GFF `tRNA`/`rRNA` rows), so all 37 MT genes have a RefSeq transcript as they do in Ensembl, not just the 13 coding ones. They are non-coding: `biotype` has `tRNA` or `rRNA`, and there is no `protein`, `start_codon`/`stop_codon` or `cds_start`/`cds_end`. Like the coding fakes, the IDs have no version
-- #145 - `"fake": true` on the RefSeq mitochondrial fake transcripts (the 13 existing `fake-rna-ND1` etc and the 24 new ones), at the top level of the transcript next to `id`. These have coordinates but no transcript sequence record, so consumers should refuse to write `c.`/`n.` HGVS against them and use `NC_012920.1:m.` instead. Real transcripts omit the field, so consumers no longer need to match on the `fake-rna-` prefix
+- #266 - Merged RefSeq files mark transcripts NCBI has suppressed, eg `"suppressed": "permanently suppressed"`, from the RefSeq release catalog's removed-records files
+- #268 - Gene `previous_symbols`, the symbols HGNC previously approved for the gene (eg `["LEPRE1"]` for `P3H1`), from the HGNC complete set. `aliases` (NCBI, previous symbols and aliases mixed) is unchanged
+- #265 - Ensembl GRCh37 patch and haplotype transcripts, from the Ensembl 87 `chr_patch_hapl_scaff` GTF
+- #274 - Older `NG_` versions (eg `NG_006669.1`) are placed, from every archived NCBI refseqgene alignments file for the build
 
 ### Fixed
 
+- #265 - Ensembl patch and haplotype alignments (`NT_`/`NW_`) had chromosome coordinates. They are now in the scaffold's own coordinates, on the scaffold's strand for scaffolds placed in reverse (eg `ENST00000383404.6` on `NT_167248.2` starts at 2,986,391, not 31,720,798). Alignments that run past the end of their scaffold are dropped
+- #267 - Merged Ensembl files: transcripts and genes without an HGNC ID get it from their Ensembl gene ID (GENCODE, the source of the rest, has no HGNC IDs before v31, so Ensembl 81-96 and all GRCh37 Ensembl transcripts had none), and gene records have the current HGNC symbol (eg `ENSG00000141076.13` is `UTP4`, not `CIRH1A`). Gene records in merged RefSeq files also use the current HGNC symbol
+- #273 - Transcripts are aligned to an `NG_` when an exon with its own gap crosses a gap in the `NG_`'s placement
+- #278 - `NG_` alignments no longer have adjacent gaps that cancel out, and use the build with the fewest gaps where the transcript coordinates are the same
+- #280 - `NG_` alignments with an insertion and deletion a few bases apart in a repeat, where the transcript and `NG_` bases are the same, are a match
+
+## [0.2.38] - 2026-12-01
+
+### Added
+
+- #260 - RefSeq transcript `description`, the GFF `product` (eg `actinin alpha 3, transcript variant 1, coding`)
+- #259 - RefSeq transcript `lrg`/`lrg_protein` (eg `NM_000088.3` is `LRG_1t1`/`LRG_1p1`), from NCBI `LRG_RefSeqGene`
+- #259 - RefSeq transcript alignments on RefSeqGenes (`NG_`) in `alt_alignments`, GRCh37 and GRCh38
+- #259 - Top level `refseqgene`: each `NG_`'s LRG and where it is on GRCh37/GRCh38
+
+## [0.2.37] - 2026-11-30
+
+### Added
+
+- RefSeq RS_2026_11 (GRCh38 and T2T-CHM13v2.0)
+- #145 - Fake transcripts for the 22 mitochondrial tRNA and 2 rRNA genes in RefSeq (`fake-rna-TRNF`, `fake-rna-RNR1` etc, from the GFF `tRNA`/`rRNA` rows), so all 37 MT genes have a RefSeq transcript as they do in Ensembl, not just the 13 coding ones. They are non-coding: `biotype` has `tRNA` or `rRNA`, and there is no `protein`, `start_codon`/`stop_codon` or `cds_start`/`cds_end`. Like the coding fakes, the IDs have no version
+- #145 - `"fake": true` on the RefSeq mitochondrial fake transcripts (the 13 existing `fake-rna-ND1` etc and the 24 new ones), at the top level of the transcript next to `id`. These have coordinates but no transcript sequence record, so consumers should refuse to write `c.`/`n.` HGVS against them and use `NC_012920.1:m.` instead. Real transcripts omit the field, so consumers no longer need to match on the `fake-rna-` prefix
+- #251 - `alt_alignments` per genome build, the transcript's other alignments (contig -> list of `strand`, `exons`, `cds_start`, `cds_end`): the chrY copy of PAR transcripts, RefSeq alt loci and patches (`NT_`/`NW_`, which were dropped) and a second copy on the same contig. The primary alignment stays where it was (chrX for PAR)
+- #251 - RefSeq transcripts that are only on alt loci or patches (`NT_`/`NW_`)
+- #246 - Transcript `start`/`stop` per genome build and on each `alt_alignments` entry
+- #246 - Gene `genome_builds`: the gene's extent per build, one `{contig, strand, start, stop}` per contig and strand its transcripts are on
+- #255 - Ensembl GRCh38 transcripts on patch and haplotype contigs (`CHR_HSCHR...`, from Ensembl 81), about 17,500 transcripts on RefSeq `NT_`/`NW_` contigs
+
+### Changed
+
+- #251 - `other_chroms` is deprecated, use `alt_alignments`. It will be removed in the next breaking schema change
+
+### Fixed
+
+- #251 - A transcript twice on one contig (eg CAPN8 `NM_001143962.1`, in older RefSeq) mixed the two loci, giving the wrong `cds_end` and an unplaced start codon
+- #251 - `other_chroms` has contig accessions (eg `NC_000024.9`) rather than chromosome names (`Y`) in Ensembl GRCh37
 - #153 - Ensembl transcript `biotype` now has the transcript's own biotype (GTF `transcript_biotype`, or `transcript_type`) rather than its gene's. Eg SCAF4 `ENST00000467731.1` was `["ncRNA", "protein_coding"]` and is now `["ncRNA", "retained_intron"]`, and SOD1 `ENST00000989286.1` is now `["mRNA", "nonsense_mediated_decay"]`. Gene `biotype` still has the gene biotype, and as before also collects the biotypes of its transcripts, so a `protein_coding` gene can now also list eg `retained_intron`. This matches RefSeq, where transcript `biotype` was already the transcript's own type
+- #255 - Ensembl transcripts on scaffolds named by GenBank accession (eg `KI270706.1`) have RefSeq contigs (`NT_187361.1`)
+- #255 - UCSC contig names (eg `chrY`, `chr1_KI270706v1_random`) in a GTF are converted to RefSeq accessions
 
 ## [0.2.36] - 2026-10-06
 
@@ -88,7 +128,9 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 <!-- Data releases before 0.2.29 were not separately recorded; see the git history of
      generate_transcript_data/ for those. -->
 
-[unreleased]: https://github.com/SACGF/cdot/compare/data_v0.2.36...HEAD
+[unreleased]: https://github.com/SACGF/cdot/compare/data_v0.2.38...HEAD
+[0.2.38]: https://github.com/SACGF/cdot/compare/data_v0.2.37...data_v0.2.38
+[0.2.37]: https://github.com/SACGF/cdot/compare/data_v0.2.36...data_v0.2.37
 [0.2.36]: https://github.com/SACGF/cdot/compare/data_v0.2.35...data_v0.2.36
 [0.2.35]: https://github.com/SACGF/cdot/compare/data_v0.2.34...data_v0.2.35
 [0.2.34]: https://github.com/SACGF/cdot/compare/data_v0.2.33...data_v0.2.34

@@ -18,6 +18,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "test protein",
    "gene_name": "TEST",
    "gene_version": "99999",
    "genome_builds": {
@@ -61,6 +62,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 1000,
+     "stop": 3100,
      "strand": "+",
      "url": "http://fake.url"
     }

@@ -1,0 +1,75 @@
+{
+ "genes": {
+  "4535": {
+   "biotype": [],
+   "description": null,
+   "gene_symbol": "ND1",
+   "hgnc": "7455",
+   "source": [
+    "RefSeq"
+   ],
+   "url": "http://fake.url"
+  },
+  "4549": {
+   "biotype": [],
+   "description": null,
+   "gene_symbol": "RNR1",
+   "hgnc": "7470",
+   "source": [
+    "RefSeq"
+   ],
+   "url": "http://fake.url"
+  },
+  "4550": {
+   "biotype": [],
+   "description": null,
+   "gene_symbol": "RNR2",
+   "hgnc": "7471",
+   "source": [
+    "RefSeq"
+   ],
+   "url": "http://fake.url"
+  },
+  "4558": {
+   "biotype": [],
+   "description": null,
+   "gene_symbol": "TRNF",
+   "hgnc": "7481",
+   "source": [
+    "RefSeq"
+   ],
+   "url": "http://fake.url"
+  },
+  "4565": {
+   "biotype": [],
+   "description": null,
+   "gene_symbol": "TRNI",
+   "hgnc": "7488",
+   "source": [
+    "RefSeq"
+   ],
+   "url": "http://fake.url"
+  },
+  "4567": {
+   "biotype": [],
+   "description": null,
+   "gene_symbol": "TRNL1",
+   "hgnc": "7490",
+   "source": [
+    "RefSeq"
+   ],
+   "url": "http://fake.url"
+  },
+  "4577": {
+   "biotype": [],
+   "description": null,
+   "gene_symbol": "TRNV",
+   "hgnc": "7500",
+   "source": [
+    "RefSeq"
+   ],
+   "url": "http://fake.url"
+  }
+ },
+ "transcripts": {}
+}

@@ -32,6 +32,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "glutathione peroxidase 4, transcript variant 1",
    "gene_name": "GPX4",
    "gene_version": "2879",
    "genome_builds": {
@@ -102,6 +103,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 1103993,
+     "stop": 1106779,
      "strand": "+",
      "tag": "MANE Select",
      "url": "http://fake.url"
@@ -124,6 +127,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "selenoprotein P, transcript variant 1",
    "gene_name": "SELENOP",
    "gene_version": "6414",
    "genome_builds": {
@@ -178,6 +182,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 42799879,
+     "stop": 42811892,
      "strand": "-",
      "tag": "MANE Select",
      "url": "http://fake.url"

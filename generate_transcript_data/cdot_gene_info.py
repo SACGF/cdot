@@ -13,6 +13,7 @@ from more_itertools import chunked
 
 from generate_transcript_data.json_encoders import SortedSetEncoder
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
+from generate_transcript_data.transcript_builder import GENE_SYMBOL
 
 
 def handle_args():
@@ -74,7 +75,7 @@ def main():
                     continue
 
                 gene_info[gene_id] = {
-                    "gene_symbol": gene_summary["NomenclatureSymbol"],
+                    GENE_SYMBOL: gene_summary["NomenclatureSymbol"],
                     "map_location": gene_summary["MapLocation"],
                     # Already have description for RefSeq but not Ensembl (will just overwrite)
                     "description": gene_summary["NomenclatureName"],

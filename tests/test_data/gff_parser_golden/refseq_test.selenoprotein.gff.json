@@ -19,6 +19,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "selenoprotein M",
    "gene_name": "SELENOM",
    "gene_version": "140606",
    "genome_builds": {
@@ -73,6 +74,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 31104776,
+     "stop": 31107568,
      "strand": "-",
      "tag": "MANE Select",
      "url": "http://fake.url"

@@ -45,20 +45,25 @@ FIXTURES = [
     ("refseq_test.transcript_coordinate_hole.gff", GFF3Parser, "GRCh38", {}),
     ("refseq_test.historical_RS_2024_08.gff", GFF3Parser, "GRCh38", {"skip_missing_parents": True}),
     ("refseq_grch37_mt.gff", GFF3Parser, "GRCh37", {}),
+    ("refseq_grch37_103_mt.gff", GFF3Parser, "GRCh37", {}),
     ("refseq_grch38.p14_mt.gff", GFF3Parser, "GRCh38", {}),
     ("refseq_test.selenoprotein.gff", GFF3Parser, "GRCh38", {}),
     ("refseq_test.RS_2024_08.selenoprotein.gff", GFF3Parser, "GRCh38", {}),
     ("refseq_test.RS_2025_08.ribosomal_slippage.gff", GFF3Parser, "GRCh38", {}),
     ("refseq_test.GRCh37.105.20220307.ACTN3.gff", GFF3Parser, "GRCh37", {}),
     ("refseq_test.RS_2025_08.ACTN3.gff", GFF3Parser, "GRCh38", {}),
-    # Synthetic: PAR gene on X and Y (other_chroms), CDS starting outside the exons (codons_unplaced),
-    # gene on an NT_ scaffold (discarded by default). Parsed again keeping that scaffold and without
-    # contig conversion, for a genome build that has no bioutils assembly
+    # The same transcript twice on one contig (alt_alignments on the primary contig)
+    ("refseq_test.GRCh38.106.CAPN8.gff", GFF3Parser, "GRCh38", {}),
+    # Synthetic: PAR gene on X and Y (alt_alignments), CDS starting outside the exons (codons_unplaced),
+    # gene on an NT_ scaffold. Parsed again without contig conversion, for a genome build that has no
+    # bioutils assembly
     ("refseq_test.par_and_unplaced_codon.gff", GFF3Parser, "GRCh38", {}),
     ("refseq_test.par_and_unplaced_codon.gff", GFF3Parser, "CustomBuild",
      {"no_contig_conversion": True, "discard_contigs_with_underscores": False}, "no_contig_conversion"),
-    # Synthetic: Ensembl GRCh37 GTFs repeat PAR genes on Y with the same IDs (other_chroms)
+    # Synthetic: Ensembl GRCh37 GTFs repeat PAR genes on Y with the same IDs (alt_alignments)
     ("ensembl_test.GRCh37.87.par.gtf", GTFParser, "GRCh37", {}),
+    # Synthetic: Ensembl scaffold (GenBank accession) and patch ('CHR_' name) contigs convert to RefSeq
+    ("ensembl_test.GRCh38.116.scaffolds.gtf", GTFParser, "GRCh38", {}),
 ]
 
 

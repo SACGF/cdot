@@ -73,6 +73,8 @@
      "source": [
       "havana"
      ],
+     "start": 31104776,
+     "stop": 31107568,
      "strand": "-",
      "tag": "CCDS,seleno,basic,Ensembl_canonical,MANE_Select",
      "transcript_support_level": "1",

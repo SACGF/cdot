@@ -241,7 +241,8 @@ class TestCdotJsonMerge(unittest.TestCase):
                 "100": {"gene_symbol": "DUPE", "url": refseq_url},
             },
             "transcripts": {
-                "NM_007294.3": self._transcript("NM_007294.3", "BRCA1", "672", refseq_url),
+                "NM_007294.3": self._transcript("NM_007294.3", "BRCA1", "672", refseq_url)
+                | {"description": "BRCA1 DNA repair associated, transcript variant 1"},
             },
         }
         uta = {
@@ -284,6 +285,9 @@ class TestCdotJsonMerge(unittest.TestCase):
         # Latest transcript data (UTA) is kept
         self.assertEqual("http://example.com/uta.csv",
                          merged["transcripts"]["NM_007294.3"]["genome_builds"]["GRCh38"]["url"])
+        # UTA has no description, the older file's is kept (#260)
+        self.assertEqual("BRCA1 DNA repair associated, transcript variant 1",
+                         merged["transcripts"]["NM_007294.3"]["description"])
 
         for other in outputs[1:]:
             self.assertEqual(merged["transcripts"], other["transcripts"])
@@ -349,6 +353,9 @@ class TestCdotJsonMerge(unittest.TestCase):
         # Gene data from the latest file, genes without transcripts dropped
         self.assertEqual(sorted(merged["genes"]), ["672", "861"])
         self.assertEqual(merged["genes"]["672"]["summary"], "new summary")
+        # Gene extents are recalculated from the merged transcripts
+        self.assertEqual(merged["genes"]["672"]["genome_builds"],
+                         {"GRCh38": [{"contig": "NC_000017.11", "strand": "-", "start": 100, "stop": 300}]})
         self.assertEqual(merged["genome_builds"], ["GRCh38"])
         self.assertEqual(merged["metadata"]["method"], "Merge historical")
         self.assertEqual(merged["metadata"]["input_files"], input_filenames)
@@ -395,6 +402,7 @@ class TestCdotJsonMerge(unittest.TestCase):
         self.assertEqual(list(mismatch["genome_builds"]), ["GRCh38"])
         same = combined["transcripts"]["NM_001754.4"]
         self.assertEqual(sorted(same["genome_builds"]), ["GRCh37", "GRCh38"])
+        self.assertEqual(sorted(combined["genes"]["1"]["genome_builds"]), ["GRCh37", "GRCh38"])
         self.assertEqual(combined["metadata"]["url_counts"], {grch38_url: 2, grch37_url: 1})
         self.assertIn("Some transcripts were removed as they had different coding coordinates from latest", stdout)
         self.assertIn(f"{grch37_url}: NM_007294.3", stdout)

@@ -56,6 +56,34 @@ today = os.environ.get("CDOT_GENE_INFO_DATE") or datetime.now().date().isoformat
 gene_info_download_filename = os.path.join("downloads/gene_info", f"Homo_sapiens.gene_info.{today}.gz")
 gene_info_json_filename = f"Homo_sapiens.gene-info-{cdot_data_version}.{today}.json.gz"
 
+# HGNC complete set, for current gene symbols, previous symbols and Ensembl HGNC IDs in the merged files
+# (#267, #268). Updated daily, so is date stamped like gene info
+hgnc_complete_set_url = "https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt"
+hgnc_complete_set_filename = os.path.join("downloads/hgnc", f"hgnc_complete_set.{today}.txt")
+
+# RefSeqGene/LRG data, added to the merged RefSeq files (#259). LRG_RefSeqGene is updated weekly, so is
+# date stamped like gene info. The alignments are archived and don't change
+refseqgene_config = config["refseqgene"]
+lrg_refseqgene_filename = os.path.join("downloads/refseqgene", f"LRG_RefSeqGene.{today}")
+refseqgene_alignments_urls = {os.path.basename(url): url
+                              for urls in refseqgene_config["alignments"].values() for url in urls}
+# NG_ repeat gap sequence comparisons (#280): the stored ones are downloaded, combine_builds fetches the rest
+# from NCBI and writes them all to refseqgene_repeat_gaps_output, to upload to the build input release
+refseqgene_repeat_gaps_filename = os.path.join("downloads/refseqgene",
+                                               os.path.basename(refseqgene_config["repeat_gaps_url"]))
+refseqgene_repeat_gaps_output = "refseq/refseqgene_repeat_gaps.tsv.gz"
+
+# NCBI-suppressed RefSeq transcripts, marked in the merged RefSeq files (#266). Every RefSeq release's
+# removed-records file is needed: the mirror (human rows of earlier releases), then each later release.
+# They don't change once released, so are kept (human rows only)
+refseq_removed_records_config = config["refseq_removed_records"]
+refseq_removed_records_mirror_filename = os.path.join("downloads/refseq_removed_records",
+                                                      os.path.basename(refseq_removed_records_config["mirror_url"]))
+refseq_removed_records_last_release = max([refseq_removed_records_config["mirror_last_release"],
+                                           *refseq_removed_records_config["releases"]])
+refseq_suppressed_filename = os.path.join("downloads/refseq_removed_records",
+                                          f"refseq_suppressed.release{refseq_removed_records_last_release}.tsv")
+
 all_urls = {}
 name_uta = {}
 multi_urls = {}  # name -> list of URLs, downloaded then concatenated in list order (eg historical #51)
@@ -144,34 +172,57 @@ rule cdot_merge_annotation_consortium:
     input:
         # The per-build file of this consortium for each configured build, named by its combine_builds argument
         unpack(lambda wc: {COMBINE_BUILDS_ARGS[gb]: f"{wc.annotation_consortium}/cdot-{cdot_data_version}.{wc.annotation_consortium}.{gb}.json.gz"
-                           for gb in genome_builds})
+                           for gb in genome_builds}),
+        repeat_gaps=lambda wc: [refseqgene_repeat_gaps_filename] if wc.annotation_consortium == "refseq" else []
     output:
         "{annotation_consortium}/cdot-" + cdot_data_version + ".all-builds-{annotation_consortium}" + f"-{merged_genome_build_label}.json.gz"
     params:
-        build_args=lambda wc, input: " ".join(f'--{build_arg}="{input_file}"' for build_arg, input_file in input.items())
+        build_args=lambda wc, input: " ".join(f'--{COMBINE_BUILDS_ARGS[gb]}="{input[COMBINE_BUILDS_ARGS[gb]]}"'
+                                              for gb in genome_builds),
+        repeat_gaps_args=lambda wc, input: f'--refseqgene-repeat-gaps="{input.repeat_gaps}" '
+                                           f'--refseqgene-repeat-gaps-output="{refseqgene_repeat_gaps_output}"'
+                                           if input.repeat_gaps else ""
     shell:
         """
             PYTHONPATH={cdot_dir} \
             {cdot_json} \
                 combine_builds \
                 {params.build_args} \
+                {params.repeat_gaps_args} \
                 --output "{output}"
         """
+
+
+def get_current_data_inputs(wildcards):
+    """ (arg, filename) of the current (not per source) data applied to the merged file: HGNC, and for RefSeq
+        LRG_RefSeqGene, the build's NG_ alignments (oldest first) and suppressed transcripts """
+    inputs = [("hgnc_complete_set", hgnc_complete_set_filename)]
+    if wildcards.annotation_consortium == "refseq":
+        inputs.append(("lrg_refseqgene", lrg_refseqgene_filename))
+        inputs.append(("refseq_suppressed", refseq_suppressed_filename))
+        for url in refseqgene_config["alignments"].get(wildcards.genome_build, []):
+            inputs.append(("refseqgene_alignments", f"downloads/refseqgene/{os.path.basename(url)}"))
+    return inputs
 
 
 rule cdot_merge_historical_json:
     # Merges multiple files together for 1 build
     input:
-        get_build_input_files,
+        json=get_build_input_files,
+        current_data=lambda wc: [filename for _, filename in get_current_data_inputs(wc)]
     output:
         "{annotation_consortium}/cdot-" + cdot_data_version + ".{annotation_consortium}" + ".{genome_build}.json.gz"
+    params:
+        current_data_args=lambda wc: " ".join(f'--{arg.replace("_", "-")}="{filename}"'
+                                              for arg, filename in get_current_data_inputs(wc))
     shell:
         """
             PYTHONPATH={cdot_dir} \
             {cdot_json} \
                 merge_historical \
-                {input} \
+                {input.json} \
                 --genome-build={wildcards.genome_build} \
+                {params.current_data_args} \
                 --output {output}
         """
 
@@ -329,6 +380,87 @@ rule process_gene_info_json:
                 --gene-info {input} \
                 --output {output} \
                 --email cdot@cdotlib.org
+        """
+
+
+rule download_hgnc_complete_set:
+    output:
+        protected(hgnc_complete_set_filename)
+    params:
+        url=hgnc_complete_set_url
+    shell:
+        "curl --fail --show-error -L -o {output} {params.url}"
+
+
+rule download_lrg_refseqgene:
+    output:
+        protected(lrg_refseqgene_filename)
+    params:
+        url=refseqgene_config["lrg_refseqgene_url"]
+    shell:
+        "curl --fail --show-error -L -o {output} {params.url}"
+
+
+rule download_refseqgene_alignments:
+    output:
+        protected("downloads/refseqgene/{name}_refseqgene_alignments.gff3.gz")
+    params:
+        url=lambda wc: refseqgene_alignments_urls[f"{wc.name}_refseqgene_alignments.gff3.gz"]
+    shell:
+        "curl --fail --show-error -L -o {output} {params.url}"
+
+
+rule download_refseqgene_repeat_gaps:
+    # Empty (nothing stored) if it hasn't been uploaded yet
+    output:
+        refseqgene_repeat_gaps_filename
+    params:
+        url=refseqgene_config["repeat_gaps_url"]
+    shell:
+        "curl --fail --show-error -L -o {output} {params.url} || touch {output}"
+
+
+rule download_refseq_removed_records_mirror:
+    output:
+        protected(refseq_removed_records_mirror_filename)
+    params:
+        url=refseq_removed_records_config["mirror_url"]
+    shell:
+        "curl --fail --show-error -L -o {output} {params.url}"
+
+
+rule download_refseq_removed_records:
+    # Only the human rows are kept
+    output:
+        protected("downloads/refseq_removed_records/release{release}.removed-records.9606.tsv")
+    wildcard_constraints:
+        release=r"\d+"
+    params:
+        release_catalog_url=refseq_removed_records_config["release_catalog_url"]
+    shell:
+        """
+            download={output}.download.gz
+            filename=release{wildcards.release}.removed-records.gz
+            # Earlier releases are in archive/, the current one isn't
+            curl --fail --silent --show-error -L -o $download {params.release_catalog_url}archive/$filename \
+                || curl --fail --show-error -L -o $download {params.release_catalog_url}$filename
+            zcat $download | awk -F'\\t' '$1 == "9606"' > {output}
+            rm $download
+        """
+
+
+rule refseq_suppressed:
+    input:
+        mirror=refseq_removed_records_mirror_filename,
+        releases=expand("downloads/refseq_removed_records/release{release}.removed-records.9606.tsv",
+                        release=refseq_removed_records_config["releases"])
+    output:
+        refseq_suppressed_filename
+    shell:
+        """
+            PYTHONPATH={cdot_dir} \
+            python3 {cdot_dir}/generate_transcript_data/refseq_suppressed.py --mirror {input.mirror} \
+                {input.releases} --output {output}
         """
 
 

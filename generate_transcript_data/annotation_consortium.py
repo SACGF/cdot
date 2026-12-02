@@ -6,13 +6,13 @@
     is used for files from neither (eg UCSC GTFs), which only have the standard columns.
 
     Issue #101 """
-import gzip
 import logging
 import re
 from typing import Optional
 from urllib.parse import unquote
 
-from generate_transcript_data.transcript_builder import TranscriptBuilder
+from generate_transcript_data.file_utils import open_text
+from generate_transcript_data.transcript_builder import TranscriptBuilder, AlignmentFeatures
 
 
 class AnnotationConsortium:
@@ -32,6 +32,10 @@ class AnnotationConsortium:
     def get_transcript_support_level(self, feature) -> Optional[str]:
         return None
 
+    def get_transcript_description(self, feature) -> Optional[str]:
+        """ Description of the transcript, from the row that creates it """
+        return None
+
     def get_protein_accession(self, feature) -> Optional[str]:
         """ Versioned protein accession from a CDS row, or None for other rows """
         if feature.type == "CDS":
@@ -43,15 +47,15 @@ class AnnotationConsortium:
                 return protein_accession
         return None
 
-    def add_feature_annotations(self, transcript_accession: str, feature, builder: TranscriptBuilder):
-        """ Called for each exon/CDS etc row of a transcript (on the transcript's contig) """
+    def add_feature_annotations(self, alignment: AlignmentFeatures, feature, builder: TranscriptBuilder):
+        """ Called for each exon/CDS etc row of a transcript (alignment is the one the row is part of) """
         pass
 
-    def add_transcript_annotations(self, transcript_accession: str, feature, builder: TranscriptBuilder):
-        """ Called for the row that creates a GFF3 transcript (eg mRNA) """
+    def add_transcript_annotations(self, alignment: AlignmentFeatures, feature, builder: TranscriptBuilder):
+        """ Called for the row that creates a GFF3 transcript alignment (eg mRNA) """
         pass
 
-    def handle_transcript_feature(self, transcript_accession: str, feature, builder: TranscriptBuilder) -> bool:
+    def handle_transcript_feature(self, alignment: AlignmentFeatures, feature, builder: TranscriptBuilder) -> bool:
         """ A row of a transcript that isn't a standard exon/CDS/codon. Returns whether it was handled """
         return False
 
@@ -98,6 +102,13 @@ class RefSeq(AnnotationConsortium):
     def get_ccds(self, feature) -> Optional[str]:
         return self._get_dbxref(feature).get("CCDS")
 
+    def get_transcript_description(self, feature) -> Optional[str]:
+        """ 'product' of transcript rows, eg 'actinin alpha 3%2C transcript variant 1%2C coding'. Not of CDS
+            rows (the mitochondrial fakes), which name the protein """
+        if feature.type != "CDS" and (product := feature.attr.get("product")):
+            return unquote(product)
+        return None
+
     @staticmethod
     def _parse_exception(exception):
         """ RefSeq 'exception' attribute, eg 'alternative start codon%2C annotated by transcript or proteomic data' """
@@ -141,12 +152,12 @@ class RefSeq(AnnotationConsortium):
                 mismatches[sequence_type] = counts
         return mismatches
 
-    def _add_genome_mismatch_note(self, transcript_accession, feature, builder):
+    def _add_genome_mismatch_note(self, alignment, feature, builder):
         if note := feature.attr.get("Note"):
             for sequence_type, counts in self._parse_genome_mismatch_note(note).items():
-                builder.set_genome_mismatch(transcript_accession, sequence_type, counts)
+                builder.set_genome_mismatch(alignment, sequence_type, counts)
 
-    def _add_alignment_stats(self, transcript_accession, feature, builder):
+    def _add_alignment_stats(self, alignment, feature, builder):
         """ cDNA_match rows repeat the stats for the whole alignment. Only kept if it isn't perfect """
         stats = {}
         for key in self.ALIGNMENT_STATS:
@@ -155,48 +166,53 @@ class RefSeq(AnnotationConsortium):
         imperfect = stats.get("num_mismatch", 0) > 0 or stats.get("gap_count", 0) > 0 \
             or stats.get("pct_identity_gap", 100) < 100 or stats.get("pct_coverage", 100) < 100
         if imperfect:
-            builder.set_genome_mismatch(transcript_accession, "alignment", stats)
+            builder.set_genome_mismatch(alignment, "alignment", stats)
 
-    def add_transcript_annotations(self, transcript_accession, feature, builder):
-        self._add_genome_mismatch_note(transcript_accession, feature, builder)
+    def add_transcript_annotations(self, alignment, feature, builder):
+        self._add_genome_mismatch_note(alignment, feature, builder)
 
-    def add_feature_annotations(self, transcript_accession, feature, builder):
-        self._add_genome_mismatch_note(transcript_accession, feature, builder)
+    def add_feature_annotations(self, alignment, feature, builder):
+        self._add_genome_mismatch_note(alignment, feature, builder)
         if feature.type == "cDNA_match":
-            self._add_alignment_stats(transcript_accession, feature, builder)
+            self._add_alignment_stats(alignment, feature, builder)
         exceptions = self._parse_exception(feature.attr.get("exception"))
         if feature.type == "CDS":
             # RefSeq repeats these on every CDS row
             if transl_except := feature.attr.get("transl_except"):
                 for start, end, amino_acid in self._parse_transl_except(transl_except):
-                    builder.add_transl_except(transcript_accession, start, end, amino_acid)
+                    builder.add_transl_except(alignment, start, end, amino_acid)
             if transl_table := feature.attr.get("transl_table"):
-                builder.set_transl_table(transcript_accession, int(transl_table))
+                builder.set_transl_table(alignment, int(transl_table))
             if self.EXCEPTION_RIBOSOMAL_SLIPPAGE in exceptions:
-                builder.add_ribosomal_slippage_cds(transcript_accession, feature)
+                builder.add_ribosomal_slippage_cds(alignment, feature)
             for exception in exceptions:
                 if exception == self.EXCEPTION_GENOME_MISMATCH:
-                    builder.add_genome_mismatch_exception(transcript_accession, exception)
+                    builder.add_genome_mismatch_exception(alignment, exception)
                 else:
-                    builder.add_translation_exception(transcript_accession, exception)
+                    builder.add_translation_exception(alignment, exception)
         else:
             # RefSeq exon rows: the transcript differs from this genome
             for exception in exceptions:
-                builder.add_genome_mismatch_exception(transcript_accession, exception)
+                builder.add_genome_mismatch_exception(alignment, exception)
 
     def get_fake_transcript_accession_and_parent(self, feature, builder):
         """ RefSeq has no transcript accessions for the mitochondrial genes (the proteins are YP_ with no NM_,
             and the tRNA/rRNA genes have no NR_), so we make fake ones from the feature IDs, marked "fake" so
             consumers know there is no transcript sequence (issues #72, #145).
             Some GFFs have 'mRNA' features for the coding genes, however some (eg GRCh37) only have gene and CDS """
+        GENE_PREFIX = "gene-"
+        RNA_PREFIX = "rna-"
         if feature.iv.chrom == self.MITO_CONTIG:
             if feature.type in self.MITO_FAKE_TRANSCRIPT_FEATURES:
-                transcript_accession = "fake-" + feature.attr.get("ID")
+                feature_id = feature.attr.get("ID")
+                # Older GFFs (eg GRCh37 105, GRCh38 109) have numbered IDs (rna47117) rather than gene names, and
+                # some of their tRNA rows have no Parent, so make no fakes from those
+                if not feature_id.startswith(RNA_PREFIX):
+                    return None
+                transcript_accession = "fake-" + feature_id
                 builder.set_fake(transcript_accession)
                 return transcript_accession, None
             elif feature.type == "CDS":
-                GENE_PREFIX = "gene-"
-                RNA_PREFIX = "rna-"
                 if parent := feature.attr.get("Parent"):
                     if parent.startswith(GENE_PREFIX):
                         rna_parent = parent.replace(GENE_PREFIX, RNA_PREFIX)
@@ -246,13 +262,13 @@ class Ensembl(AnnotationConsortium):
                 return f"{protein_id}.{protein_version}"
         return None
 
-    def add_feature_annotations(self, transcript_accession, feature, builder):
+    def add_feature_annotations(self, alignment, feature, builder):
         if feature.type == "CDS" and feature.iv.chrom == self.MITO_CONTIG:
-            builder.set_transl_table(transcript_accession, self.MITO_TRANSL_TABLE)
+            builder.set_transl_table(alignment, self.MITO_TRANSL_TABLE)
 
-    def handle_transcript_feature(self, transcript_accession, feature, builder) -> bool:
+    def handle_transcript_feature(self, alignment, feature, builder) -> bool:
         if feature.type == "Selenocysteine":
-            builder.add_transl_except(transcript_accession, feature.iv.start, feature.iv.end, "Sec")
+            builder.add_transl_except(alignment, feature.iv.start, feature.iv.end, "Sec")
             return True
         return False
 
@@ -275,9 +291,8 @@ _DETECT_MAX_LINES = 1000
 def detect_annotation_consortium(filename: str) -> str:
     """ Sniff the first rows of a GTF/GFF3: Ensembl uses ENSG/ENST accessions, RefSeq puts
         'GeneID:' in Dbxref (GFF3) or db_xref (GTF). Anything else is generic """
-    opener = gzip.open if filename.endswith(".gz") else open
     name = AnnotationConsortium.name
-    with opener(filename, "rt") as f:
+    with open_text(filename) as f:
         for i, line in enumerate(f):
             if i >= _DETECT_MAX_LINES:
                 break

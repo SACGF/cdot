@@ -45,6 +45,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "ornithine decarboxylase antizyme 2, transcript variant 1",
    "gene_name": "OAZ2",
    "gene_version": "4947",
    "genome_builds": {
@@ -99,6 +100,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 64687573,
+     "stop": 64703281,
      "strand": "-",
      "tag": "RefSeq Select",
      "url": "http://fake.url"
@@ -125,6 +128,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "ornithine decarboxylase antizyme 1, transcript variant 1",
    "gene_name": "OAZ1",
    "gene_version": "4946",
    "genome_builds": {
@@ -179,6 +183,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 2269485,
+     "stop": 2273488,
      "strand": "+",
      "tag": "RefSeq Select",
      "url": "http://fake.url"
@@ -205,6 +211,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "paternally expressed 10, transcript variant 1",
    "gene_name": "PEG10",
    "gene_version": "23089",
    "genome_builds": {
@@ -234,6 +241,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 94656324,
+     "stop": 94669695,
      "strand": "+",
      "url": "http://fake.url"
     }

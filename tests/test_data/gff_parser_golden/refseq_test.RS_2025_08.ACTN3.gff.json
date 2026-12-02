@@ -19,6 +19,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "actinin alpha 3, transcript variant 1, coding",
    "gene_name": "ACTN3",
    "gene_version": "89",
    "genome_builds": {
@@ -201,6 +202,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 66546902,
+     "stop": 66563334,
      "strand": "+",
      "tag": "MANE Select",
      "url": "http://fake.url"

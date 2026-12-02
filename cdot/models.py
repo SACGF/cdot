@@ -139,24 +139,42 @@ class GenomeMismatch(_DictAccessStruct, forbid_unknown_fields=False):
     ``pct_coverage``. Data schema >= 0.2.36."""
 
 
-class GenomeBuild(_DictAccessStruct, forbid_unknown_fields=False):
-    """A transcript's coordinates on one genome build (e.g. ``GRCh38``)."""
-    contig: str
-    """Chromosome/contig accession, e.g. ``'NC_000007.14'``."""
+class AltAlignment(_DictAccessStruct, forbid_unknown_fields=False):
+    """Another alignment of the transcript on a genome build (``GenomeBuild.alt_alignments``). Has the
+    alignment fields of ``GenomeBuild``, the contig being its key in ``alt_alignments``. Data schema >= 0.2.37."""
     strand: str
     """``'+'`` or ``'-'``."""
     exons: List[Exon]
-    url: Optional[str] = None
-    """Source annotation file the transcript was extracted from."""
-    # cds_* / start / stop are absent for non-coding transcripts and some sources
     cds_start: Optional[int] = None
     """0-based genomic CDS start on the contig (coding transcripts only)."""
     cds_end: Optional[int] = None
     """0-based genomic CDS end on the contig (coding transcripts only)."""
     start: Optional[int] = None
-    """0-based genomic start of the transcript on the contig."""
+    """0-based genomic start of the alignment on the contig."""
     stop: Optional[int] = None
-    """0-based genomic end of the transcript on the contig."""
+    """0-based genomic end of the alignment on the contig (exclusive)."""
+
+
+class GenomeBuild(_DictAccessStruct, forbid_unknown_fields=False):
+    """A transcript's coordinates on one genome build (e.g. ``GRCh38``). ``contig``, ``strand``, ``exons`` and
+    ``cds_start``/``cds_end`` are the primary alignment, any others are in ``alt_alignments``."""
+    contig: str
+    """Chromosome/contig accession, e.g. ``'NC_000007.14'``. A chromosome (``NC_``) when the transcript is on one,
+    chrX for a pseudoautosomal transcript."""
+    strand: str
+    """``'+'`` or ``'-'``."""
+    exons: List[Exon]
+    url: Optional[str] = None
+    """Source annotation file the transcript was extracted from."""
+    cds_start: Optional[int] = None
+    """0-based genomic CDS start on the contig (coding transcripts only)."""
+    cds_end: Optional[int] = None
+    """0-based genomic CDS end on the contig (coding transcripts only)."""
+    start: Optional[int] = None
+    """0-based genomic start of the transcript on the contig. Data schema >= 0.2.37, ``get_span()`` works it
+    out from the exons when absent."""
+    stop: Optional[int] = None
+    """0-based genomic end of the transcript on the contig (exclusive). Data schema >= 0.2.37, as ``start``."""
     tag: Optional[str] = None
     """Comma-separated tags (e.g. ``'MANE_Select,Ensembl_canonical'``), verbatim from the source
     GTF/GFF. Spelling differs by consortium: RefSeq uses spaces (``'MANE Select'``, ``'RefSeq Select'``)
@@ -165,7 +183,15 @@ class GenomeBuild(_DictAccessStruct, forbid_unknown_fields=False):
     spelling before comparison."""
     note: Optional[str] = None
     other_chroms: Optional[List[str]] = None
-    """Other contigs this transcript also aligns to (e.g. PAR/alt loci)."""
+    """Deprecated, use ``alt_alignments``. Other contigs this transcript also aligns to (e.g. PAR/alt loci),
+    the contigs of ``alt_alignments`` other than ``contig``. Kept for older readers, and will be removed in the
+    next breaking schema change."""
+    alt_alignments: Optional[Dict[str, List[AltAlignment]]] = None
+    """The transcript's other alignments on this build: contig -> alignments on it, in genomic order. These are
+    the chrY copy of a pseudoautosomal (PAR) transcript, alignments to alt loci (``NT_``) and fix/novel patches
+    (``NW_``), a second copy on a contig (including ``contig``), and RefSeq transcripts on a RefSeqGene (``NG_``,
+    the same on every build, see ``CdotData.refseqgene``). Mostly RefSeq. Absent when there are none.
+    Data schema >= 0.2.37, ``NG_`` >= 0.2.38."""
     source: Optional[Union[str, List[str]]] = None
     """Annotation source (GTF/GFF column 2, e.g. ``'BestRefSeq'``); data schema >= 0.2.32.
     A single string in early 0.2.32 data, a list (e.g. ``['BestRefSeq']``) from 0.2.33 on."""
@@ -212,6 +238,12 @@ class Transcript(_DictAccessStruct, forbid_unknown_fields=False):
     """0-based transcript (cDNA) coordinate of the CDS end, exclusive (coding only).
     Passed through unchanged as biocommons ``cds_end_i``."""
     hgnc: Optional[str] = None
+    """HGNC ID of the transcript's gene, without the ``HGNC:`` prefix, eg ``'19316'``. Ensembl transcripts get it
+    from GENCODE (Ensembl 97 onwards, GRCh38 only), and in merged files (data schema >= 0.2.39) from the HGNC
+    record of their Ensembl gene."""
+    description: Optional[str] = None
+    """RefSeq transcript description, the GFF ``product`` of the transcript row, eg
+    ``'actinin alpha 3, transcript variant 1, coding'``. Absent for Ensembl. Data schema >= 0.2.38."""
     cdot: Optional[str] = None
     """cdot version that generated/last touched this transcript record."""
     source: Optional[List[str]] = None
@@ -227,12 +259,37 @@ class Transcript(_DictAccessStruct, forbid_unknown_fields=False):
     translation: Optional[Translation] = None
     """How to translate the CDS where the standard genetic code isn't enough (coding only). The same on
     every genome build. Absent when the source has nothing to add. Data schema >= 0.2.35."""
+    lrg: Optional[str] = None
+    """LRG transcript this RefSeq transcript version is, eg ``'LRG_1t1'`` on ``NM_000088.3``. From NCBI
+    ``LRG_RefSeqGene``. Data schema >= 0.2.38."""
+    lrg_protein: Optional[str] = None
+    """LRG protein of ``lrg``, eg ``'LRG_1p1'``. Data schema >= 0.2.38."""
+    suppressed: Optional[str] = None
+    """Set when NCBI has suppressed this RefSeq transcript version, to the reason in the RefSeq release
+    catalog's removed-records: ``'permanently suppressed'`` or ``'temporarily suppressed'``. Absent otherwise.
+    Merged RefSeq files only. cdot still returns suppressed transcripts from gene and region queries,
+    leaving it to clients to filter them out. Data schema >= 0.2.39."""
+
+
+class GeneExtent(_DictAccessStruct, forbid_unknown_fields=False):
+    """Where a gene is on one contig and strand (``Gene.genome_builds``). Data schema >= 0.2.37."""
+    contig: str
+    strand: str
+    """``'+'`` or ``'-'``."""
+    start: int
+    """0-based genomic start, the lowest start of the gene's transcripts on this contig and strand."""
+    stop: int
+    """0-based genomic end (exclusive), the highest end of the gene's transcripts on this contig and strand."""
 
 
 class Gene(_DictAccessStruct, forbid_unknown_fields=False):
     """Gene-level metadata (present when the source provided gene info)."""
     gene_symbol: Optional[str] = None
     aliases: Optional[str] = None
+    """Comma separated other symbols for the gene, from NCBI gene (previous symbols and aliases together)."""
+    previous_symbols: Optional[List[str]] = None
+    """Symbols HGNC previously approved for the gene (HGNC ``prev_symbol``), eg ``['LEPRE1']`` for ``P3H1``. Absent
+    when there are none, or for genes without an HGNC ID. In merged files, data schema >= 0.2.39."""
     # gene biotype is a list[str] in current releases but a comma-separated bare str
     # in older data (<= 0.2.19; it became a list in 0.2.20 - see issue #111). The
     # data schema int wasn't bumped, so old and new releases are indistinguishable by
@@ -240,12 +297,18 @@ class Gene(_DictAccessStruct, forbid_unknown_fields=False):
     biotype: Optional[Union[List[str], str]] = None
     description: Optional[str] = None
     hgnc: Optional[str] = None
+    """HGNC ID without the ``HGNC:`` prefix, eg ``'19316'``. In merged files (data schema >= 0.2.39)
+    ``gene_symbol`` is the current HGNC symbol of this ID."""
     map_location: Optional[str] = None
     summary: Optional[str] = None
     url: Optional[str] = None
     source: Optional[List[str]] = None
     transcripts: Optional[List[str]] = None
     """Transcript accessions belonging to this gene (when provided)."""
+    genome_builds: Optional[Dict[str, List[GeneExtent]]] = None
+    """Build name -> where the gene is on it: one entry per contig and strand its transcripts are on (eg chrX
+    and chrY for a pseudoautosomal gene), sorted by contig. The union of all alignments (including
+    ``alt_alignments``) of the gene's transcripts in this file. Data schema >= 0.2.37."""
 
     def __post_init__(self):
         # Convert the legacy comma-separated str biotype (<= 0.2.19) to a list so
@@ -254,12 +317,38 @@ class Gene(_DictAccessStruct, forbid_unknown_fields=False):
             self.biotype = [b for b in self.biotype.split(",") if b]
 
 
+class RefSeqGenePlacement(_DictAccessStruct, forbid_unknown_fields=False):
+    """Where a RefSeqGene (``NG_``) is on a contig of one genome build (``RefSeqGene.genome_builds``). From the
+    NCBI refseqgene alignments. Data schema >= 0.2.38."""
+    contig: str
+    start: int
+    """0-based genomic start on the contig."""
+    stop: int
+    """0-based genomic end on the contig (exclusive)."""
+    strand: str
+    """``'+'`` or ``'-'``, the strand of the contig the ``NG_`` is on."""
+    gap: Optional[str] = None
+    """Alignment gap as a GFF3 Gap string along the contig, eg ``'M455067 I1 M289445'`` (``I`` is ``NG_`` only
+    bases, ``D`` contig only), ``None`` if it aligns without gaps."""
+
+
+class RefSeqGene(_DictAccessStruct, forbid_unknown_fields=False):
+    """A RefSeqGene (``NG_``), a genomic reference sequence for a gene (``CdotData.refseqgene``). The alignments
+    of transcripts on it are in their ``GenomeBuild.alt_alignments``. Data schema >= 0.2.38."""
+    lrg: Optional[str] = None
+    """The LRG with this sequence, eg ``'LRG_1'`` (LRG genomic coordinates are the same as the ``NG_``'s)."""
+    genome_builds: Optional[Dict[str, List[RefSeqGenePlacement]]] = None
+    """Build name -> where the ``NG_`` is on it (more than one on alt loci and patches)."""
+
+
 class CdotData(msgspec.Struct, forbid_unknown_fields=False):
     """The top-level contents of a cdot JSON(.gz) file."""
     cdot_version: str
     genome_builds: List[str]
     transcripts: Dict[str, Transcript] = {}
     genes: Dict[str, Gene] = {}
+    refseqgene: Dict[str, RefSeqGene] = {}
+    """``NG_`` accession -> RefSeqGene (RefSeq only). Data schema >= 0.2.38."""
     metadata: Optional[Dict[str, Any]] = None
     """Release provenance (input_files, method, sys.argv, url_counts, ...); freeform, present in merged release files."""
 
@@ -303,3 +392,23 @@ def transcript_from_dict(d: dict) -> Transcript:
 def gene_from_dict(d: dict) -> Gene:
     """Build a typed :class:`Gene` from a plain cdot gene dict."""
     return msgspec.convert(d, Gene)
+
+
+def get_alignments(build):
+    """(contig, alignment) for the primary alignment of a ``GenomeBuild`` (or its dict), then for each of
+    its ``alt_alignments``"""
+    yield build["contig"], build
+    for contig, alignments in (build.get("alt_alignments") or {}).items():
+        for alignment in alignments:
+            yield contig, alignment
+
+
+def get_span(alignment) -> tuple[int, int]:
+    """(start, stop) of a ``GenomeBuild`` or ``AltAlignment`` (or its dict), 0-based half-open. Its
+    ``start``/``stop``, else the start of its first exon and end of its last (exons are in genomic order)"""
+    start = alignment.get("start")
+    stop = alignment.get("stop")
+    if start is None or stop is None:
+        exons = alignment["exons"]
+        start, stop = exons[0][0], exons[-1][1]
+    return start, stop

@@ -44,10 +44,48 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "pseudoautosomal test protein",
    "gene_name": "PARX",
    "gene_version": "90001",
    "genome_builds": {
     "CustomBuild": {
+     "alt_alignments": {
+      "Y": [
+       {
+        "cds_end": 7030,
+        "cds_start": 5050,
+        "exons": [
+         [
+          5000,
+          5100,
+          0,
+          1,
+          100,
+          null
+         ],
+         [
+          6000,
+          6100,
+          1,
+          101,
+          200,
+          null
+         ],
+         [
+          7000,
+          7100,
+          2,
+          201,
+          300,
+          null
+         ]
+        ],
+        "start": 5000,
+        "stop": 7100,
+        "strand": "+"
+       }
+      ]
+     },
      "cds_end": 3030,
      "cds_start": 1050,
      "contig": "X",
@@ -83,6 +121,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 1000,
+     "stop": 3100,
      "strand": "+",
      "tag": "RefSeq Select",
      "url": "http://fake.url"
@@ -98,6 +138,7 @@
    "biotype": [
     "mRNA"
    ],
+   "description": "unplaced start codon test protein",
    "gene_name": "UNPL",
    "gene_version": "90002",
    "genome_builds": {
@@ -126,6 +167,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 10000,
+     "stop": 11100,
      "strand": "+",
      "url": "http://fake.url",
      "warnings": {
@@ -144,6 +187,7 @@
     "lnc_RNA",
     "ncRNA"
    ],
+   "description": "scaffold test RNA",
    "gene_name": "SCAF",
    "gene_version": "90003",
    "genome_builds": {
@@ -170,6 +214,8 @@
      "source": [
       "BestRefSeq"
      ],
+     "start": 500,
+     "stop": 1000,
      "strand": "-",
      "url": "http://fake.url"
     }

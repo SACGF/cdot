@@ -31,6 +31,14 @@
           "default": {},
           "description": "Keyed by **gene ID** (e.g. RefSeq `80167`), *not* the symbol - the symbol is in each gene's `gene_symbol` field. For UTA-sourced data the gene ID is unknown, so a placeholder symbol is used as the key instead."
         },
+        "refseqgene": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/RefSeqGene"
+          },
+          "default": {},
+          "description": "`NG_` accession -> RefSeqGene (RefSeq only). Data schema >= 0.2.38."
+        },
         "metadata": {
           "anyOf": [
             {
@@ -147,7 +155,20 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "HGNC ID of the transcript's gene, without the `HGNC:` prefix, eg `'19316'`. Ensembl transcripts get it from GENCODE (Ensembl 97 onwards, GRCh38 only), and in merged files (data schema >= 0.2.39) from the HGNC record of their Ensembl gene."
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "RefSeq transcript description, the GFF `product` of the transcript row, eg `'actinin alpha 3, transcript variant 1, coding'`. Absent for Ensembl. Data schema >= 0.2.38."
         },
         "cdot": {
           "anyOf": [
@@ -211,6 +232,42 @@
           ],
           "default": null,
           "description": "How to translate the CDS where the standard genetic code isn't enough (coding only). The same on every genome build. Absent when the source has nothing to add. Data schema >= 0.2.35."
+        },
+        "lrg": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "LRG transcript this RefSeq transcript version is, eg `'LRG_1t1'` on `NM_000088.3`. From NCBI `LRG_RefSeqGene`. Data schema >= 0.2.38."
+        },
+        "lrg_protein": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "LRG protein of `lrg`, eg `'LRG_1p1'`. Data schema >= 0.2.38."
+        },
+        "suppressed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Set when NCBI has suppressed this RefSeq transcript version, to the reason in the RefSeq release catalog's removed-records: `'permanently suppressed'` or `'temporarily suppressed'`. Absent otherwise. Merged RefSeq files only. cdot still returns suppressed transcripts from gene and region queries, leaving it to clients to filter them out. Data schema >= 0.2.39."
         }
       },
       "required": [
@@ -220,12 +277,12 @@
     },
     "GenomeBuild": {
       "title": "GenomeBuild",
-      "description": "A transcript's coordinates on one genome build (e.g. ``GRCh38``).",
+      "description": "A transcript's coordinates on one genome build (e.g. ``GRCh38``). ``contig``, ``strand``, ``exons`` and\n``cds_start``/``cds_end`` are the primary alignment, any others are in ``alt_alignments``.",
       "type": "object",
       "properties": {
         "contig": {
           "type": "string",
-          "description": "Chromosome/contig accession, e.g. `'NC_000007.14'`."
+          "description": "Chromosome/contig accession, e.g. `'NC_000007.14'`. A chromosome (`NC_`) when the transcript is on one, chrX for a pseudoautosomal transcript."
         },
         "strand": {
           "type": "string",
@@ -283,7 +340,7 @@
             }
           ],
           "default": null,
-          "description": "0-based genomic start of the transcript on the contig."
+          "description": "0-based genomic start of the transcript on the contig. Data schema >= 0.2.37, `get_span()` works it out from the exons when absent."
         },
         "stop": {
           "anyOf": [
@@ -295,7 +352,7 @@
             }
           ],
           "default": null,
-          "description": "0-based genomic end of the transcript on the contig."
+          "description": "0-based genomic end of the transcript on the contig (exclusive). Data schema >= 0.2.37, as `start`."
         },
         "tag": {
           "anyOf": [
@@ -333,7 +390,25 @@
             }
           ],
           "default": null,
-          "description": "Other contigs this transcript also aligns to (e.g. PAR/alt loci)."
+          "description": "Deprecated, use `alt_alignments`. Other contigs this transcript also aligns to (e.g. PAR/alt loci), the contigs of `alt_alignments` other than `contig`. Kept for older readers, and will be removed in the next breaking schema change."
+        },
+        "alt_alignments": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/AltAlignment"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The transcript's other alignments on this build: contig -> alignments on it, in genomic order. These are the chrY copy of a pseudoautosomal (PAR) transcript, alignments to alt loci (`NT_`) and fix/novel patches (`NW_`), a second copy on a contig (including `contig`), and RefSeq transcripts on a RefSeqGene (`NG_`, the same on every build, see `CdotData.refseqgene`). Mostly RefSeq. Absent when there are none. Data schema >= 0.2.37, `NG_` >= 0.2.38."
         },
         "source": {
           "anyOf": [
@@ -453,6 +528,75 @@
         }
       ],
       "minItems": 5
+    },
+    "AltAlignment": {
+      "title": "AltAlignment",
+      "description": "Another alignment of the transcript on a genome build (``GenomeBuild.alt_alignments``). Has the\nalignment fields of ``GenomeBuild``, the contig being its key in ``alt_alignments``. Data schema >= 0.2.37.",
+      "type": "object",
+      "properties": {
+        "strand": {
+          "type": "string",
+          "description": "`'+'` or `'-'`."
+        },
+        "exons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Exon"
+          }
+        },
+        "cds_start": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0-based genomic CDS start on the contig (coding transcripts only)."
+        },
+        "cds_end": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0-based genomic CDS end on the contig (coding transcripts only)."
+        },
+        "start": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0-based genomic start of the alignment on the contig."
+        },
+        "stop": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0-based genomic end of the alignment on the contig (exclusive)."
+        }
+      },
+      "required": [
+        "strand",
+        "exons"
+      ]
     },
     "GenomeMismatch": {
       "title": "GenomeMismatch",
@@ -657,7 +801,23 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Comma separated other symbols for the gene, from NCBI gene (previous symbols and aliases together)."
+        },
+        "previous_symbols": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Symbols HGNC previously approved for the gene (HGNC `prev_symbol`), eg `['LEPRE1']` for `P3H1`. Absent when there are none, or for genes without an HGNC ID. In merged files, data schema >= 0.2.39."
         },
         "biotype": {
           "anyOf": [
@@ -696,7 +856,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "HGNC ID without the `HGNC:` prefix, eg `'19316'`. In merged files (data schema >= 0.2.39) `gene_symbol` is the current HGNC symbol of this ID."
         },
         "map_location": {
           "anyOf": [
@@ -759,9 +920,133 @@
           ],
           "default": null,
           "description": "Transcript accessions belonging to this gene (when provided)."
+        },
+        "genome_builds": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/GeneExtent"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Build name -> where the gene is on it: one entry per contig and strand its transcripts are on (eg chrX and chrY for a pseudoautosomal gene), sorted by contig. The union of all alignments (including `alt_alignments`) of the gene's transcripts in this file. Data schema >= 0.2.37."
         }
       },
       "required": []
+    },
+    "GeneExtent": {
+      "title": "GeneExtent",
+      "description": "Where a gene is on one contig and strand (``Gene.genome_builds``). Data schema >= 0.2.37.",
+      "type": "object",
+      "properties": {
+        "contig": {
+          "type": "string"
+        },
+        "strand": {
+          "type": "string",
+          "description": "`'+'` or `'-'`."
+        },
+        "start": {
+          "type": "integer",
+          "description": "0-based genomic start, the lowest start of the gene's transcripts on this contig and strand."
+        },
+        "stop": {
+          "type": "integer",
+          "description": "0-based genomic end (exclusive), the highest end of the gene's transcripts on this contig and strand."
+        }
+      },
+      "required": [
+        "contig",
+        "strand",
+        "start",
+        "stop"
+      ]
+    },
+    "RefSeqGene": {
+      "title": "RefSeqGene",
+      "description": "A RefSeqGene (``NG_``), a genomic reference sequence for a gene (``CdotData.refseqgene``). The alignments\nof transcripts on it are in their ``GenomeBuild.alt_alignments``. Data schema >= 0.2.38.",
+      "type": "object",
+      "properties": {
+        "lrg": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The LRG with this sequence, eg `'LRG_1'` (LRG genomic coordinates are the same as the `NG_`'s)."
+        },
+        "genome_builds": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/RefSeqGenePlacement"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Build name -> where the `NG_` is on it (more than one on alt loci and patches)."
+        }
+      },
+      "required": []
+    },
+    "RefSeqGenePlacement": {
+      "title": "RefSeqGenePlacement",
+      "description": "Where a RefSeqGene (``NG_``) is on a contig of one genome build (``RefSeqGene.genome_builds``). From the\nNCBI refseqgene alignments. Data schema >= 0.2.38.",
+      "type": "object",
+      "properties": {
+        "contig": {
+          "type": "string"
+        },
+        "start": {
+          "type": "integer",
+          "description": "0-based genomic start on the contig."
+        },
+        "stop": {
+          "type": "integer",
+          "description": "0-based genomic end on the contig (exclusive)."
+        },
+        "strand": {
+          "type": "string",
+          "description": "`'+'` or `'-'`, the strand of the contig the `NG_` is on."
+        },
+        "gap": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Alignment gap as a GFF3 Gap string along the contig, eg `'M455067 I1 M289445'` (`I` is `NG_` only bases, `D` contig only), `None` if it aligns without gaps."
+        }
+      },
+      "required": [
+        "contig",
+        "start",
+        "stop",
+        "strand"
+      ]
     }
   }
 }

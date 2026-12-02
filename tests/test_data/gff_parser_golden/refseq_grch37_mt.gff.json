@@ -509,6 +509,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 8526,
+     "stop": 9207,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -547,6 +549,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 8365,
+     "stop": 8572,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -585,6 +589,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 5903,
+     "stop": 7445,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -623,6 +629,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 7585,
+     "stop": 8269,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -661,6 +669,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 9206,
+     "stop": 9990,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -704,6 +714,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 14746,
+     "stop": 15887,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -747,6 +759,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 3306,
+     "stop": 4262,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -790,6 +804,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 4469,
+     "stop": 5511,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -833,6 +849,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 10058,
+     "stop": 10404,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -876,6 +894,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 10759,
+     "stop": 12137,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -918,6 +938,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 10469,
+     "stop": 10766,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -955,6 +977,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 12336,
+     "stop": 14148,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -992,6 +1016,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 14148,
+     "stop": 14673,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -1009,6 +1035,7 @@
     "ncRNA",
     "rRNA"
    ],
+   "description": "s-rRNA",
    "fake": true,
    "gene_name": "RNR1",
    "gene_version": "4549",
@@ -1029,6 +1056,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 647,
+     "stop": 1601,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1041,6 +1070,7 @@
     "ncRNA",
     "rRNA"
    ],
+   "description": "l-rRNA",
    "fake": true,
    "gene_name": "RNR2",
    "gene_version": "4550",
@@ -1061,6 +1091,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 1670,
+     "stop": 3229,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1073,6 +1105,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Ala",
    "fake": true,
    "gene_name": "TRNA",
    "gene_version": "4553",
@@ -1093,6 +1126,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 5586,
+     "stop": 5655,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -1105,6 +1140,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Cys",
    "fake": true,
    "gene_name": "TRNC",
    "gene_version": "4511",
@@ -1125,6 +1161,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 5760,
+     "stop": 5826,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -1137,6 +1175,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Asp",
    "fake": true,
    "gene_name": "TRND",
    "gene_version": "4555",
@@ -1157,6 +1196,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 7517,
+     "stop": 7585,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1169,6 +1210,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Glu",
    "fake": true,
    "gene_name": "TRNE",
    "gene_version": "4556",
@@ -1189,6 +1231,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 14673,
+     "stop": 14742,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -1201,6 +1245,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Phe",
    "fake": true,
    "gene_name": "TRNF",
    "gene_version": "4558",
@@ -1221,6 +1266,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 576,
+     "stop": 647,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1233,6 +1280,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Gly",
    "fake": true,
    "gene_name": "TRNG",
    "gene_version": "4563",
@@ -1253,6 +1301,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 9990,
+     "stop": 10058,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1265,6 +1315,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-His",
    "fake": true,
    "gene_name": "TRNH",
    "gene_version": "4564",
@@ -1285,6 +1336,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 12137,
+     "stop": 12206,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1297,6 +1350,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Ile",
    "fake": true,
    "gene_name": "TRNI",
    "gene_version": "4565",
@@ -1317,6 +1371,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 4262,
+     "stop": 4331,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1329,6 +1385,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Lys",
    "fake": true,
    "gene_name": "TRNK",
    "gene_version": "4566",
@@ -1349,6 +1406,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 8294,
+     "stop": 8364,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1361,6 +1420,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Leu",
    "fake": true,
    "gene_name": "TRNL1",
    "gene_version": "4567",
@@ -1381,6 +1441,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 3229,
+     "stop": 3304,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1393,6 +1455,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Leu",
    "fake": true,
    "gene_name": "TRNL2",
    "gene_version": "4568",
@@ -1413,6 +1476,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 12265,
+     "stop": 12336,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1425,6 +1490,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Met",
    "fake": true,
    "gene_name": "TRNM",
    "gene_version": "4569",
@@ -1445,6 +1511,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 4401,
+     "stop": 4469,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1457,6 +1525,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Asn",
    "fake": true,
    "gene_name": "TRNN",
    "gene_version": "4570",
@@ -1477,6 +1546,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 5656,
+     "stop": 5729,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -1489,6 +1560,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Pro",
    "fake": true,
    "gene_name": "TRNP",
    "gene_version": "4571",
@@ -1509,6 +1581,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 15955,
+     "stop": 16023,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -1521,6 +1595,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Gln",
    "fake": true,
    "gene_name": "TRNQ",
    "gene_version": "4572",
@@ -1541,6 +1616,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 4328,
+     "stop": 4400,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -1553,6 +1630,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Arg",
    "fake": true,
    "gene_name": "TRNR",
    "gene_version": "4573",
@@ -1573,6 +1651,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 10404,
+     "stop": 10469,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1585,6 +1665,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Ser",
    "fake": true,
    "gene_name": "TRNS1",
    "gene_version": "4574",
@@ -1605,6 +1686,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 7445,
+     "stop": 7514,
      "strand": "-",
      "url": "http://fake.url"
     }
@@ -1617,6 +1700,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Ser",
    "fake": true,
    "gene_name": "TRNS2",
    "gene_version": "4575",
@@ -1637,6 +1721,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 12206,
+     "stop": 12265,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1649,6 +1735,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Thr",
    "fake": true,
    "gene_name": "TRNT",
    "gene_version": "4576",
@@ -1669,6 +1756,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 15887,
+     "stop": 15953,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1681,6 +1770,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Val",
    "fake": true,
    "gene_name": "TRNV",
    "gene_version": "4577",
@@ -1701,6 +1791,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 1601,
+     "stop": 1670,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1713,6 +1805,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Trp",
    "fake": true,
    "gene_name": "TRNW",
    "gene_version": "4578",
@@ -1733,6 +1826,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 5511,
+     "stop": 5579,
      "strand": "+",
      "url": "http://fake.url"
     }
@@ -1745,6 +1840,7 @@
     "ncRNA",
     "tRNA"
    ],
+   "description": "tRNA-Tyr",
    "fake": true,
    "gene_name": "TRNY",
    "gene_version": "4579",
@@ -1765,6 +1861,8 @@
      "source": [
       "RefSeq"
      ],
+     "start": 5825,
+     "stop": 5891,
      "strand": "-",
      "url": "http://fake.url"
     }

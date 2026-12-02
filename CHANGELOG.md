@@ -1,3 +1,27 @@
+## [unreleased]
+
+### Added
+
+- #266 - `models.Transcript.suppressed`, set on RefSeq transcripts NCBI has suppressed (needs data schema >= 0.2.39)
+- #268 - `models.Gene.previous_symbols`, the gene's previous HGNC symbols (needs data schema >= 0.2.39)
+
+## [0.2.39] - 2026-12-01
+
+### Added
+
+- #260 - `models.Transcript.description` (needs data schema >= 0.2.38)
+- #259 - `JSONDataProvider` accepts LRG transcripts (`LRG_1t1`) and genomic LRG/RefSeqGene contigs (`LRG_1`, `NG_007400.1`), with data schema >= 0.2.38
+- #259 - `models.Transcript.lrg`/`lrg_protein`, `models.RefSeqGene`, `models.CdotData.refseqgene`
+- #263 - `RESTDataProvider` accepts LRG contigs (`LRG_1`), using the server's `/refseqgene` endpoint
+- #263 - `RESTDataProvider.capabilities` (the server's `/capabilities`). LRGs on a server without LRG support raise `HGVSDataNotAvailableError` saying so
+
+## [0.2.38] - 2026-11-30
+
+### Added
+
+- #251 - Biocommons data providers use the data's `alt_alignments`, so a PAR transcript works on chrY and RefSeq transcripts on alt loci and patches (`NT_`/`NW_`), in `get_tx_exons`, `get_tx_info`, `get_tx_for_region`, `get_tx_for_gene` and `get_tx_mapping_options`
+- #246 - `models.get_span()` (transcript start/stop, from the exons for older data) and `models.Gene.genome_builds`
+
 ## [0.2.37] - 2026-11-05
 
 ### Fixed
@@ -403,7 +427,13 @@ All other changes in this release were for data (and contained in data_v0.2.26)
 
 - Initial commit
 
-[unreleased]: https://github.com/SACGF/cdot/compare/v0.2.33...HEAD
+[unreleased]: https://github.com/SACGF/cdot/compare/v0.2.39...HEAD
+[0.2.39]: https://github.com/SACGF/cdot/compare/v0.2.38...v0.2.39
+[0.2.38]: https://github.com/SACGF/cdot/compare/v0.2.37...v0.2.38
+[0.2.37]: https://github.com/SACGF/cdot/compare/v0.2.36...v0.2.37
+[0.2.36]: https://github.com/SACGF/cdot/compare/v0.2.35...v0.2.36
+[0.2.35]: https://github.com/SACGF/cdot/compare/v0.2.34...v0.2.35
+[0.2.34]: https://github.com/SACGF/cdot/compare/v0.2.33...v0.2.34
 [0.2.33]: https://github.com/SACGF/cdot/compare/v0.2.32...v0.2.33
 [0.2.32]: https://github.com/SACGF/cdot/compare/v0.2.31...v0.2.32
 [0.2.31]: https://github.com/SACGF/cdot/compare/v0.2.30...v0.2.31

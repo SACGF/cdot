@@ -3,7 +3,7 @@
 # don't reach. Chromosome names rather than NC_ accessions are used so the contig conversion is visible.
 #
 # PARX: a pseudoautosomal gene. RefSeq annotates the Y copy with the same GeneID and transcript accession
-# under its own feature IDs (-2 suffix), so the transcript keeps the X coordinates and records Y in other_chroms.
+# under its own feature IDs (-2 suffix), so the transcript keeps the X coordinates and the Y ones go in alt_alignments.
 X	BestRefSeq	gene	1001	3100	.	+	.	ID=gene-PARX;Dbxref=GeneID:90001,HGNC:HGNC:90001;Name=PARX;description=pseudoautosomal test gene;gbkey=Gene;gene=PARX;gene_biotype=protein_coding
 X	BestRefSeq	mRNA	1001	3100	.	+	.	ID=rna-NM_900001.1;Parent=gene-PARX;Dbxref=GeneID:90001,GenBank:NM_900001.1,HGNC:HGNC:90001;Name=NM_900001.1;gbkey=mRNA;gene=PARX;product=pseudoautosomal test protein;tag=RefSeq Select;transcript_id=NM_900001.1
 X	BestRefSeq	exon	1001	1100	.	+	.	ID=exon-NM_900001.1-1;Parent=rna-NM_900001.1;Dbxref=GeneID:90001,GenBank:NM_900001.1;gbkey=mRNA;gene=PARX;transcript_id=NM_900001.1
@@ -28,8 +28,7 @@ X	BestRefSeq	exon	10001	10100	.	+	.	ID=exon-NM_900002.1-1;Parent=rna-NM_900002.1
 X	BestRefSeq	exon	11001	11100	.	+	.	ID=exon-NM_900002.1-2;Parent=rna-NM_900002.1;Dbxref=GeneID:90002,GenBank:NM_900002.1;gbkey=mRNA;gene=UNPL;transcript_id=NM_900002.1
 X	BestRefSeq	CDS	9951	10100	.	+	0	ID=cds-NP_900002.1;Parent=rna-NM_900002.1;Dbxref=GeneID:90002,GenBank:NP_900002.1;Name=NP_900002.1;gbkey=CDS;gene=UNPL;protein_id=NP_900002.1
 X	BestRefSeq	CDS	11001	11050	.	+	0	ID=cds-NP_900002.1;Parent=rna-NM_900002.1;Dbxref=GeneID:90002,GenBank:NP_900002.1;Name=NP_900002.1;gbkey=CDS;gene=UNPL;protein_id=NP_900002.1
-# SCAF: on an unplaced scaffold (NT_ accession, which has an underscore), discarded unless contigs with
-# underscores are kept.
+# SCAF: on an unplaced scaffold (NT_ accession). Kept, although the contig name has an underscore.
 NT_187361.1	BestRefSeq	gene	501	1000	.	-	.	ID=gene-SCAF;Dbxref=GeneID:90003;Name=SCAF;gbkey=Gene;gene=SCAF;gene_biotype=lncRNA
 NT_187361.1	BestRefSeq	lnc_RNA	501	1000	.	-	.	ID=rna-NR_900003.1;Parent=gene-SCAF;Dbxref=GeneID:90003,GenBank:NR_900003.1;Name=NR_900003.1;gbkey=ncRNA;gene=SCAF;product=scaffold test RNA;transcript_id=NR_900003.1
 NT_187361.1	BestRefSeq	exon	801	1000	.	-	.	ID=exon-NR_900003.1-1;Parent=rna-NR_900003.1;Dbxref=GeneID:90003,GenBank:NR_900003.1;gbkey=ncRNA;gene=SCAF;transcript_id=NR_900003.1

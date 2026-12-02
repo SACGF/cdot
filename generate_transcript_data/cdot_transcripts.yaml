@@ -12,8 +12,10 @@ config:
         url: "https://ftp.ensembl.org/pub/grch37/release-82/gtf/homo_sapiens/Homo_sapiens.GRCh37.82.gtf.gz"
       Homo_sapiens_GRCh37_Ensembl_85.gtf:
         url: "https://ftp.ensembl.org/pub/grch37/release-85/gtf/homo_sapiens/Homo_sapiens.GRCh37.85.gtf.gz"
+      # 87 is the last GRCh37 geneset. The chr_patch_hapl_scaff GTF also has the patch and haplotype
+      # transcripts, the plain one only the primary assembly
       Homo_sapiens_GRCh37_Ensembl_87.gtf:
-        url: "https://ftp.ensembl.org/pub/grch37/release-87/gtf/homo_sapiens/Homo_sapiens.GRCh37.87.gtf.gz"
+        url: "https://ftp.ensembl.org/pub/grch37/release-87/gtf/homo_sapiens/Homo_sapiens.GRCh37.87.chr_patch_hapl_scaff.gtf.gz"
 
     GRCh38:
       Homo_sapiens_GRCh38_Ensembl_81.gtf:
@@ -180,6 +182,8 @@ config:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/GCF_000001405.40-RS_2024_08/GCF_000001405.40_GRCh38.p14_genomic.gff.gz"
       Homo_sapiens_GRCh38_RefSeq_RS_2025_08.gff:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/GCF_000001405.40-RS_2025_08/GCF_000001405.40_GRCh38.p14_genomic.gff.gz"
+      Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff:
+        url: "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/GCF_000001405.40-RS_2026_11/GCF_000001405.40_GRCh38.p14_genomic.gff.gz"
 
     T2T-CHM13v2.0:
       Homo_sapiens_T2T-CHM13v2.0_RefSeq_110.gff:
@@ -192,3 +196,47 @@ config:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/GCF_009914755.1-RS_2024_08/GCF_009914755.1_T2T-CHM13v2.0_genomic.gff.gz"
       Homo_sapiens_T2T-CHM13v2.0_RefSeq_RS_2025_08.gff:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/GCF_009914755.1-RS_2025_08/GCF_009914755.1_T2T-CHM13v2.0_genomic.gff.gz"
+      Homo_sapiens_T2T-CHM13v2.0_RefSeq_RS_2026_11.gff:
+        url: "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/GCF_009914755.1-RS_2026_11/GCF_009914755.1_T2T-CHM13v2.0_genomic.gff.gz"
+
+# RefSeqGene (NG_) and LRG data, added to the merged RefSeq files (#259)
+refseqgene:
+  # Current LRG transcripts/proteins and their RefSeqGene, downloaded each release
+  lrg_refseqgene_url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/RefSeqGene/LRG_RefSeqGene"
+  # Where each NG_ is on the build. NCBI stopped updating these in Feb 2024 (alignments/ARCHIVE-NOTICE).
+  # Older NG_ versions are only in older files, so all are read, OLDEST first, and each NG_ version is
+  # placed from the newest file that has it (#274). There is none for T2T, which only gets the LRG names.
+  # Gzipped mirror of alignments/ARCHIVE/all/, as NCBI only serves them uncompressed
+  alignments:
+    GRCh37:
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.25_105.20170113_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.25_105.20190906_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.25_105.20201022_refseqgene_alignments.gff3.gz"
+    GRCh38:
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.28_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.33_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.38_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20190905_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20191205_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20200522_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20200815_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20201120_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20210226_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20210514_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20211119_refseqgene_alignments.gff3.gz"
+  # Whether the transcript and NG_ bases are the same over an I/D pair in a repeat (#280). Accession versions
+  # don't change, so the comparisons are stored here. The build fetches any new ones from NCBI and writes
+  # them all to refseq/refseqgene_repeat_gaps.tsv.gz (in the run's release-files artifact): upload that here
+  repeat_gaps_url: "https://github.com/SACGF/cdot/releases/download/refseqgene_repeat_gaps/refseqgene_repeat_gaps.tsv.gz"
+
+# NCBI-suppressed RefSeq transcripts, marked in the merged RefSeq files (#266). Each RefSeq release's
+# release<N>.removed-records.gz lists what was removed since the previous release, so every release is read.
+# The human rows of releases up to mirror_last_release (from 3, there were no releases 100-199) are mirrored
+# in a cdot build input release, as released files don't change and the full files are about 1.4G. Later
+# releases are downloaded from NCBI: the current one from release_catalog_url, earlier ones from its archive/.
+# Add the new release number to releases when a RefSeq release comes out (check_new_sources.py reports it)
+refseq_removed_records:
+  mirror_url: "https://github.com/SACGF/cdot/releases/download/refseq_removed_records_238/refseq_removed_records.9606.release3-238.tsv.gz"
+  mirror_last_release: 238
+  release_catalog_url: "https://ftp.ncbi.nlm.nih.gov/refseq/release/release-catalog/"
+  releases: []

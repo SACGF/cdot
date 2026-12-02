@@ -22,6 +22,7 @@ NCBI_ANNOTATION_RELEASES = "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_
 NCBI_HISTORICAL_GRCH38 = "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/historical/GRCh38/"
 ENSEMBL_T2T_GENESETS = f"{ENSEMBL_FTP}/rapid-release/species/Homo_sapiens/GCA_009914755.4/ensembl/geneset/"
 GENCODE_FTP = "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/"
+NCBI_REFSEQ_RELEASE_NUMBER = "https://ftp.ncbi.nlm.nih.gov/refseq/release/RELEASE_NUMBER"
 UTA_DOCKER_TAGS = "https://hub.docker.com/v2/repositories/biocommons/uta/tags?page_size=100"
 
 # RefSeq annotation release directories are named <assembly accession>-RS_<yyyy>_<mm>
@@ -43,9 +44,13 @@ def list_dirs(url: str) -> list[str]:
     return sorted(set(re.findall(r'href="([^"/?][^"/]*)/"', fetch(url))))
 
 
-def load_config():
+def load_yaml():
     with open(os.path.join(BASE_DIR, "cdot_transcripts.yaml")) as f:
-        return yaml.safe_load(f)["config"]
+        return yaml.safe_load(f)
+
+
+def load_config():
+    return load_yaml()["config"]
 
 
 def source_urls(config, consortium, build) -> list[str]:
@@ -97,7 +102,7 @@ def check_ensembl_grch37(config):
     """ GRCh37 is frozen at geneset 87 and re-published in every grch37/release-N, so look at the
         geneset version in the GTF filename, not the directory number """
     have = [int(m.group(1)) for u in source_urls(config, "ensembl", "GRCh37")
-            if (m := re.search(r"GRCh37\.(\d+)\.gtf", u))]
+            if (m := re.search(r"GRCh37\.(\d+)\.(?:chr_patch_hapl_scaff\.)?gtf", u))]
     have_latest = latest_configured(have)
     latest_dir = max(int(d.split("-")[1]) for d in list_dirs(f"{ENSEMBL_FTP}/grch37/") if re.fullmatch(r"release-\d+", d))
     listing = fetch(f"{ENSEMBL_FTP}/grch37/release-{latest_dir}/gtf/homo_sapiens/")
@@ -146,6 +151,15 @@ def check_refseq_historical(config):
     return report("RefSeq GRCh38 historical", have_latest, upstream[-1], newer)
 
 
+def check_refseq_removed_records(_config):
+    """ The suppressed transcripts (#266) need every RefSeq release's removed-records file """
+    removed_records = load_yaml()["refseq_removed_records"]
+    have = max([removed_records["mirror_last_release"], *removed_records["releases"]])
+    latest = int(fetch(NCBI_REFSEQ_RELEASE_NUMBER).strip())
+    newer = [str(r) for r in range(have + 1, latest + 1)]
+    return report("RefSeq removed-records", str(have), str(latest), newer)
+
+
 def check_uta(config):
     have = sorted({s["uta"]["schema"] for c in config.values() for b in c.values() if b
                    for s in b.values() if s and "uta" in s})
@@ -175,7 +189,7 @@ def main():
     parser.parse_args()
     config = load_config()
     checks = [check_ensembl_grch38, check_ensembl_grch37, check_ensembl_t2t, check_refseq, check_refseq_historical,
-              check_uta,
+              check_refseq_removed_records, check_uta,
               check_gencode_mapping]
     found_new = False
     for check in checks:

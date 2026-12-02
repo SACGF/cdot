@@ -26,7 +26,8 @@ from cdot import models, __version__
 
 # Document the structures top-down
 STRUCTS = [models.CdotData, models.Transcript, models.Translation, models.GenomeBuild,
-           models.GenomeMismatch, models.Exon, models.Gene]
+           models.AltAlignment, models.GenomeMismatch, models.Exon, models.Gene, models.GeneExtent,
+           models.RefSeqGene, models.RefSeqGenePlacement]
 
 # Curated notes for "strangeness" that can't be read off the struct types (issue #77):
 # how the object maps are keyed, and source-specific quirks.
@@ -195,7 +196,7 @@ def render_markdown(field_docs):
         "```python",
         "from cdot import models",
         "",
-        'data = models.load("cdot-0.2.36.refseq.GRCh38.json.gz")',
+        'data = models.load("cdot-0.2.38.refseq.GRCh38.json.gz")',
         'tx = data.transcripts["NM_001637.3"]',
         "print(tx.gene_name, tx.protein)",
         "for build_name, build in tx.genome_builds.items():",

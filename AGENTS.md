@@ -14,6 +14,8 @@ Performance comparison: UTA public DB ~1s/transcript vs cdot JSON.gz ~500-1000 t
 
 **PyHGVS is abandoned — prefer biocommons HGVS.** The `cdot/pyhgvs/` integration exists for legacy compatibility but PyHGVS is no longer maintained. Do not write new features that require significant PyHGVS-specific work. Focus new development on the biocommons HGVS path (`cdot/hgvs/dataproviders/`). If a feature is straightforward to support in both libraries, fine; if it requires real effort for PyHGVS, skip it and biocommons-only is acceptable.
 
+**Keep the client library small; data-building code belongs in `generate_transcript_data/`.** `pip install cdot` ships only `cdot/`, and everything public there is API we have to keep. Code that only produces the JSON (computing derived fields, merging, converting sources) goes in `generate_transcript_data/`, even when it is a generic helper over cdot data. Put a function in `cdot/` only when client code (the data providers, PyHGVS factories, `clean_hgvs`, etc) calls it. A helper used by both the client and the build can live in `cdot/` and be imported by the build scripts, never the other way round. The build scripts may import underscore-prefixed names from `cdot/`; don't make a helper public just to avoid that. Don't add client utilities "so users can compute this themselves for older data" unless an issue asks for it. When reviewing a change, check each new name added to `cdot/` has a caller in `cdot/`, and move it out if its only callers are the build scripts or tests.
+
 **Keep the changelogs up to date.** There are two, because code and data are released separately, on independent version numbers:
 
 - `CHANGELOG.md` is for users of the client code (`pip install cdot`), versioned by `cdot.__version__` and released to PyPI. Client API/behaviour changes, dependency/compatibility changes (eg dropping a Python version).
@@ -22,6 +24,8 @@ Performance comparison: UTA public DB ~1s/transcript vs cdot JSON.gz ~500-1000 t
 Put the entry in whichever one the change actually ships in; a change affecting both gets an entry in each. Add it to that file's `[unreleased]` section under `### Added`, `### Changed`, or `### Fixed`, and reference the GitHub issue it is done against (eg `#27`).
 
 Do **NOT** add changelog entries for things a client-code user never sees: documentation, the paper (`paper/`), benchmark/analysis tooling (`paper/scripts/`, `tests/benchmark_*.py`), CI/dev infrastructure, or the data-generation/build pipeline (`generate_transcript_data/`, Snakemake) when it doesn't change the released data. When in doubt, ask "would someone who only does `pip install cdot` and calls the library (or downloads a data release) notice this?" — if no, leave it out.
+
+**Label issues by what they ship in.** When raising or working on an issue, give it the `client` label if it changes the pip package (a `CHANGELOG.md` entry) and `data` if it changes the released data (a `CHANGELOG-data.md` entry), both if both, neither for docs, the paper, CI or build-only changes. If that isn't clear when the issue is raised, add the label once it is.
 
 **The `cdot_private` repo holds real-world data — never copy examples from it into this repo.** It is checked out as a sibling directory (`../cdot_private`, github.com/SACGF/cdot_private) and contains a corpus of real search-bar HGVS strings (`combined_search_hgvs.csv`, built by its `process_search_hgvs.py`) plus `analyze_cleaning.py`, which runs that corpus through `cdot.hgvs.clean.clean_hgvs` to report rescue rates and failure patterns (issue #112). Use it to find what cleaning should handle, but **no example string sourced from `cdot_private` may ever appear in this repo's tests, comments, docstrings, or changelog** — synthesise equivalents from the standard public examples already used in the tests (eg `NM_000059.4` BRCA2, `NM_001754.5` RUNX1).
 
@@ -127,7 +131,7 @@ Adding a source touches more than the yaml. Checklist:
 
 ### Release Management
 
-**Releases are done manually by the maintainer.** Do not tag, publish to PyPI, publish a GitHub release (including the data-release draft), or start the data-release workflow unless the user explicitly asks for that specific step in that message. Preparing a release (version bumps, changelog headings, building to check) is fine when asked; answering a question about release tooling is not permission to release.
+**Releases are done manually by the maintainer.** You may start the data-release workflow to build a draft data release, eg to check data changes. Do not tag, publish to PyPI, or publish a GitHub release (including taking the data-release draft out of draft) unless the user explicitly asks for that specific step in that message. Preparing a release (version bumps, changelog headings, building to check) is fine when asked; answering a question about release tooling is not permission to release.
 
 To check for new upstream annotation releases (Ensembl, RefSeq, UTA, GENCODE) and add them, follow `docs/checking_for_new_sources.md`.
 
