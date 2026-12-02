@@ -6,7 +6,8 @@
     alignment on the NG_ in alt_alignments, worked out from its primary alignment """
 from collections import defaultdict
 from dataclasses import dataclass, field
-from typing import Optional
+from itertools import chain
+from typing import NamedTuple, Optional
 
 from intervaltree import IntervalTree
 
@@ -33,6 +34,15 @@ def read_lrg_refseqgene(filename) -> tuple[dict, dict]:
             if row["p"]:
                 lrg_names["lrg_protein"] = lrg + row["p"]
     return dict(transcript_lrg), refseqgene_lrg
+
+
+class NGBlock(NamedTuple):
+    """ A gapless part of a transcript exon on the NG_. NG_ positions are of its first and last base along the
+        contig, the transcript offset is from the exon's end at the contig start """
+    ng_first: int
+    ng_last: int
+    offset: int
+    length: int
 
 
 @dataclass
@@ -78,20 +88,14 @@ class Placement:
         positions = [self._block_position(first, start), self._block_position(last, end - 1)]
         return min(positions), max(positions) + 1
 
-    def get_gap_ops(self, start, end) -> list[str]:
-        """ How a contig range aligns to the NG_, along the contig, as exon gap ops with the contig as the
-            transcript: M both, I contig only, D NG_ only. Just an M if it is in one gapless block """
-        ops = []
-        blocks = [block for block in self.blocks if block[0] < end and start < block[1]]
-        for previous, block in zip([None] + blocks, blocks):
-            if previous:
-                if contig_only := block[0] - previous[1]:
-                    ops.append(f"I{contig_only}")
-                ng_distance = abs(self._block_position(block, block[0]) - self._block_position(previous, previous[1] - 1))
-                if ng_only := ng_distance - 1:
-                    ops.append(f"D{ng_only}")
-            ops.append(f"M{min(end, block[1]) - max(start, block[0])}")
-        return ops
+    def map_blocks(self, blocks):
+        """ The NG_ parts of an exon's gapless blocks (contig start, contig end, transcript offset), along the
+            contig """
+        for start, end, offset in blocks:
+            for block in self.blocks:
+                if (part_start := max(start, block[0])) < (part_end := min(end, block[1])):
+                    yield NGBlock(self._block_position(block, part_start), self._block_position(block, part_end - 1),
+                                  offset + part_start - start, part_end - part_start)
 
 
 def _parse_attributes(attributes) -> dict:
@@ -130,23 +134,64 @@ def read_refseqgene_alignments(filename) -> list[Placement]:
     return placements
 
 
+def _contig_order(items, strand):
+    """ Exon gap ops (and things at each end of the exon) are in transcript order, this is the contig order """
+    return items[::-1] if strand == "-" else items
+
+
+def _get_gapless_blocks(start, ops) -> list[tuple[int, int, int]]:
+    """ (contig start, contig end, transcript offset) of the gapless blocks of an exon at start, gap ops along
+        the contig. Transcript offsets go along the contig too """
+    blocks = []
+    offset = 0
+    for op in ops:
+        code, length = op[0], int(op[1:])
+        if code == "M":
+            blocks.append((start, start + length, offset))
+        if code in "MD":  # D is contig only
+            start += length
+        if code in "MI":  # I is transcript only
+            offset += length
+    return blocks
+
+
+def _add_op(ops, code, length):
+    if length:
+        if ops and ops[-1][0] == code:
+            length += int(ops.pop()[1:])
+        ops.append(f"{code}{length}")
+
+
+def _join_ng_blocks(ng_blocks) -> list[str]:
+    """ Gap ops along the contig of an exon's NG_ blocks (from Placement.map_blocks) """
+    ops = []
+    for previous, block in zip([None] + ng_blocks, ng_blocks):
+        if previous:
+            _add_op(ops, "I", block.offset - previous.offset - previous.length)
+            _add_op(ops, "D", abs(block.ng_first - previous.ng_last) - 1)
+        _add_op(ops, "M", block.length)
+    return ops
+
+
 def get_refseqgene_alignment(placement: Placement, alignment) -> Optional[dict]:
     """ A transcript alignment (on placement's contig) moved onto the NG_, None if it isn't inside the placement.
-        Exon gaps are in transcript order, so stay as they are. An exon across an NG_ gap gets that as its gap,
-        unless it already has one (then None) """
+        Each exon's alignment on the contig is composed with the placement's, giving the exon's gap on the NG_.
+        Transcript bases at the ends of an exon that aren't on the NG_ are left out of the exon """
+    strand = alignment["strand"]
     exons = []
     for alt_start, alt_end, exon_id, cds_start, cds_end, gap in alignment["exons"]:
-        if not (ng_range := placement.map_range(alt_start, alt_end)):
+        ops = _contig_order(gap.split(), strand) if gap else [f"M{alt_end - alt_start}"]
+        if not (ng_blocks := list(placement.map_blocks(_get_gapless_blocks(alt_start, ops)))):
             return None
-        if len(ops := placement.get_gap_ops(alt_start, alt_end)) > 1:
-            if gap:
-                return None
-            if alignment["strand"] == "-":
-                ops.reverse()
-            gap = " ".join(ops)
-        exons.append([*ng_range, exon_id, cds_start, cds_end, gap])
+        first, last = ng_blocks[0], ng_blocks[-1]
+        contig_start_trim = first.offset
+        contig_end_trim = cds_end - cds_start + 1 - last.offset - last.length
+        start_trim, end_trim = _contig_order((contig_start_trim, contig_end_trim), strand)
+        ng_start, ng_end = sorted([first.ng_first, last.ng_last])
+        ng_ops = _join_ng_blocks(ng_blocks)
+        ng_gap = " ".join(_contig_order(ng_ops, strand)) if len(ng_ops) > 1 else None
+        exons.append([ng_start, ng_end + 1, exon_id, cds_start + start_trim, cds_end - end_trim, ng_gap])
     exons.sort()
-    strand = alignment["strand"]
     if placement.strand == "-":
         strand = "-" if strand == "+" else "+"
     ng_alignment = {"strand": strand, "exons": exons, "start": exons[0][0], "stop": exons[-1][1]}
@@ -157,10 +202,23 @@ def get_refseqgene_alignment(placement: Placement, alignment) -> Optional[dict]:
     return ng_alignment
 
 
+def read_refseqgene_placements(filenames) -> dict[str, list[Placement]]:
+    """ {NG_: placements} from refseqgene alignments files listed oldest first. Each NG_ version's placements
+        are from the newest file that has it """
+    refseqgene_placements = {}
+    for filename in filenames:
+        file_placements = defaultdict(list)
+        for placement in read_refseqgene_alignments(filename):
+            file_placements[placement.refseqgene].append(placement)
+        refseqgene_placements.update(file_placements)
+    return refseqgene_placements
+
+
 def add_refseqgene(transcripts: dict, genome_build: str, lrg_refseqgene_filename=None,
-                   refseqgene_alignments_filename=None) -> dict:
+                   refseqgene_alignments_filenames=None) -> dict:
     """ Adds 'lrg'/'lrg_protein' and the NG_ alt_alignments to transcripts (dicts, modified in place),
-        returns the top level 'refseqgene': {NG_: {"lrg": LRG, "genome_builds": {build: [placements]}}} """
+        returns the top level 'refseqgene': {NG_: {"lrg": LRG, "genome_builds": {build: [placements]}}}.
+        refseqgene_alignments_filenames are listed oldest first """
     refseqgene = defaultdict(dict)
     if lrg_refseqgene_filename:
         transcript_lrg, refseqgene_lrg = read_lrg_refseqgene(lrg_refseqgene_filename)
@@ -170,9 +228,9 @@ def add_refseqgene(transcripts: dict, genome_build: str, lrg_refseqgene_filename
         for refseqgene_accession, lrg in refseqgene_lrg.items():
             refseqgene[refseqgene_accession]["lrg"] = lrg
 
-    if refseqgene_alignments_filename:
+    if refseqgene_alignments_filenames:
         placements_by_contig = defaultdict(IntervalTree)
-        for placement in read_refseqgene_alignments(refseqgene_alignments_filename):
+        for placement in chain.from_iterable(read_refseqgene_placements(refseqgene_alignments_filenames).values()):
             placements_by_contig[placement.contig][placement.start:placement.stop] = placement
             builds = refseqgene[placement.refseqgene].setdefault("genome_builds", {})
             builds.setdefault(genome_build, []).append(placement.to_json())

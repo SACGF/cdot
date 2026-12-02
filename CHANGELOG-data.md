@@ -16,11 +16,13 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 - #266 - Merged RefSeq files mark transcripts NCBI has suppressed, eg `"suppressed": "permanently suppressed"`, from the RefSeq release catalog's removed-records files
 - #268 - Gene `previous_symbols`, the symbols HGNC previously approved for the gene (eg `["LEPRE1"]` for `P3H1`), from the HGNC complete set. `aliases` (NCBI, previous symbols and aliases mixed) is unchanged
 - #265 - Ensembl GRCh37 patch and haplotype transcripts, from the Ensembl 87 `chr_patch_hapl_scaff` GTF
+- #274 - Older `NG_` versions (eg `NG_006669.1`) are placed, from every archived NCBI refseqgene alignments file for the build
 
 ### Fixed
 
 - #265 - Ensembl patch and haplotype alignments (`NT_`/`NW_`) had chromosome coordinates. They are now in the scaffold's own coordinates, on the scaffold's strand for scaffolds placed in reverse (eg `ENST00000383404.6` on `NT_167248.2` starts at 2,986,391, not 31,720,798). Alignments that run past the end of their scaffold are dropped
 - #267 - Merged Ensembl files: transcripts and genes without an HGNC ID get it from their Ensembl gene ID (GENCODE, the source of the rest, has no HGNC IDs before v31, so Ensembl 81-96 and all GRCh37 Ensembl transcripts had none), and gene records have the current HGNC symbol (eg `ENSG00000141076.13` is `UTP4`, not `CIRH1A`). Gene records in merged RefSeq files also use the current HGNC symbol
+- #273 - Transcripts are aligned to an `NG_` when an exon with its own gap crosses a gap in the `NG_`'s placement
 
 ## [0.2.38] - 2026-12-01
 

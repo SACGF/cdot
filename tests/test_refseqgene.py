@@ -16,7 +16,7 @@ from hgvs.variantmapper import VariantMapper
 from cdot.hgvs.dataproviders import JSONDataProvider, RESTDataProvider
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
 from generate_transcript_data.refseqgene import add_refseqgene, get_refseqgene_alignment, read_lrg_refseqgene, \
-    read_refseqgene_alignments
+    read_refseqgene_alignments, read_refseqgene_placements
 
 TEST_DATA_DIR = os.path.join(os.path.dirname(__file__), "test_data")
 GOLDEN_DIR = os.path.join(TEST_DATA_DIR, "gff_parser_golden")
@@ -46,7 +46,7 @@ def _load_transcripts():
 
 def _make_cdot_data():
     transcripts, genes = _load_transcripts()
-    refseqgene = add_refseqgene(transcripts, "GRCh38", LRG_REFSEQGENE, ALIGNMENTS)
+    refseqgene = add_refseqgene(transcripts, "GRCh38", LRG_REFSEQGENE, [ALIGNMENTS])
     return {"cdot_version": JSON_SCHEMA_VERSION, "genome_builds": ["GRCh38"],
             "transcripts": transcripts, "genes": genes, "refseqgene": refseqgene}
 
@@ -100,9 +100,67 @@ class TestRefSeqGeneData(unittest.TestCase):
         self.assertEqual(ng_alignment["exons"], [[150, 549, 1, 101, 500, "M50 I2 M300 D1 M48"],
                                                  [799, 899, 0, 1, 100, None]])
         self.assertEqual((ng_alignment["cds_start"], ng_alignment["cds_end"]), (201, 849))
-        # An exon with its own gap across an NG_ gap is not converted
-        alignment["exons"][1][5] = "M10 I1 M389"
-        self.assertIsNone(get_refseqgene_alignment(placement, alignment))
+
+    @staticmethod
+    def _read_placement(target_strand):
+        """ chr 1000-1999 on NG_ 1-995, 5 contig only bases at 1500-1504 """
+        with tempfile.NamedTemporaryFile("w", suffix=".gff3") as f:
+            f.write("NC_000001.11\tRefSeq\tmatch\t1001\t2000\t.\t+\t.\t"
+                    f"ID=1;Target=NG_000001.1 1 995 {target_strand};Gap=M500 D5 M495\n")
+            f.flush()
+            [placement] = read_refseqgene_alignments(f.name)
+        return placement
+
+    def test_gapped_exon_across_refseqgene_gap(self):
+        """ #273 - An exon with its own gap across an NG_ gap gets the two composed. Exon A (1100-1200, 1 transcript
+            only base) is in a gapless part, exon B (1400-1600, 5 genome only bases at 1492-1496) is across the NG_
+            gap. Gaps are in transcript order, so on the - strand they are reversed """
+        alignments = {
+            "+": [[1100, 1200, 0, 1, 101, "M40 I1 M60"], [1400, 1600, 1, 102, 296, "M92 D5 M103"]],
+            "-": [[1400, 1600, 0, 1, 195, "M103 D5 M92"], [1100, 1200, 1, 196, 296, "M60 I1 M40"]],
+        }
+        expected_gap_b = {"+": "M92 D5 M3 I5 M95", "-": "M95 I5 M3 D5 M92"}
+        expected_range_a = {"+": [100, 200], "-": [795, 895]}  # By placement strand
+        for transcript_strand, exons in alignments.items():
+            for placement_strand in ["+", "-"]:
+                ng_alignment = get_refseqgene_alignment(self._read_placement(placement_strand),
+                                                        {"strand": transcript_strand, "exons": exons})
+                exon_a, exon_b = exons if transcript_strand == "+" else exons[::-1]
+                expected = sorted([[*expected_range_a[placement_strand], *exon_a[2:]],
+                                   [400, 595, *exon_b[2:5], expected_gap_b[transcript_strand]]])
+                self.assertEqual(ng_alignment["exons"], expected, f"{transcript_strand=} {placement_strand=}")
+                expected_strand = "+" if transcript_strand == placement_strand else "-"
+                self.assertEqual(ng_alignment["strand"], expected_strand)
+
+    def test_read_refseqgene_placements(self):
+        """ #274 - Files are listed oldest first, each NG_ version's placements are from the newest file with it """
+        rows = {
+            "old": [("NC_000001.11", 1001, 2000, "NG_000001.1"), ("NC_000001.11", 5001, 6000, "NG_000002.1"),
+                    ("NT_187361.1", 101, 1100, "NG_000002.1")],
+            "new": [("NC_000001.11", 1101, 2100, "NG_000001.1")],
+        }
+        filenames = []
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            for name, file_rows in rows.items():
+                filenames.append(filename := os.path.join(tmp_dir, f"{name}.gff3"))
+                with open(filename, "w") as f:
+                    for contig, start, end, refseqgene in file_rows:
+                        f.write(f"{contig}\tRefSeq\tmatch\t{start}\t{end}\t.\t+\t.\t"
+                                f"ID=1;Target={refseqgene} 1 1000 +\n")
+            placements = read_refseqgene_placements(filenames)
+        self.assertEqual([(p.contig, p.start) for p in placements["NG_000001.1"]], [("NC_000001.11", 1100)])
+        self.assertEqual([(p.contig, p.start) for p in placements["NG_000002.1"]],
+                         [("NC_000001.11", 5000), ("NT_187361.1", 100)])
+
+    def test_exon_edge_in_refseqgene_gap(self):
+        """ #273 - Transcript bases at the end of an exon that aren't on the NG_ are left out of the exon """
+        placement = self._read_placement("+")
+        for strand, expected_cds in [("+", [4, 98]), ("-", [1, 95])]:
+            ng_alignment = get_refseqgene_alignment(placement, {"strand": strand,
+                                                                "exons": [[1502, 1600, 0, 1, 98, None]]})
+            self.assertEqual(ng_alignment["exons"], [[500, 595, 0, *expected_cds, None]])
+        # Nothing on the NG_
+        self.assertIsNone(get_refseqgene_alignment(placement, {"strand": "+", "exons": [[1501, 1504, 0, 1, 3, None]]}))
 
 
 class TestRefSeqGeneMerge(unittest.TestCase):
