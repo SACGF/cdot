@@ -9,6 +9,7 @@ import re
 import sys
 from argparse import ArgumentParser
 from collections import defaultdict, Counter
+from itertools import chain
 from csv import DictReader
 from cdot.models import get_alignments, get_span
 from generate_transcript_data.annotation_consortium import CONSORTIA
@@ -17,8 +18,8 @@ from generate_transcript_data.hgnc import add_hgnc
 from generate_transcript_data.json_encoders import SortedSetEncoder
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
 from generate_transcript_data.refseq_suppressed import add_suppressed
-from generate_transcript_data.refseqgene import add_refseqgene, read_repeat_gaps, resolve_refseqgene_repeat_gaps, \
-    use_least_gapped_refseqgene_alignments, write_repeat_gaps
+from generate_transcript_data.refseqgene import add_lrg, add_refseqgene, move_refseqgene_alignments, \
+    read_repeat_gaps, resolve_refseqgene_repeat_gaps, use_least_gapped_refseqgene_alignments, write_repeat_gaps
 from generate_transcript_data.transcript_builder import GENE_SYMBOL, TRANSCRIPT_GENE_SYMBOL
 from generate_transcript_data.transcript_coordinates import transcript_position_to_genomic
 
@@ -70,9 +71,6 @@ def _setup_arg_parser():
                                    help="Save <5% space by not storing gene/version information")
     parser_historical.add_argument('--genome-build', required=True, help="'GRCh37' or 'GRCh38'")
     parser_historical.add_argument('--lrg-refseqgene', help="NCBI LRG_RefSeqGene, adds the LRG names")
-    parser_historical.add_argument('--refseqgene-alignments', action="append",
-                                   help="NCBI refseqgene alignments GFF3 for the build, adds the NG_ alignments. "
-                                        "Repeat for each file, OLDEST to NEWEST (newest is kept for each NG_)")
     parser_historical.add_argument('--refseq-suppressed',
                                    help="Table from refseq_suppressed.py, marks the transcripts NCBI suppressed")
     parser_historical.add_argument('--hgnc-complete-set',
@@ -83,6 +81,11 @@ def _setup_arg_parser():
                                           help="Merge JSON files from different genome builds (any one or more)")
     for genome_build, arg in COMBINE_BUILDS_ARGS.items():
         parser_builds.add_argument(f'--{arg}', help=f'cdot JSON.gz for {genome_build}')
+        parser_builds.add_argument(f'--{arg}-refseqgene-alignments', action="append",
+                                   help=f"NCBI refseqgene alignments GFF3 for {genome_build}, for the RefSeqGene file. "
+                                        "Repeat for each file, OLDEST to NEWEST (newest is kept for each NG_)")
+    parser_builds.add_argument('--lrg-refseqgene', help="NCBI LRG_RefSeqGene, for the LRG of each NG_")
+    parser_builds.add_argument('--refseqgene-output', help="Write the RefSeqGene (NG_) file here")
     parser_builds.add_argument('--refseqgene-repeat-gaps',
                                help="Stored NG_ repeat gap sequence comparisons (TSV), fetched from NCBI if missing")
     parser_builds.add_argument('--refseqgene-repeat-gaps-output',
@@ -508,8 +511,8 @@ def merge_historical(args):
                 genes[gene_accession] = gene_versions[gene_accession]
 
     # The NCBI files are current, so are applied to the merged transcripts rather than each source
-    refseqgene = add_refseqgene(transcript_versions, args.genome_build,
-                                args.lrg_refseqgene, args.refseqgene_alignments)
+    if args.lrg_refseqgene:
+        add_lrg(transcript_versions, args.lrg_refseqgene)
     if args.refseq_suppressed:
         num_suppressed = add_suppressed(transcript_versions, args.refseq_suppressed)
         print(f"Marked {num_suppressed} suppressed transcripts")
@@ -517,12 +520,11 @@ def merge_historical(args):
     if args.hgnc_complete_set:
         hgnc_counts = add_hgnc(args.hgnc_complete_set, genes, transcript_versions)
         print(f"HGNC: {dict(hgnc_counts)}")
-    current_files = [args.lrg_refseqgene, *(args.refseqgene_alignments or []), args.refseq_suppressed,
-                     args.hgnc_complete_set]
+    current_files = [args.lrg_refseqgene, args.refseq_suppressed, args.hgnc_complete_set]
     input_files = args.json_filenames + [f for f in current_files if f]
     method = "Merge historical"
     write_cdot_json(args.output, method, input_files,
-                    genes, transcript_versions, [args.genome_build], refseqgene=refseqgene)
+                    genes, transcript_versions, [args.genome_build])
 
 
 def combine_builds(args):
@@ -537,7 +539,6 @@ def combine_builds(args):
     urls_different_coding = defaultdict(list)
     genes = {}
     transcript_versions = {}
-    refseqgene = defaultdict(dict)
     for genome_build, filename in genome_build_filename.items():
         with gzip.open(filename) as f:
             # TODO: Check cdot versions
@@ -571,14 +572,9 @@ def combine_builds(args):
             for gene_id, gene_data in ijson.kvitems(f, "genes", use_float=True):
                 genes[gene_id] = gene_data
 
-            f.seek(0)  # Reset for next ijson call
-            for refseqgene_accession, build_refseqgene in ijson.kvitems(f, "refseqgene", use_float=True):
-                combined = refseqgene[refseqgene_accession]
-                if lrg := build_refseqgene.get("lrg"):
-                    combined["lrg"] = lrg
-                if placements := build_refseqgene.get("genome_builds"):
-                    combined.setdefault("genome_builds", {}).update(placements)
-
+    refseqgene_alignments = {genome_build: filenames for genome_build, arg in COMBINE_BUILDS_ARGS.items()
+                             if (filenames := getattr(args, f"{arg}_refseqgene_alignments"))}
+    refseqgene = add_refseqgene(transcript_versions, refseqgene_alignments, args.lrg_refseqgene)
     for transcript in transcript_versions.values():
         use_least_gapped_refseqgene_alignments(transcript["genome_builds"])
     repeat_gaps = read_repeat_gaps(args.refseqgene_repeat_gaps)
@@ -589,9 +585,15 @@ def combine_builds(args):
     if args.refseqgene_repeat_gaps_output:
         write_repeat_gaps(args.refseqgene_repeat_gaps_output, repeat_gaps)
 
+    move_refseqgene_alignments(transcript_versions, refseqgene)
+
     method = "Combine multiple genome builds"
     write_cdot_json(args.output, method, list(genome_build_filename.values()),
-                    genes, transcript_versions, list(genome_build_filename.keys()), refseqgene=dict(refseqgene))
+                    genes, transcript_versions, list(genome_build_filename.keys()))
+    if args.refseqgene_output:
+        input_files = [args.lrg_refseqgene, *chain.from_iterable(refseqgene_alignments.values())]
+        write_cdot_json(args.refseqgene_output, "RefSeqGene", [f for f in input_files if f], None, {},
+                        list(refseqgene_alignments), refseqgene=refseqgene)
 
     if urls_different_coding:
         print("Some transcripts were removed as they had different coding coordinates from latest")
@@ -605,7 +607,7 @@ def release_notes(args):
             raise ValueError("No metadata in JSON (requires schema version >=0.2.31)")
         print(f"### {os.path.basename(args.json_filename)}")
         print(f"Method: {metadata['method']}")
-        if args.show_urls:
+        if args.show_urls and metadata.get("url_counts"):
             print("Urls:")
             # Put in descending order
             url_counts = Counter(metadata["url_counts"])

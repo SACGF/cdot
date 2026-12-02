@@ -18,6 +18,10 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 - #265 - Ensembl GRCh37 patch and haplotype transcripts, from the Ensembl 87 `chr_patch_hapl_scaff` GTF
 - #274 - Older `NG_` versions (eg `NG_006669.1`) are placed, from every archived NCBI refseqgene alignments file for the build
 
+### Changed
+
+- #286 - RefSeqGene (`NG_`) alignments and the top level `refseqgene` moved out of the RefSeq files into an optional `cdot-<version>.refseqgene.json.gz`, one alignment per transcript and `NG_`
+
 ### Fixed
 
 - #265 - Ensembl patch and haplotype alignments (`NT_`/`NW_`) had chromosome coordinates. They are now in the scaffold's own coordinates, on the scaffold's strand for scaffolds placed in reverse (eg `ENST00000383404.6` on `NT_167248.2` starts at 2,986,391, not 31,720,798). Alignments that run past the end of their scaffold are dropped

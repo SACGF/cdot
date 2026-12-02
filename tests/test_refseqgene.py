@@ -15,8 +15,8 @@ from hgvs.variantmapper import VariantMapper
 
 from cdot.hgvs.dataproviders import JSONDataProvider, RESTDataProvider
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
-from generate_transcript_data.refseqgene import add_refseqgene, get_refseqgene_alignment, read_lrg_refseqgene, \
-    read_refseqgene_alignments, read_refseqgene_placements, read_repeat_gaps, resolve_refseqgene_repeat_gaps, \
+from generate_transcript_data.refseqgene import add_lrg, add_refseqgene, get_refseqgene_alignment, \
+    move_refseqgene_alignments, read_lrg_refseqgene, read_refseqgene_alignments, read_refseqgene_placements, read_repeat_gaps, resolve_refseqgene_repeat_gaps, \
     use_least_gapped_refseqgene_alignments, write_repeat_gaps
 
 TEST_DATA_DIR = os.path.join(os.path.dirname(__file__), "test_data")
@@ -46,10 +46,20 @@ def _load_transcripts():
 
 
 def _make_cdot_data():
+    """ (main file, RefSeqGene file) data """
     transcripts, genes = _load_transcripts()
-    refseqgene = add_refseqgene(transcripts, "GRCh38", LRG_REFSEQGENE, [ALIGNMENTS])
-    return {"cdot_version": JSON_SCHEMA_VERSION, "genome_builds": ["GRCh38"],
-            "transcripts": transcripts, "genes": genes, "refseqgene": refseqgene}
+    add_lrg(transcripts, LRG_REFSEQGENE)
+    refseqgene = add_refseqgene(transcripts, {"GRCh38": [ALIGNMENTS]}, LRG_REFSEQGENE)
+    move_refseqgene_alignments(transcripts, refseqgene)
+    main = {"cdot_version": JSON_SCHEMA_VERSION, "genome_builds": ["GRCh38"], "transcripts": transcripts,
+            "genes": genes}
+    refseqgene_file = {"cdot_version": JSON_SCHEMA_VERSION, "genome_builds": ["GRCh38"], "transcripts": {},
+                       "refseqgene": refseqgene}
+    return main, refseqgene_file
+
+
+def _json_files(*data):
+    return [io.BytesIO(json.dumps(d).encode()) for d in data]
 
 
 class TestRefSeqGeneData(unittest.TestCase):
@@ -63,18 +73,19 @@ class TestRefSeqGeneData(unittest.TestCase):
                          {"NG_033238.1": "LRG_733"})
 
     def test_add_refseqgene(self):
-        data = _make_cdot_data()
-        self.assertEqual(data["refseqgene"][BRCA1_NG], {
-            "lrg": "LRG_292",
-            "genome_builds": {"GRCh38": [{"contig": "NC_000017.11", "start": 43024294, "stop": 43217981,
-                                          "strand": "-", "gap": "M177885 I1 M344 D1 M2289 I2 M13168"}]},
-        })
+        data, refseqgene_data = _make_cdot_data()
+        brca1_refseqgene = refseqgene_data["refseqgene"][BRCA1_NG]
+        self.assertEqual(brca1_refseqgene["lrg"], "LRG_292")
+        self.assertEqual(brca1_refseqgene["genome_builds"],
+                         {"GRCh38": [{"contig": "NC_000017.11", "start": 43024294, "stop": 43217981,
+                                      "strand": "-", "gap": "M177885 I1 M344 D1 M2289 I2 M13168"}]})
         peg10 = data["transcripts"][PEG10]
         self.assertEqual((peg10["lrg"], peg10["lrg_protein"]), ("LRG_1097t3", "LRG_1097p3"))
 
         # BRCA1 is on the - strand of chr17, and so on the + strand of the NG_ (checked against the sequences)
         build_data = data["transcripts"][BRCA1]["genome_builds"]["GRCh38"]
-        [ng_alignment] = build_data["alt_alignments"][BRCA1_NG]
+        self.assertNotIn("alt_alignments", build_data)  # #286 - NG_ alignments are only in the RefSeqGene file
+        [ng_alignment] = brca1_refseqgene["transcripts"][BRCA1]
         self.assertEqual(ng_alignment["strand"], "+")
         self.assertEqual(ng_alignment["exons"][0], [92619, 92713, 0, 1, 94, None])
         self.assertEqual(ng_alignment["exons"][-1], [172181, 173689, 22, 5581, 7088, None])
@@ -83,8 +94,28 @@ class TestRefSeqGeneData(unittest.TestCase):
         self.assertEqual(len(ng_alignment["exons"]), len(build_data["exons"]))
 
         # Not inside a placement
-        self.assertNotIn("alt_alignments", data["transcripts"]["NM_015120.4"]["genome_builds"]["GRCh38"])
+        self.assertFalse(any("NM_015120.4" in rsg.get("transcripts", {})
+                             for rsg in refseqgene_data["refseqgene"].values()))
 
+
+    def test_move_refseqgene_alignments(self):
+        """ #286 - NG_ alignments go to the RefSeqGene, from the first build with them. Other contigs stay """
+        def ng_alignment(gap):
+            return [{"strand": "+", "exons": [[100, 200, 0, 1, 100, gap]]}]
+
+        contig_alignment = [{"strand": "+", "exons": [[0, 100, 0, 1, 100, None]]}]
+        transcripts = {"NM_000001.1": {"genome_builds": {
+            "GRCh37": {"alt_alignments": {"NG_000001.1": ng_alignment("M50 I1 M49"), "NT_187361.1": contig_alignment}},
+            "GRCh38": {"alt_alignments": {"NG_000001.1": ng_alignment(None), "NG_000002.1": ng_alignment(None)}},
+        }}}
+        refseqgene = {"NG_000001.1": {"lrg": "LRG_1"}}
+        move_refseqgene_alignments(transcripts, refseqgene)
+        self.assertEqual(refseqgene, {
+            "NG_000001.1": {"lrg": "LRG_1", "transcripts": {"NM_000001.1": ng_alignment("M50 I1 M49")}},
+            "NG_000002.1": {"transcripts": {"NM_000001.1": ng_alignment(None)}},
+        })
+        self.assertEqual(transcripts["NM_000001.1"]["genome_builds"],
+                         {"GRCh37": {"alt_alignments": {"NT_187361.1": contig_alignment}}, "GRCh38": {}})
 
     def test_exon_across_refseqgene_gap(self):
         """ The NG_ gap becomes the exon's gap, in transcript order (checked against real cases eg PTEN) """
@@ -270,22 +301,37 @@ class TestRefSeqGeneMerge(unittest.TestCase):
             json.dump({"genome_builds": ["GRCh38"], "transcripts": transcripts, "genes": genes}, f)
         merged_filename = self._path("merged.json.gz")
         self._run("merge_historical", input_filename, "--genome-build=GRCh38", "--lrg-refseqgene", LRG_REFSEQGENE,
-                  "--refseqgene-alignments", ALIGNMENTS, "--output", merged_filename)
+                  "--output", merged_filename)
         combined_filename = self._path("combined.json.gz")
-        self._run("combine_builds", f"--grch38={merged_filename}", "--output", combined_filename)
+        refseqgene_filename = self._path("refseqgene.json.gz")
+        self._run("combine_builds", f"--grch38={merged_filename}", "--grch38-refseqgene-alignments", ALIGNMENTS,
+                  "--lrg-refseqgene", LRG_REFSEQGENE, "--refseqgene-output", refseqgene_filename,
+                  "--output", combined_filename)
 
+        # #286 - The main files have the LRG names, but no RefSeqGene data
         for filename in [merged_filename, combined_filename]:
             with gzip.open(filename) as f:
                 data = json.load(f)
-            self.assertEqual(data["refseqgene"][PEG10_NG]["lrg"], "LRG_1097")
+            self.assertNotIn("refseqgene", data)
             self.assertEqual(data["transcripts"][PEG10]["lrg"], "LRG_1097t3")
-            self.assertIn(BRCA1_NG, data["transcripts"][BRCA1]["genome_builds"]["GRCh38"]["alt_alignments"])
+            self.assertNotIn("NG_", json.dumps(data["transcripts"]) + json.dumps(data["genes"]))
+
+        with gzip.open(refseqgene_filename) as f:
+            refseqgene_data = json.load(f)
+        self.assertEqual(refseqgene_data["genome_builds"], ["GRCh38"])
+        self.assertEqual(refseqgene_data["transcripts"], {})
+        self.assertEqual(refseqgene_data["refseqgene"][PEG10_NG]["lrg"], "LRG_1097")
+        self.assertIn(BRCA1, refseqgene_data["refseqgene"][BRCA1_NG]["transcripts"])
+
+        for filenames in [[combined_filename, refseqgene_filename], [refseqgene_filename, combined_filename]]:
+            hdp = JSONDataProvider(filenames)
+            self.assertEqual(len(hdp.get_tx_exons(BRCA1, "LRG_292", "splign")), 23)
 
 
 class TestRefSeqGeneDataProvider(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.hdp = JSONDataProvider([io.BytesIO(json.dumps(_make_cdot_data()).encode())])
+        cls.hdp = JSONDataProvider(_json_files(*_make_cdot_data()))
 
     def test_lrg_transcript(self):
         self.assertEqual(self.hdp.get_transcript("LRG_1097t3")["id"], PEG10)
@@ -298,7 +344,7 @@ class TestRefSeqGeneDataProvider(unittest.TestCase):
     def test_get_seq(self):
         """ LRG sequences are fetched by their RefSeq accession """
         seqfetcher = mock.Mock()
-        hdp = JSONDataProvider([io.BytesIO(json.dumps(_make_cdot_data()).encode())], seqfetcher=seqfetcher)
+        hdp = JSONDataProvider(_json_files(*_make_cdot_data()), seqfetcher=seqfetcher)
         hdp.get_seq("LRG_1097t3")
         seqfetcher.fetch_seq.assert_called_with(PEG10, None, None)
         hdp.get_seq("LRG_292", 0, 10)
@@ -316,6 +362,27 @@ class TestRefSeqGeneDataProvider(unittest.TestCase):
         [tx] = self.hdp.get_tx_for_region("LRG_1097", "splign", 6000, 6100)
         self.assertEqual(tx["alt_ac"], "LRG_1097")
 
+    def test_file_order(self):
+        """ #287 - The RefSeqGene file can come before the transcripts """
+        main, refseqgene_data = _make_cdot_data()
+        hdp = JSONDataProvider(_json_files(refseqgene_data, main))
+        for tx_ac, alt_ac in [(BRCA1, BRCA1_NG), (BRCA1, "LRG_292"), (PEG10, PEG10_NG)]:
+            self.assertEqual(hdp.get_tx_exons(tx_ac, alt_ac, "splign"), self.hdp.get_tx_exons(tx_ac, alt_ac, "splign"))
+        self.assertEqual(hdp.get_tx_mapping_options(PEG10), self.hdp.get_tx_mapping_options(PEG10))
+        self.assertEqual(hdp.get_tx_for_region(PEG10_NG, "splign", 6000, 6100),
+                         self.hdp.get_tx_for_region(PEG10_NG, "splign", 6000, 6100))
+        self.assertEqual(list(hdp.assembly_maps), ["GRCh38"])
+
+    def test_without_refseqgene_file(self):
+        """ #287 - NG_ and LRG contigs aren't available without the RefSeqGene file """
+        main, _refseqgene_data = _make_cdot_data()
+        hdp = JSONDataProvider(_json_files(main))
+        for alt_ac in [BRCA1_NG, "LRG_292"]:
+            with self.assertRaises(HGVSDataNotAvailableError):
+                hdp.get_tx_exons(BRCA1, alt_ac, "splign")
+        self.assertEqual([mo["alt_ac"] for mo in hdp.get_tx_mapping_options(PEG10)], [CHR7])
+        self.assertEqual(hdp.get_tx_info("LRG_1097t3", CHR7, "splign")["tx_ac"], "LRG_1097t3")
+
     def test_c_to_g(self):
         """ The same c. maps to the genome and to the NG_ at the same base (checked against the sequences) """
         hp = hgvs.parser.Parser()
@@ -332,10 +399,15 @@ class TestRefSeqGeneDataProvider(unittest.TestCase):
 class TestRefSeqGeneRESTDataProvider(unittest.TestCase):
     """ #263 - Serves the URLs a cdot REST server would, from the same data """
     def setUp(self):
-        data = _make_cdot_data()
+        data, refseqgene_data = _make_cdot_data()
         transcripts = data["transcripts"]
         transcripts["LRG_1097t3"] = transcripts[PEG10]
-        refseqgene = {ng: dict(rsg, accession=ng) for ng, rsg in data["refseqgene"].items()}
+        # The server merges the RefSeqGene file into the transcripts, as JSONDataProvider does
+        for ng, rsg in refseqgene_data["refseqgene"].items():
+            for transcript_accession, alignments in rsg.pop("transcripts", {}).items():
+                build_data = transcripts[transcript_accession]["genome_builds"]["GRCh38"]
+                build_data.setdefault("alt_alignments", {})[ng] = alignments
+        refseqgene = {ng: dict(rsg, accession=ng) for ng, rsg in refseqgene_data["refseqgene"].items()}
         refseqgene.update({rsg["lrg"]: rsg for rsg in list(refseqgene.values())})
         urls = {f"/transcript/{ac}": transcript for ac, transcript in transcripts.items()}
         urls.update({f"/refseqgene/{ac}": rsg for ac, rsg in refseqgene.items()})

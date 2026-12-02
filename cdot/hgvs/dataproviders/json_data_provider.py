@@ -683,7 +683,8 @@ class JSONDataProvider(LocalDataProvider):
         (gene and region lookups build an interval tree lazily on first use), so it is fast and
         offline but holds the whole data set in memory. Files for several builds, or RefSeq and
         Ensembl together, can be loaded at once; a later file's transcripts replace an earlier
-        file's on the same accession.
+        file's on the same accession. Add the RefSeqGene file (eg ``cdot-0.2.39.refseqgene.json.gz``,
+        in any position in the list) to use RefSeqGene (``NG_``) and LRG contigs.
 
         Example::
 
@@ -724,7 +725,8 @@ class JSONDataProvider(LocalDataProvider):
             # structs (see cdot/models.py). The structs are dict-read-compatible, so the
             # rest of the provider is unchanged and consumers see identical output.
             data = models.load(file_or_filename)
-            assemblies.update(data.genome_builds)
+            if data.transcripts:  # The RefSeqGene file has none, its builds are only of the NG_ placements
+                assemblies.update(data.genome_builds)
             self.transcripts.update(data.transcripts)
             if genes := data.genes:
                 for g in genes.values():
@@ -734,8 +736,20 @@ class JSONDataProvider(LocalDataProvider):
             cdot_data_version_str = data.cdot_version
             self._validate_schema_compatibility(cdot_data_version_str)
             self.cdot_data_version = tuple(int(v) for v in cdot_data_version_str.split("."))
+        self._add_refseqgene_alignments()
 
         super().__init__(assemblies=assemblies, mode=mode, cache=cache, seqfetcher=seqfetcher)
+
+    def _add_refseqgene_alignments(self):
+        """ Puts the RefSeqGene file's transcript alignments on each NG_ in the transcript's alt_alignments, on its
+            first build, which is where the NG_/LRG lookups look for them """
+        for accession, refseqgene in self.refseqgene.items():
+            for transcript_accession, alignments in (refseqgene.transcripts or {}).items():
+                if transcript := self.transcripts.get(transcript_accession):
+                    build_data = next(iter(transcript.genome_builds.values()))
+                    if build_data.alt_alignments is None:
+                        build_data.alt_alignments = {}
+                    build_data.alt_alignments[accession] = alignments
 
     def _get_transcript(self, tx_ac):
         transcript = self.transcripts.get(tx_ac)

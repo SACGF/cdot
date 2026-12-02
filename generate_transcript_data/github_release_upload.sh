@@ -35,6 +35,7 @@ files=(
   "${CDOT_DATA_DIR}/refseq/GRCh38/cdot-${CDOT_DATA_VERSION}.Homo_sapiens_GRCh38_RefSeq_110.gff.json.gz"
   "${CDOT_DATA_DIR}/refseq/GRCh38/cdot-${CDOT_DATA_VERSION}.Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff.json.gz"
   "${CDOT_DATA_DIR}/refseq/cdot-${CDOT_DATA_VERSION}.refseq.T2T-CHM13v2.0.json.gz"
+  "${CDOT_DATA_DIR}/refseq/cdot-${CDOT_DATA_VERSION}.refseqgene.json.gz"
 )
 
 git fetch --tags

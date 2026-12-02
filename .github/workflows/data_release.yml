@@ -229,6 +229,7 @@ jobs:
             "refseq/GRCh38/cdot-${V}.Homo_sapiens_GRCh38_RefSeq_110.gff.json.gz"
             "refseq/GRCh38/cdot-${V}.Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff.json.gz"
             "refseq/cdot-${V}.refseq.T2T-CHM13v2.0.json.gz"
+            "refseq/cdot-${V}.refseqgene.json.gz"
           )
           mkdir -p ../release_assets
           echo "Data release ${V}, built by the data-release workflow (run ${GITHUB_RUN_ID})." > ../release_assets/notes.md
