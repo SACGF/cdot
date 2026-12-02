@@ -3,7 +3,6 @@
     codon transcript positions, translation exceptions, and the per genome build layout.
 
     Issue #101 """
-import importlib
 import logging
 import operator
 from collections import defaultdict
@@ -30,7 +29,7 @@ GENOME_BUILD_FIELDS = ["cds_start", "cds_end", "start", "stop", "strand", "conti
 class AlignmentFeatures:
     """ The rows collected for one alignment of a transcript to the genome, turned into cdot fields in
         TranscriptBuilder.finish(). A transcript can align to several contigs (PAR, alt loci, patches) or
-        twice to one. Genomic coordinates are 0-based half-open, as HTSeq reads them. Kept apart from the
+        twice to one. Genomic coordinates are 0-based half-open, as GFFReader reads them. Kept apart from the
         transcript dict as none of this is written out as is """
     contig: str
     strand: str
@@ -59,7 +58,6 @@ class TranscriptBuilder:
         self.transcript_proteins = {}
         self.fake_transcripts = set()  # No sequence record behind these, eg RefSeq mitochondrial genes
         self.alignments = defaultdict(dict)  # transcript accession -> {alignment key: AlignmentFeatures}
-        self._warned_about_htseq_tag_attributes = False
 
     # Genes / transcripts
 
@@ -145,20 +143,8 @@ class TranscriptBuilder:
         # Ideally we only want to get this once per transcript
         # So we want to pick something like mRNA or transcript not CDS or exon
         if feature.type in ('mRNA', 'transcript'):
-            attr_tuples = getattr(feature, "attr_tuples", None)
-            if attr_tuples is None:
-                attr_tuples = feature.attr.items()
-                if not self._warned_about_htseq_tag_attributes:
-                    self._warned_about_htseq_tag_attributes = True
-                    htseq_version = importlib.metadata.version('HTSeq')
-                    logging.warning("Your version of HTSeq (%s) can not handle duplicated tags. Some will be lost "
-                                    "See https://github.com/htseq/htseq/issues/83", htseq_version)
-
-            attr_list_vals = defaultdict(list)
-            for tag, value in attr_tuples:
-                attr_list_vals[tag].append(value)
-
-            if tag_list := attr_list_vals.get("tag"):
+            # GTFs repeat the 'tag' attribute
+            if tag_list := [value for key, value in feature.attr_tuples if key == "tag"]:
                 transcript_data["tag"] = ",".join(tag_list)
 
     # Exon / CDS rows

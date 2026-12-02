@@ -6,7 +6,7 @@
 
     Coordinate conventions in this module:
 
-    * Genomic coordinates are 0-based half-open (interbase) on both strands, as HTSeq reads them from
+    * Genomic coordinates are 0-based half-open (interbase) on both strands, as GFFReader reads them from
       the GTF/GFF3 and as cdot writes them to the exon array. A range is (start, end) with start < end
       in genomic order whatever the strand, so the CDS, a codon or a single base all arrive here as a
       genomic range, never as a bare coordinate.

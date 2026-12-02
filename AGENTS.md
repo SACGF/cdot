@@ -86,7 +86,7 @@ Test data lives in `tests/test_data/`: small GTF/GFF3 slices (single genes, the 
 
 - **`cdot/hgvs/dataproviders/`** — Biocommons HGVS integration. Core class hierarchy: `AbstractJSONDataProvider` (implements `hgvs.dataproviders.interface.Interface`) → `LocalDataProvider` → `JSONDataProvider`. Also `EnsemblTarkDataProvider` for the Ensembl TARK REST API.
 - **`cdot/pyhgvs/`** — PyHGVS integration. `AbstractPyHGVSTranscriptFactory` → `JSONPyHGVSTranscriptFactory` / `RESTPyHGVSTranscriptFactory`. Handles both standard PyHGVS and the SACGF fork.
-- **`generate_transcript_data/`** — Data generation pipeline (not distributed as part of the pip package). Converts GTF/GFF3 files using HTSeq, enriches with gene info, and serializes to JSON.gz. Entry point: `cdot_json.py`.
+- **`generate_transcript_data/`** — Data generation pipeline (not distributed as part of the pip package). Converts GTF/GFF3 files, enriches with gene info, and serializes to JSON.gz. Entry point: `cdot_json.py`.
 
 ### JSON Data Format
 
@@ -102,7 +102,7 @@ The typed models are in `cdot/models.py`. `docs/json_data_format.md` and `docs/c
 ### Key Data Flows
 
 **GTF/GFF3 → JSON** (`generate_transcript_data/`):
-1. Parse with HTSeq (`gff_parser.py`: `GFF3Parser` or `GTFParser` work out the gene/transcript/exon hierarchy for their file format)
+1. Read the rows with `GFFReader` (`gff_reader.py`), then `gff_parser.py` (`GFF3Parser` or `GTFParser`) works out the gene/transcript/exon hierarchy for the file format
 2. Consortium-specific conventions (`annotation_consortium.py`: `RefSeq` / `Ensembl`, detected from the file or `--annotation-consortium`) supply HGNC, CCDS, protein versions, translation exceptions, RefSeq mito fakes
 3. `transcript_builder.py` collects the features and computes exons, CDS coords and codon positions (coordinate maths in `transcript_coordinates.py`). Output must stay byte-identical to `tests/test_data/gff_parser_golden/` (`tests/test_gff_parser_golden.py`)
 3. Normalize contig names via bioutils assemblies
