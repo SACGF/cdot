@@ -417,6 +417,36 @@ def get_gene_extents(transcripts) -> dict:
             for gene_version, gene_builds in spans.items()}
 
 
+def write_sorted_json(data: dict, outfile, batch_size=1000):
+    """ Writes what json.dump(data, outfile, cls=SortedSetEncoder, sort_keys=True) does (keys sorted so
+        diffs work), several times faster: json.dump only uses the Python encoder, this uses the C one
+        on a batch of records (eg transcripts) at a time, so the file is never held as one string """
+    encode = SortedSetEncoder(sort_keys=True).encode
+
+    def write_dict(d, write_value):
+        outfile.write("{")
+        for i, (key, value) in enumerate(sorted(d.items())):
+            if i:
+                outfile.write(", ")
+            outfile.write(encode(key) + ": ")
+            write_value(value)
+        outfile.write("}")
+
+    def write_records(records):
+        if isinstance(records, dict) and len(records) > batch_size:
+            items = sorted(records.items())
+            outfile.write("{")
+            for i in range(0, len(items), batch_size):
+                # A dict encodes as '{...}', the records of a batch go in the enclosing one without them
+                batch = encode(dict(items[i:i + batch_size]))[1:-1]
+                outfile.write(", " + batch if i else batch)
+            outfile.write("}")
+        else:
+            outfile.write(encode(records))
+
+    write_dict(data, write_records)
+
+
 def write_cdot_json(filename: str, method: str, input_files, genes, transcript_versions, genome_builds,
                     refseq_gene_summary_api_retrieval_date=None, extra_metadata=None, refseqgene=None):
     """ extra_metadata: anything else the conversion wants to record in "metadata" """
@@ -454,7 +484,7 @@ def write_cdot_json(filename: str, method: str, input_files, genes, transcript_v
         data["metadata"].update(extra_metadata)
 
     with gzip.open(filename, 'wt') as outfile:
-        json.dump(data, outfile, cls=SortedSetEncoder, sort_keys=True)  # Sort so diffs work
+        write_sorted_json(data, outfile)
 
 
 def merge_historical(args):

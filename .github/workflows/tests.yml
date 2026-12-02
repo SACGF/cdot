@@ -84,7 +84,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          # 'test' extra: pytest/msgspec/pysam, 'build' extra: HTSeq/ijson/biopython/pyhgvs
+          # 'test' extra: pytest/msgspec/pysam, 'build' extra: ijson/biopython/pyhgvs
           # (the GFF/GFF parser and pyhgvs tests need the build extra)
           pip install -e ".[test,build]"
 

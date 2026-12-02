@@ -100,6 +100,9 @@ class RefSeq(AnnotationConsortium):
         return hgnc
 
     def get_ccds(self, feature) -> Optional[str]:
+        # Called for every exon/CDS row, only CDS rows of some transcripts have one
+        if "CCDS:" not in feature.attr.get("Dbxref", ""):
+            return None
         return self._get_dbxref(feature).get("CCDS")
 
     def get_transcript_description(self, feature) -> Optional[str]:

@@ -39,7 +39,6 @@ fasta = [
     "pysam",
 ]
 build = [
-    "HTSeq>=2.1.2",
     "ijson",
     "biopython",
     "pyhgvs",

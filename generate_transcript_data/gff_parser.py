@@ -7,11 +7,10 @@ from bioutils.assemblies import get_assembly
 from collections import Counter
 from typing import Optional
 
-import HTSeq
-
 from cdot.hgvs.dataproviders.json_data_provider import _get_patch_assembly_name
 from generate_transcript_data.alt_scaffold_placement import ENSEMBL_PATCH_PREFIX, get_ensembl_patch_placements
 from generate_transcript_data.annotation_consortium import get_annotation_consortium, detect_annotation_consortium
+from generate_transcript_data.gff_reader import GFFReader
 from generate_transcript_data.transcript_builder import TranscriptBuilder, CODING_FEATURES
 
 EXCLUDE_BIOTYPES = {"transcript"}  # feature.type we won't put into biotype
@@ -32,6 +31,7 @@ def get_name_ac_map(assembly_name):
 
 
 class GFFParser(abc.ABC):
+    GTF = False  # Attributes are written 'key "value";' rather than GFF3 'key=value;'
     FEATURE_ALLOW_LIST = {}
     FEATURE_IGNORE_LIST = {"biological_region", "chromosome", "region", "scaffold", "supercontig"}
 
@@ -72,12 +72,9 @@ class GFFParser(abc.ABC):
         pass
 
     def _parse(self):
-        for feature in HTSeq.GFF_Reader(self.filename):
-            if self.FEATURE_ALLOW_LIST and feature.type not in self.FEATURE_ALLOW_LIST:
-                continue
-            if feature.type in self.FEATURE_IGNORE_LIST:
-                continue
-
+        reader = GFFReader(self.filename, gtf=self.GTF, feature_types=self.FEATURE_ALLOW_LIST,
+                           ignore_feature_types=self.FEATURE_IGNORE_LIST)
+        for feature in reader:
             try:
                 contig = feature.iv.chrom
                 if placement := self.patch_placements.get(contig):
@@ -183,6 +180,7 @@ class GTFParser(GFFParser):
         Ensembl GFF3s only include the protein version from release 114, so the GTF is used for Ensembl
 
     """
+    GTF = True
     GTF_TRANSCRIPTS_DATA = CODING_FEATURES | {"exon"}
     FEATURE_ALLOW_LIST = GTF_TRANSCRIPTS_DATA | {"gene", "transcript", "Selenocysteine"}
 
