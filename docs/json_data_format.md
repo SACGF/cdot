@@ -27,7 +27,7 @@ The top-level contents of a cdot JSON(.gz) file.
 | `genome_builds` | array of string | yes |  |
 | `transcripts` | object ([Transcript](#transcript) values) | no | Keyed by transcript accession (e.g. `NM_001637.3`). |
 | `genes` | object ([Gene](#gene) values) | no | Keyed by **gene ID** (e.g. RefSeq `80167`), *not* the symbol - the symbol is in each gene's `gene_symbol` field. For UTA-sourced data the gene ID is unknown, so a placeholder symbol is used as the key instead. |
-| `refseqgene` | object ([RefSeqGene](#refseqgene) values) | no | `NG_` accession -> RefSeqGene (RefSeq only). Data schema >= 0.2.38. |
+| `refseqgene` | object ([RefSeqGene](#refseqgene) values) | no | `NG_` accession -> RefSeqGene, only in the RefSeqGene file. Data schema >= 0.2.39. |
 | `metadata` | object (any values) or null | no | Release provenance (input_files, method, sys.argv, url_counts, ...); freeform, present in merged release files. |
 
 ## Transcript
@@ -84,7 +84,7 @@ A transcript's coordinates on one genome build (e.g. `GRCh38`). `contig`, `stran
 | `tag` | string or null | no | Comma-separated tags (e.g. `'MANE_Select,Ensembl_canonical'`), verbatim from the source GTF/GFF. Spelling differs by consortium: RefSeq uses spaces (`'MANE Select'`, `'RefSeq Select'`) while Ensembl uses underscores (`'MANE_Select'`, `'Ensembl_canonical'`), so a raw-JSON consumer must handle both. To rank/compare tags across sources use `cdot.hgvs.gene_hgvs`, which normalises spelling before comparison. |
 | `note` | string or null | no |  |
 | `other_chroms` | array of string or null | no | Deprecated, use `alt_alignments`. Other contigs this transcript also aligns to (e.g. PAR/alt loci), the contigs of `alt_alignments` other than `contig`. Kept for older readers, and will be removed in the next breaking schema change. |
-| `alt_alignments` | object (array of [AltAlignment](#altalignment) values) or null | no | The transcript's other alignments on this build: contig -> alignments on it, in genomic order. These are the chrY copy of a pseudoautosomal (PAR) transcript, alignments to alt loci (`NT_`) and fix/novel patches (`NW_`), a second copy on a contig (including `contig`), and RefSeq transcripts on a RefSeqGene (`NG_`, the same on every build, see `CdotData.refseqgene`). Mostly RefSeq. Absent when there are none. Data schema >= 0.2.37, `NG_` >= 0.2.38. |
+| `alt_alignments` | object (array of [AltAlignment](#altalignment) values) or null | no | The transcript's other alignments on this build: contig -> alignments on it, in genomic order. These are the chrY copy of a pseudoautosomal (PAR) transcript, alignments to alt loci (`NT_`) and fix/novel patches (`NW_`), and a second copy on a contig (including `contig`). Mostly RefSeq. Absent when there are none. Alignments on a RefSeqGene (`NG_`) are in the RefSeqGene file (`RefSeqGene.transcripts`), and `JSONDataProvider` adds them here, on the transcript's first build. Data schema >= 0.2.37. |
 | `source` | string or array of string or null | no | Annotation source (GTF/GFF column 2, e.g. `'BestRefSeq'`); data schema >= 0.2.32. A single string in early 0.2.32 data, a list (e.g. `['BestRefSeq']`) from 0.2.33 on. |
 | `ccds` | string or null | no | CCDS id, when present; data schema >= 0.2.33. |
 | `transcript_support_level` | string or null | no | Ensembl transcript support level (TSL); data schema >= 0.2.33. |
@@ -177,13 +177,14 @@ Where a gene is on one contig and strand (`Gene.genome_builds`). Data schema >= 
 
 ## RefSeqGene
 
-A RefSeqGene (`NG_`), a genomic reference sequence for a gene (`CdotData.refseqgene`). The alignments
-of transcripts on it are in their `GenomeBuild.alt_alignments`. Data schema >= 0.2.38.
+A RefSeqGene (`NG_`), a genomic reference sequence for a gene (`CdotData.refseqgene`), in the RefSeqGene
+file (eg `cdot-0.2.39.refseqgene.json.gz`). Data schema >= 0.2.38.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `lrg` | string or null | no | The LRG with this sequence, eg `'LRG_1'` (LRG genomic coordinates are the same as the `NG_`'s). |
 | `genome_builds` | object (array of [RefSeqGenePlacement](#refseqgeneplacement) values) or null | no | Build name -> where the `NG_` is on it (more than one on alt loci and patches). |
+| `transcripts` | object (array of [AltAlignment](#altalignment) values) or null | no | Transcript accession -> its alignments on the `NG_`. These don't depend on the genome build. Data schema >= 0.2.39. |
 
 ## RefSeqGenePlacement
 

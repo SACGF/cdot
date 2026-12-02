@@ -40,6 +40,28 @@ var_g = hp.parse_hgvs_variant('NC_000007.13:g.36561662C>T')
 am.g_to_c(var_g, 'NM_001637.3')
 ```
 
+## RefSeqGene (NG_) and LRG
+
+To map to `NG_` or LRG genomic coordinates, load the RefSeqGene file (`cdot-<version>.refseqgene.json.gz`,
+from data 0.2.39) as well as a RefSeq file. `cdot.data_release.get_latest_refseqgene_file_url()` returns
+its URL. `AssemblyMapper` only maps to assembly contigs, so use `VariantMapper` with the `NG_` or `LRG_`
+as `alt_ac`:
+
+```python
+import hgvs.parser
+from hgvs.variantmapper import VariantMapper
+from cdot.hgvs.dataproviders import JSONDataProvider
+
+hdp = JSONDataProvider(["./cdot-0.2.39.refseq.GRCh38.json.gz", "./cdot-0.2.39.refseqgene.json.gz"])
+vm = VariantMapper(hdp)
+hp = hgvs.parser.Parser()
+
+var_g = vm.c_to_g(hp.parse_hgvs_variant("NM_007294.4:c.100C>T"), "NG_005905.2")
+vm.g_to_c(hp.parse_hgvs_variant("LRG_292:g.102224C>T"), "NM_007294.4")
+```
+
+LRG transcripts (eg `LRG_292t1`) work with the RefSeq files alone, they are the RefSeq transcripts they name.
+
 ## T2T-CHM13v2.0 example
 
 Resolving against the [T2T-CHM13v2.0](https://github.com/SACGF/cdot/issues/41) assembly needs a local

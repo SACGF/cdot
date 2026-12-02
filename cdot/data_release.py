@@ -10,6 +10,7 @@ Release asset names (current scheme)::
 
     cdot-0.2.38.refseq.GRCh38.json.gz                                    # one genome build
     cdot-0.2.38.all-builds-refseq-grch37_grch38_t2t-chm13v2.0.json.gz    # all genome builds in one file
+    cdot-0.2.39.refseqgene.json.gz                                       # RefSeqGene (NG_) alignments, optional
 
 Older releases (data_v0.2.25 and earlier) used lowercase builds (``cdot-0.2.25.refseq.grch38.json.gz``),
 and early ones (eg v0.2.14) had a combined file named ``cdot-<version>.refseq.grch37_grch38.json.gz``.
@@ -28,6 +29,7 @@ ALL_BUILDS = "all-builds"
 _PER_BUILD_FILE_PATTERN = re.compile(r"cdot-(\d+\.\d+\.\d+)\.(refseq|ensembl)\.(.+)\.json\.gz", re.IGNORECASE)
 _ALL_BUILDS_FILE_PATTERN = re.compile(r"cdot-(\d+\.\d+\.\d+)\.all-builds-(refseq|ensembl)-(.+)\.json\.gz",
                                       re.IGNORECASE)
+_REFSEQGENE_FILE_PATTERN = re.compile(r"cdot-(\d+\.\d+\.\d+)\.refseqgene\.json\.gz", re.IGNORECASE)
 
 
 def get_latest_data_release_tag_name():
@@ -138,3 +140,12 @@ def get_latest_combo_file_urls(annotation_consortia: Iterable[str], genome_build
         if _filename_matches(filename, annotation_consortia, genome_builds):
             file_urls.append(browser_download_url)
     return file_urls
+
+
+def get_latest_refseqgene_file_url() -> Optional[str]:
+    """ Download URL of the RefSeqGene (NG_) file in the latest compatible data release, None if it has none.
+        Load it in JSONDataProvider with the RefSeq transcript files to use NG_ and LRG contigs """
+    for browser_download_url in get_latest_browser_urls():
+        if _REFSEQGENE_FILE_PATTERN.fullmatch(browser_download_url.rsplit("/")[-1]):
+            return browser_download_url
+    return None

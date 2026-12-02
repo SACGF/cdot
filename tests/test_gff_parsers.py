@@ -451,7 +451,9 @@ class Test(unittest.TestCase):
         builds = {"GRCh37": self.REFSEQ_GFF3_FILENAME_GRCH37_ACTN3, "GRCh38": self.REFSEQ_GFF3_FILENAME_GRCH38_ACTN3}
         with tempfile.TemporaryDirectory() as temp_dir:
             args = {"output": os.path.join(temp_dir, "combined.json.gz"), "refseqgene_repeat_gaps": None,
-                    "refseqgene_repeat_gaps_output": None}
+                    "refseqgene_repeat_gaps_output": None, "lrg_refseqgene": None, "refseqgene_output": None,
+                    "grch37_refseqgene_alignments": None, "grch38_refseqgene_alignments": None,
+                    "t2t_chm13v2_refseqgene_alignments": None}
             for genome_build, filename in builds.items():
                 _, transcripts = GFF3Parser(filename, genome_build, self.FAKE_URL).get_genes_and_transcripts()
                 transcript = transcripts[transcript_accession]

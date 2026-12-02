@@ -4,6 +4,11 @@
 
 - #266 - `models.Transcript.suppressed`, set on RefSeq transcripts NCBI has suppressed (needs data schema >= 0.2.39)
 - #268 - `models.Gene.previous_symbols`, the gene's previous HGNC symbols (needs data schema >= 0.2.39)
+- #287 - `data_release.get_latest_refseqgene_file_url()` and `models.RefSeqGene.transcripts`, for the RefSeqGene file
+
+### Changed
+
+- #287 - `JSONDataProvider` needs the RefSeqGene file (data schema >= 0.2.39) for `NG_` and LRG contigs
 
 ## [0.2.39] - 2026-12-01
 

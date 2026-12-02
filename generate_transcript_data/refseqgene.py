@@ -1,9 +1,10 @@
-""" RefSeqGene (NG_) and LRG data, added to a merged RefSeq file (issue #259)
+""" RefSeqGene (NG_) and LRG data (issue #259)
 
     LRG_RefSeqGene (https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/RefSeqGene/) gives each LRG's RefSeqGene
     and the RefSeq transcript/protein of each LRG transcript (LRG_1t1 = NM_000088.3). The refseqgene
     alignments GFF3 places each NG_ on the build's contigs. A transcript inside a placement gets its
-    alignment on the NG_ in alt_alignments, worked out from its primary alignment """
+    alignment on the NG_, worked out from its primary alignment. These go in the RefSeqGene file, the merged
+    RefSeq files only have the LRG names of transcripts """
 import csv
 import gzip
 import os
@@ -389,23 +390,27 @@ def read_refseqgene_placements(filenames) -> dict[str, list[Placement]]:
     return refseqgene_placements
 
 
-def add_refseqgene(transcripts: dict, genome_build: str, lrg_refseqgene_filename=None,
-                   refseqgene_alignments_filenames=None) -> dict:
-    """ Adds 'lrg'/'lrg_protein' and the NG_ alt_alignments to transcripts (dicts, modified in place),
-        returns the top level 'refseqgene': {NG_: {"lrg": LRG, "genome_builds": {build: [placements]}}}.
-        refseqgene_alignments_filenames are listed oldest first """
+def add_lrg(transcripts: dict, lrg_refseqgene_filename):
+    """ Adds 'lrg'/'lrg_protein' to transcripts (dicts, modified in place) """
+    transcript_lrg, _refseqgene_lrg = read_lrg_refseqgene(lrg_refseqgene_filename)
+    for transcript_accession, lrg_names in transcript_lrg.items():
+        if transcript := transcripts.get(transcript_accession):
+            transcript.update(lrg_names)
+
+
+def add_refseqgene(transcripts: dict, refseqgene_alignments_filenames: dict, lrg_refseqgene_filename=None) -> dict:
+    """ Adds the NG_ alt_alignments of each build to transcripts (dicts, modified in place), returns the top level
+        'refseqgene': {NG_: {"lrg": LRG, "genome_builds": {build: [placements]}}}.
+        refseqgene_alignments_filenames is {build: filenames}, the filenames listed oldest first """
     refseqgene = defaultdict(dict)
     if lrg_refseqgene_filename:
-        transcript_lrg, refseqgene_lrg = read_lrg_refseqgene(lrg_refseqgene_filename)
-        for transcript_accession, lrg_names in transcript_lrg.items():
-            if transcript := transcripts.get(transcript_accession):
-                transcript.update(lrg_names)
+        _transcript_lrg, refseqgene_lrg = read_lrg_refseqgene(lrg_refseqgene_filename)
         for refseqgene_accession, lrg in refseqgene_lrg.items():
             refseqgene[refseqgene_accession]["lrg"] = lrg
 
-    if refseqgene_alignments_filenames:
+    for genome_build, filenames in refseqgene_alignments_filenames.items():
         placements_by_contig = defaultdict(IntervalTree)
-        for placement in chain.from_iterable(read_refseqgene_placements(refseqgene_alignments_filenames).values()):
+        for placement in chain.from_iterable(read_refseqgene_placements(filenames).values()):
             placements_by_contig[placement.contig][placement.start:placement.stop] = placement
             builds = refseqgene[placement.refseqgene].setdefault("genome_builds", {})
             builds.setdefault(genome_build, []).append(placement.to_json())
@@ -423,3 +428,17 @@ def add_refseqgene(transcripts: dict, genome_build: str, lrg_refseqgene_filename
                     alt_alignments = build_data.setdefault("alt_alignments", {})
                     alt_alignments.setdefault(placement.refseqgene, []).append(ng_alignment)
     return dict(refseqgene)
+
+
+def move_refseqgene_alignments(transcripts: dict, refseqgene: dict):
+    """ Moves the NG_ alt_alignments out of transcripts into their RefSeqGene's 'transcripts':
+        {transcript accession: alignments}. NG_ coordinates don't depend on the build, so each transcript gets the
+        alignments of its first build that has them """
+    for transcript_accession, transcript in transcripts.items():
+        for build_data in transcript["genome_builds"].values():
+            alt_alignments = build_data.get("alt_alignments", {})
+            for contig in [c for c in alt_alignments if c.startswith("NG_")]:
+                ng_transcripts = refseqgene.setdefault(contig, {}).setdefault("transcripts", {})
+                ng_transcripts.setdefault(transcript_accession, alt_alignments.pop(contig))
+            if "alt_alignments" in build_data and not alt_alignments:
+                del build_data["alt_alignments"]

@@ -99,6 +99,17 @@ class TestDataRelease(unittest.TestCase):
                          ["cdot-0.2.25.refseq.grch37_grch38.json.gz"])
         self.assertEqual(self._combo(OLD_ASSETS, ["refseq"], ["all-builds"]), [])
 
+    def test_refseqgene(self):
+        """ #287 - The RefSeqGene file is only returned when asked for """
+        assets = CURRENT_ASSETS + ["cdot-0.2.36.refseqgene.json.gz"]
+        self.assertEqual(self._combo(assets, ["refseq"], ["grch38", "all-builds"]),
+                         ["cdot-0.2.36.all-builds-refseq-grch37_grch38_t2t-chm13v2.0.json.gz",
+                          "cdot-0.2.36.refseq.GRCh38.json.gz"])
+        for asset_names, expected in [(assets, ["cdot-0.2.36.refseqgene.json.gz"]), (CURRENT_ASSETS, [])]:
+            with patch("cdot.data_release.requests.get", return_value=_mock_releases_response(asset_names)):
+                url = data_release.get_latest_refseqgene_file_url()
+            self.assertEqual(_filenames([url] if url else []), expected)
+
     def test_no_match(self):
         self.assertEqual(self._combo(CURRENT_ASSETS, ["refseq"], ["hg19"]), [])
         self.assertEqual(self._combo(CURRENT_ASSETS, ["gencode"], ["grch38"]), [])
