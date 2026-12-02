@@ -67,6 +67,11 @@ refseqgene_config = config["refseqgene"]
 lrg_refseqgene_filename = os.path.join("downloads/refseqgene", f"LRG_RefSeqGene.{today}")
 refseqgene_alignments_urls = {os.path.basename(url): url
                               for urls in refseqgene_config["alignments"].values() for url in urls}
+# NG_ repeat gap sequence comparisons (#280): the stored ones are downloaded, combine_builds fetches the rest
+# from NCBI and writes them all to refseqgene_repeat_gaps_output, to upload to the build input release
+refseqgene_repeat_gaps_filename = os.path.join("downloads/refseqgene",
+                                               os.path.basename(refseqgene_config["repeat_gaps_url"]))
+refseqgene_repeat_gaps_output = "refseq/refseqgene_repeat_gaps.tsv.gz"
 
 # NCBI-suppressed RefSeq transcripts, marked in the merged RefSeq files (#266). Every RefSeq release's
 # removed-records file is needed: the mirror (human rows of earlier releases), then each later release.
@@ -167,17 +172,23 @@ rule cdot_merge_annotation_consortium:
     input:
         # The per-build file of this consortium for each configured build, named by its combine_builds argument
         unpack(lambda wc: {COMBINE_BUILDS_ARGS[gb]: f"{wc.annotation_consortium}/cdot-{cdot_data_version}.{wc.annotation_consortium}.{gb}.json.gz"
-                           for gb in genome_builds})
+                           for gb in genome_builds}),
+        repeat_gaps=lambda wc: [refseqgene_repeat_gaps_filename] if wc.annotation_consortium == "refseq" else []
     output:
         "{annotation_consortium}/cdot-" + cdot_data_version + ".all-builds-{annotation_consortium}" + f"-{merged_genome_build_label}.json.gz"
     params:
-        build_args=lambda wc, input: " ".join(f'--{build_arg}="{input_file}"' for build_arg, input_file in input.items())
+        build_args=lambda wc, input: " ".join(f'--{COMBINE_BUILDS_ARGS[gb]}="{input[COMBINE_BUILDS_ARGS[gb]]}"'
+                                              for gb in genome_builds),
+        repeat_gaps_args=lambda wc, input: f'--refseqgene-repeat-gaps="{input.repeat_gaps}" '
+                                           f'--refseqgene-repeat-gaps-output="{refseqgene_repeat_gaps_output}"'
+                                           if input.repeat_gaps else ""
     shell:
         """
             PYTHONPATH={cdot_dir} \
             {cdot_json} \
                 combine_builds \
                 {params.build_args} \
+                {params.repeat_gaps_args} \
                 --output "{output}"
         """
 
@@ -397,6 +408,16 @@ rule download_refseqgene_alignments:
         url=lambda wc: refseqgene_alignments_urls[f"{wc.name}_refseqgene_alignments.gff3.gz"]
     shell:
         "curl --fail --show-error -L -o {output} {params.url}"
+
+
+rule download_refseqgene_repeat_gaps:
+    # Empty (nothing stored) if it hasn't been uploaded yet
+    output:
+        refseqgene_repeat_gaps_filename
+    params:
+        url=refseqgene_config["repeat_gaps_url"]
+    shell:
+        "curl --fail --show-error -L -o {output} {params.url} || touch {output}"
 
 
 rule download_refseq_removed_records_mirror:

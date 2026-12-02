@@ -90,3 +90,11 @@ Individual jobs fail occasionally (source download hiccups, UTA server outages).
   [`github_release_upload.sh`](../generate_transcript_data/github_release_upload.sh) (the pre-CI
   manual upload script). The merge log and generated release notes are kept in the run's
   `release-files` artifact.
+- RefSeqGene alignments with an `I` and `D` of the same length a few bases apart (gaps placed at
+  different ends of a repeat, #280) are written as a match where the transcript and `NG_` bases are
+  the same. The comparisons are stored in the `refseqgene_repeat_gaps` build input release
+  (`repeat_gaps_url` in `cdot_transcripts.yaml`, treated as empty until it exists). The RefSeq
+  combine step fetches the bases of any pair not in it from NCBI E-utilities (about 2 requests a
+  pair, under 3 a second) and writes all the comparisons to `refseqgene_repeat_gaps.tsv.gz` in the
+  `release-files` artifact. When that has new rows, upload it to the `refseqgene_repeat_gaps`
+  release, replacing the old file.

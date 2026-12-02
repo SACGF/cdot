@@ -17,7 +17,8 @@ from generate_transcript_data.hgnc import add_hgnc
 from generate_transcript_data.json_encoders import SortedSetEncoder
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
 from generate_transcript_data.refseq_suppressed import add_suppressed
-from generate_transcript_data.refseqgene import add_refseqgene, use_least_gapped_refseqgene_alignments
+from generate_transcript_data.refseqgene import add_refseqgene, read_repeat_gaps, resolve_refseqgene_repeat_gaps, \
+    use_least_gapped_refseqgene_alignments, write_repeat_gaps
 from generate_transcript_data.transcript_builder import GENE_SYMBOL, TRANSCRIPT_GENE_SYMBOL
 from generate_transcript_data.transcript_coordinates import transcript_position_to_genomic
 
@@ -82,6 +83,10 @@ def _setup_arg_parser():
                                           help="Merge JSON files from different genome builds (any one or more)")
     for genome_build, arg in COMBINE_BUILDS_ARGS.items():
         parser_builds.add_argument(f'--{arg}', help=f'cdot JSON.gz for {genome_build}')
+    parser_builds.add_argument('--refseqgene-repeat-gaps',
+                               help="Stored NG_ repeat gap sequence comparisons (TSV), fetched from NCBI if missing")
+    parser_builds.add_argument('--refseqgene-repeat-gaps-output',
+                               help="Write the stored and newly fetched NG_ repeat gap sequence comparisons here")
 
     parser_release_notes = subparsers.add_parser("release_notes", help="JSON file to retrieve release notes")
     parser_release_notes.add_argument("json_filename", help="cdot JSON file")
@@ -576,6 +581,13 @@ def combine_builds(args):
 
     for transcript in transcript_versions.values():
         use_least_gapped_refseqgene_alignments(transcript["genome_builds"])
+    repeat_gaps = read_repeat_gaps(args.refseqgene_repeat_gaps)
+    num_stored = len(repeat_gaps)
+    num_resolved = resolve_refseqgene_repeat_gaps(transcript_versions, repeat_gaps)
+    print(f"NG_ alignments: {num_resolved} gap pairs in repeats written as matches, "
+          f"{len(repeat_gaps) - num_stored} sequence comparisons fetched")
+    if args.refseqgene_repeat_gaps_output:
+        write_repeat_gaps(args.refseqgene_repeat_gaps_output, repeat_gaps)
 
     method = "Combine multiple genome builds"
     write_cdot_json(args.output, method, list(genome_build_filename.values()),

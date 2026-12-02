@@ -4,11 +4,16 @@
     and the RefSeq transcript/protein of each LRG transcript (LRG_1t1 = NM_000088.3). The refseqgene
     alignments GFF3 places each NG_ on the build's contigs. A transcript inside a placement gets its
     alignment on the NG_ in alt_alignments, worked out from its primary alignment """
+import csv
+import gzip
+import os
+import time
 from collections import defaultdict
 from dataclasses import dataclass, field
 from itertools import chain
 from typing import NamedTuple, Optional
 
+import requests
 from intervaltree import IntervalTree
 
 from cdot.models import get_span
@@ -226,6 +231,134 @@ def use_least_gapped_refseqgene_alignments(genome_builds: dict):
         alt_alignments = build_data.get("alt_alignments", {})
         for refseqgene in alt_alignments.keys() & best.keys():
             alt_alignments[refseqgene] = best[refseqgene]
+
+
+EFETCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
+_COMPLEMENT = str.maketrans("ACGT", "TGCA")
+
+
+def fetch_ncbi_sequence(accession, start, end, retries=5) -> str:
+    """ Bases [start, end) (0-based) of a nuccore accession (any version) from NCBI E-utilities efetch.
+        Waits between requests to stay under NCBI's 3 a second without an API key, retries transient errors
+        and raises if it can't get the sequence """
+    params = {"db": "nuccore", "id": accession, "rettype": "fasta", "retmode": "text", "strand": 1,
+              "seq_start": start + 1, "seq_stop": end, "tool": "cdot"}
+    for attempt in range(retries):
+        time.sleep(0.4)
+        try:
+            response = requests.get(EFETCH_URL, params=params, timeout=60)
+            if response.status_code != 429 and response.status_code < 500:
+                response.raise_for_status()
+                sequence = "".join(line for line in response.text.splitlines() if not line.startswith(">"))
+                if len(sequence) != end - start:
+                    raise ValueError(f"{accession}:{start}-{end}: efetch returned {len(sequence)} bases")
+                return sequence.upper()
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt == retries - 1:
+                raise
+        time.sleep(2 ** attempt)
+    raise RuntimeError(f"{accession}:{start}-{end}: efetch failed after {retries} attempts")
+
+
+def _repeat_gap_pairs(exon, strand):
+    """ (op index, transcript range, NG_ range) of each I n M k D n (either order) in an NG_ exon's gap (in
+        transcript order). Ranges are 0-based half open, the NG_ range along the NG_ """
+    ops = exon[5].split()
+    transcript_position = exon[3] - 1
+    ng_offset = 0  # NG_ bases of the exon before this op, in transcript order
+    i = 0
+    while i < len(ops):
+        code, length = ops[i][0], int(ops[i][1:])
+        if code in "ID" and i + 2 < len(ops) and ops[i + 1][0] == "M" \
+                and ops[i + 2] == ("D" if code == "I" else "I") + str(length):
+            size = length + int(ops[i + 1][1:])
+            if strand == "+":
+                ng_range = (exon[0] + ng_offset, exon[0] + ng_offset + size)
+            else:
+                ng_range = (exon[1] - ng_offset - size, exon[1] - ng_offset)
+            yield i, (transcript_position, transcript_position + size), ng_range
+            transcript_position += size
+            ng_offset += size
+            i += 3
+            continue
+        if code in "MI":  # I is transcript only
+            transcript_position += length
+        if code in "MD":  # D is NG_ only
+            ng_offset += length
+        i += 1
+
+
+REPEAT_GAPS_HEADER = ["transcript", "transcript_start", "transcript_end",
+                      "refseqgene", "refseqgene_start", "refseqgene_end", "strand", "same"]
+
+
+def read_repeat_gaps(filename) -> dict:
+    """ {(transcript window, NG_ window, strand): whether their bases are the same} written by
+        write_repeat_gaps, windows are (accession, start, end). Empty if there's no file """
+    comparisons = {}
+    if filename and os.path.exists(filename) and os.path.getsize(filename):
+        with open_text(filename) as f:
+            for row in csv.DictReader(f, delimiter="\t"):
+                transcript_window = (row["transcript"], int(row["transcript_start"]), int(row["transcript_end"]))
+                ng_window = (row["refseqgene"], int(row["refseqgene_start"]), int(row["refseqgene_end"]))
+                comparisons[(transcript_window, ng_window, row["strand"])] = row["same"] == "1"
+    return comparisons
+
+
+def write_repeat_gaps(filename, comparisons: dict):
+    with gzip.open(filename, "wt") as f:
+        writer = csv.writer(f, delimiter="\t", lineterminator="\n")
+        writer.writerow(REPEAT_GAPS_HEADER)
+        for (transcript_window, ng_window, strand), same in sorted(comparisons.items()):
+            writer.writerow([*transcript_window, *ng_window, strand, int(same)])
+
+
+def resolve_refseqgene_repeat_gaps(transcripts: dict, comparisons: dict, fetch_sequence=fetch_ncbi_sequence) -> int:
+    """ An I and a D of the same length with only an M between them, in a composed NG_ alignment, can be gaps
+        placed at different ends of a repeat. Where the transcript and the NG_ have the same bases over the
+        stretch the pair covers, it is written as a match. comparisons (from read_repeat_gaps) are used where
+        they have the pair, other pairs are compared with bases from fetch_sequence(accession, start, end)
+        (0-based half open, + strand) and added to comparisons. Returns the number of pairs changed """
+    exon_pairs = {}  # id(exon): (exon, [(op index, comparison key)]), exons can be shared between builds
+    for transcript_accession, transcript in transcripts.items():
+        for build_data in transcript["genome_builds"].values():
+            for refseqgene, ng_alignments in build_data.get("alt_alignments", {}).items():
+                if not refseqgene.startswith("NG_"):
+                    continue
+                for alignment in ng_alignments:
+                    strand = alignment["strand"]
+                    for exon in alignment["exons"]:
+                        if exon[5] and id(exon) not in exon_pairs and \
+                                (pairs := [(i, ((transcript_accession, *t_range), (refseqgene, *ng_range), strand))
+                                           for i, t_range, ng_range in _repeat_gap_pairs(exon, strand)]):
+                            exon_pairs[id(exon)] = (exon, pairs)
+
+    new_keys = {key for _, pairs in exon_pairs.values() for _, key in pairs} - comparisons.keys()
+    sequences = {window: fetch_sequence(*window) for window in sorted({w for key in new_keys for w in key[:2]})}
+    for transcript_window, ng_window, strand in new_keys:
+        ng_sequence = sequences[ng_window]
+        if strand == "-":
+            ng_sequence = ng_sequence.translate(_COMPLEMENT)[::-1]
+        comparisons[(transcript_window, ng_window, strand)] = sequences[transcript_window] == ng_sequence
+
+    num_resolved = 0
+    for exon, pairs in exon_pairs.values():
+        matches = {i for i, key in pairs if comparisons[key]}
+        if not matches:
+            continue
+        num_resolved += len(matches)
+        ops = exon[5].split()
+        new_ops = []
+        i = 0
+        while i < len(ops):
+            if i in matches:
+                _add_op(new_ops, "M", sum(int(op[1:]) for op in ops[i:i + 2]))
+                i += 3
+            else:
+                _add_op(new_ops, ops[i][0], int(ops[i][1:]))
+                i += 1
+        exon[5] = " ".join(new_ops) if len(new_ops) > 1 else None
+    return num_resolved
 
 
 def read_refseqgene_placements(filenames) -> dict[str, list[Placement]]:
