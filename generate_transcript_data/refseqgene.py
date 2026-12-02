@@ -219,19 +219,23 @@ def _gapped_bases(ng_alignments) -> int:
 
 def use_least_gapped_refseqgene_alignments(genome_builds: dict):
     """ A transcript's alignment on an NG_ doesn't depend on the build, so where it was composed through more than
-        one build, every build gets the one with the fewest gapped bases (ties go to the newest build).
-        genome_builds is ordered oldest first """
+        one build with the same transcript coordinates for every exon, every one of those builds gets the alignment
+        with the fewest gapped bases (ties go to the newest build). genome_builds is ordered oldest first """
+    def key(refseqgene, ng_alignments):
+        return refseqgene, tuple(tuple(exon[3:5]) for alignment in ng_alignments for exon in alignment["exons"])
+
     best = {}
     for build_data in genome_builds.values():
         for refseqgene, ng_alignments in build_data.get("alt_alignments", {}).items():
+            k = key(refseqgene, ng_alignments)
             if refseqgene.startswith("NG_") and \
-                    (refseqgene not in best or _gapped_bases(ng_alignments) <= _gapped_bases(best[refseqgene])):
-                best[refseqgene] = ng_alignments
+                    (k not in best or _gapped_bases(ng_alignments) <= _gapped_bases(best[k])):
+                best[k] = ng_alignments
     for build_data in genome_builds.values():
         alt_alignments = build_data.get("alt_alignments", {})
-        for refseqgene in alt_alignments.keys() & best.keys():
-            alt_alignments[refseqgene] = best[refseqgene]
-
+        for refseqgene, ng_alignments in alt_alignments.items():
+            if refseqgene.startswith("NG_"):
+                alt_alignments[refseqgene] = best[key(refseqgene, ng_alignments)]
 
 EFETCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
 _COMPLEMENT = str.maketrans("ACGT", "TGCA")
