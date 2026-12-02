@@ -311,6 +311,14 @@ three-part answer (I3) → what the paper provides and tests (I4).
   what we did then was try and find the nearest transcript version available for that build
   that still had the same exonic structure and thus was safe to substitute (opt-in and
   flagged).
+- **Added 2026-12-02 (the central goal, typed by him):** "cdot provides a number of additional
+  functions and resources to existing HGVS libaries... appears to do many things but they are
+  all in service of the central goal of correctly resolving as many HGVS strings as possible."
+  Accepted, cut only, as the first sentence of the "We had to solve a number of problems"
+  paragraph: "cdot appears to do many things but they are all in service of the central goal
+  of correctly resolving as many HGVS strings as possible."
+- **2026-12-02:** he approved changing every "HGVSs" in `introduction.md` to "HGVS strings".
+  The dictations and accepted text above are left as recorded.
 
 
 ### I4. What cdot provides and what the paper tests
@@ -362,6 +370,16 @@ three-part answer (I3) → what the paper provides and tests (I4).
   LOVD, VariantValidator and Mutalyzer.
 
 ---
+- **Added 2026-12-02 (cdot extends the existing libraries):** joined from three versions he
+  wrote. Feedback note of 2026-06-18: "cdot does not do HGVS resolution, but instead extends
+  existing tools and fits into the existing ecosystem". Typed 2026-12-02: "cdot provides a
+  number of additional functions and resources to existing HGVS libaries" and "cdot does not
+  perform its own hgvs resolution, rather it works with existing tools, as a cleaning
+  pre-processor, or providing transcript resources". Accepted as the first sentence of the
+  paragraph, with "by" added and the list reordered at his request (transcripts first,
+  cleaning last): "cdot does not perform its own HGVS resolution, but instead extends
+  existing libraries, by providing transcript resources or as a cleaning pre-processor."
+
 
 # Methods
 

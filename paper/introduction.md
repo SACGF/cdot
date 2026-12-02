@@ -42,29 +42,32 @@ solutions, and also spreadsheets. These often went back many years. One of the m
 critical problems in Shariant was how to resolve historical HGVS that were often many years
 old.
 
-We also found people entering HGVSs in the search box, looking for existing classifications.
-People were searching using HGVSs with many subtle and different problems, and we tried to
+We also found people entering HGVS strings in the search box, looking for existing classifications.
+People were searching using HGVS strings with many subtle and different problems, and we tried to
 resolve these to what the users actually intended.
 
-We had to solve a number of problems: cleaning invalid HGVSs, collecting as many historical
-transcript versions as possible, and conversion between different genome builds. As not all
-transcript versions were available in all builds, we attempted to find the nearest
-transcript version available for that build that had the same exonic structure and was safe
-to substitute (opt-in and flagged).
+cdot appears to do many things but they are all in service of the central goal of correctly
+resolving as many HGVS strings as possible. We had to solve a number of problems: cleaning
+invalid HGVS strings, collecting as many historical transcript versions as possible, and
+conversion between different genome builds. As not all transcript versions were available in
+all builds, we attempted to find the nearest transcript version available for that build
+that had the same exonic structure and was safe to substitute (opt-in and flagged).
 
-cdot reads the official GFF or GTF releases from RefSeq and Ensembl, and then converts them
-into a widely supported JSON format that allows us to collect all of the
-{{ coverage.total_count | commas }} versioned transcript alignments across GRCh37, GRCh38,
-and T2T genome builds [@Nurk2022]. Almost all languages have JSON libraries that have been
-highly optimized. JSON is also the standard format for transferring data across the
-internet via a REST server, which means it was easy to provide a web server which can be
-accessed through most workplace firewalls. We provide our cleaning library, which fixes many
-common mistakes and returns a record of what fixes were made.
+cdot does not perform its own HGVS resolution, but instead extends existing libraries, by
+providing transcript resources or as a cleaning pre-processor. cdot reads the official GFF
+or GTF releases from RefSeq and Ensembl, and then converts them into a widely supported JSON
+format that allows us to collect all of the {{ coverage.total_count | commas }} versioned
+transcript alignments across GRCh37, GRCh38, and T2T genome builds [@Nurk2022]. Almost all
+languages have JSON libraries that have been highly optimized. JSON is also the standard
+format for transferring data across the internet via a REST server, which means it was easy
+to provide a web server which can be accessed through most workplace firewalls. We provide
+our cleaning library, which fixes many common mistakes and returns a record of what fixes
+were made.
 
 We validate and benchmark cdot by comparing it against UTA on ClinVar VCV XML, which records
 the original transcript version that was submitted by the lab at the time, giving a
 historical test record. We measure performance in HGVS resolved per second, as well as the
 number resolved. To test the HGVS cleaning and fixes, we take public ClinVar data and then
-synthetically modify it to match the problems we found in the invalid HGVSs from our own
+synthetically modify it to match the problems we found in the invalid HGVS strings from our own
 private search data, and we compare our fixes to other tools, including LOVD,
 VariantValidator and Mutalyzer.
