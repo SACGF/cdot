@@ -389,9 +389,9 @@ rule download_lrg_refseqgene:
 
 rule download_refseqgene_alignments:
     output:
-        protected("downloads/refseqgene/{name}_refseqgene_alignments.gff3")
+        protected("downloads/refseqgene/{name}_refseqgene_alignments.gff3.gz")
     params:
-        url=lambda wc: refseqgene_alignments_urls[f"{wc.name}_refseqgene_alignments.gff3"]
+        url=lambda wc: refseqgene_alignments_urls[f"{wc.name}_refseqgene_alignments.gff3.gz"]
     shell:
         "curl --fail --show-error -L -o {output} {params.url}"
 

@@ -205,24 +205,25 @@ refseqgene:
   lrg_refseqgene_url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/RefSeqGene/LRG_RefSeqGene"
   # Where each NG_ is on the build. NCBI stopped updating these in Feb 2024 (alignments/ARCHIVE-NOTICE).
   # Older NG_ versions are only in older files, so all are read, OLDEST first, and each NG_ version is
-  # placed from the newest file that has it (#274). There is none for T2T, which only gets the LRG names
+  # placed from the newest file that has it (#274). There is none for T2T, which only gets the LRG names.
+  # Gzipped mirror of alignments/ARCHIVE/all/, as NCBI only serves them uncompressed
   alignments:
     GRCh37:
-      - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.25_105.20170113_refseqgene_alignments.gff3"
-      - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.25_105.20190906_refseqgene_alignments.gff3"
-      - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.25_105.20201022_refseqgene_alignments.gff3"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.25_105.20170113_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.25_105.20190906_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.25_105.20201022_refseqgene_alignments.gff3.gz"
     GRCh38:
-      - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.28_refseqgene_alignments.gff3"
-      - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.33_refseqgene_alignments.gff3"
-      - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.38_refseqgene_alignments.gff3"
-      - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20190905_refseqgene_alignments.gff3"
-      - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20191205_refseqgene_alignments.gff3"
-      - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20200522_refseqgene_alignments.gff3"
-      - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20200815_refseqgene_alignments.gff3"
-      - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20201120_refseqgene_alignments.gff3"
-      - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20210226_refseqgene_alignments.gff3"
-      - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20210514_refseqgene_alignments.gff3"
-      - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20211119_refseqgene_alignments.gff3"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.28_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.33_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.38_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20190905_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20191205_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20200522_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20200815_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20201120_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20210226_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20210514_refseqgene_alignments.gff3.gz"
+      - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20211119_refseqgene_alignments.gff3.gz"
 
 # NCBI-suppressed RefSeq transcripts, marked in the merged RefSeq files (#266). Each RefSeq release's
 # release<N>.removed-records.gz lists what was removed since the previous release, so every release is read.
