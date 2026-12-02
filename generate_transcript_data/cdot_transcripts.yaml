@@ -224,6 +224,10 @@ refseqgene:
       - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20210226_refseqgene_alignments.gff3.gz"
       - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20210514_refseqgene_alignments.gff3.gz"
       - "https://github.com/SACGF/cdot/releases/download/refseqgene_alignments_archive/GCF_000001405.39_109.20211119_refseqgene_alignments.gff3.gz"
+  # Whether the transcript and NG_ bases are the same over an I/D pair in a repeat (#280). Accession versions
+  # don't change, so the comparisons are stored here. The build fetches any new ones from NCBI and writes
+  # them all to refseq/refseqgene_repeat_gaps.tsv.gz (in the run's release-files artifact): upload that here
+  repeat_gaps_url: "https://github.com/SACGF/cdot/releases/download/refseqgene_repeat_gaps/refseqgene_repeat_gaps.tsv.gz"
 
 # NCBI-suppressed RefSeq transcripts, marked in the merged RefSeq files (#266). Each RefSeq release's
 # release<N>.removed-records.gz lists what was removed since the previous release, so every release is read.

@@ -16,7 +16,8 @@ from hgvs.variantmapper import VariantMapper
 from cdot.hgvs.dataproviders import JSONDataProvider, RESTDataProvider
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
 from generate_transcript_data.refseqgene import add_refseqgene, get_refseqgene_alignment, read_lrg_refseqgene, \
-    read_refseqgene_alignments, read_refseqgene_placements, use_least_gapped_refseqgene_alignments
+    read_refseqgene_alignments, read_refseqgene_placements, read_repeat_gaps, resolve_refseqgene_repeat_gaps, \
+    use_least_gapped_refseqgene_alignments, write_repeat_gaps
 
 TEST_DATA_DIR = os.path.join(os.path.dirname(__file__), "test_data")
 GOLDEN_DIR = os.path.join(TEST_DATA_DIR, "gff_parser_golden")
@@ -164,6 +165,48 @@ class TestRefSeqGeneData(unittest.TestCase):
             self.assertEqual(alt_alignments["NG_000002.1"], ng_alignment("M50 D1 M50"))
         self.assertEqual(genome_builds["GRCh37"]["alt_alignments"]["NT_187361.1"], contig_alignment)
         self.assertEqual(genome_builds["T2T-CHM13v2.0"], {})
+
+    def _resolve_repeat_gaps(self, strand, gap, transcript_sequence, ng_sequence, comparisons=None):
+        """ An NG_ alignment of a 1 exon transcript on NG_000001.1 bases 100-112 """
+        exon = [100, 112, 0, 1, len(transcript_sequence), gap]
+        transcripts = {"NM_000001.1": {"genome_builds": {"GRCh38": {"alt_alignments": {
+            "NG_000001.1": [{"strand": strand, "exons": [exon]}]}}}}}
+        sequences = {"NM_000001.1": transcript_sequence, "NG_000001.1": "N" * 100 + ng_sequence}
+
+        def fetch_sequence(accession, start, end):
+            return sequences[accession][start:end]
+
+        resolve_refseqgene_repeat_gaps(transcripts, {} if comparisons is None else comparisons, fetch_sequence)
+        return exon[5]
+
+    def test_repeat_gaps(self):
+        """ #280 - I n M k D n is a match where the transcript and NG_ have the same bases over it """
+        gap = "M2 I2 M3 D2 M3 I1 M2"
+        transcript = "TT" + "CACAG" + "GGG" + "T" + "AA"
+        self.assertEqual(self._resolve_repeat_gaps("+", gap, transcript, "TT" + "CACAG" + "GGGAA"), "M10 I1 M2")
+        self.assertEqual(self._resolve_repeat_gaps("+", gap, transcript, "TT" + "CATAG" + "GGGAA"), gap)
+
+    def test_repeat_gaps_minus_strand(self):
+        """ #280 - Transcript on the - strand of the NG_, D first """
+        transcript = "TT" + "CACAG" + "GGGAA"
+        ng_sequence = "TTCCC" + "CTGTG" + "AA"  # Reverse complement of transcript
+        self.assertIsNone(self._resolve_repeat_gaps("-", "M2 D2 M3 I2 M5", transcript, ng_sequence))
+
+    def test_stored_repeat_gaps(self):
+        """ #280 - Stored comparisons are used without fetching, new ones are added and written """
+        comparisons = {}
+        transcript = "TT" + "CACAG" + "GGGAA"
+        self._resolve_repeat_gaps("+", "M2 I2 M3 D2 M5", transcript, "TT" + "CACAG" + "GGGAA", comparisons)
+        key = (("NM_000001.1", 2, 7), ("NG_000001.1", 102, 107), "+")
+        self.assertEqual(comparisons, {key: True})
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            filename = os.path.join(tmp_dir, "repeat_gaps.tsv.gz")
+            self.assertEqual(read_repeat_gaps(filename), {})
+            write_repeat_gaps(filename, comparisons)
+            stored = read_repeat_gaps(filename)
+        self.assertEqual(stored, comparisons)
+        # Stored result wins over the (different) sequence, no fetch
+        self.assertIsNone(self._resolve_repeat_gaps("+", "M2 I2 M3 D2 M5", "", "", stored))
 
     def test_read_refseqgene_placements(self):
         """ #274 - Files are listed oldest first, each NG_ version's placements are from the newest file with it """

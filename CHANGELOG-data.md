@@ -24,6 +24,7 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 - #267 - Merged Ensembl files: transcripts and genes without an HGNC ID get it from their Ensembl gene ID (GENCODE, the source of the rest, has no HGNC IDs before v31, so Ensembl 81-96 and all GRCh37 Ensembl transcripts had none), and gene records have the current HGNC symbol (eg `ENSG00000141076.13` is `UTP4`, not `CIRH1A`). Gene records in merged RefSeq files also use the current HGNC symbol
 - #273 - Transcripts are aligned to an `NG_` when an exon with its own gap crosses a gap in the `NG_`'s placement
 - #278 - `NG_` alignments no longer have adjacent gaps that cancel out, and are the same in every build (the one with the fewest gaps)
+- #280 - `NG_` alignments with an insertion and deletion a few bases apart in a repeat, where the transcript and `NG_` bases are the same, are a match
 
 ## [0.2.38] - 2026-12-01
 

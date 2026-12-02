@@ -244,7 +244,7 @@ jobs:
               echo ""
             } >> ../release_assets/notes.md
           done
-          cp merge_log.txt ../release_assets/
+          cp merge_log.txt refseq/refseqgene_repeat_gaps.tsv.gz ../release_assets/
           {
             echo "## Per-source transcript counts (url_counts)"
             echo ""
@@ -278,7 +278,7 @@ jobs:
             gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/${id}"
           done
           mv release_assets/notes.md .
-          mv release_assets/merge_log.txt .
+          mv release_assets/merge_log.txt release_assets/refseqgene_repeat_gaps.tsv.gz .
           gh release create "${TAG}" --draft --title "${TAG}" --notes-file notes.md \
               release_assets/*
           echo "Draft release ${TAG} created, publish it after validating the files" >> "$GITHUB_STEP_SUMMARY"
