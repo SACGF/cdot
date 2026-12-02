@@ -167,8 +167,13 @@ def _join_ng_blocks(ng_blocks) -> list[str]:
     ops = []
     for previous, block in zip([None] + ng_blocks, ng_blocks):
         if previous:
-            _add_op(ops, "I", block.offset - previous.offset - previous.length)
-            _add_op(ops, "D", abs(block.ng_first - previous.ng_last) - 1)
+            inserted = block.offset - previous.offset - previous.length
+            deleted = abs(block.ng_first - previous.ng_last) - 1
+            if inserted == deleted:  # Adjacent gaps of the 2 alignments that cancel out
+                _add_op(ops, "M", inserted)
+            else:
+                _add_op(ops, "I", inserted)
+                _add_op(ops, "D", deleted)
         _add_op(ops, "M", block.length)
     return ops
 
@@ -200,6 +205,27 @@ def get_refseqgene_alignment(placement: Placement, alignment) -> Optional[dict]:
             return None
         ng_alignment["cds_start"], ng_alignment["cds_end"] = cds_range
     return ng_alignment
+
+
+def _gapped_bases(ng_alignments) -> int:
+    return sum(int(op[1:]) for alignment in ng_alignments for exon in alignment["exons"] if exon[5]
+               for op in exon[5].split() if op[0] in "ID")
+
+
+def use_least_gapped_refseqgene_alignments(genome_builds: dict):
+    """ A transcript's alignment on an NG_ doesn't depend on the build, so where it was composed through more than
+        one build, every build gets the one with the fewest gapped bases (ties go to the newest build).
+        genome_builds is ordered oldest first """
+    best = {}
+    for build_data in genome_builds.values():
+        for refseqgene, ng_alignments in build_data.get("alt_alignments", {}).items():
+            if refseqgene.startswith("NG_") and \
+                    (refseqgene not in best or _gapped_bases(ng_alignments) <= _gapped_bases(best[refseqgene])):
+                best[refseqgene] = ng_alignments
+    for build_data in genome_builds.values():
+        alt_alignments = build_data.get("alt_alignments", {})
+        for refseqgene in alt_alignments.keys() & best.keys():
+            alt_alignments[refseqgene] = best[refseqgene]
 
 
 def read_refseqgene_placements(filenames) -> dict[str, list[Placement]]:

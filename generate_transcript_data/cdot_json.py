@@ -17,7 +17,7 @@ from generate_transcript_data.hgnc import add_hgnc
 from generate_transcript_data.json_encoders import SortedSetEncoder
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
 from generate_transcript_data.refseq_suppressed import add_suppressed
-from generate_transcript_data.refseqgene import add_refseqgene
+from generate_transcript_data.refseqgene import add_refseqgene, use_least_gapped_refseqgene_alignments
 from generate_transcript_data.transcript_builder import GENE_SYMBOL, TRANSCRIPT_GENE_SYMBOL
 from generate_transcript_data.transcript_coordinates import transcript_position_to_genomic
 
@@ -573,6 +573,9 @@ def combine_builds(args):
                     combined["lrg"] = lrg
                 if placements := build_refseqgene.get("genome_builds"):
                     combined.setdefault("genome_builds", {}).update(placements)
+
+    for transcript in transcript_versions.values():
+        use_least_gapped_refseqgene_alignments(transcript["genome_builds"])
 
     method = "Combine multiple genome builds"
     write_cdot_json(args.output, method, list(genome_build_filename.values()),

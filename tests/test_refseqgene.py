@@ -16,7 +16,7 @@ from hgvs.variantmapper import VariantMapper
 from cdot.hgvs.dataproviders import JSONDataProvider, RESTDataProvider
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
 from generate_transcript_data.refseqgene import add_refseqgene, get_refseqgene_alignment, read_lrg_refseqgene, \
-    read_refseqgene_alignments, read_refseqgene_placements
+    read_refseqgene_alignments, read_refseqgene_placements, use_least_gapped_refseqgene_alignments
 
 TEST_DATA_DIR = os.path.join(os.path.dirname(__file__), "test_data")
 GOLDEN_DIR = os.path.join(TEST_DATA_DIR, "gff_parser_golden")
@@ -131,6 +131,39 @@ class TestRefSeqGeneData(unittest.TestCase):
                 self.assertEqual(ng_alignment["exons"], expected, f"{transcript_strand=} {placement_strand=}")
                 expected_strand = "+" if transcript_strand == placement_strand else "-"
                 self.assertEqual(ng_alignment["strand"], expected_strand)
+
+    def test_cancelling_gaps(self):
+        """ #278 - A transcript only base next to an NG_ only base is a match """
+        with tempfile.NamedTemporaryFile("w", suffix=".gff3") as f:
+            f.write("NC_000001.11\tRefSeq\tmatch\t1001\t2000\t.\t+\t.\t"
+                    "ID=1;Target=NG_000001.1 1 1001 +;Gap=M550 I1 M450\n")
+            f.flush()
+            [placement] = read_refseqgene_alignments(f.name)
+        alignment = {"strand": "+", "exons": [[1500, 1600, 0, 1, 101, "M50 I1 M50"]]}
+        ng_alignment = get_refseqgene_alignment(placement, alignment)
+        self.assertEqual(ng_alignment["exons"], [[500, 601, 0, 1, 101, None]])
+
+    def test_use_least_gapped_refseqgene_alignments(self):
+        """ #278 - Every build gets the NG_ alignment with the fewest gapped bases, ties go to the newest build """
+        def ng_alignment(gap):
+            return [{"strand": "+", "exons": [[100, 200, 0, 1, 100, gap]]}]
+
+        contig_alignment = [{"contig": "NT_187361.1", "exons": [[0, 100, 0, 1, 100, "M50 I1 M49"]]}]
+        genome_builds = {
+            "GRCh37": {"alt_alignments": {"NG_000001.1": ng_alignment("M50 I1 M3 D1 M46"),
+                                          "NG_000002.1": ng_alignment("M50 I1 M49"),
+                                          "NT_187361.1": contig_alignment}},
+            "GRCh38": {"alt_alignments": {"NG_000001.1": ng_alignment(None),
+                                          "NG_000002.1": ng_alignment("M50 D1 M50")}},
+            "T2T-CHM13v2.0": {},
+        }
+        use_least_gapped_refseqgene_alignments(genome_builds)
+        for build in ["GRCh37", "GRCh38"]:
+            alt_alignments = genome_builds[build]["alt_alignments"]
+            self.assertEqual(alt_alignments["NG_000001.1"], ng_alignment(None))
+            self.assertEqual(alt_alignments["NG_000002.1"], ng_alignment("M50 D1 M50"))
+        self.assertEqual(genome_builds["GRCh37"]["alt_alignments"]["NT_187361.1"], contig_alignment)
+        self.assertEqual(genome_builds["T2T-CHM13v2.0"], {})
 
     def test_read_refseqgene_placements(self):
         """ #274 - Files are listed oldest first, each NG_ version's placements are from the newest file with it """
