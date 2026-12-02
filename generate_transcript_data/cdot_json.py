@@ -542,20 +542,18 @@ def merge_historical(args):
                         gene_accession = fixed_ga
                 historical_transcript_version["gene_version"] = gene_accession
                 if previous_tv := transcript_versions.get(transcript_accession):
-                    if _on_chromosome(previous_tv, args.genome_build) and \
-                            not _on_chromosome(historical_transcript_version, args.genome_build):
-                        # eg UTA has a transcript only on a patch, keep the earlier source's chromosome placement
-                        new_build_data = historical_transcript_version["genome_builds"][args.genome_build]
-                        _add_missing_alt_alignments(previous_tv, historical_transcript_version, args.genome_build,
-                                                    _all_alignments(new_build_data))
-                        continue
                     # UTA has no description, keep the one from an earlier GFF
                     if "description" not in historical_transcript_version:
                         if description := previous_tv.get("description"):
                             historical_transcript_version["description"] = description
-                    previous_alts = previous_tv["genome_builds"][args.genome_build].get("alt_alignments") or {}
+                    previous_build_data = previous_tv["genome_builds"][args.genome_build]
+                    previous_alignments = previous_build_data.get("alt_alignments") or {}
+                    if _on_chromosome(previous_build_data) and \
+                            not _on_chromosome(historical_transcript_version["genome_builds"][args.genome_build]):
+                        # eg the later source has the transcript only on a patch, keep the chromosome placement
+                        previous_alignments = _all_alignments(previous_build_data)
                     _add_missing_alt_alignments(historical_transcript_version, previous_tv, args.genome_build,
-                                                previous_alts)
+                                                previous_alignments)
                 transcript_versions[transcript_accession] = historical_transcript_version
 
     genes = {}  # Only keep those that are used in kept transcript versions
@@ -581,8 +579,8 @@ def merge_historical(args):
                     genes, transcript_versions, [args.genome_build])
 
 
-def _on_chromosome(transcript_version, genome_build) -> bool:
-    return transcript_version["genome_builds"][genome_build]["contig"].startswith("NC_")
+def _on_chromosome(build_data) -> bool:
+    return build_data["contig"].startswith("NC_")
 
 
 def _all_alignments(build_data) -> dict:

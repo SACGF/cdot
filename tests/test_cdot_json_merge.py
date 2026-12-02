@@ -394,8 +394,8 @@ class TestCdotJsonMerge(unittest.TestCase):
                          {"NT_000002.1": [patch]})
 
     def test_merge_historical_keeps_chromosome_placement(self):
-        """ #291 - a later source with the transcript only on a patch doesn't replace an earlier one on the
-            chromosome, its alignment is added to alt_alignments """
+        """ #291 - when a later source has the transcript only on a patch, the earlier source's alignment on
+            the chromosome is kept in alt_alignments """
         old_url = "http://example.com/old.gff3"
         new_url = "http://example.com/uta.csv"
         patch = {"strand": "-", "exons": [[10, 110, 1, 0, 100, None]], "start": 10, "stop": 110}
@@ -410,9 +410,10 @@ class TestCdotJsonMerge(unittest.TestCase):
         output_filename = self._path("merged.json.gz")
         self._run("merge_historical", *input_filenames, "--genome-build=GRCh38", "--output", output_filename)
         build_data = self._load(output_filename)["transcripts"]["NM_007294.3"]["genome_builds"]["GRCh38"]
-        self.assertEqual(build_data["url"], old_url)
-        self.assertEqual(build_data["contig"], "NC_000017.11")
-        self.assertEqual(build_data["alt_alignments"], {"NW_000001.1": [patch]})
+        self.assertEqual(build_data["url"], new_url)
+        self.assertEqual(build_data["contig"], "NW_000001.1")
+        self.assertEqual(build_data["alt_alignments"],
+                         {"NC_000017.11": [{"strand": "-", "exons": [[100, 200, 1, 0, 100, None]]}]})
 
     def test_merge_historical_no_genes(self):
         input_filenames = self._merge_inputs()
