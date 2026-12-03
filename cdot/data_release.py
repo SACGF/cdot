@@ -2,14 +2,14 @@
 Find the latest cdot transcript data release on GitHub.
 
 Data is released separately from the client code, as GitHub releases tagged ``data_v<version>``
-(eg ``data_v0.2.38``). These helpers query the GitHub releases API for the newest data release whose
+(eg ``data_v0.2.39``). These helpers query the GitHub releases API for the newest data release whose
 schema version matches this client (see ``cdot.get_data_schema_int``), and return download URLs for
 its assets.
 
 Release asset names (current scheme)::
 
-    cdot-0.2.38.refseq.GRCh38.json.gz                                    # one genome build
-    cdot-0.2.38.all-builds-refseq-grch37_grch38_t2t-chm13v2.0.json.gz    # all genome builds in one file
+    cdot-0.2.39.refseq.GRCh38.json.gz                                    # one genome build
+    cdot-0.2.39.all-builds-refseq-grch37_grch38_t2t-chm13v2.0.json.gz    # all genome builds in one file
     cdot-0.2.39.refseqgene.json.gz                                       # RefSeqGene (NG_) alignments, optional
 
 Older releases (data_v0.2.25 and earlier) used lowercase builds (``cdot-0.2.25.refseq.grch38.json.gz``),
@@ -33,7 +33,7 @@ _REFSEQGENE_FILE_PATTERN = re.compile(r"cdot-(\d+\.\d+\.\d+)\.refseqgene\.json\.
 
 
 def get_latest_data_release_tag_name():
-    """ Tag name (eg 'data_v0.2.38') of the latest data release compatible with this client, or None """
+    """ Tag name (eg 'data_v0.2.39') of the latest data release compatible with this client, or None """
     latest_data_release = get_latest_data_release()
     return latest_data_release.get('tag_name')
 
@@ -78,7 +78,7 @@ def get_latest_data_release() -> dict:
 
 
 def get_latest_release_version() -> Optional[str]:
-    """ Data version (eg '0.2.38') of the latest compatible data release, or None """
+    """ Data version (eg '0.2.39') of the latest compatible data release, or None """
     if latest_data_release := get_latest_data_release():
         if tag_name := latest_data_release.get("tag_name"):
             return _get_version_from_tag_name(tag_name, data_version=True)

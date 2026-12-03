@@ -12,14 +12,14 @@ use the gene/transcript version from the **most recent** GTF.
 
 | Annotation Consortium | Build | File |
 |------------------------|-------|------|
-| Ensembl | GRCh37 | `cdot-0.2.38.ensembl.GRCh37.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.38.ensembl.GRCh38.json.gz` |
-| Ensembl | T2T-CHM13v2.0 | `cdot-0.2.38.ensembl.T2T-CHM13v2.0.json.gz` |
-| Ensembl | All builds | `cdot-0.2.38.all-builds-ensembl-grch37_grch38_t2t-chm13v2.0.json.gz` |
-| RefSeq | GRCh37 | `cdot-0.2.38.refseq.GRCh37.json.gz` |
-| RefSeq | GRCh38 | `cdot-0.2.38.refseq.GRCh38.json.gz` |
-| RefSeq | T2T-CHM13v2.0 | `cdot-0.2.38.refseq.T2T-CHM13v2.0.json.gz` |
-| RefSeq | All builds | `cdot-0.2.38.all-builds-refseq-grch37_grch38_t2t-chm13v2.0.json.gz` |
+| Ensembl | GRCh37 | `cdot-0.2.39.ensembl.GRCh37.json.gz` |
+| Ensembl | GRCh38 | `cdot-0.2.39.ensembl.GRCh38.json.gz` |
+| Ensembl | T2T-CHM13v2.0 | `cdot-0.2.39.ensembl.T2T-CHM13v2.0.json.gz` |
+| Ensembl | All builds | `cdot-0.2.39.all-builds-ensembl-grch37_grch38_t2t-chm13v2.0.json.gz` |
+| RefSeq | GRCh37 | `cdot-0.2.39.refseq.GRCh37.json.gz` |
+| RefSeq | GRCh38 | `cdot-0.2.39.refseq.GRCh38.json.gz` |
+| RefSeq | T2T-CHM13v2.0 | `cdot-0.2.39.refseq.T2T-CHM13v2.0.json.gz` |
+| RefSeq | All builds | `cdot-0.2.39.all-builds-refseq-grch37_grch38_t2t-chm13v2.0.json.gz` |
 
 The all-builds file holds GRCh37, GRCh38 and T2T-CHM13v2.0 coordinates in one file, so you only need
 it or the per-build files, not both.
@@ -38,16 +38,16 @@ annotation:
 
 | Annotation Consortium | Build | File |
 |------------------------|-------|------|
-| Ensembl | GRCh37 | `cdot-0.2.38.Homo_sapiens_GRCh37_Ensembl_87.gtf.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.38.Homo_sapiens_GRCh38_Ensembl_112.gtf.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.38.Homo_sapiens_GRCh38_Ensembl_113.gtf.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.38.Homo_sapiens_GRCh38_Ensembl_114.gtf.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.38.Homo_sapiens_GRCh38_Ensembl_115.gtf.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.38.Homo_sapiens_GRCh38_Ensembl_116.gtf.json.gz` |
-| RefSeq | GRCh37 | `cdot-0.2.38.Homo_sapiens_GRCh37_RefSeq_105.20201022.gff.json.gz` |
-| RefSeq | GRCh37 | `cdot-0.2.38.Homo_sapiens_GRCh37_RefSeq_105.20220307.gff.json.gz` |
-| RefSeq | GRCh38 | `cdot-0.2.38.Homo_sapiens_GRCh38_RefSeq_110.gff.json.gz` |
-| RefSeq | GRCh38 | `cdot-0.2.38.Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff.json.gz` |
+| Ensembl | GRCh37 | `cdot-0.2.39.Homo_sapiens_GRCh37_Ensembl_87.gtf.json.gz` |
+| Ensembl | GRCh38 | `cdot-0.2.39.Homo_sapiens_GRCh38_Ensembl_112.gtf.json.gz` |
+| Ensembl | GRCh38 | `cdot-0.2.39.Homo_sapiens_GRCh38_Ensembl_113.gtf.json.gz` |
+| Ensembl | GRCh38 | `cdot-0.2.39.Homo_sapiens_GRCh38_Ensembl_114.gtf.json.gz` |
+| Ensembl | GRCh38 | `cdot-0.2.39.Homo_sapiens_GRCh38_Ensembl_115.gtf.json.gz` |
+| Ensembl | GRCh38 | `cdot-0.2.39.Homo_sapiens_GRCh38_Ensembl_116.gtf.json.gz` |
+| RefSeq | GRCh37 | `cdot-0.2.39.Homo_sapiens_GRCh37_RefSeq_105.20201022.gff.json.gz` |
+| RefSeq | GRCh37 | `cdot-0.2.39.Homo_sapiens_GRCh37_RefSeq_105.20220307.gff.json.gz` |
+| RefSeq | GRCh38 | `cdot-0.2.39.Homo_sapiens_GRCh38_RefSeq_110.gff.json.gz` |
+| RefSeq | GRCh38 | `cdot-0.2.39.Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff.json.gz` |
 
 The list of released files is set in
 [`.github/workflows/data_release.yml`](../.github/workflows/data_release.yml) (step "Assemble release

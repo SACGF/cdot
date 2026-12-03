@@ -11,6 +11,8 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ## [unreleased]
 
+## [0.2.39] - 2026-12-03
+
 ### Added
 
 - #266 - Merged RefSeq files mark transcripts NCBI has suppressed, eg `"suppressed": "permanently suppressed"`, from the RefSeq release catalog's removed-records files
@@ -134,7 +136,8 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 <!-- Data releases before 0.2.29 were not separately recorded; see the git history of
      generate_transcript_data/ for those. -->
 
-[unreleased]: https://github.com/SACGF/cdot/compare/data_v0.2.38...HEAD
+[unreleased]: https://github.com/SACGF/cdot/compare/data_v0.2.39...HEAD
+[0.2.39]: https://github.com/SACGF/cdot/compare/data_v0.2.38...data_v0.2.39
 [0.2.38]: https://github.com/SACGF/cdot/compare/data_v0.2.37...data_v0.2.38
 [0.2.37]: https://github.com/SACGF/cdot/compare/data_v0.2.36...data_v0.2.37
 [0.2.36]: https://github.com/SACGF/cdot/compare/data_v0.2.35...data_v0.2.36

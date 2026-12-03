@@ -14,7 +14,7 @@ GitHub releases API) and returns download URLs:
 ```python
 from cdot.data_release import get_latest_release_version, get_latest_combo_file_urls
 
-get_latest_release_version()  # eg '0.2.38'
+get_latest_release_version()  # eg '0.2.39'
 get_latest_combo_file_urls(["refseq"], ["GRCh37", "GRCh38"])  # per-build files
 get_latest_combo_file_urls(["refseq", "ensembl"], ["all-builds"])  # all-builds files
 ```
@@ -31,8 +31,8 @@ You can pass a list of JSON.gz files to the HGVS loaders, e.g. to load both RefS
 from cdot.hgvs.dataproviders import JSONDataProvider
 
 local_json = [
-    "./cdot-0.2.38.all-builds-refseq-grch37_grch38_t2t-chm13v2.0.json.gz",
-    "./cdot-0.2.38.all-builds-ensembl-grch37_grch38_t2t-chm13v2.0.json.gz",
+    "./cdot-0.2.39.all-builds-refseq-grch37_grch38_t2t-chm13v2.0.json.gz",
+    "./cdot-0.2.39.all-builds-ensembl-grch37_grch38_t2t-chm13v2.0.json.gz",
 ]
 hdp = JSONDataProvider(local_json)
 ```

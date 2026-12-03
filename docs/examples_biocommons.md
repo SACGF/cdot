@@ -12,7 +12,7 @@ from hgvs.assemblymapper import AssemblyMapper
 from cdot.hgvs.dataproviders import JSONDataProvider, RESTDataProvider
 
 hdp = RESTDataProvider()  # Uses API server at cdotlib.org
-# hdp = JSONDataProvider(["./cdot-0.2.38.refseq.GRCh37.json.gz"])  # Uses local JSON file
+# hdp = JSONDataProvider(["./cdot-0.2.39.refseq.GRCh37.json.gz"])  # Uses local JSON file
 
 am = AssemblyMapper(hdp,
                     assembly_name='GRCh37',
@@ -75,7 +75,7 @@ wget --quiet -O - https://ftp.ncbi.nlm.nih.gov/genomes/refseq/vertebrate_mammali
 samtools faidx GCF_009914755.1_T2T-CHM13v2.0_genomic.fna.gz
 
 # Get cdot data
-wget https://github.com/SACGF/cdot/releases/download/data_v0.2.38/cdot-0.2.38.refseq.T2T-CHM13v2.0.json.gz
+wget https://github.com/SACGF/cdot/releases/download/data_v0.2.39/cdot-0.2.39.refseq.T2T-CHM13v2.0.json.gz
 ```
 
 ### Python code
@@ -87,7 +87,7 @@ from cdot.hgvs.dataproviders import JSONDataProvider
 from cdot.hgvs.dataproviders.fasta_seqfetcher import FastaSeqFetcher
 
 seqfetcher = FastaSeqFetcher("./GCF_009914755.1_T2T-CHM13v2.0_genomic.fna.gz")
-hdp = JSONDataProvider(["./cdot-0.2.38.refseq.T2T-CHM13v2.0.json.gz"],
+hdp = JSONDataProvider(["./cdot-0.2.39.refseq.T2T-CHM13v2.0.json.gz"],
                        seqfetcher=seqfetcher)
 
 am = AssemblyMapper(hdp,
