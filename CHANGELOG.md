@@ -1,5 +1,7 @@
 ## [unreleased]
 
+## [0.2.40] - 2026-12-03
+
 ### Added
 
 - #266 - `models.Transcript.suppressed`, set on RefSeq transcripts NCBI has suppressed (needs data schema >= 0.2.39)
@@ -436,7 +438,8 @@ All other changes in this release were for data (and contained in data_v0.2.26)
 
 - Initial commit
 
-[unreleased]: https://github.com/SACGF/cdot/compare/v0.2.39...HEAD
+[unreleased]: https://github.com/SACGF/cdot/compare/v0.2.40...HEAD
+[0.2.40]: https://github.com/SACGF/cdot/compare/v0.2.39...v0.2.40
 [0.2.39]: https://github.com/SACGF/cdot/compare/v0.2.38...v0.2.39
 [0.2.38]: https://github.com/SACGF/cdot/compare/v0.2.37...v0.2.38
 [0.2.37]: https://github.com/SACGF/cdot/compare/v0.2.36...v0.2.37
