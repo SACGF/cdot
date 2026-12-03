@@ -400,6 +400,8 @@ class TestCdotJsonMerge(unittest.TestCase):
         new_url = "http://example.com/uta.csv"
         patch = {"strand": "-", "exons": [[10, 110, 1, 0, 100, None]], "start": 10, "stop": 110}
         old_tx = self._transcript("NM_007294.3", "BRCA1", "672", old_url)
+        second = {"strand": "-", "exons": [[300, 400, 1, 0, 100, None]], "start": 300, "stop": 400}
+        old_tx["genome_builds"]["GRCh38"]["alt_alignments"] = {"NC_000017.11": [second]}
         new_tx = self._transcript("NM_007294.3", "BRCA1", "_BRCA1", new_url)
         new_tx["genome_builds"]["GRCh38"] |= {"contig": "NW_000001.1"} | patch
         old = {"genome_builds": ["GRCh38"], "genes": {"672": {"gene_symbol": "BRCA1", "url": old_url}},
@@ -413,7 +415,7 @@ class TestCdotJsonMerge(unittest.TestCase):
         self.assertEqual(build_data["url"], new_url)
         self.assertEqual(build_data["contig"], "NW_000001.1")
         self.assertEqual(build_data["alt_alignments"],
-                         {"NC_000017.11": [{"strand": "-", "exons": [[100, 200, 1, 0, 100, None]]}]})
+                         {"NC_000017.11": [{"strand": "-", "exons": [[100, 200, 1, 0, 100, None]]}, second]})
 
     def test_merge_historical_no_genes(self):
         input_filenames = self._merge_inputs()

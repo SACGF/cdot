@@ -584,10 +584,12 @@ def _on_chromosome(build_data) -> bool:
 
 
 def _all_alignments(build_data) -> dict:
-    """ alt_alignments plus the primary alignment, by contig """
+    """ The primary alignment and alt_alignments, by contig, primary first on its contig """
     primary = {k: build_data[k] for k in ("strand", "exons", "start", "stop", "cds_start", "cds_end")
                if k in build_data}
-    return (build_data.get("alt_alignments") or {}) | {build_data["contig"]: [primary]}
+    alignments = dict(build_data.get("alt_alignments") or {})
+    alignments[build_data["contig"]] = [primary] + alignments.get(build_data["contig"], [])
+    return alignments
 
 
 def _add_missing_alt_alignments(transcript_version, other_tv, genome_build, other_alignments: dict):
