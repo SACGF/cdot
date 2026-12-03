@@ -151,7 +151,10 @@ means. Close on the implication, not a summary.
   no `lint`, `check` or `wordcount`. Run them on the other machine; expect
   `[@Pawliczek2018]` and `[@VariantValidator400]` to be uncited now. The `## D1:` to
   `## D5:` headings in `discussion.md` are Claude's words, for him to change. The
-  Discussion is about 480 words.
+  Discussion is about 530 words, after he added two sentences to the end of D2 on GTF/GFF
+  being large, redundant and hard to parse (cdot does it once).
+  Open for him: an optional D4 clause on genome patch releases (transcripts on patch
+  scaffolds depend on which patch FASTA the user has; SACGF/cdot#295, and a comment on #283).
 - **D4 accepted (2026-12-03).** Two passes, typed by him. Three sentences: the two
   potentially unsafe operations (version substitution, genome sequence in place of the
   transcript's), the defaults (substitution off, a warning when a RefSeq transcript is known
