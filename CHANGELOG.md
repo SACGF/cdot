@@ -1,9 +1,5 @@
 ## [unreleased]
 
-### Fixed
-
-- #298 - `clean_hgvs` strips a trailing protein annotation that has its own accession (`NM_000059.4:c.68A>G (NP_000050.2:p.Glu23Gly)`)
-
 ## [0.2.40] - 2026-12-03
 
 ### Added
@@ -19,6 +15,7 @@
 ### Fixed
 
 - #296 - `clean_hgvs` no longer needs whitespace to strip a trailing protein annotation (`NM_000059.4:c.68delp.(Glu23fs)`), a leading genome build name (`hg19NM_000059.4:c.68del`) or a leading chromosome name (`chr13NC_000013.11:g.32316528del`)
+- #298 - `clean_hgvs` strips a trailing protein annotation that has its own accession (`NM_000059.4:c.68A>G (NP_000050.2:p.Glu23Gly)`)
 
 ## [0.2.39] - 2026-12-01
 
