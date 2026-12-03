@@ -290,15 +290,21 @@ def _reference_type(s: str) -> Optional[str]:
 # "NM_000059.4:c.68del p.(Glu23fs)". Any whitespace separates them (a tab is as
 # common as a space in pasted text), or a comma/semicolon/slash, which is removed
 # with the annotation ("NM_000059.4:c.68del, p.(Glu23fs)"), or nothing at all
-# ("NM_000059.4:c.68delp.(Glu23fs)"). A "p." straight after a colon is an allele
-# on its own accession ("NP_000050.2:p.Glu23fs"), not an annotation.
-_P_HGVS_REMOVAL = re.compile(r"^(?P<main>.*?)(?:\s*[,;/]\s*|\s*)(?<!:)(p\.|[(]p\.).*$")
+# ("NM_000059.4:c.68delp.(Glu23fs)"). The annotation may have its own protein
+# accession, bracketed or not ("NM_000059.4:c.68del (NP_000050.2:p.Glu23fs)").
+# Any other "p." straight after a colon is an allele, not an annotation.
+_PROTEIN_ACCESSION = (rf"(?:(?:{_alternation(_refseq_prefixes('Protein'))}|ENSP)\d+(?:\.\d+)?"
+                      rf"|{_LRG_PREFIX}\d+p\d+)")
+_P_HGVS_REMOVAL = re.compile(
+    rf"^(?P<main>.*?)(?:\s*[,;/]\s*|\s*)(?<!:)(?:[(\[]?(?P<accession>(?i:{_PROTEIN_ACCESSION}))(?:\s*:\s*|\s+))?[(]?p\..*$")
 # The part before the protein annotation must hold a nucleotide allele (a
 # non-protein kind, or something other than "p." after the colon). Otherwise the
 # "p." is the allele itself, eg "NP_000050.2 p.Arg1Gly", and must be kept.
 _HAS_NUCLEOTIDE_ALLELE = re.compile(r":\s*(?!p\.)\S|[cgmnr]\.", re.IGNORECASE)
 # A transcript or genomic accession in the text after the protein annotation means
 # another variant follows ("... p.(Met1?) NM_000059.4:c.68del"), so nothing is stripped.
+# The annotation's own accession is not searched (an LRG protein, "LRG_293p1",
+# starts like an LRG transcript).
 _NUCLEOTIDE_ACCESSION = re.compile(
     rf"(?:{_TRANSCRIPT_ACCESSION_PREFIX}|{_GENOMIC_ACCESSION_PREFIX})\d", re.IGNORECASE)
 
@@ -713,8 +719,9 @@ def _validate(s: str) -> list[HGVSFix]:
 
 def _op_strip_protein_suffix(s: str) -> tuple[str, list[HGVSFix]]:
     # e.g. "NM_000059.4:c.316+5G>A p.Arg106*" → "NM_000059.4:c.316+5G>A"
+    #      "NM_000059.4:c.316+5G>A (NP_000050.2:p.Arg106*)" → "NM_000059.4:c.316+5G>A"
     if ((m := _P_HGVS_REMOVAL.match(s)) and _HAS_NUCLEOTIDE_ALLELE.search(m.group("main"))
-            and not _NUCLEOTIDE_ACCESSION.search(s, m.end("main"))):
+            and not _NUCLEOTIDE_ACCESSION.search(s, max(m.end("main"), m.end("accession")))):
         new_s = m.group("main")
         return new_s, [HGVSFix(
             severity=HGVSFixSeverity.WARNING,
