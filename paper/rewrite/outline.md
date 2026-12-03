@@ -1269,6 +1269,17 @@ possible (D5).
   throughput internet resource", "outside Python ecosystem"); "large" has no number behind it
   until the UTA and SeqRepo sizes are measured.
 
+- **Added 2026-12-03** (typed, appended to the end of D2 as given, after he asked whether the
+  paper says GTF/GFF is redundant and painful to parse; it did not):
+
+  GTF/GFF file format is large, highly redundant and difficult to parse, and there are
+  historical changes, and differences between RefSeq and Ensembl. cdot does this once and
+  presents it as quick, compact and easy to parse JSON for others to use.
+
+  For his hand edit: no article before "GTF/GFF file format", and "and there are ..., and".
+  He also raised agents calling the REST server (MCP). Not added: nothing in Results tests
+  it and `cdot_rest` has no MCP code.
+
 ### D3. Other tools that repair HGVS
 
 - **One-line point:** the other tools validate against the reference and report what they
