@@ -1,5 +1,9 @@
 ## [unreleased]
 
+### Fixed
+
+- #298 - `clean_hgvs` strips a trailing protein annotation that has its own accession (`NM_000059.4:c.68A>G (NP_000050.2:p.Glu23Gly)`)
+
 ## [0.2.40] - 2026-12-03
 
 ### Added

@@ -1108,6 +1108,39 @@ def test_protein_suffix_glued_to_allele_stripped(bad, expected):
     assert E not in severities(fixes)
 
 
+@pytest.mark.parametrize("bad, expected", [
+    # #298: the annotation has its own protein accession
+    ("NM_000059.4:c.68A>G (NP_000050.2:p.Glu23Gly)",             "NM_000059.4:c.68A>G"),
+    ("NM_000059.4(BRCA2):c.68A>G, NP_000050.2:p.Glu23Gly",       "NM_000059.4(BRCA2):c.68A>G"),
+    ("NM_000059.4:c.68A>G NP_000050.2:p.(Glu23Gly)",             "NM_000059.4:c.68A>G"),
+    ("NM_000059.4:c.68A>G; np_000050.2:p.Glu23Gly",              "NM_000059.4:c.68A>G"),
+    ("NM_000059.4:c.68A>G [NP_000050.2:p.Glu23Gly]",             "NM_000059.4:c.68A>G"),
+    ("NM_000059.4:c.68A>G(NP_000050.2:p.Glu23Gly)",              "NM_000059.4:c.68A>G"),
+    ("NM_000059.4:c.68A>G NP_000050.2 p.Glu23Gly",               "NM_000059.4:c.68A>G"),
+    ("XM_011535000.2:c.68A>G (XP_011533302.1:p.Glu23Gly)",       "XM_011535000.2:c.68A>G"),
+    ("ENST00000380152.8:c.68A>G (ENSP00000369497.3:p.Glu23Gly)", "ENST00000380152.8:c.68A>G"),
+    ("LRG_293t1:c.68A>G (LRG_293p1:p.Glu23Gly)",                 "LRG_293t1:c.68A>G"),
+    ("NC_000013.11:g.32316528A>G (NP_000050.2:p.Glu23Gly)",      "NC_000013.11:g.32316528A>G"),
+])
+def test_protein_suffix_with_its_accession_stripped(bad, expected):
+    cleaned, fixes = clean_hgvs(bad)
+    assert cleaned == expected
+    assert C.STRIPPED_PROTEIN_SUFFIX in codes(fixes)
+    assert E not in severities(fixes)
+
+
+@pytest.mark.parametrize("hgvs_string", [
+    "NP_000050.2:p.Glu23Gly",
+    "(NP_000050.2:p.Glu23Gly)",
+    "NP_000050.2:p.Glu23Gly NM_000059.4:c.68A>G",
+    "NM_000059.4:c.68A>G (NP_000050.2:p.Glu23Gly) NM_001754.5:c.1A>G",
+    "LRG_293t1:c.68A>G (LRG_293p1:p.Glu23Gly) LRG_292t1:c.1A>G",
+])
+def test_protein_allele_or_second_variant_with_accession_kept(hgvs_string):
+    _cleaned, fixes = clean_hgvs(hgvs_string)
+    assert C.STRIPPED_PROTEIN_SUFFIX not in codes(fixes)
+
+
 @pytest.mark.parametrize("hgvs_string", [
     "NP_000050.2:p.Arg1Gly",
     "NP_000050.2p.Arg1Gly",
