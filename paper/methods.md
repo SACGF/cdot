@@ -10,7 +10,8 @@ We also provide a cdot release which includes all of the historical releases Ref
 Ensembl have made for a particular genome build. The historical versions are loaded with
 UTA first and then chronologically, so the official releases will override any custom
 alignments performed by UTA, and older versions will be overwritten by newer ones which
-contain new information such as gaps.
+contain new information such as gaps. Updating a data release involves adding a new GTF/GFF
+to a YAML file then triggering a workflow on GitHub.
 
 ## JSON format
 

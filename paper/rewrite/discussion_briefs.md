@@ -113,7 +113,16 @@ Python in-process, and that cdot applies the fix where LOVD suggests ranked opti
 
 **Don't repeat:** the R4b percentages, or the Mutalyzer numbers from the Introduction.
 
-**Your text:**
+**Your text:** (accepted 2026-12-03)
+
+Other tools exist to repair invalid HGVS strings, such as VariantValidator [@Freeman2018],
+Mutalyzer [@Lefter2021] and LOVD [@LovdHgvsChecker], though these involve installing tools or
+data, or making web requests. cdot's HGVS repair can be used as a lightweight Python library
+where fixes are pure string operations and don't require data or a separate tool. We have tuned
+it on our own errors (Results R4) but we hope our errors and fixes identified from our users at
+{{ literature.shariant_n_labs }} Australian clinical labs [@ShariantSite] and research users are
+somewhat representative of general patterns, so categorising and fixing them should prove useful
+for others.
 
 ---
 
@@ -134,8 +143,12 @@ Python in-process, and that cdot applies the fix where LOVD suggests ranked opti
   gaps, UTR lengths), not sequence, and it was validated on ClinVar only (R5). A substitute
   can have the same coordinates and a different base. What it means: that's why it is
   opt-in and flagged, and a substituted result should be reviewed, not trusted silently
-- currency: a version released after the last ingest isn't covered until the data is
-  regenerated. Automating that is planned
+- currency (revised 2026-12-03): a version released after the last data release isn't covered
+  until the next one. The build is automated (a GitHub Actions workflow builds a data
+  release, so a new source is a line of YAML and a manual start), so the old "automating
+  that is planned" is wrong. What is still manual is noticing the upstream release and
+  starting the build. A clause at most, or drop it. The automation itself is a Methods M1
+  fact, not a Discussion one
 - grammar: some of what's left in every corpus is valid HGVS that biocommons HGVS can't
   parse (repeats, alleles; Supplementary Tables S6 and S8). That's a parser limit, not a
   data one

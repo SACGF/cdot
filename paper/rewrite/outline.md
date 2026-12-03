@@ -467,6 +467,10 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
   information such as gaps.
 
 
+- **Added 2026-12-03** (typed, appended to the end of M1 in `methods.md` as given): Updating a
+  data release involves adding a new GTF/GFF to a YAML file then triggering a workflow on
+  GitHub.
+
 ### M2. JSON format
 
 - **Job:** What a file holds.
@@ -1173,7 +1177,7 @@ possible (D5).
      Results; refer to it, don't restate).
   2. Typed input (R4a): fails on formatting damage, which cleaning repairs.
 - **Must keep:** nothing fact-bound (refer back to R2b, R4a and Supplementary Results).
-- **Your version:** (as typed, first pass; feedback given, not yet accepted)
+- **Your version:** (as typed, three passes; accepted version below)
 
   (typed 2026-12-03) Clinical high throughput sequencing is in its second decade, and many labs
   are sitting on many years of reports, with results stored against HGVS. It is important for
@@ -1226,7 +1230,7 @@ possible (D5).
   `adoption.n_rust_projects`; the four citations. *Checked:* "The other … are written in
   Rust".
 - **Watch:** the Introduction already names MaveDB as a data-provider adopter.
-- **Your version:** (as typed, first pass; feedback given, not yet accepted)
+- **Your version:** (as typed, three passes; accepted version below)
 
   (typed 2026-12-03) HGVS libraries require sources of transcript alignments, and transcript and
   DNA sequences. Existing solutions required large, complicated local deployments, or slow
@@ -1280,7 +1284,7 @@ possible (D5).
   [@VariantValidator400] and returns its suggestions with the error, without applying them.
 - **Must keep:** `[@Freeman2018]`, `[@Lefter2021]`, `[@LovdHgvsChecker]`, `[@Pawliczek2018]`,
   `[@VariantValidator400]`.
-- **Your version:** (as typed, first pass; feedback given, not yet accepted)
+- **Your version:** (as typed, three passes; accepted version below)
 
   (typed 2026-12-03, from the brief reframed the same day around "a lightweight python library
   that you can use easily"; see `discussion_briefs.md`) Other tools exist to repair invalid HGVS
@@ -1302,6 +1306,35 @@ possible (D5).
   whether to cut the repeated "comparison is unfair" clause; a clause on the others checking
   against the reference sequence.
 
+  (typed 2026-12-03, second pass, after the first was returned with notes in capitals) Other
+  tools exist to repair invalid HGVS strings, such as VV, Mutalyzer and LOVD, though these
+  involve installing tools and data. cdot's hgvs repair can be used as a lightweight Python
+  library where fixes are pure string operations and don't require data or a separate tool. We
+  have tuned it on our own errors (Results R4) but we hope our errors and fixes identified from
+  our users at 18 Australian clinical labs and research users are somewhat representative of
+  general patterns, so categorising and fixing them are hopefully useful for others.
+
+  He chose not to add a chaining sentence ("chaining other tools is implied by just saying they
+  can clean it"). Feedback given on the second pass, not yet accepted: "though these involve
+  installing tools and data" is not true as written (VariantValidator and Mutalyzer have public
+  web APIs, which is how we tested them, and LOVD needs no data), so cut the clause or retype
+  it; "we hope ... hopefully" repeats, cut "hopefully". The one-line point and beats above
+  are the old framing; the brief in `discussion_briefs.md` has the current one. The accepted
+  text drops `[@Pawliczek2018]` and `[@VariantValidator400]`.
+
+  (typed 2026-12-03, corrections) installing tools or data, or making web requests. yes cut
+  hopefully maybe say "should prove useful for others"
+
+- **Accepted (2026-12-03):**
+
+  Other tools exist to repair invalid HGVS strings, such as VariantValidator [@Freeman2018],
+  Mutalyzer [@Lefter2021] and LOVD [@LovdHgvsChecker], though these involve installing tools or
+  data, or making web requests. cdot's HGVS repair can be used as a lightweight Python library
+  where fixes are pure string operations and don't require data or a separate tool. We have tuned
+  it on our own errors (Results R4) but we hope our errors and fixes identified from our users at
+  {{ literature.shariant_n_labs }} Australian clinical labs [@ShariantSite] and research users are
+  somewhat representative of general patterns, so categorising and fixing them should prove useful
+  for others.
 
 ### D4. Limitations
 

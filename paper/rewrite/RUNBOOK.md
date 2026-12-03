@@ -143,17 +143,15 @@ means. Close on the implication, not a summary.
   - The Table 2 caption could say the provider-verified prefix fix (1 rescue) needs the
     transcript data; he left that point out of R4a.
 
-- **D3 in progress (2026-12-03, end of session).** He typed a first pass, reframed around
-  "a lightweight Python library you can use easily" (the brief was rewritten to match, after
-  he objected that cdot's cleaning is not different in kind from the other tools). It is in
-  `outline.md` under D3, not accepted. Open: sentence 1 calls VariantValidator and Mutalyzer
-  webapps (both can be installed locally) and needs a retype; `fix_hgvs()` or `clean_hgvs()`
-  for "no web requests"; optional cut of the repeated "comparison is unfair" clause;
-  optional clause that the others check against the reference sequence; whether the search
-  corpus is all from Shariant (the sentence says "our users at 18 Australian clinical
-  labs"). New fact `literature.shariant_n_labs` and bib entry `ShariantSite` were added for
-  the 18; nothing cites them until D3 is in `discussion.md`, so `lint --unused` will flag
-  the fact. `vibepaper` was not installed on the laptop, so no lint or check was run.
+- **D3 accepted (2026-12-03), D4 next.** Three passes, typed by him. Framed as a lightweight
+  Python library whose fixes are pure string operations (the brief was rewritten to match,
+  after he objected that cdot's cleaning is not different in kind from the other tools). He
+  left out a chaining sentence as implied. The search corpus is not all Shariant (it also
+  holds variantgrid.com and runx1db searches), so the text says "18 Australian clinical labs
+  and research users". It cites `literature.shariant_n_labs` and `[@ShariantSite]`, and drops
+  `[@Pawliczek2018]` and `[@VariantValidator400]`, which are cited nowhere else: remove them
+  from the bibliography when the Discussion goes into `discussion.md` if lint flags them.
+  `vibepaper` is on the laptop at `~/.local/bin/vibepaper`.
 - **Discussion: D1 and D2 accepted (2026-12-03), D3 next.** Both typed by him, cut and
   joined, and recorded in `outline.md` and `discussion_briefs.md`; `discussion.md` still
   holds the placeholders until all five are done. D1 dropped the two-corpora contrast
