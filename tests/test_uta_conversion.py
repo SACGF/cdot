@@ -72,7 +72,7 @@ class ConvertUTAExonsTestCase(unittest.TestCase):
 
 
 class UTAToJSONTestCase(unittest.TestCase):
-    """ uta_to_json on a CSV in the layout the uta_grch38.template query produces """
+    """ uta_to_json on a CSV in the layout the uta.template query produces (a row per transcript and contig) """
     URL = "postgresql://uta.biocommons.org/uta_20241220"
     HEADER = "ac,hgnc,origin_url,contig,strand,cds_start_i,cds_end_i,exon_starts,exon_ends,cigars,protein"
 
@@ -107,9 +107,16 @@ class UTAToJSONTestCase(unittest.TestCase):
             # Non-coding, no protein
             ["NR_000001.1", "BRCA2", "http://www.ncbi.nlm.nih.gov/refseq/", "NC_000013.11", "1", "", "",
              "5000", "5100", "100=", ""],
-            # Aligned to both X and Y (PAR) - skipped
-            ["NM_000451.4", "SHOX", "http://www.ncbi.nlm.nih.gov/refseq/", "NC_000023.11,NC_000024.10", "1", "0", "90",
-             "600000,700000", "600100,700100", "100=,100=", "NP_000442.1"],
+            # On a GRCh38 alt locus, and a GRCh37 patch (another assembly, skipped)
+            ["NM_000059.4", "BRCA2", "http://www.ncbi.nlm.nih.gov/refseq/", "NT_187636.1", "-1", "101", "160",
+             "600,400", "700,500", "100=,100=", "NP_000050.3"],
+            ["NM_000059.4", "BRCA2", "http://www.ncbi.nlm.nih.gov/refseq/", "NW_003571046.1", "1", "101", "160",
+             "100,200", "200,300", "100=,100=", "NP_000050.3"],
+            # Aligned to both X and Y (PAR), chrX is the primary alignment
+            ["NM_000451.4", "SHOX", "http://www.ncbi.nlm.nih.gov/refseq/", "NC_000024.10", "1", "0", "90",
+             "700000", "700100", "100=", "NP_000442.1"],
+            ["NM_000451.4", "SHOX", "http://www.ncbi.nlm.nih.gov/refseq/", "NC_000023.11", "1", "0", "90",
+             "600000", "600100", "100=", "NP_000442.1"],
             # Odd accession - skipped
             ["NM_001202404.1/111..1620", "GENE", "http://www.ncbi.nlm.nih.gov/refseq/", "NC_000001.11", "1", "0", "90",
              "100", "200", "100=", ""],
@@ -119,13 +126,13 @@ class UTAToJSONTestCase(unittest.TestCase):
         ]
         data = self._run(rows)
 
-        self.assertEqual(sorted(data["transcripts"]), ["NM_000059.4", "NM_001754.5", "NR_000001.1"])
+        self.assertEqual(sorted(data["transcripts"]), ["NM_000059.4", "NM_000451.4", "NM_001754.5", "NR_000001.1"])
         self.assertEqual(data["genome_builds"], ["GRCh38"])
         self.assertEqual(data["cdot_version"], data["metadata"]["cdot_version"])
         self.assertEqual(data["metadata"]["method"], "Conversion of Universal Transcript Archive dump")
-        self.assertEqual(data["metadata"]["url_counts"], {self.URL: 3})
+        self.assertEqual(data["metadata"]["url_counts"], {self.URL: 4})
         self.assertEqual(data["metadata"]["skipped_rows"],
-                         {"multiple_contigs": 1, "accession_with_range": 1, "cds_outside_exons": 1})
+                         {"other_assembly": 1, "accession_with_range": 1, "cds_outside_exons": 1})
 
         brca2 = data["transcripts"]["NM_000059.4"]
         self.assertEqual(brca2["gene_name"], "BRCA2")
@@ -139,6 +146,15 @@ class UTAToJSONTestCase(unittest.TestCase):
         self.assertEqual(build_data["exons"], [[1000, 1100, 0, 1, 100, None], [2000, 2100, 1, 101, 200, None]])
         self.assertEqual((build_data["cds_start"], build_data["cds_end"]), (2001, 2060))
         self.assertEqual((build_data["start"], build_data["stop"]), (1000, 2100))
+        self.assertEqual(build_data["alt_alignments"], {
+            "NT_187636.1": [{"strand": "-", "exons": [[400, 500, 1, 101, 200, None], [600, 700, 0, 1, 100, None]],
+                             "start": 400, "stop": 700, "cds_start": 440, "cds_end": 499}],
+        })
+        self.assertEqual(build_data["other_chroms"], ["NT_187636.1"])
+
+        shox = data["transcripts"]["NM_000451.4"]["genome_builds"]["GRCh38"]
+        self.assertEqual(shox["contig"], "NC_000023.11")
+        self.assertEqual(list(shox["alt_alignments"]), ["NC_000024.10"])
 
         runx1 = data["transcripts"]["NM_001754.5"]
         build_data = runx1["genome_builds"]["GRCh38"]
@@ -158,7 +174,14 @@ class UTAToJSONTestCase(unittest.TestCase):
         self.assertEqual(data["genes"], {
             "_BRCA2": {"gene_symbol": "BRCA2", "transcripts": ["NM_000059.4", "NR_000001.1"], "url": self.URL,
                        "genome_builds": {"GRCh38": [{"contig": "NC_000013.11", "strand": "+",
-                                                     "start": 1000, "stop": 5100}]}},
+                                                     "start": 1000, "stop": 5100},
+                                                    {"contig": "NT_187636.1", "strand": "-",
+                                                     "start": 400, "stop": 700}]}},
+            "_SHOX": {"gene_symbol": "SHOX", "transcripts": ["NM_000451.4"], "url": self.URL,
+                      "genome_builds": {"GRCh38": [{"contig": "NC_000023.11", "strand": "+",
+                                                    "start": 600000, "stop": 600100},
+                                                   {"contig": "NC_000024.10", "strand": "+",
+                                                    "start": 700000, "stop": 700100}]}},
             "_RUNX1": {"gene_symbol": "RUNX1", "transcripts": ["NM_001754.5"], "url": self.URL,
                        "genome_builds": {"GRCh38": [{"contig": "NC_000021.9", "strand": "-",
                                                      "start": 1000, "stop": 3100}]}},
@@ -190,7 +213,7 @@ class AddCdsStartEndTestCase(unittest.TestCase):
 
     def test_add_cds_start_end_positive_strand(self):
         transcript_data = self._transcript_data("+")
-        _add_cds_start_end("GRCh37", transcript_data)
+        _add_cds_start_end(transcript_data["genome_builds"]["GRCh37"], 10, 90)
         build_coordinates = transcript_data["genome_builds"]["GRCh37"]
         self.assertEqual(build_coordinates["cds_start"], 1010)
         self.assertEqual(build_coordinates["cds_end"], 1090)
@@ -198,7 +221,7 @@ class AddCdsStartEndTestCase(unittest.TestCase):
     def test_add_cds_start_end_negative_strand(self):
         """ Both bounds were 1 too high on the minus strand - #95 """
         transcript_data = self._transcript_data("-")
-        _add_cds_start_end("GRCh37", transcript_data)
+        _add_cds_start_end(transcript_data["genome_builds"]["GRCh37"], 10, 90)
         build_coordinates = transcript_data["genome_builds"]["GRCh37"]
         self.assertEqual(build_coordinates["cds_start"], 1010)
         self.assertEqual(build_coordinates["cds_end"], 1090)
@@ -210,7 +233,7 @@ class AddCdsStartEndTestCase(unittest.TestCase):
         build_coordinates = transcript_data["genome_builds"]["GRCh37"]
         # Genomic [1000, 1102), cDNA 1..100, 2 extra genomic bases after the 50th
         build_coordinates["exons"] = [[1000, 1102, 0, 1, 100, "M50 D2 M50"]]
-        _add_cds_start_end("GRCh37", transcript_data)
+        _add_cds_start_end(transcript_data["genome_builds"]["GRCh37"], 10, 90)
         # start_codon=10 is before the gap (unshifted), stop_codon=90 is past it (+2)
         self.assertEqual(build_coordinates["cds_start"], 1010)
         self.assertEqual(build_coordinates["cds_end"], 1092)
