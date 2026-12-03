@@ -38,6 +38,10 @@ Static constants transcribed from published papers, not measured here.
 * `clinvar_variants`, `lof_agreement_pct`, `brca2_accuracy_pct`,
   `uta_remote_tps`, `mane_coverage_pct`, `seqrepo_speedup_fold`: see the citations
   in `paper/references.bib` and `paper/literature/literature_review.md`.
+* `shariant_n_labs`: the number of Australian clinical laboratories listed on the Shariant
+  website (https://shariant.org.au/, `ShariantSite` in `references.bib`), read by the
+  author on 2026-12-03. The page builds its content in the browser, so a plain fetch does
+  not show the count.
 
 ## clinvar.csv (frozen)
 

@@ -143,6 +143,17 @@ means. Close on the implication, not a summary.
   - The Table 2 caption could say the provider-verified prefix fix (1 rescue) needs the
     transcript data; he left that point out of R4a.
 
+- **D3 in progress (2026-12-03, end of session).** He typed a first pass, reframed around
+  "a lightweight Python library you can use easily" (the brief was rewritten to match, after
+  he objected that cdot's cleaning is not different in kind from the other tools). It is in
+  `outline.md` under D3, not accepted. Open: sentence 1 calls VariantValidator and Mutalyzer
+  webapps (both can be installed locally) and needs a retype; `fix_hgvs()` or `clean_hgvs()`
+  for "no web requests"; optional cut of the repeated "comparison is unfair" clause;
+  optional clause that the others check against the reference sequence; whether the search
+  corpus is all from Shariant (the sentence says "our users at 18 Australian clinical
+  labs"). New fact `literature.shariant_n_labs` and bib entry `ShariantSite` were added for
+  the 18; nothing cites them until D3 is in `discussion.md`, so `lint --unused` will flag
+  the fact. `vibepaper` was not installed on the laptop, so no lint or check was run.
 - **Discussion: D1 and D2 accepted (2026-12-03), D3 next.** Both typed by him, cut and
   joined, and recorded in `outline.md` and `discussion_briefs.md`; `discussion.md` still
   holds the placeholders until all five are done. D1 dropped the two-corpora contrast
@@ -154,8 +165,8 @@ means. Close on the implication, not a summary.
   gives the genome's base for RefSeq; version substitution checks structure, not sequence).
   With version substitution in D4, D5 can skip "safe by default".
   A size comparison against UTA and SeqRepo was considered for D2 and dropped (he found the
-  local Postgres cluster was only 24 MB, and no SeqRepo snapshot was found on the dev
-  machine). cdot files are 90 to 149 MB in data_v0.2.38. "large" in D2 has no number behind
+  local Postgres cluster was only 24 MB, and no SeqRepo snapshot was found; both checks were
+  on the laptop `dml-XPS-15-9560`, which may not be the machine that holds UTA and SeqRepo). cdot files are 90 to 149 MB in data_v0.2.38. "large" in D2 has no number behind
   it.
 - **Informality pass: Introduction and Methods done.** The written text keeps spoken register ("you",
   contractions, "So"/"And"/"But" openers, "a bit of", "many, many"). Claude gives three

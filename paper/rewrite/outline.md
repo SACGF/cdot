@@ -1280,7 +1280,28 @@ possible (D5).
   [@VariantValidator400] and returns its suggestions with the error, without applying them.
 - **Must keep:** `[@Freeman2018]`, `[@Lefter2021]`, `[@LovdHgvsChecker]`, `[@Pawliczek2018]`,
   `[@VariantValidator400]`.
-- **Your version:**
+- **Your version:** (as typed, first pass; feedback given, not yet accepted)
+
+  (typed 2026-12-03, from the brief reframed the same day around "a lightweight python library
+  that you can use easily"; see `discussion_briefs.md`) Other tools exist to repair invalid HGVS
+  strings, such as webapps (VV, Mutalzyer) and LOVD (php command line). The advantageous use
+  case for cdot's fix_hgvs is as a lightweight Python library, where it is used before calling a
+  Python HGVS library, and requires no web requests or separate tools. We have tuned it on our
+  own errors, so the comparison vs other tools is unfair, but we hope our errros and fixes
+  identified from our users at 18 Australian clinical labs are somewhat representative of
+  general patterns, and thus useful for other.
+
+  (typed 2026-12-03, on the 18 labs) I looked up the 18 labs on Shariant.org.au just then.
+  You'll need to add citations etc I expect
+
+  Done: fact `literature.shariant_n_labs` (18), bib entry `ShariantSite`, note in PROVENANCE.md.
+  Not yet cited anywhere, so `vibepaper lint --unused` will flag it until D3 is in
+  `discussion.md`. A fetch of the site could not confirm the number (the page loads its content
+  in the browser). Still open from the feedback: sentence 1 calls VariantValidator and Mutalyzer
+  webapps (both can be installed locally); `fix_hgvs()` vs `clean_hgvs()` for "no web requests";
+  whether to cut the repeated "comparison is unfair" clause; a clause on the others checking
+  against the reference sequence.
+
 
 ### D4. Limitations
 

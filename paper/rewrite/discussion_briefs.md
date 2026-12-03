@@ -83,26 +83,35 @@ Python data providers. There are {{ adoption.n_rust_projects }} Rust projects [@
 
 ## D3. Other tools that repair HGVS
 
-**Where you are:** R4b gave the numbers for LOVD, VariantValidator and Mutalyzer. This says
-why they differ and how cdot fits.
+Revised 2026-12-03. He objected that cdot's cleaning is not different in kind from the other
+tools (they also return corrected descriptions and could be chained), then gave the framing:
+"it is a lightweight python library that you can use easily". The old "they validate, we
+repair" framing is dropped.
 
-**One-line point:** the other tools validate against the reference and report what they
-can't parse, while `clean_hgvs()` repairs the string before parsing, so they complement each
-other.
+**Where you are:** R4 gave the numbers for LOVD, VariantValidator and Mutalyzer. This says
+honestly how cdot's cleaning relates to them.
+
+**One-line point:** cdot's cleaning is a lightweight Python library you can call easily. It
+overlaps with the other tools and can be chained with them.
 
 **Beats:**
-- cdot isn't the first to repair HGVS
-- VariantValidator (biocommons HGVS plus its own UTA) corrects what it can interpret
-- Mutalyzer corrects descriptions (its rates are in the Introduction, don't repeat)
-- LOVD's checker suggests ranked corrections without a reference sequence
-- ClinGen Allele Registry normalises descriptions when they're registered
-- why they scored lower: they validate, so an unparseable string is an error to report
-- since VariantValidator 4.0.0 (June 2026) it includes the LOVD checker and returns its
-  suggestions with the error, but doesn't apply them
-- land on: complementary. cdot repairs before parsing (offline, every change reported) and
-  supplies the coordinate layer these services sit on
+- open: cdot isn't the first to repair HGVS (LOVD, VariantValidator, Mutalyzer), and it
+  overlaps with them
+- what it is: a lightweight Python function, in the same process as the HGVS library. No web
+  request per string, nothing else to install
+- who it's for: a web app with an HGVS search box, or parsing reports in bulk locally (his
+  own use)
+- tuned on the errors seen in our search box, which is why it scores higher in R4 and why
+  that comparison is unfair (R4 says so; a clause at most)
+- what the others do that cdot doesn't: check the variant against the reference sequence.
+  cdot leaves that to the HGVS library
+- land on: chain them. Clean with cdot first, then validate with whichever tool you use
 
-**Don't repeat:** the R4b percentages, and the Mutalyzer numbers from the Introduction.
+**Watch:** "no web requests" is true against VariantValidator and Mutalyzer as tested (public
+web APIs), not against LOVD, which ran locally as a PHP CLI. Against LOVD the difference is
+Python in-process, and that cdot applies the fix where LOVD suggests ranked options.
+
+**Don't repeat:** the R4b percentages, or the Mutalyzer numbers from the Introduction.
 
 **Your text:**
 
