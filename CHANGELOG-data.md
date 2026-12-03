@@ -30,6 +30,7 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 - #278 - `NG_` alignments no longer have adjacent gaps that cancel out, and use the build with the fewest gaps where the transcript coordinates are the same
 - #280 - `NG_` alignments with an insertion and deletion a few bases apart in a repeat, where the transcript and `NG_` bases are the same, are a match
 - #291 - Patch and alt locus (`NW_`/`NT_`) alignments were lost when a later source had the transcript without them, and were missing from UTA transcripts. UTA pseudoautosomal transcripts are now included
+- #293 - Where builds give different `NG_` alignments for a transcript, the RefSeqGene file has the one covering the most of the transcript, rather than GRCh37's (eg `NM_012309.4` on `NG_042866.1`)
 
 ## [0.2.38] - 2026-12-01
 
