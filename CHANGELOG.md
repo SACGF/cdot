@@ -12,7 +12,7 @@
 
 ### Fixed
 
-- #296 - `clean_hgvs` strips a protein annotation glued to the nucleotide allele with no separator (`NM_000059.4:c.68delp.(Glu23fs)`)
+- #296 - `clean_hgvs` no longer needs whitespace to strip a trailing protein annotation (`NM_000059.4:c.68delp.(Glu23fs)`), a leading genome build name (`hg19NM_000059.4:c.68del`) or a leading chromosome name (`chr13NC_000013.11:g.32316528del`)
 
 ## [0.2.39] - 2026-12-01
 
