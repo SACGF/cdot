@@ -527,6 +527,11 @@ CONTIG_NAME_CASES = [
     ("chrM NC_012920.1:m.3243A>G",               "NC_012920.1:m.3243A>G"),
     ("chrMT NC_012920.1:m.3243A>G",              "NC_012920.1:m.3243A>G"),
     ("GRCh38 chr13 NC_000013.11:g.32316528del",  "NC_000013.11:g.32316528del"),
+    # #296: no whitespace between the name and the accession
+    ("chr13NC_000013.11:g.32316528del",          "NC_000013.11:g.32316528del"),
+    ("chrXNC_000023.11:g.73820651A>G",           "NC_000023.11:g.73820651A>G"),
+    ("chrMTNC_012920.1:m.3243A>G",               "NC_012920.1:m.3243A>G"),
+    ("GRCh38 chr13NC_000013.11:g.32316528del",   "NC_000013.11:g.32316528del"),
 ]
 
 
@@ -540,6 +545,7 @@ def test_strip_matching_contig_name(bad, expected):
 
 @pytest.mark.parametrize("bad", [
     "chr7 NC_000013.11:g.32316528del",  # contig disagrees with the accession
+    "chr7NC_000013.11:g.32316528del",
     "chr13 NM_000059.4:c.68del",        # can't check a transcript's contig
 ])
 def test_contig_name_not_stripped_or_wrapped_unless_it_matches(bad):
@@ -610,6 +616,35 @@ def test_build_name_before_symbol_or_contig(bad, expected):
     assert cleaned == expected
     assert C.STRIPPED_BUILD_NAME in codes(fixes)
     assert E not in severities(fixes)
+
+
+@pytest.mark.parametrize("build", [
+    "hg19", "hg38", "HG19", "GRCh37", "GRCh38", "GRCh38.p14",
+    "T2T", "CHM13", "T2T-CHM13v2.0",
+])
+@pytest.mark.parametrize("hgvs_string", [
+    "NM_000059.4:c.68del",
+    "NC_000013.11:g.32316528del",
+    "ENST00000380152.8:c.68del",
+])
+def test_build_name_glued_to_accession_stripped(build, hgvs_string):
+    # #296: no whitespace between the build name and the accession
+    cleaned, fixes = clean_hgvs(f"{build}{hgvs_string}")
+    assert cleaned == hgvs_string
+    assert C.STRIPPED_BUILD_NAME in codes(fixes)
+    assert C.WRAPPED_GENE_SYMBOL not in codes(fixes)
+    assert E not in severities(fixes)
+
+
+@pytest.mark.parametrize("bad, expected", [
+    # A build name glued to anything but an accession is not taken for a build
+    ("hg19BRCA2:c.68del",                        "hg19BRCA2:c.68del"),
+    ("CHM NM_000059.4:c.68del",                  "NM_000059.4(CHM):c.68del"),
+])
+def test_build_name_glued_to_non_accession_kept(bad, expected):
+    cleaned, fixes = clean_hgvs(bad)
+    assert cleaned == expected
+    assert C.STRIPPED_BUILD_NAME not in codes(fixes)
 
 
 @pytest.mark.parametrize("symbol", [
@@ -1043,6 +1078,45 @@ def test_protein_suffix_with_protein_accession_stripped():
     cleaned, fixes = clean_hgvs("NM_000059.4:c.68del p.(Asp23fs) NP_000050.2:p.Asp23fs")
     assert cleaned == "NM_000059.4:c.68del"
     assert C.STRIPPED_PROTEIN_SUFFIX in codes(fixes)
+
+
+@pytest.mark.parametrize("bad, expected", [
+    # #296: no separator at all between the allele and the protein annotation
+    ("NM_000059.4(BRCA2):c.1A>Gp.(Met1?)",          "NM_000059.4(BRCA2):c.1A>G"),
+    ("NM_000059.4(BRCA2):c.1A>G(p.Met1?)",          "NM_000059.4(BRCA2):c.1A>G"),
+    ("NM_000059.4:c.1A>Gp.Met1?",                   "NM_000059.4:c.1A>G"),
+    ("NM_000059.4:c.68delp.(Glu23fs)",              "NM_000059.4:c.68del"),
+    ("NM_000059.4:c.68dupp.(Glu23fs)",              "NM_000059.4:c.68dup"),
+    ("NM_000059.4:c.68_69insTp.(Glu23fs)",          "NM_000059.4:c.68_69insT"),
+    ("NM_000059.4:c.68_69delinsTTp.(Glu23Val)",     "NM_000059.4:c.68_69delinsTT"),
+    ("NM_000059.4:c.68_70invp.(Glu23Val)",          "NM_000059.4:c.68_70inv"),
+    ("NM_000059.4:c.69=p.(=)",                      "NM_000059.4:c.69="),
+    ("NC_000013.11:g.32316461A>Gp.(Met1?)",         "NC_000013.11:g.32316461A>G"),
+    ("nm_000059.4:c.1a>gp.(Met1?)",                 "NM_000059.4:c.1A>G"),
+    # Glued to the allele, with more text after the annotation
+    ("NM_000059.4:c.68delp.(Glu23fs) pathogenic",   "NM_000059.4:c.68del"),
+    ("NM_000059.4:c.-5A>Gp.?",                      "NM_000059.4:c.-5A>G"),
+    ("NM_000059.4:c.*5A>Gp.?",                      "NM_000059.4:c.*5A>G"),
+    ("NM_000059.4:c.(68_70)delp.?",                 "NM_000059.4:c.(68_70)del"),
+    # A slash goes with the annotation, like a comma
+    ("NM_000059.4:c.68A>G/p.E23G",                  "NM_000059.4:c.68A>G"),
+])
+def test_protein_suffix_glued_to_allele_stripped(bad, expected):
+    cleaned, fixes = clean_hgvs(bad)
+    assert cleaned == expected
+    assert C.STRIPPED_PROTEIN_SUFFIX in codes(fixes)
+    assert E not in severities(fixes)
+
+
+@pytest.mark.parametrize("hgvs_string", [
+    "NP_000050.2:p.Arg1Gly",
+    "NP_000050.2p.Arg1Gly",
+    "NM_000059.4:c.1A>Gp.(Met1?)NM_001754.5:c.1A>G",
+])
+def test_glued_protein_suffix_not_stripped(hgvs_string):
+    # A protein allele, or a second variant that stripping would drop
+    _cleaned, fixes = clean_hgvs(hgvs_string)
+    assert C.STRIPPED_PROTEIN_SUFFIX not in codes(fixes)
 
 
 def test_protein_allele_not_stripped_as_suffix():

@@ -288,9 +288,11 @@ def _reference_type(s: str) -> Optional[str]:
 
 # A trailing protein annotation after a nucleotide allele, eg
 # "NM_000059.4:c.68del p.(Glu23fs)". Any whitespace separates them (a tab is as
-# common as a space in pasted text), or a comma/semicolon, which is removed with
-# the annotation ("NM_000059.4:c.68del, p.(Glu23fs)").
-_P_HGVS_REMOVAL = re.compile(r"^(?P<main>.*?)(?:\s*[,;]\s*|\s+)(p\.|[(]p\.).*$")
+# common as a space in pasted text), or a comma/semicolon/slash, which is removed
+# with the annotation ("NM_000059.4:c.68del, p.(Glu23fs)"), or nothing at all
+# ("NM_000059.4:c.68delp.(Glu23fs)"). A "p." straight after a colon is an allele
+# on its own accession ("NP_000050.2:p.Glu23fs"), not an annotation.
+_P_HGVS_REMOVAL = re.compile(r"^(?P<main>.*?)(?:\s*[,;/]\s*|\s*)(?<!:)(p\.|[(]p\.).*$")
 # The part before the protein annotation must hold a nucleotide allele (a
 # non-protein kind, or something other than "p." after the colon). Otherwise the
 # "p." is the allele itself, eg "NP_000050.2 p.Arg1Gly", and must be kept.
@@ -440,13 +442,13 @@ _SPACE_BEFORE_KIND = re.compile(rf"^([A-Za-z][A-Za-z0-9]{{1,9}})\s+(?={_KIND}\.)
 _CHROMOSOMES = [str(i) for i in range(1, 23)] + ["X", "Y", "M", "MT"]
 _CHROMOSOME_NAMES = frozenset(_CHROMOSOMES)
 
-# A chromosome name, whitespace, then a chromosomal accession, e.g.
-# "chr13 NC_000013.11:g.32316528del". Only the exact "chr" + chromosome forms,
+# A chromosome name, optional whitespace, then a chromosomal accession, e.g.
+# "chr13 NC_000013.11:g.32316528del" or "chr13NC_000013.11:g.32316528del". Only the exact "chr" + chromosome forms,
 # as many gene symbols start with CHR (CHRM1, CHRNA7, CHRD...); no HGNC symbol,
 # alias or previous symbol matches this pattern.
 _CHROM_NAME = rf"chr(?:{'|'.join(_CHROMOSOMES)})"
 _CONTIG_NAME_BEFORE_ACCESSION = re.compile(
-    rf"(?<![\w.])({_CHROM_NAME})\s+(?=(NC_\d+)(\.\d+)?(?![\w.]))", re.IGNORECASE)
+    rf"(?<![\w.])({_CHROM_NAME})\s*(?=(NC_\d+)(\.\d+)?(?![\w.]))", re.IGNORECASE)
 
 # A gene symbol, whitespace (or a ':' or '.'), then an accession, e.g.
 # "APC NM_001407446.1:c.-40G>A" or "APC:NM_001407446.1:c.-40G>A" ->
@@ -461,9 +463,11 @@ _SYMBOL_BEFORE_ACCESSION = re.compile(
 # rule above would take the build name for a gene symbol. Only the exact build
 # names (UCSC hg19/hg38, GRCh37/GRCh38 with an optional patch, T2T-CHM13), none
 # of which is an HGNC gene symbol, followed by whitespace or a '#'/':' separator
-# and then the rest of the string (never the whole input).
+# and then the rest of the string (never the whole input), or directly by an
+# accession ("hg19NM_000059.4:c.68del").
 _BUILD_NAME = r"(?:GRCh3[78](?:\.p\d+)?|hg(?:19|37|38)|T2T(?:-CHM13(?:v[\d.]+)?)?|CHM13(?:v[\d.]+)?)"
-_BUILD_NAME_BEFORE_REFERENCE = re.compile(rf"^{_BUILD_NAME}[\s#:]+(?=\S)", re.IGNORECASE)
+_BUILD_NAME_BEFORE_REFERENCE = re.compile(
+    rf"^{_BUILD_NAME}(?:[\s#:]+(?=\S)|(?={_ANY_ACCESSION_PREFIX}\d))", re.IGNORECASE)
 
 # An accession with an empty version field: a dot and no digits after it, e.g.
 # the "NM_001754." of "NM_001754.:c.749G>A".
@@ -1027,6 +1031,7 @@ def _chromosome_accessions() -> dict[str, str]:
 def _op_strip_contig_name(s: str) -> tuple[str, list[HGVSFix]]:
     # A chromosome name before its own accession is redundant:
     #   "chr13 NC_000013.11:g.32316528del" -> "NC_000013.11:g.32316528del"
+    #   "chr13NC_000013.11:g.32316528del"  -> "NC_000013.11:g.32316528del"
     # Only stripped when the name matches the accession's chromosome, so a
     # mismatch (eg "chr7 NC_000013.11"), which suggests a copy/paste mix-up, is
     # left alone rather than guessing which one was meant.
@@ -1053,6 +1058,7 @@ def _op_strip_contig_name(s: str) -> tuple[str, list[HGVSFix]]:
 def _op_strip_build_name(s: str) -> tuple[str, list[HGVSFix]]:
     # A genome build name before the reference is not part of the HGVS string:
     #   "hg19 NM_000059.4:c.68del"         -> "NM_000059.4:c.68del"
+    #   "hg19NM_000059.4:c.68del"          -> "NM_000059.4:c.68del"
     #   "GRCh38 BRCA2 NM_000059.4:c.68del" -> "BRCA2 NM_000059.4:c.68del"
     # (the gene symbol is then wrapped by the symbol-before-accession step).
     s2 = _BUILD_NAME_BEFORE_REFERENCE.sub("", s)
