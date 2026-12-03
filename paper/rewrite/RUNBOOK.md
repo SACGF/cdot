@@ -157,6 +157,22 @@ means. Close on the implication, not a summary.
   being large, redundant and hard to parse (cdot does it once).
   Open for him: an optional D4 clause on genome patch releases (transcripts on patch
   scaffolds depend on which patch FASTA the user has; SACGF/cdot#295, and a comment on #283).
+- **To add (raised by him 2026-12-03, not written yet): cdot as a general source of gene and
+  transcript annotation and coordinates, outside HGVS, and as a resource LLM agents can use.**
+  Nothing in the main text says either. The nearest text is M2 (the MANE and canonical tags
+  are copied) and the end of D2 (JSON "for others to use"). D2 is the likely place, written
+  by him from a brief. What exists to back it: cdotlib.org serves `llms.txt` (linked from
+  the home page), an OpenAPI spec and an agent skill (SACGF/cdot_rest#15, #16). There is no
+  MCP server. As a trial on 2026-12-03, Claude started from the home page and found where
+  GATA2 is on GRCh38 with curl alone (MANE Select `NM_032638.5` / `ENST00000341105.7`,
+  NC_000003.12, minus strand, 128,479,427 to 128,493,201 1-based). That is one lookup, not
+  a measured result, so the text can say the API is documented for agents but not how well
+  they do with it. The trial found three server problems to fix before the paper points
+  agents at it: the docs said `aln_method` is `genebuild` for Ensembl when everything is
+  `splign` (SACGF/cdot_rest#29, PR #31), `/gene/<symbol>` only has the genome build of the
+  last file loaded, which was T2T (SACGF/cdot_rest#30), and a region query on an unknown
+  contig returns a 500 (not raised). A claim about use outside HGVS would also want an
+  adopter that uses the JSON for gene or transcript lookups.
 - **D4 accepted (2026-12-03).** Two passes, typed by him. Three sentences: the two
   potentially unsafe operations (version substitution, genome sequence in place of the
   transcript's), the defaults (substitution off, a warning when a RefSeq transcript is known

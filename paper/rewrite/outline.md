@@ -1279,6 +1279,8 @@ possible (D5).
   For his hand edit: no article before "GTF/GFF file format", and "and there are ..., and".
   He also raised agents calling the REST server (MCP). Not added: nothing in Results tests
   it and `cdot_rest` has no MCP code.
+  On 2026-12-03 he asked for this to go in, with general gene and transcript annotation and
+  coordinates outside HGVS: see "To add" under Current state in `RUNBOOK.md`.
 
 ### D3. Other tools that repair HGVS
 
