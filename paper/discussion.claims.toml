@@ -11,10 +11,6 @@ quote = "rescue a large proportion of these"
 assert = "cleaning_corpus.rescued_share_pct > 50"
 message = "'a large proportion': cleaning rescues over half of the search queries that failed (Results R4)"
 
-[[ok]]
-quote = "(GitHub search November 2026)"
-reason = "the date of the search, adoption.census_date (2026-11-20), given to the month"
-
 [[claim]]
 quote = "There are … Rust projects"
 assert = "adoption.n_python_projects + adoption.n_rust_projects == adoption.n_projects and adoption.n_rust_projects == 3"

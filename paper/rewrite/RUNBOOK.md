@@ -147,9 +147,11 @@ means. Close on the implication, not a summary.
   returns to the central goal and says cdot is a standalone open source project on GitHub
   under the MIT licence (before this only the abstract's Availability block said so).
   `discussion.claims.toml` was rewritten and `adoption.census_date` added to `unused_ok`,
-  but **lint and check have not been run**: the laptop's `vibepaper` is an older build with
-  no `lint`, `check` or `wordcount`. Run them on the other machine; expect
-  `[@Pawliczek2018]` and `[@VariantValidator400]` to be uncited now. The `## D1:` to
+  and lint, check and wordcount were run on the desktop (2026-12-03): 39 asserts pass, every
+  fact is referenced, and the main text is 3,283 words (Discussion 481). Lint does not flag
+  `[@Pawliczek2018]` and `[@VariantValidator400]`, which are now uncited and still in
+  `references.bib`. The desktop's `.venv` is Python 3.10, where `vibepaper lint` and `check`
+  fail on `import tomllib`; run them with `tomli` aliased to `tomllib` or under Python 3.11. The `## D1:` to
   `## D5:` headings in `discussion.md` are Claude's words, for him to change. The
   Discussion is about 530 words, after he added two sentences to the end of D2 on GTF/GFF
   being large, redundant and hard to parse (cdot does it once).
