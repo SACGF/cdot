@@ -10,6 +10,8 @@ configfile: os.path.join(workflow.basedir, "cdot_transcripts.yaml")
 
 cdot_json = os.path.join(workflow.basedir, "cdot_json.py")
 cdot_dir = os.path.dirname(workflow.basedir)
+# Sources have outages lasting minutes, so retry every failure with a delay
+CURL = "curl --fail --show-error -L --connect-timeout 30 --retry 5 --retry-delay 60 --retry-all-errors"
 sys.path.insert(0, cdot_dir)
 from generate_transcript_data.cdot_json import COMBINE_BUILDS_ARGS
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
@@ -295,7 +297,7 @@ rule download_gff_part:
     params:
         url=lambda wc: multi_urls[wc.name][int(wc.part)]
     shell:
-        "curl --fail --show-error -L -o {output} {params.url}"
+        f"{CURL} -o {{output}} {{params.url}}"
 
 
 rule download_gff_files:
@@ -307,7 +309,7 @@ rule download_gff_files:
     params:
         url=lambda wc: all_urls[wc.name]
     shell:
-        "curl --fail --show-error -L -o {output} {params.url}"
+        f"{CURL} -o {{output}} {{params.url}}"
 
 
 # Download GENCODE metadata (HGNC) for Ensembl builds (wildcarded by GENCODE release)
@@ -318,7 +320,7 @@ rule download_gencode_metadata:
     params:
         url=lambda wc: f"https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_{wc.grel}/gencode.v{wc.grel}.metadata.HGNC.gz"
     shell:
-        "curl --fail --show-error -L -o {output} {params.url}"
+        f"{CURL} -o {{output}} {{params.url}}"
 
 
 rule fetch_uta_from_db:
@@ -335,7 +337,7 @@ rule fetch_uta_from_db:
             # build doesn't depend on the public UTA server being up. Download to a temp file
             # first so a failed transfer doesn't leave a truncated protected() CSV
             tmp_gz = output[0] + ".download.gz"
-            shell(f'curl --fail --show-error -L -o "{tmp_gz}" "{params.csv_url}"')
+            shell(f'{CURL} -o "{tmp_gz}" "{params.csv_url}"')
             shell(f'gunzip -c "{tmp_gz}" > "{output[0]}" && rm "{tmp_gz}"')
             return
 
@@ -401,7 +403,7 @@ rule download_hgnc_complete_set:
     params:
         url=hgnc_complete_set_url
     shell:
-        "curl --fail --show-error -L -o {output} {params.url}"
+        f"{CURL} -o {{output}} {{params.url}}"
 
 
 rule download_lrg_refseqgene:
@@ -410,7 +412,7 @@ rule download_lrg_refseqgene:
     params:
         url=refseqgene_config["lrg_refseqgene_url"]
     shell:
-        "curl --fail --show-error -L -o {output} {params.url}"
+        f"{CURL} -o {{output}} {{params.url}}"
 
 
 rule download_refseqgene_alignments:
@@ -419,7 +421,7 @@ rule download_refseqgene_alignments:
     params:
         url=lambda wc: refseqgene_alignments_urls[f"{wc.name}_refseqgene_alignments.gff3.gz"]
     shell:
-        "curl --fail --show-error -L -o {output} {params.url}"
+        f"{CURL} -o {{output}} {{params.url}}"
 
 
 rule download_refseqgene_repeat_gaps:
@@ -429,7 +431,7 @@ rule download_refseqgene_repeat_gaps:
     params:
         url=refseqgene_config["repeat_gaps_url"]
     shell:
-        "curl --fail --show-error -L -o {output} {params.url} || touch {output}"
+        f"{CURL} -o {{output}} {{params.url}} || touch {{output}}"
 
 
 rule download_refseq_removed_records_mirror:
@@ -438,7 +440,7 @@ rule download_refseq_removed_records_mirror:
     params:
         url=refseq_removed_records_config["mirror_url"]
     shell:
-        "curl --fail --show-error -L -o {output} {params.url}"
+        f"{CURL} -o {{output}} {{params.url}}"
 
 
 rule download_refseq_removed_records:
@@ -480,4 +482,4 @@ rule download_gene_info:
     output:
         protected(gene_info_download_filename)
     shell:
-        "curl --fail --show-error -L -o {output} https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/Homo_sapiens.gene_info.gz"
+        f"{CURL} -o {{output}} https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/Homo_sapiens.gene_info.gz"
