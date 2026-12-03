@@ -1045,6 +1045,44 @@ def test_protein_suffix_with_protein_accession_stripped():
     assert C.STRIPPED_PROTEIN_SUFFIX in codes(fixes)
 
 
+@pytest.mark.parametrize("bad, expected", [
+    # #296: no separator at all between the allele and the protein annotation
+    ("NM_000059.4(BRCA2):c.1A>Gp.(Met1?)",          "NM_000059.4(BRCA2):c.1A>G"),
+    ("NM_000059.4(BRCA2):c.1A>G(p.Met1?)",          "NM_000059.4(BRCA2):c.1A>G"),
+    ("NM_000059.4:c.1A>Gp.Met1?",                   "NM_000059.4:c.1A>G"),
+    ("NM_000059.4:c.68delp.(Glu23fs)",              "NM_000059.4:c.68del"),
+    ("NM_000059.4:c.68dupp.(Glu23fs)",              "NM_000059.4:c.68dup"),
+    ("NM_000059.4:c.68_69insTp.(Glu23fs)",          "NM_000059.4:c.68_69insT"),
+    ("NM_000059.4:c.68_69delinsTTp.(Glu23Val)",     "NM_000059.4:c.68_69delinsTT"),
+    ("NM_000059.4:c.68_70invp.(Glu23Val)",          "NM_000059.4:c.68_70inv"),
+    ("NM_000059.4:c.69=p.(=)",                      "NM_000059.4:c.69="),
+    ("NC_000013.11:g.32316461A>Gp.(Met1?)",         "NC_000013.11:g.32316461A>G"),
+    ("nm_000059.4:c.1a>gp.(Met1?)",                 "NM_000059.4:c.1A>G"),
+    # Glued to the allele, with more text after the annotation
+    ("NM_000059.4:c.68delp.(Glu23fs) pathogenic",   "NM_000059.4:c.68del"),
+    ("NM_000059.4:c.-5A>Gp.?",                      "NM_000059.4:c.-5A>G"),
+    ("NM_000059.4:c.*5A>Gp.?",                      "NM_000059.4:c.*5A>G"),
+    ("NM_000059.4:c.(68_70)delp.?",                 "NM_000059.4:c.(68_70)del"),
+])
+def test_protein_suffix_glued_to_allele_stripped(bad, expected):
+    cleaned, fixes = clean_hgvs(bad)
+    assert cleaned == expected
+    assert C.STRIPPED_PROTEIN_SUFFIX in codes(fixes)
+    assert E not in severities(fixes)
+
+
+@pytest.mark.parametrize("hgvs_string", [
+    "NP_000050.2:p.Arg1Gly",
+    "NP_000050.2p.Arg1Gly",
+    "NM_000059.4:c.1A>Gp.(Met1?)NM_001754.5:c.1A>G",
+    "tumour.small_indel_dedup.vcf",
+])
+def test_glued_protein_suffix_not_stripped(hgvs_string):
+    # A protein allele, a second variant that stripping would drop, or not HGVS
+    _cleaned, fixes = clean_hgvs(hgvs_string)
+    assert C.STRIPPED_PROTEIN_SUFFIX not in codes(fixes)
+
+
 def test_protein_allele_not_stripped_as_suffix():
     # "p." is the allele itself here, not a trailing annotation to drop
     cleaned, fixes = clean_hgvs("NP_000050.2 p.Arg1Gly")

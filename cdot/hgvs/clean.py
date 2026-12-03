@@ -291,6 +291,13 @@ def _reference_type(s: str) -> Optional[str]:
 # common as a space in pasted text), or a comma/semicolon, which is removed with
 # the annotation ("NM_000059.4:c.68del, p.(Glu23fs)").
 _P_HGVS_REMOVAL = re.compile(r"^(?P<main>.*?)(?:\s*[,;]\s*|\s+)(p\.|[(]p\.).*$")
+# The same annotation with nothing between it and the allele, as left by copying
+# text whose gap was only visual ("NM_000059.4:c.68delp.(Glu23fs)"). The allele
+# has to be a complete edit: a nucleotide kind that is not the end of a word (as
+# in a file name, "tumour.dedup.vcf"), a position, then an ending no "p." can
+# extend (a base, "=", a digit, a repeat count, or del/dup/inv).
+_P_HGVS_GLUED_REMOVAL = re.compile(
+    r"^(?P<main>.*?(?i:(?<![a-z])[cgmnr]\.[(*\-?]*\d\S*?(?:[ACGTUN=\d\]]|del|dup|inv)))[(]?p\..*$")
 # The part before the protein annotation must hold a nucleotide allele (a
 # non-protein kind, or something other than "p." after the colon). Otherwise the
 # "p." is the allele itself, eg "NP_000050.2 p.Arg1Gly", and must be kept.
@@ -709,7 +716,11 @@ def _validate(s: str) -> list[HGVSFix]:
 
 def _op_strip_protein_suffix(s: str) -> tuple[str, list[HGVSFix]]:
     # e.g. "NM_000059.4:c.316+5G>A p.Arg106*" → "NM_000059.4:c.316+5G>A"
-    if ((m := _P_HGVS_REMOVAL.match(s)) and _HAS_NUCLEOTIDE_ALLELE.search(m.group("main"))
+    # or glued on, "NM_000059.4:c.316+5G>Ap.Arg106*"
+    m = _P_HGVS_REMOVAL.match(s)
+    if not (m and _HAS_NUCLEOTIDE_ALLELE.search(m.group("main"))):
+        m = _P_HGVS_GLUED_REMOVAL.match(s)
+    if (m and _HAS_NUCLEOTIDE_ALLELE.search(m.group("main"))
             and not _NUCLEOTIDE_ACCESSION.search(s, m.end("main"))):
         new_s = m.group("main")
         return new_s, [HGVSFix(

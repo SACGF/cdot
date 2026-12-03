@@ -10,6 +10,10 @@
 
 - #287 - `JSONDataProvider` needs the RefSeqGene file (data schema >= 0.2.39) for `NG_` and LRG contigs
 
+### Fixed
+
+- #296 - `clean_hgvs` strips a protein annotation glued to the nucleotide allele with no separator (`NM_000059.4:c.68delp.(Glu23fs)`)
+
 ## [0.2.39] - 2026-12-01
 
 ### Added
