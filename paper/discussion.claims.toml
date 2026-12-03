@@ -2,6 +2,20 @@
 # README's "Claims sidecars"). A quote must match one sentence.
 
 [[claim]]
-quote = "The other … are written in Rust"
+quote = "cdot recovers nearly all of them"
+assert = "clinvar_submitted.not_current_in_cdot_pct > 99 and historical.cdot_resolved_pct > 99"
+message = "'nearly all' of the legacy transcript versions: cdot holds over 99% in ClinVar submissions and resolves over 99% of Shariant (Results R2)"
+
+[[claim]]
+quote = "rescue a large proportion of these"
+assert = "cleaning_corpus.rescued_share_pct > 50"
+message = "'a large proportion': cleaning rescues over half of the search queries that failed (Results R4)"
+
+[[ok]]
+quote = "(GitHub search November 2026)"
+reason = "the date of the search, adoption.census_date (2026-11-20), given to the month"
+
+[[claim]]
+quote = "There are … Rust projects"
 assert = "adoption.n_python_projects + adoption.n_rust_projects == adoption.n_projects and adoption.n_rust_projects == 3"
-message = "'the other N' Rust projects complete the count, and three are named (mehari, hgvs-rs, ferro-hgvs)"
+message = "the Python and Rust projects make up the total, and three Rust projects are cited (mehari, hgvs-rs, ferro-hgvs)"

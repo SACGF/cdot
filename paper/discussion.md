@@ -1,53 +1,52 @@
 # Discussion
 
-## D1: Two corpora, two failure modes
+## D1: Legacy and invalid HGVS strings
 
-Formal database submissions are largely well-formed and fail by transcript-version age,
-whereas interactive human-typed input carries the formatting damage cleaning repairs
-(Supplementary Results). The public submitted-string corpus (R2) is the complement of the
-production corpus (R4), and the two corpora locate the two failure axes.
+Clinical high-throughput sequencing is in its second decade, and many labs are sitting on many
+years of reports, with results stored against HGVS. It is important for auditing and data
+sharing to be able to resolve these years later. These HGVS strings are almost all valid, but
+due to legacy transcript versions, a fraction were previously unresolvable. cdot recovers nearly
+all of them (Results R2). There are also invalid HGVS strings moving through labs, being copied
+out of reports, or typed by hand. Our private free-text search for HGVS gives us real production
+examples, allowing us to quantify the types of errors, and provide fixes to rescue a large
+proportion of these (Results R4).
 
-## D2: A general source of versioned alignments
+## D2: Deployment and adoption
 
-cdot is a general-purpose source of versioned transcript-to-genome alignments: RefSeq and
-Ensembl together, across GRCh37, GRCh38, and T2T-CHM13v2.0, with the full release history,
-in a JSON format that can be read from any language. A search of public GitHub
-({{ adoption.census_date }}) found {{ adoption.n_projects | number_word }} projects
-outside our group whose code uses cdot, a lower bound since private use is not visible.
-{{ adoption.n_python_projects | number_word | capitalize }} use its Python data
-providers, among them the MaveDB variant-effect database [@Rubin2025]. The other
-{{ adoption.n_rust_projects | number_word }} are written in Rust and load cdot JSON
-directly as their transcript-to-genome alignment source, needing only a JSON parser: the
-mehari variant-effect annotator [@Hartmann2026], hgvs-rs, a port of biocommons/hgvs
-[@HgvsRs], and ferro-hgvs, an independent HGVS parser and normaliser [@FerroHgvs].
+HGVS libraries require sources of transcript alignments, and transcript and DNA sequences.
+Existing solutions require large, complicated local deployments, or slow internet retrieval
+which is often blocked by workplace firewalls. cdot reduces the complexity of this down to a
+single transcript file and a genome FASTA most labs already have, or allows zero local
+deployment via high-throughput internet resource (cdot REST). This has proven useful to the
+community, demonstrated by adoption by {{ adoption.n_projects }} projects outside our lab
+(GitHub search November 2026). {{ adoption.n_python_projects | number_word | capitalize }} use
+Python data providers. There are {{ adoption.n_rust_projects }} Rust projects [@Hartmann2026;
+@HgvsRs; @FerroHgvs] that use the JSON data, showing usefulness outside Python ecosystem.
 
 ## D3: Other tools that repair HGVS
 
-cdot is not the first tool to repair broken HGVS. VariantValidator [@Freeman2018], built
-on biocommons/hgvs with a self-hosted copy of UTA, corrects the mistakes it can interpret;
-Mutalyzer [@Lefter2021] returns corrected descriptions; the LOVD HGVS syntax checker
-[@LovdHgvsChecker] suggests ranked corrections without needing a reference sequence; and
-the ClinGen Allele Registry [@Pawliczek2018] normalises descriptions on registration. These
-services validate a description against the reference sequence, so a string that cannot
-be parsed is an error to report. Since release 4.0.0 (June 2026) VariantValidator embeds
-the LOVD syntax checker [@VariantValidator400] and returns its ranked suggestions alongside
-the validation error, although it does not apply them. `clean_hgvs()` is an offline
-function that repairs the string before parsing and returns every change as an auditable
-`HGVSFix`, so cdot is complementary to these services.
+Other tools exist to repair invalid HGVS strings, such as VariantValidator [@Freeman2018],
+Mutalyzer [@Lefter2021] and LOVD [@LovdHgvsChecker], though these involve installing tools or
+data, or making web requests. cdot's HGVS repair can be used as a lightweight Python library
+where fixes are pure string operations and don't require data or a separate tool. We have tuned
+it on our own errors (Results R4) but we hope our errors and fixes identified from our users at
+{{ literature.shariant_n_labs }} Australian clinical labs [@ShariantSite] and research users are
+somewhat representative of general patterns, so categorising and fixing them should prove useful
+for others.
 
 ## D4: Limitations
 
-The main limitation is currency: a transcript version published after the most recent
-ingested release is not covered until the dataset is regenerated. Automating that
-regeneration is a planned improvement. A share of the residue in every corpus is valid
-HGVS the biocommons/hgvs grammar does not parse (repeat and allele notation;
-Supplementary Tables S6 and S8), a parser limitation cdot does not address. ClinVar is
-almost all RefSeq, so Ensembl accuracy rests on a smaller test set (Supplementary
-Results).
+Limitations include some potentially unsafe operations such as version substitution and
+genome sequence in place of missing transcript sequence (RefSeq transcript can differ from
+genome). Version substitution is off by default, and we warn when a RefSeq transcript is known
+to differ from the genome (users can set this to error, and fall back to other sources with
+`ChainedSeqFetcher`). Future work includes retrieving transcript sequences, comparing them to
+the genome and explicitly handling them.
 
-## D5: Safe by default, heuristics opt-in
+## D5: An open source project
 
-cdot separates unambiguous string cleaning, safe to apply automatically, from heuristics
-that can be wrong (an adjacent transcript version, a canonical transcript for a gene
-symbol), which are opt-in and always reported as an `HGVSFix` the caller can inspect or
-reject.
+cdot came from solving our own problem of resolving as many HGVS strings as possible, including
+valid strings from legacy data using obsolete transcripts, and invalid strings from user
+searches. We have built this into a standalone open source project at
+https://github.com/SACGF/cdot released under the MIT licence so that the community can build
+upon our efforts.

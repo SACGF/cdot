@@ -133,8 +133,10 @@ for others.
 **One-line point:** what cdot doesn't cover, and what each limit means.
 
 **Beats:**
-- sequence (added 2026-12-03, his point): cdot stores alignment gaps but not mismatches,
-  the single bases where a RefSeq transcript differs from the genome. `FastaSeqFetcher`
+- sequence (added 2026-12-03, his point; corrected the same day): cdot stores alignment gaps,
+  and records which RefSeq transcripts differ from each genome build and by how many bases
+  (`genome_mismatch`), but not the positions or the bases themselves. `FastaSeqFetcher` warns
+  for those transcripts by default (`'raise'` and `'off'` are options). `FastaSeqFetcher`
   builds the transcript from the genome, so at those positions it gives the genome's base.
   Ensembl isn't affected. What it means: where the exact RefSeq sequence matters, use
   SeqRepo first (`ChainedSeqFetcher`). Methods M5 says FASTA "might have some troubles with
@@ -155,7 +157,14 @@ for others.
 - Ensembl evidence: ClinVar is almost all RefSeq, so Ensembl accuracy rests on the smaller
   818-pair MANE set (Supplementary Results), and Shariant has no ground truth
 
-**Your text:**
+**Your text:** (accepted 2026-12-03)
+
+Limitations include some potentially unsafe operations such as version substitution and
+genome sequence in place of missing transcript sequence (RefSeq transcript can differ from
+genome). Version substitution is off by default, and we warn when a RefSeq transcript is known
+to differ from the genome (users can set this to error, and fall back to other sources with
+`ChainedSeqFetcher`). Future work includes retrieving transcript sequences, comparing them to
+the genome and explicitly handling them.
 
 ---
 
@@ -174,4 +183,10 @@ usable, safely.
 
 **Don't repeat:** the Methods description of `HGVSFix` and `version_fallback`.
 
-**Your text:**
+**Your text:** (accepted 2026-12-03)
+
+cdot came from solving our own problem of resolving as many HGVS strings as possible, including
+valid strings from legacy data using obsolete transcripts, and invalid strings from user
+searches. We have built this into a standalone open source project at
+https://github.com/SACGF/cdot released under the MIT licence so that the community can build
+upon our efforts.

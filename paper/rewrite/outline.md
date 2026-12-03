@@ -1351,6 +1351,44 @@ possible (D5).
 - **Must keep:** nothing fact-bound.
 - **Your version:**
 
+- **Your version:** (as typed 2026-12-03, two passes; accepted version below)
+
+  Limitations include some potentially unsafe operations such as version substitution and
+  genome sequence in place on missing transcript sequence. We have defaulted to safe operations,
+  and allowing users to override this at their own risk. Future work includes retrieving these
+  transcript sequences, comparing them to genome and explicitly handling them.
+
+  He dropped the grammar, Ensembl evidence and currency limits. Feedback: "in place on" is a
+  slip for "in place of"; "and allowing" clashes with "have defaulted" (cut "and"); "defaulted
+  to safe operations" is true of version substitution (off unless asked for) but
+  `FastaSeqFetcher` by default builds the sequence from the genome and warns
+  (`genome_mismatch='warn'`; `'raise'` is the opt-in), so the sentence needs a word from him.
+  The brief's "mismatches are not stored" was imprecise: the data records which RefSeq
+  transcripts differ from each genome build and how many bases (`genome_mismatch`), not the
+  positions or the bases, which is what his future-work sentence covers.
+
+  (typed 2026-12-03, second pass, from his first pass returned with notes in capitals)
+  Limitations include some potentially unsafe operations such as version substitution and
+  genome sequence in place of missing transcript sequence (RefSeq transcript can differ from
+  genome). Version substitution is off by default, and we warn when a RefSeq transcript is known
+  to differ from the genome safe operations (users can set this to error, and fall back to other
+  sources with ChainedSeqFetcher). Future work includes retrieving transcript sequences, comparing
+  them to the genome and explicitly handling them.
+
+  Checked: a `FastaSeqFetcher` set to `genome_mismatch='raise'` raises `GenomeMismatchError`, a
+  `HGVSDataNotAvailableError`, so a `ChainedSeqFetcher` moves on to the next source. Cut: the
+  leftover "safe operations" before the bracket. For his hand edit: "(RefSeq transcript can
+  differ from genome)" has no articles.
+
+- **Accepted (2026-12-03):**
+
+  Limitations include some potentially unsafe operations such as version substitution and
+  genome sequence in place of missing transcript sequence (RefSeq transcript can differ from
+  genome). Version substitution is off by default, and we warn when a RefSeq transcript is known
+  to differ from the genome (users can set this to error, and fall back to other sources with
+  `ChainedSeqFetcher`). Future work includes retrieving transcript sequences, comparing them to
+  the genome and explicitly handling them.
+
 ### D5. Closing: what cdot makes possible
 
 - **One-line point:** your call. Possibly: pooled clinical histories like Shariant become
@@ -1360,7 +1398,28 @@ possible (D5).
   already explains it.
 - **Lands on:** the implication.
 - **Must keep:** nothing.
-- **Your version:**
+- **Your version:** (as typed 2026-12-03, two passes; accepted version below)
+
+  cdot came from solving our own problem of resolving as many HGVS strings as possible, including
+  valid (legacy transcripts) and invalid user searches. We have built this into a standalone open
+  source project at <github> released under the MIT licence so that the community can build upon
+  our efforts.
+
+  He asked first whether the paper says it is open source, MIT and on GitHub: only the
+  abstract's Availability block did, so it went here. `<github>` filled with the repository
+  URL. Feedback given: "valid (legacy transcripts) and invalid user searches" reads as if the
+  valid strings were also user searches.
+
+  (typed 2026-12-03, replacing that clause) including valid strings from legacy data using
+  obsolete transcripts, and invalid strings from user searches.
+
+- **Accepted (2026-12-03):**
+
+  cdot came from solving our own problem of resolving as many HGVS strings as possible, including
+  valid strings from legacy data using obsolete transcripts, and invalid strings from user
+  searches. We have built this into a standalone open source project at
+  https://github.com/SACGF/cdot released under the MIT licence so that the community can build
+  upon our efforts.
 
 ---
 

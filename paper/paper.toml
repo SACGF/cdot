@@ -51,6 +51,8 @@ unused_ok = [
     "cleaning_corpus.*",
     # data-provider interface survey (biocommons/hgvs#958); the introduction cites the implementer count
     "adoption.n_interface_*",
+    # the date of the GitHub search; the Discussion gives it to the month in words
+    "adoption.census_date",
     # the older g.HGVS-string mismatch analysis, kept as supporting work (PROVENANCE.md)
     "genomic_mismatch.*",
     # headline rates of the seeded 2,818-variant sample (PROVENANCE.md, clinvar.csv)

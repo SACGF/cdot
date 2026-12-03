@@ -143,7 +143,26 @@ means. Close on the implication, not a summary.
   - The Table 2 caption could say the provider-verified prefix fix (1 rescue) needs the
     transcript data; he left that point out of R4a.
 
-- **D3 accepted (2026-12-03), D4 next.** Three passes, typed by him. Framed as a lightweight
+- **Discussion: all five accepted and in `discussion.md` (2026-12-03). Abstract next.** D5
+  returns to the central goal and says cdot is a standalone open source project on GitHub
+  under the MIT licence (before this only the abstract's Availability block said so).
+  `discussion.claims.toml` was rewritten and `adoption.census_date` added to `unused_ok`,
+  but **lint and check have not been run**: the laptop's `vibepaper` is an older build with
+  no `lint`, `check` or `wordcount`. Run them on the other machine; expect
+  `[@Pawliczek2018]` and `[@VariantValidator400]` to be uncited now. The `## D1:` to
+  `## D5:` headings in `discussion.md` are Claude's words, for him to change. The
+  Discussion is about 480 words.
+- **D4 accepted (2026-12-03).** Two passes, typed by him. Three sentences: the two
+  potentially unsafe operations (version substitution, genome sequence in place of the
+  transcript's), the defaults (substitution off, a warning when a RefSeq transcript is known
+  to differ, which can be set to an error so `ChainedSeqFetcher` falls back), and future work
+  (retrieve the transcript sequences and compare them to the genome). He dropped the grammar,
+  Ensembl evidence and currency limits; they stay in the supplement. The brief's "mismatches
+  are not stored" was corrected: the data has `genome_mismatch` (which transcripts differ and
+  by how many bases, not which bases). Methods M1 gained his sentence on how a data release
+  is updated (a line of YAML, then a GitHub workflow), replacing the stale "automating that
+  is planned".
+- **D3 accepted (2026-12-03).** Three passes, typed by him. Framed as a lightweight
   Python library whose fixes are pure string operations (the brief was rewritten to match,
   after he objected that cdot's cleaning is not different in kind from the other tools). He
   left out a chaining sentence as implied. The search corpus is not all Shariant (it also
@@ -151,7 +170,6 @@ means. Close on the implication, not a summary.
   and research users". It cites `literature.shariant_n_labs` and `[@ShariantSite]`, and drops
   `[@Pawliczek2018]` and `[@VariantValidator400]`, which are cited nowhere else: remove them
   from the bibliography when the Discussion goes into `discussion.md` if lint flags them.
-  `vibepaper` is on the laptop at `~/.local/bin/vibepaper`.
 - **Discussion: D1 and D2 accepted (2026-12-03), D3 next.** Both typed by him, cut and
   joined, and recorded in `outline.md` and `discussion_briefs.md`; `discussion.md` still
   holds the placeholders until all five are done. D1 dropped the two-corpora contrast
