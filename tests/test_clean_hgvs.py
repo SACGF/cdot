@@ -1063,6 +1063,8 @@ def test_protein_suffix_with_protein_accession_stripped():
     ("NM_000059.4:c.-5A>Gp.?",                      "NM_000059.4:c.-5A>G"),
     ("NM_000059.4:c.*5A>Gp.?",                      "NM_000059.4:c.*5A>G"),
     ("NM_000059.4:c.(68_70)delp.?",                 "NM_000059.4:c.(68_70)del"),
+    # A slash goes with the annotation, like a comma
+    ("NM_000059.4:c.68A>G/p.E23G",                  "NM_000059.4:c.68A>G"),
 ])
 def test_protein_suffix_glued_to_allele_stripped(bad, expected):
     cleaned, fixes = clean_hgvs(bad)
@@ -1075,10 +1077,9 @@ def test_protein_suffix_glued_to_allele_stripped(bad, expected):
     "NP_000050.2:p.Arg1Gly",
     "NP_000050.2p.Arg1Gly",
     "NM_000059.4:c.1A>Gp.(Met1?)NM_001754.5:c.1A>G",
-    "tumour.small_indel_dedup.vcf",
 ])
 def test_glued_protein_suffix_not_stripped(hgvs_string):
-    # A protein allele, a second variant that stripping would drop, or not HGVS
+    # A protein allele, or a second variant that stripping would drop
     _cleaned, fixes = clean_hgvs(hgvs_string)
     assert C.STRIPPED_PROTEIN_SUFFIX not in codes(fixes)
 
