@@ -227,6 +227,13 @@ three-part answer (I3) → what the paper provides and tests (I4).
    One of the most critical problems in Sharint was how to resolve historical Hgvs that were
   often many years old.
 
+  *Changed 2026-12-07 (review of past versions, item 13, the 15 years), as typed:* "These
+  often went back many years" -> "These records were up to 15 years old"
+
+  The 15 is `{{ historical.oldest_classification_years }}`. Of item 13's other three points
+  (c. HGVS often the only coordinates, UTA under half of RefSeq versions, the public UTA server
+  blocked by our firewall) none was asked for.
+
   *Informality pass, I3 search box and three problems (as dictated):* People were searching
   using HTVSs with many subtle and different problems, and we tried to resolve these to what
   the users actually intended.

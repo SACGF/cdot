@@ -38,9 +38,9 @@ cdot was split out of the Australian Genomics Shariant project [@Tudini2022]. Th
 Shariant is to collect variant classifications from the different labs across Australia. We
 found the most common form that these variants were stored in was HGVS, but they came from
 dozens of different systems. There were multiple commercial systems, custom built software
-solutions, and also spreadsheets. These often went back many years. One of the most
-critical problems in Shariant was how to resolve historical HGVS that were often many years
-old.
+solutions, and also spreadsheets. These records were up to
+{{ historical.oldest_classification_years }} years old. One of the most critical problems in
+Shariant was how to resolve historical HGVS that were often many years old.
 
 We also found people entering HGVS strings in the search box, looking for existing classifications.
 People were searching using HGVS strings with many subtle and different problems, and we tried to

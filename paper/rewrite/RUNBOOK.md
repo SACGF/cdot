@@ -237,9 +237,8 @@ means. Close on the implication, not a summary.
   another version"; a novelty check is on `todo.md`), 5 (R4 names the VariantGrid platforms,
   new `[@Homan2021]`), 7 (D3 opens on LOVD, then VariantValidator and Mutalyzer "designed more
   as validators"; the "installing tools or data, or making web requests" clause went with the
-  old first sentence), 8 (D3, "the closest being LOVD HGVS checker"). **Next:** brief 13 (Shariant data up to 15 years old,
-  `historical.oldest_classification_years`, into I3 where "many years" appears twice). After
-  those: ask about the undecided shortlist items (3, 6, 9 to 12, 14 to 18) and the
+  old first sentence), 8 (D3, "the closest being LOVD HGVS checker"). 13 (I3, "These records were up to 15 years old", so "many years"
+  now appears once). **Next:** ask about the undecided shortlist items (3, 6, 9 to 12, 14 to 18) and the
   supplement-only list, fix the errors listed in section 5 of the review, then the formality
   pass, then Pangram and his printed edit. Open: the abstract is 165 words against a
   recommended 150; R1 "Adding T2T ... brings in 425,133" does not say these are alignments;
