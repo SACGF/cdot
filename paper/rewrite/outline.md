@@ -1390,6 +1390,13 @@ possible (D5).
   It replaces the first sentence of D3, so "though these involve installing tools or data, or
   making web requests" is gone. Fixes: "VV" and "Mutalzyer" spelled out, citations added.
 
+- **Changed 2026-12-07 (review of past versions, item 8, LOVD is the closest comparator), as
+  typed:** How about just "Other tools exist to repair invalid HGVS strings, the closest being
+  LOVD HGVS checker"
+
+  Replaces "such as LOVD HGVS checker" in the first sentence. Citation kept. The brief's
+  detail (offline, no reference sequence, a PHP command line tool) was left out.
+
 ### D4. Limitations
 
 - **One-line point:** what cdot doesn't cover, and what each limit means.
