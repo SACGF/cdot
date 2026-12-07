@@ -1376,6 +1376,11 @@ possible (D5).
   ["moving" → "circulating"]
   *Retyped:* Invalid HGVS strings are circulating through labs, being copied out of reports,
   or typed by hand.
+- **Formality pass, last sentence (as typed, 2026-12-07):** Our private corpus of free-text
+  HGVS strings from production searches provide real world examples, allowing the
+  quantification of error types, and benchmark our cleaning function (Results R4).
+  [Swapped in with "provide" → "provides". The "a large proportion" claim was removed from
+  `discussion.claims.toml` with the wording.]
 
 ### D2. A general source of versioned alignments
 

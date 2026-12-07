@@ -7,9 +7,9 @@ historical data sets, with coordinates stored as HGVS. It is important for audit
 sharing to be able to resolve these years later. These HGVS strings are almost all valid, but
 due to legacy transcript versions, a fraction were previously unresolvable. cdot recovers nearly
 all of them (Results R2). Invalid HGVS strings are circulating through labs, being copied
-out of reports, or typed by hand. Our private free-text search for HGVS gives us real production
-examples, allowing us to quantify the types of errors, and provide fixes to rescue a large
-proportion of these (Results R4).
+out of reports, or typed by hand. Our private corpus of free-text HGVS strings from production
+searches provides real world examples, allowing the quantification of error types, and
+benchmark our cleaning function (Results R4).
 
 ## D2: Deployment and adoption
 
