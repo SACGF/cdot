@@ -2,8 +2,8 @@
 
 ## D1: Legacy and invalid HGVS strings
 
-Clinical high-throughput sequencing is in its second decade, and many labs are sitting on many
-years of reports, with results stored against HGVS. It is important for auditing and data
+Clinical high-throughput sequencing is in its second decade, and many labs have large
+historical data sets, with coordinates stored as HGVS. It is important for auditing and data
 sharing to be able to resolve these years later. These HGVS strings are almost all valid, but
 due to legacy transcript versions, a fraction were previously unresolvable. cdot recovers nearly
 all of them (Results R2). There are also invalid HGVS strings moving through labs, being copied

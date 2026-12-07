@@ -1368,6 +1368,9 @@ possible (D5).
   being copied out of reports, or typed by hand. Our private free-text search for HGVS gives us
   real production examples, allowing us to quantify the types of errors, and provide fixes to
   rescue a large proportion of these (Results R4).
+- **Formality pass, first sentence (as typed, 2026-12-07):** ... many labs have large
+  historical data sets, with coordinates stored as HGVS [replaces "many labs are sitting on
+  many years of reports, with results stored against HGVS"].
 
 ### D2. A general source of versioned alignments
 
