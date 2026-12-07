@@ -1044,6 +1044,13 @@ placeholders until his dictation replaces them; the dictation briefs are in
   Replaces "(36,010)". The two new numbers are `historical.n_unique_tx` and
   `historical.n_multi_version`.
 
+- **Added 2026-12-07 (supplement-only list, the era split of the submitted strings), as
+  typed:** (see Supp results for submissions by date range)
+
+  Joined into the "(vs UTA at ...)" parenthesis with a comma, "Supp results" spelled out. He
+  was told the era numbers are not monotonic for UTA (76.2%, 88.9%, 81.1%), so the text makes
+  no claim about age.
+
 ### R3. cdot is faster than UTA
 
 - **One-line result:** cdot is about 4× faster than UTA locally and about 830× faster

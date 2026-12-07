@@ -25,7 +25,7 @@ Claude (the supplement is AI text): 15 ("Canonical transcript selection (detail)
 pointer under Table S5 now cites `[@VariantValidator400]`. All four are in. Briefs done: 3
 (I2, "Ensembl (widely used in Europe) is not supported"), 6 (R2, in the Shariant parenthesis), 12 (D2, "(including MaveDB)"), 13b (I3, "frequently c. HGVS was the only form available"), 14 (I1a, the CFTR
 F508del string in brackets after "The c. form"). Section 2 points done: PyHGVS (Methods, "We also
-provide transcripts to PyHGVS"). Leave: 9 (main
+provide transcripts to PyHGVS"), the era split (R2, a pointer only). Leave: 9 (main
 text), 10, 11, 13c, 13d, 18, and the section 2 items not named above.
 
 ## 1. Shortlist: gone, and worth a decision
