@@ -50,8 +50,9 @@ matched {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} of provided genomic c
 (UTA: {{ clinvar_submitted.uta_resolved_pct | pct(1) }}, see Supplementary Results for submissions by
 date range). **[private data].** From our own
 Shariant [@Tudini2022] historical submissions from Australian clinical labs
-({{ historical.n_lines | commas }} - {{ historical.n_unique_tx | commas }} distinct
-transcripts of which {{ historical.n_multi_version | commas }} have >1 version) cdot resolved
+({{ historical.n_lines | commas }} comprised of {{ historical.n_unique_tx | commas }} distinct
+transcripts, of which {{ historical.n_multi_version | commas }} had more than 1 version) cdot
+resolved
 {{ historical.cdot_resolved_pct | pct(1) }} vs UTA {{ historical.uta_resolved_pct | pct(1) }} (we had no ground truth genomic
 coordinate for these, so test conversion only).
 
