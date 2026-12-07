@@ -1453,6 +1453,15 @@ possible (D5).
 
 # Abstract (do last)
 
+**Done 2026-12-07.** A1 and A2 are in `abstract.md` in his words, cut for length by cutting
+only (he approved the list): 160 + 142 words, from 183 + 184. Cut: "(coding)", the release
+name, "historical" before ClinVar records, "Often c. HGVS were the only coordinates available,
+so", "and blocked by our firewall", "searching for HGVS on our site", "(a first for Python HGVS
+libraries)", "across the internet", "Over the internet,", "or 5,738x using batch prefetch",
+"used in our production systems", the rescued-strings parenthesis, and the sentence on 8.4M
+substitutions. The entries below keep the uncut versions. Offered and not taken: cutting the
+deployment sentence, "and data source", and the version substitution sentence.
+
 ### A1. Motivation
 
 - **Beats:** Shariant pools lab classifications against whatever version each lab used.

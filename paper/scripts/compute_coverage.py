@@ -87,7 +87,7 @@ def main():
     args = parser.parse_args()
 
     refseq_grch37_count, refseq_grch37_ids, refseq_grch37_latest, _ = count_transcript_build_pairs(args.refseq_grch37)
-    refseq_grch38_count, refseq_grch38_ids, refseq_grch38_latest, refseq_grch38_url = count_transcript_build_pairs(args.refseq_grch38)
+    refseq_grch38_count, refseq_grch38_ids, refseq_grch38_latest, _ = count_transcript_build_pairs(args.refseq_grch38)
     t2t_count, t2t_ids, t2t_latest, _ = count_transcript_build_pairs(args.refseq_t2t)
     ensembl_grch37_count, ensembl_grch37_ids, ensembl_grch37_latest, _ = count_transcript_build_pairs(args.ensembl_grch37)
     ensembl_grch38_count, ensembl_grch38_ids, ensembl_grch38_latest, _ = count_transcript_build_pairs(args.ensembl_grch38)
@@ -133,8 +133,6 @@ def main():
     ]:
         facts[f"{name}_latest_count"] = latest
         facts[f"{name}_latest_pct"] = round(100 * latest / count, 1) if count else 0.0
-
-    facts["refseq_grch38_latest_release"] = re.search(r"RS_\d{4}_\d{2}", refseq_grch38_url).group(0)
 
     out = Path("output/facts/coverage.csv")
     out.parent.mkdir(parents=True, exist_ok=True)

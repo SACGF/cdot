@@ -15,20 +15,11 @@ message = "abstract: cdot X% 'vs' UTA Y% on submitted descriptions"
 quote = "create new transcript versions over time, with their releases containing only the current versions"
 reason = "'over time' is temporal and 'only' describes what a release contains"
 
+[[claim]]
+quote = "cdot REST was … faster than public UTA"
+assert = "benchmark.cdot_rest_vs_uta_remote_ratio > 1"
+message = "abstract: cdot REST 'faster than public UTA'"
+
 [[ok]]
 quote = "Thus over time, a large proportion"
 reason = "'over time' is temporal"
-
-[[claim]]
-quote = "cdot REST was … faster than public UTA or … using batch prefetch"
-assert = "benchmark.cdot_rest_prefetch_vs_uta_remote_ratio > benchmark.cdot_rest_vs_uta_remote_ratio > 1"
-message = "abstract: cdot REST 'faster than public UTA', more so with batch prefetch"
-
-[[claim]]
-quote = "none changed coordinates"
-assert = "version_safety_validation.n_coordinate_changes == 0"
-message = "abstract: 'none changed coordinates' under a substitute the check passed"
-
-[[ok]]
-quote = "Over the internet, cdot REST was"
-reason = "'over' is a preposition"
