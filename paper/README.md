@@ -120,7 +120,7 @@ needs are absent, it copies the committed CSV instead, so a build always renders
 | Fact CSV | Source | Needs |
 |---|---|---|
 | `coverage.csv` | `paper/scripts/compute_coverage.py` over the release JSON.gz files | `data_dir` |
-| `benchmark.csv` | `paper/scripts/compute_benchmark.py` (Table 1 throughput) | `data_dir`, `uta_uri`, SeqRepo |
+| `benchmark.csv` | `paper/scripts/compute_benchmark.py` (Table 2 throughput) | `data_dir`, `uta_uri`, SeqRepo |
 | `version_stability.csv`, `positional_drift.csv` | `paper/scripts/compute_version_stability.py` | `data_dir` |
 | `cleaning.csv` | `paper/scripts/inject_and_clean.py` (public-data injection benchmark) | committed test data (none) |
 | `lovd_comparison.csv` | `paper/scripts/lovd_head_to_head.py` | `lovd_checker` (local PHP CLI) |
@@ -143,7 +143,7 @@ The full-scale ClinVar throughput runs take ~1.5 h each.
 - **Public data (reproducible)** lives in the fact CSVs above and regenerates from
   public data committed here.
 - **Private data (production validation, not reproducible):** the cleaning rescue rate
-  (91.7% → 97.3%), the per-fix rescue distribution (Results Table 2), and the residual
+  (91.7% → 97.3%), the per-fix rescue distribution (Results Table 3), and the residual
   error taxonomy come from the private `cdot_private` corpus. They are frozen facts
   (`cleaning_corpus.csv`) and table CSVs (`cleaning_fix_categories.csv`,
   `residual_taxonomy.csv`), not regenerable here. No corpus string ever enters this repo.

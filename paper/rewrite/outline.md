@@ -115,6 +115,13 @@ three-part answer (I3) → what the paper provides and tests (I4).
   genomic coordinates.
 - **Accepted after informality pass:** HGVS is the clinical standard for describing variants [@DenDunnen2016]. The c. form is typically preferred in clinical genetics because medical scientists find it easier to reason about. In genomics, we need to convert them to genomic coordinates. To do this, we require the reference transcript to be at a specific version. These versions of the transcript are aligned to the genome by RefSeq and Ensembl. The exon coordinates from the transcript genome alignments can be used to convert them to genomic coordinates.
 
+- **Added 2026-12-07 (review of past versions, item 14, an example HGVS string), as typed:**
+  ok chuck the well known CFTR one in there, using the latest version and standard
+
+  Put in as a bare parenthesis after "The c. form": (`NM_000492.4:c.1521_1523del`), CFTR
+  F508del on the MANE Select version, in the recommended form without the deleted bases. No
+  words were added, so the text does not say it is CFTR or which part is the version.
+
 ### I1b. Human-entered HGVS is often broken
 
 - **Job:** The second problem, the strings themselves. This sets up cleaning.
@@ -222,10 +229,31 @@ three-part answer (I3) → what the paper provides and tests (I4).
   *Informality pass (as dictated):* A drawback of Postgres database is that setting up a local
   instance requires systems administration capability.
 
+  *Changed 2026-12-07 (review of past versions, item 3, why Ensembl matters), as typed:*
+  "Ensembl (widely used in Europe) is not supported"
+
+  No citation: it is his statement. The 44% RefSeq/Ensembl loss-of-function agreement
+  [@McCarthy2014] was offered and not used.
+
   *Informality pass, I3 (as dictated):* These often went back many years.
 
    One of the most critical problems in Sharint was how to resolve historical Hgvs that were
   often many years old.
+
+  *Changed 2026-12-07 (review of past versions, item 13, the 15 years), as typed:* "These
+  often went back many years" -> "These records were up to 15 years old"
+
+  The 15 is `{{ historical.oldest_classification_years }}`. Of item 13's other three points
+  (c. HGVS often the only coordinates, UTA under half of RefSeq versions, the public UTA server
+  blocked by our firewall) none was asked for.
+
+  *Changed 2026-12-07, second round (item 13b, c. HGVS often the only coordinates), as
+  typed:* These records were up to 15 years old, and frequently c. HGVS was the only form
+  available. Thus, resolving historical HGVS was one of the most critical problems in Shariant
+
+  Replaces both the 15 years sentence and "One of the most critical problems in Shariant was
+  how to resolve historical HGVS that were often many years old." Full stop added. "many
+  years" is now gone from I3.
 
   *Informality pass, I3 search box and three problems (as dictated):* People were searching
   using HTVSs with many subtle and different problems, and we tried to resolve these to what
@@ -311,6 +339,19 @@ three-part answer (I3) → what the paper provides and tests (I4).
   what we did then was try and find the nearest transcript version available for that build
   that still had the same exonic structure and thus was safe to substitute (opt-in and
   flagged).
+- **Added 2026-12-02 (the central goal, typed by him):** "cdot provides a number of additional
+  functions and resources to existing HGVS libaries... appears to do many things but they are
+  all in service of the central goal of correctly resolving as many HGVS strings as possible."
+  Accepted, cut only, as the first sentence of the "We had to solve a number of problems"
+  paragraph: "cdot appears to do many things but they are all in service of the central goal
+  of correctly resolving as many HGVS strings as possible."
+- **Added 2026-12-02 (the two ways strings fail, typed by him while thinking about D1):**
+  "Valid HGVS strings can fail to resolve (lack of data or tool support) and many real world
+  strings are invalid. We aim to fix both". Accepted after the goal sentence, with "or tool
+  support" cut (he agreed): valid HGVS that biocommons can't parse, repeats and alleles, is a
+  D4 limitation, and a trailing count such as "dup5" is invalid and is a cleaning fix.
+- **2026-12-02:** he approved changing every "HGVSs" in `introduction.md` to "HGVS strings".
+  The dictations and accepted text above are left as recorded.
 
 
 ### I4. What cdot provides and what the paper tests
@@ -362,6 +403,16 @@ three-part answer (I3) → what the paper provides and tests (I4).
   LOVD, VariantValidator and Mutalyzer.
 
 ---
+- **Added 2026-12-02 (cdot extends the existing libraries):** joined from three versions he
+  wrote. Feedback note of 2026-06-18: "cdot does not do HGVS resolution, but instead extends
+  existing tools and fits into the existing ecosystem". Typed 2026-12-02: "cdot provides a
+  number of additional functions and resources to existing HGVS libaries" and "cdot does not
+  perform its own hgvs resolution, rather it works with existing tools, as a cleaning
+  pre-processor, or providing transcript resources". Accepted as the first sentence of the
+  paragraph, with "by" added and the list reordered at his request (transcripts first,
+  cleaning last): "cdot does not perform its own HGVS resolution, but instead extends
+  existing libraries, by providing transcript resources or as a cleaning pre-processor."
+
 
 # Methods
 
@@ -443,6 +494,10 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
   performed by UTA, and older versions will be overwritten by newer ones which contain new
   information such as gaps.
 
+
+- **Added 2026-12-03** (typed, appended to the end of M1 in `methods.md` as given): Updating a
+  data release involves adding a new GTF/GFF to a YAML file then triggering a workflow on
+  GitHub.
 
 ### M2. JSON format
 
@@ -643,7 +698,11 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
   version substitution doesn't match, by default we just leave the string unchanged and it
   returns an error `HGVSFix`. You can override this to change the string and return a warning
   that the coordinates may have moved.
-
+- **Added 2026-12-07 (review of past versions, item 4, substitution is a client feature), as
+  typed:** fix_hgvs() offers the novel ability to substitute another version (replacing "can
+  substitute another version" in the first sentence). Claude flagged that "novel" is wider
+  than what is known: biocommons HGVS has no version substitution with any data provider, but
+  other tools were not checked.
 
 ### M5. Data providers and client libraries
 
@@ -713,6 +772,11 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
   can use this to take the SeqRepo sequences when available and then fall back on the other
   sources.
 
+
+- **Added 2026-12-07 (review of past versions, supplement-only list, PyHGVS is supported), as
+  typed:** We also provide transcripts to PyHGVS
+
+  After the three providers ("...official transcript archive, TARK."). Full stop added.
 
 ### M6. Evaluation
 
@@ -804,6 +868,13 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
   We cannot provide this as it is private clinical data. We have converted this to aggregate
   counts which are included in the repository.
 
+- **Added 2026-12-07 (supplement-only list, the throughput conditions), as typed:**
+  Benchmarks run after warm up and SeqRepo file descriptor cache enabled. Initial load and
+  timings recorded separately.
+
+  After "held consistent between runs." Put into past tense with "were" twice (M6 is past
+  tense). Briefed for the Table 2 caption first; he moved it ("This sounds more like methods").
+
 ---
 
 # Results
@@ -847,6 +918,27 @@ in `results.md`, which the supplement cross-references ("Results R2").
   archived RefSeq release, and also from bringing in Ensembl transcripts which UTA lacks.
   Ensembl GRCh38 alone accounts for {{ coverage.ensembl_unique_count | commas }} transcript
   versions. Adding T2T brings in {{ coverage.t2t_unique_count | commas }}.
+- **Added 2026-12-07 (review of past versions, item 2, T2T first), as typed:** Adding T2T
+  (previously unavailable to Python HGVS libraries) brings in 425,133
+- **Added 2026-12-07, his sentence (as typed, replacing Claude's placeholder):** after "which
+  UTA lacks." `results.md` now has "Of the {{ coverage.refseq_grch38_count | commas }} RefSeq
+  GRCh38 transcript versions, just over a third are in the latest release (Table 1)", with a
+  claim in `results.claims.toml` that the share is between 33.3% and 37%. New facts `coverage.refseq_grch38_latest_count` and
+  `coverage.refseq_grch38_latest_pct` (`compute_coverage.py`, the release with the highest
+  RS tag). The abstract Motivation (A1) uses the same figure. The sentence points at a new
+  Table 1 (transcript versions and the count in the latest release, for RefSeq GRCh37, GRCh38
+  and T2T and Ensembl GRCh37 and GRCh38, `coverage.*_latest_count` and `*_latest_pct`, with
+  a total alignments row and a distinct transcript versions row, `coverage.distinct_count`).
+  Ensembl T2T was added to the counts the same day at his request (`coverage.ensembl_t2t_count`,
+  a sixth table row; `total_count`, `distinct_count`, `improvement_fold` and `t2t_unique_count`
+  now include it, so "Adding T2T brings in" counts both RefSeq and Ensembl T2T). Its
+  caption is his (as typed, 2026-12-07): "cdot transcript versions by source/build, and number
+  in latest release". The throughput table is now Table 2 and the cleaning table Table 3;
+  dictations recorded in this directory keep the numbers they were written with.
+- **Formality pass (as typed, 2026-12-07):** "Subsequent counts are of alignments: a
+  transcript version aligned against a particular genome build." [replaces the first
+  sentence] and "... brings in 425,133 additional alignments" [end of the last sentence].
+  Swapped in as typed.
 
 ### R1b. Alignment gaps
 
@@ -886,7 +978,25 @@ placeholders until his dictation replaces them; the dictation briefs are in
      [@Landrum2025].
 - **Must keep:** the facts above; `[@Landrum2025]`. *Checked:* "effectively all RefSeq" (an
   [[ok]]), "UTA stores no Ensembl alignments" (`clinvar.uta_ensembl_pct == 0`).
-- **Your version:**
+- **Your version (as typed, 2026-11-30):** As a test of real world c.HGVS, we used ClinVar
+  (2026-X?) VCV XML variant summary (4.58M pairs, almost all RefSeq). Cdot was able to resolve
+  99.5%, and 99.95% of those that resolved matched ClinVar's provided genomic (VCF)
+  coordinates. The 0.05% that could not be resolved were mostly indel representations, and
+  paralog transcripts with multiple loci. See Supp Table S4. ClinVar had 818 Ensembl pairs and
+  cdot was able to resolve 99.8% of them (UTA was unable to resolve these)
+  *Corrections (as typed):* "The 0.05% that resolved to a different coordinate than ClinVar
+  were mostly indel representations... ". "As a test of resolving c.HGVS to genomic
+  coordinates...". "mostly differences in indel representation" if that's accurate [it is:
+  1,248 of 2,082]. Leave out the Ensembl bit (separate 818-pair ClinGen MANE set, and its
+  result is R1's; it stays in Supplementary Results).
+- **Accepted (your words, cut and joined only):** As a test of resolving c.HGVS to genomic
+  coordinates, we used ClinVar ({{ clinvar_vcf._prov.tools.clinvar }}) variant summary
+  [@Landrum2025] ({{ clinvar_vcf.n_pairs | commas }} pairs, almost all RefSeq). cdot was able
+  to resolve {{ clinvar_vcf.resolved_pct | pct(1) }}, and
+  {{ clinvar_vcf.matched_of_resolved_pct | pct(2) }} of those that resolved matched ClinVar's
+  provided genomic (VCF) coordinates. The {{ clinvar_vcf.incorrect_pct | pct(2) }} that
+  resolved to a different coordinate than ClinVar were mostly differences in indel
+  representation, and paralog transcripts with multiple loci (Supplementary Table S4).
 
 ### R2b. Labs cite old transcript versions, which cdot has and UTA doesn't
 
@@ -910,7 +1020,62 @@ placeholders until his dictation replaces them; the dictation briefs are in
   pairs, and on Shariant.
 - **Watch:** 99.3% appears twice (versions held, and strings resolved). Say them so they
   aren't confused.
-- **Your version:**
+- **Your version (as typed, 2026-11-30):** ClinVar provide a VCV XML which contains historical
+  submissions, including the original c.HGVS and transcript provided by the lab at submission
+  time (of which 74.7% use non-current transcript versions). We use these 3.2M unique pairs as
+  a historical test. cdot has 99.3% of the historical transcript versions used (vs UTA 82.1%)
+  and resolves 99.3% (vs uta_20241220 at 81.9%). From our own Shariant historical submissions
+  from Australian clinical labs (36,010) cdot resolves 99.6% vs UTA 93.7% (we have no ground
+  truth genomic coordinate for these, so test conversion only)
+  *Corrections (as typed):* UTA versions held measured properly (new fact
+  `clinvar_submitted.not_current_in_uta_pct` = 76.1%, replaces 82.1%). Everything past tense
+  (Methods too). Use UTA instead of uta_20241220. Keep the VCV XML mention. Add after
+  "submission time (of which ...)": ", compared to the ClinVar summary VCF which uses current
+  versions."
+  *Corrections (as typed):* "compared to the ClinVar variant summary file which uses current
+  versions". [Methods: "ClinVar's own VCF coordinate" -> "ClinVar's own genomic coordinate".]
+- **Accepted (your words, cut and joined only):** ClinVar provide a VCV XML which contains
+  historical submissions, including the original c.HGVS and transcript provided by the lab at
+  submission time (of which {{ clinvar_submitted.version_not_current_pct | pct(1) }} used
+  non-current transcript versions), compared to the ClinVar variant summary file which uses
+  current versions. We used these {{ clinvar_submitted.full_n | commas }} unique pairs as a
+  historical test. cdot had {{ clinvar_submitted.not_current_in_cdot_pct | pct(1) }} of the
+  historical transcript versions used (vs UTA
+  {{ clinvar_submitted.not_current_in_uta_pct | pct(1) }}) and matched
+  {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} (vs UTA at
+  {{ clinvar_submitted.uta_resolved_pct | pct(1) }}). From our own Shariant [@Tudini2022]
+  historical submissions from Australian clinical labs ({{ historical.n_lines | commas }})
+  cdot resolved {{ historical.cdot_resolved_pct | pct(1) }} vs UTA
+  {{ historical.uta_resolved_pct | pct(1) }} (we had no ground truth genomic coordinate for
+  these, so test conversion only).
+
+- **Added 2026-12-07 (review of past versions, item 6, Shariant version multiplicity), as
+  typed:** (36,010 - 3,731 distinct transcripts of which 1,654 have >1 version)
+- **Formality pass, first sentence (as typed, 2026-12-07):** "ClinVar release a VCV...
+  transcript versions). This is not available in the ClinVar variant summary VCF which uses
+  current transcript versions." [replaces "ClinVar provide ... versions), compared to the
+  ClinVar variant summary file which uses current versions."] Swapped in with one fix:
+  "VCF" → "file", his own correction of 2026-11-30, because the variant summary is a
+  tab-separated text file (`variant_summary.txt.gz`), not a VCF. "ClinVar release" keeps his
+  plural verb.
+- **Formality pass, cdot vs UTA sentence (as typed, 2026-12-07):** "matched 99.3% of provided
+  genomic coordinates (UTA: 76.1%) .... (UTA: 81.9%, ...." Read as: "(vs UTA 76.1%)" →
+  "(UTA: 76.1%)" after "versions used", "matched 99.3%" gains "of provided genomic
+  coordinates", and "(vs UTA at 81.9%, see" → "(UTA: 81.9%, see".
+- **Formality pass, Shariant parenthesis (as typed, 2026-12-07):** "clinical labs (36,010
+  comprised of 3,731 distinct transcripts, of which 1,654 have more than 1 version)". Swapped
+  in with one tense fix, "have" → "had". The rest of the sentence ("vs UTA", "so test
+  conversion only") was left as it was.
+
+  Replaces "(36,010)". The two new numbers are `historical.n_unique_tx` and
+  `historical.n_multi_version`.
+
+- **Added 2026-12-07 (supplement-only list, the era split of the submitted strings), as
+  typed:** (see Supp results for submissions by date range)
+
+  Joined into the "(vs UTA at ...)" parenthesis with a comma, "Supp results" spelled out. He
+  was told the era numbers are not monotonic for UTA (76.2%, 88.9%, 81.1%), so the text makes
+  no claim about age.
 
 ### R3. cdot is faster than UTA
 
@@ -928,7 +1093,41 @@ placeholders until his dictation replaces them; the dictation briefs are in
   4. GRCh38 file loads in about 5 s (`benchmark.grch38_load_time_s`), then all of ClinVar.
 - **Must keep:** the facts above. *Checked:* "about a quarter of local-JSON throughput".
 - **Overlap:** I2b already gives UTA remote at 0.13 HGVS/s. Don't repeat it, use the ratio.
-- **Your version:**
+- **Your version (as typed, 2026-11-30):** Using local resources, cdot JSON resolves 741 HGVS/s,
+  and outperforms UTA by a factor of 4x. Using remote without batch requests, cdot REST runs at
+  108 HGVS/s against public UTA's 0.13 (830x faster). Using batch pre-fetching cdot REST runs at
+  similar speeds to local JSON (746 HGVS/s) - 5,738x faster. A local process resolved all 4.5M
+  ClinVar pairs in 121 minutes. We estimate the same run would take over a year using remote UTA
+  *Corrections (as typed):* "...(746 HGVS/s), 5,738x faster than public UTA." [New fact
+  `benchmark.cdot_rest_prefetch_vs_uta_remote_ratio`.]
+- **Accepted (your words, cut and joined only):** Using local resources, cdot JSON resolved
+  {{ benchmark.cdot_local_tps | int }} HGVS/s, and outperformed UTA by a factor of
+  {{ benchmark.cdot_local_vs_uta_local_ratio | dp(0) }}. Using remote without batch requests,
+  cdot REST ran at {{ benchmark.cdot_rest_tps | int }} HGVS/s against public UTA's
+  {{ benchmark.uta_remote_tps | dp(2) }}
+  ({{ benchmark.cdot_rest_vs_uta_remote_ratio | int }}x faster). Using batch pre-fetching,
+  cdot REST ran at similar speeds to local JSON
+  ({{ benchmark.cdot_rest_prefetch_tps | int }} HGVS/s),
+  {{ benchmark.cdot_rest_prefetch_vs_uta_remote_ratio | int | commas }}x faster than public
+  UTA. A local process resolved all {{ benchmark_fullscale.n_pairs | commas }} ClinVar pairs in
+  {{ benchmark_fullscale.wall_min | int }} minutes. We estimate the same run would take
+  {{ benchmark_fullscale.uta_remote_days | approx(per=365, noun='year') }} using remote UTA.
+- **Added 2026-12-07 (review of past versions, item 1, JSON load time), as typed:** Using
+  local resources, cdot JSON takes 5.2 seconds initially to load, averaging 741 HGVS/s
+  ("takes" made "took" for the past tense of Results; the rest of his sentence, ", and
+  outperformed UTA by a factor of", is kept; 5.2 is `benchmark.grch38_load_time_s`).
+  *Correction (as typed):* took 5.2 seconds initially to load, once loaded it averages 741
+  HGVS/s ("averages" made "averaged"). The rate excludes the load, which he had assumed it
+  included; see `compute_benchmark.py` (load, prefetch and warm-up are untimed).
+- **Formality pass, first sentence after Table 2 (as typed, 2026-12-07):** A local cdot JSON
+  file took 5.2 seconds to initially load. Once loaded, it averaged 741 HGVS/s, and
+  outperformed UTA by a factor of 4. [Swapped in as typed. Noted to him and not changed:
+  741 is the median of the timed passes (Table 2).]
+  *Correction (as typed):* outperformed local UTA
+- **Formality pass, second sentence after Table 2 (as typed, 2026-12-07):** The remote REST
+  server (without batch requests), ran at 108 HGVS/s against public UTA's 0.13 (830x faster).
+  [Swapped in with the comma after the parenthesis cut.]
+  *Correction (as typed):* The remote cdot REST server
 
 ### R4a. Cleaning makes most failing real-world queries usable [private data]
 
@@ -948,7 +1147,49 @@ placeholders until his dictation replaces them; the dictation briefs are in
   4. Optional clause: what still fails is mostly incomplete input (Table S6).
 - **Must keep:** the facts above; `[@VariantGrid]`. *Checked:* "rescued, about … of those that
   failed".
-- **Your version:**
+- **Your version (as typed, 2026-11-30):** We evaluate our invalid HGVS fixing against our
+  private real-world corpus of 32,671 hgvs-like strings entered into production search boxes by
+  users searching for variants. These are typically white-space and non-printable characters
+  from copy/pasting from Word and PDFs, lost casing, re-arranged syntax and genes and protein
+  pasted before/after (See Table 2). Those resolvable by biocommons HGVS rises from 91.7% to
+  87.3% after cleaning (additional 1,828 strings rescued, 67% of those that failed originally).
+  *Corrections (as typed):* "Those parseable by biocommons HGVS rose from 91.7% to 97.3%"
+  *Corrections (as typed):* "Errors are typically white-space and non-printable characters"
+  *Corrections (as typed):* "that failed originally). All parseable strings remained so after
+  cleaning" [checked 2026-11-30 on the private corpus, counts only: 0 of 29,956 parseable
+  strings fail after cleaning; 239 are changed, all deliberate case/accession-form repairs]
+- **Accepted (your words, cut and joined only):** We evaluated our invalid HGVS fixing against
+  our private real-world corpus of {{ cleaning_corpus.corpus_n | commas }} HGVS-like strings
+  entered into production search boxes by users searching for variants. Errors are typically
+  white-space and non-printable characters from copy/pasting from Word and PDFs, lost casing,
+  re-arranged syntax and genes and protein pasted before/after (Table 2). Those parseable by
+  biocommons HGVS rose from {{ cleaning_corpus.as_submitted_pct | pct(1) }} to
+  {{ cleaning_corpus.after_pct | pct(1) }} after cleaning (additional
+  {{ cleaning_corpus.rescued | commas }} strings rescued,
+  {{ cleaning_corpus.rescued_share_pct | pct(0) }} of those that failed originally). All
+  parseable strings remained so after cleaning.
+- **Added 2026-12-07 (supplement-only list, what cleaning cannot fix), as typed:**
+  (additional 1,828 strings rescued, 67% of those that failed originally, detailed breakdown
+  in Supp)
+
+  "Supp" became "Supplementary Table S6" (the classes of the 887 strings that still failed).
+  A pointer only: the text does not say that most of the residual is unfixable.
+
+- **Added 2026-12-07 (review of past versions, item 5, VariantGrid as the corpus source), as
+  typed:** production search boxes on VariantGrid based platforms (Shariant, variantgrid.com,
+  RUNX1db (citation: doi: 10.3324/haematol.2021.278762), SA Pathology Clinical intranet
+  server) by users searching for variants. In `results.md` with `[@VariantGrid]` and a new
+  `[@Homan2021]` bibliography entry made from the DOI's Crossref record.
+- **Formality pass, first sentence (as typed, 2026-12-07):** We evaluated HGVS string cleaning
+  against our private... [replaces "We evaluated our invalid HGVS fixing against our
+  private"; the rest of the sentence is unchanged.]
+- **Formality pass, second sentence (as typed, 2026-12-07):** Errors were typically ...
+  copy-pasting .... genes and protein pasted before or after. ["are" → "were",
+  "copy/pasting" → "copy-pasting", "before/after" → "before or after"; "(Table 3)" kept.]
+- **Formality pass, third sentence parenthesis (as typed, 2026-12-07):** (rescuing 1,828
+  strings, or 67% of those that failed originally, see Supplementary Table S6 for more
+  details). [Swapped in as typed.]
+  *Correction (as typed):* see Supplementary Table S6 for details on what could not be fixed)
 
 ### R4b. Other tools repair only part of the same errors
 
@@ -972,7 +1213,30 @@ placeholders until his dictation replaces them; the dictation briefs are in
   `[@LovdHgvsChecker]`, `[@Freeman2018]`, `[@Lefter2021]`. *Checked:* "no tool falsely
   corrected a valid input".
 - **Moves from:** the Discussion (D3/D4 keep only what the numbers mean).
-- **Your version:**
+- **Your version (as typed, 2026-11-30):** We produced a synthetic test set of invalid HGVS
+  strings with errors matching those seen in our production data. It is an unfair comparison to
+  benchmark other tools using our own data set (which we tuned our own tool to fix), though
+  doing so using their public APIs in August 2026, LOVD fixes 69%, VariantValidator 54% and
+  Mutalyzer 34%. None alter a valid input. See Supp Table S5
+  *Corrections (as typed):* We produced a synthetic test set of invalid HGVS strings with errors
+  weighted by our production data. It is an unfair comparison to benchmark other tools using
+  our own data set (which we tuned our own tool to fix), though doing so LOVD fixes 69%, and
+  using their public APIs in August 2026 VariantValidator 54% and Mutalyzer 34%. See Supp
+  Table S5. None alter a valid input. [The weighting is applied to the per-type scores, not the
+  sampling; the result is the same, so the wording stands.]
+- **Accepted (your words, cut and joined only):** We produced a synthetic test set of invalid
+  HGVS strings with errors weighted by our production data. It is an unfair comparison to
+  benchmark other tools using our own data set (which we tuned our own tool to fix), though
+  doing so LOVD fixed {{ lovd_comparison.lovd_top1_weighted_pct | pct(0) }}, and using their
+  public APIs in August 2026 VariantValidator
+  {{ vv_mutalyzer_comparison.vv_weighted_pct | pct(0) }} and Mutalyzer
+  {{ vv_mutalyzer_comparison.mut_weighted_pct | pct(0) }} (Supplementary Table S5). None
+  altered a valid input.
+- **Formality pass, tool comparison sentence (as typed, 2026-12-07):** "In the unfair
+  comparison to benchmark other tools using our own data set (which we tuned our own tool to
+  fix), LOVD fixed 69%, and  VariantValidator 54% and Mutalyzer 34% using their public APIs
+  in August 2026. (See supplementary Table S5)." [Swapped in with the pointer joined to the
+  sentence as "(see Supplementary Table S5)".]
 
 ### R5. Version substitution: risky without a check, safe with cdot's
 
@@ -993,114 +1257,453 @@ placeholders until his dictation replaces them; the dictation briefs are in
      (`n_resolved_under_w`), 0 coordinate changes. Figure S1 pointer for how drift happens.
 - **Must keep:** the facts above. *Checked:* "every one that resolves under the substitute",
   "was never aligned".
-- **Your version:**
+- **Your version (as typed, 2026-11-30):** We report the risks of transcript version
+  substitution: Checking 19,393 consecutive RefSeq version pairs, 4% move. In 12,377 Ensembl
+  pairs, 2% move. Details are in Supp Results and Figure S1. Comparing transcript structures
+  across genome builds, 99.4% of RefSeq and 100% of Ensembl are identical across GRCh37, GRCh38
+  and T2T, so the check is robust even if the requested transcript version was never aligned
+  to your desired build. Evaluating cdots check on 8.4M ClinVar variants, 8.4M resolve to
+  identical coordinates under a substitute, and 0 give different coordinates.
+  *Corrections (as typed):* "Evaluating cdot's check on 8.4M ClinVar transcript version
+  substitutions"
+  *Corrections (as typed):* "so the check (Methods M4) is robust" [as "(Methods)", the paper's
+  convention]. "4% moved coordinates."
+- **Accepted (your words, cut and joined only):** We report the risks of transcript version
+  substitution: Checking {{ version_stability.refseq_pairs | commas }} consecutive RefSeq
+  version pairs, {{ 100 - version_stability.refseq_preserving_pct }}% moved coordinates. In
+  {{ version_stability.ensembl_pairs | commas }} Ensembl pairs,
+  {{ 100 - version_stability.ensembl_preserving_pct }}% moved. Details are in Supplementary
+  Results and Supplementary Figure S1. Comparing transcript structures across genome builds,
+  {{ version_stability.refseq_struct_portable_pct | pct(1) }} of RefSeq and
+  {{ version_stability.ensembl_struct_portable_pct | pct(0) }} of Ensembl are identical across
+  GRCh37, GRCh38 and T2T, so the check (Methods) is robust even if the requested transcript
+  version was never aligned to your desired build. Evaluating cdot's check on
+  {{ version_safety_validation.n_safe_substitutions }} ClinVar transcript version
+  substitutions, {{ version_safety_validation.n_resolved_under_w }} resolved to identical
+  coordinates under a substitute, and {{ version_safety_validation.n_coordinate_changes }} gave
+  different coordinates.
 
 ---
 
 # Discussion
 
-**Flow:** what we showed (D1) → others already use it as a general source (D2) → other tools
-that repair HGVS (D3) → how they compare and why they differ (D4) → limitations (D5) → the
-design principle to take away (D6).
+**Restructured 2026-11-30** from six paragraphs to five, against the Discussion rules in
+`RUNBOOK.md`: open on the main finding, one point per paragraph, interpret rather than repeat
+Results, no new results, compare with prior work, limitations with what they mean, close on
+the implication. Old D1 was four beats (now only the two-corpora point; the data-format beat
+went to D2, and its 1,468 cleaning count went to Supplementary Results). Old D3 and D4 (other
+tools, and why they score differently) are merged into D3. Old D6 restated Methods; D5 now
+lands on what cdot makes possible.
 
-### D1. What the results show
+**Flow:** what fails in real-world HGVS and why (D1) → cdot as a general source others
+already use (D2) → how it fits with other repair tools (D3) → limitations (D4) → what it makes
+possible (D5).
+- **Formality pass, first sentence (as typed, 2026-12-07):** Checking 19,393 consecutive
+  RefSeq transcript version pair substitutions, 4% moved genomic coordinates. [replaces "We
+  report the risks of transcript version substitution: Checking ... moved coordinates."]
+- **Formality pass, fourth sentence (as typed, 2026-12-07):** "Transcript structures were
+  compared across genome builds: 99.4% of RefSeq and 100% of Ensembl transcript versions were
+  identical across GRCh37, GRCh38 and T2T, so the check (Methods) is robust even when the
+  requested transcript version was never aligned to the desired build." [Swapped in as
+  typed.]
+- **Formality pass, last sentence (as typed, 2026-12-07):** "The check flagged only 749 of
+  ClinVar's 8,411,749 transcript version substitutions, the rest gave identical genomic
+  coordinates after substitution." Not swapped in: the 749 passed the check and then did not
+  resolve; the check flagged 2,571,471 others (`version_safety_validation.csv`).
+  *Retyped:* "The check flagged 23.4% of the ~11M potential ClinVar transcript version
+  substitutions. Of the 8,411,749 that could be attempted, 749 failed to resolve, the rest
+  produced identical genomic coordinates after substitution." [Swapped in as typed; 23.4%
+  and 11M are computed in the template from `n_unsafe_substitutions` and
+  `n_safe_substitutions`.]
 
-- **Job:** Open the Discussion on findings rather than a product description.
-- **Opens with:** the main result: on what labs actually submitted, cdot resolves far more than
-  UTA, because of history depth.
-- **Lands on:** it is a general source of versioned alignments, not tied to Python or
-  biocommons/hgvs. This leads into D2.
+### D1. Two corpora, two failure modes
+
+- **One-line point:** real-world HGVS fails in two different ways, depending on where it
+  comes from: database submissions are well-formed but cite old transcript versions, and
+  typed input is damaged formatting. cdot handles both.
+- **Opens with:** the main finding, framed as the answer to the Introduction's problem
+  (resolving historical, messy HGVS such as Shariant's).
+- **Lands on:** both are needed: history depth for submissions, cleaning for typed input.
 - **Beats:**
-  1. Historical strings: the gain is in old transcript versions (R2b).
-  2. Speed: fast enough locally and over REST that no database is needed (R3).
-  3. Cleaning: rescues typed input without breaking valid input (R4a). Moved in from old R4.4:
-     the two corpora fail differently. Database submissions are well-formed and fail on old
-     transcript versions (cleaning repaired only 1,468 submitted strings, 0 regressions,
-     `clinvar_submitted.rescued_by_fix`, `clinvar_submitted.regressions`); typed input fails
-     on formatting.
-  4. The data itself: RefSeq + Ensembl, three builds, full history, JSON readable from any
-     language. The per-release JSON can replace a GTF/GFF, and REST serves thin clients.
-- **Must keep:** no facts needed. Refer back to results rather than repeating numbers.
-- **Your version:**
+  1. Submitted strings (R2b): well-formed, fail on version age. Cleaning repaired only
+     1,468 of 3,245,277 (0.05%), against 1,828 of 32,671 (5.6%) typed queries (Supplementary
+     Results; refer to it, don't restate).
+  2. Typed input (R4a): fails on formatting damage, which cleaning repairs.
+- **Must keep:** nothing fact-bound (refer back to R2b, R4a and Supplementary Results).
+- **Your version:** (as typed, three passes; accepted version below)
 
-### D2. Use beyond Python
+  (typed 2026-12-03) Clinical high throughput sequencing is in its second decade, and many labs
+  are sitting on many years of reports, with results stored against HGVS. It is important for
+  auditing and data sharing to be able to resolve these years later. These HGVS strings are
+  valid, but due to legacy transcript versions were previously unresolvable. There are also
+  invalid HGVS strings moving through labs, being copied out of reports, or typed by hand. cdot
+  helps with both.
 
-- **Job:** Evidence for "general source".
-- **Opens with:** others already use it this way.
+  (typed 2026-12-03, replaces sentence 3) These HGVS strings are almost all valid, but due to
+  legacy transcript versions, a fraction were previously unresolvable. cdot recovers almost all
+  of them (Results X).
+
+  (typed 2026-12-03) Yes turn to nearly all of them. "or typed by hand. Our private free text
+  search for HGVS provides real production use, allowing us to quantify the types of errors, and
+  provide fixes to rescue a <large/whatever> proportion of these (results ZZ). If you think we
+  need a sentence to say they are different: "cdot helps with both" -> "These are distinct
+  problems, cdot helps with both by providing existing HGVS libraries more transcripts, and a
+  preprocessing fixing step"
+
+  (typed 2026-12-03) I'm happy to cut last sentence really
+
+  (typed 2026-12-03) "Our private free-text search for HGVS gives us real production examples of
+  invalid HGVS stirngs"
+
+  (2026-12-03) Asked whether "These are distinct problems" was needed, then: "Cut it. Also cut
+  invalid hgvs strings duplication"
+
+- **Accepted 2026-12-03 (his words, cut and joined only):**
+
+  Clinical high-throughput sequencing is in its second decade, and many labs are sitting on many
+  years of reports, with results stored against HGVS. It is important for auditing and data
+  sharing to be able to resolve these years later. These HGVS strings are almost all valid, but
+  due to legacy transcript versions, a fraction were previously unresolvable. cdot recovers
+  nearly all of them (Results R2). There are also invalid HGVS strings moving through labs,
+  being copied out of reports, or typed by hand. Our private free-text search for HGVS gives us
+  real production examples, allowing us to quantify the types of errors, and provide fixes to
+  rescue a large proportion of these (Results R4).
+- **Formality pass, first sentence (as typed, 2026-12-07):** ... many labs have large
+  historical data sets, with coordinates stored as HGVS [replaces "many labs are sitting on
+  many years of reports, with results stored against HGVS"].
+- **Formality pass, fifth sentence (as typed, 2026-12-07):** There are also invalid HGVS
+  strings circulating through labs, being copied out of reports, or typed by hand.
+  ["moving" → "circulating"]
+  *Retyped:* Invalid HGVS strings are circulating through labs, being copied out of reports,
+  or typed by hand.
+- **Formality pass, last sentence (as typed, 2026-12-07):** Our private corpus of free-text
+  HGVS strings from production searches provide real world examples, allowing the
+  quantification of error types, and benchmark our cleaning function (Results R4).
+  [Swapped in with "provide" → "provides". The "a large proportion" claim was removed from
+  `discussion.claims.toml` with the wording.]
+
+### D2. A general source of versioned alignments
+
+- **One-line point:** cdot is used as a general source of versioned alignments beyond Python
+  and biocommons HGVS.
+- **Opens with:** the data itself: RefSeq and Ensembl, three builds, full history, in JSON any
+  language can read (from old D1 beat 4).
 - **Lands on:** the Rust projects read cdot JSON directly with only a JSON parser.
-- **Beats:** GitHub search (date N): N projects outside our group (a lower bound). N use the
-  Python providers, including MaveDB [@Rubin2025]. N are Rust: mehari [@Hartmann2026], hgvs-rs
-  [@HgvsRs], ferro-hgvs [@FerroHgvs].
-- **Must keep:** `adoption.census_date`, `adoption.n_projects`,
-  `adoption.n_python_projects`, `adoption.n_rust_projects`; the four citations. *Checked:* "The
-  other … are written in Rust".
-- **Your version:**
+- **Beats:** GitHub search (2026-11-20): 12 projects outside our group (a lower bound). 9 use
+  the Python providers, including MaveDB [@Rubin2025]. 3 are Rust: mehari [@Hartmann2026],
+  hgvs-rs [@HgvsRs], ferro-hgvs [@FerroHgvs].
+- **Must keep:** `adoption.census_date`, `adoption.n_projects`, `adoption.n_python_projects`,
+  `adoption.n_rust_projects`; the four citations. *Checked:* "The other … are written in
+  Rust".
+- **Watch:** the Introduction already names MaveDB as a data-provider adopter.
+- **Your version:** (as typed, three passes; accepted version below)
+
+  (typed 2026-12-03) HGVS libraries require sources of transcript alignments, and transcript and
+  DNA sequences. Existing solutions required large, complicated local deployments, or slow
+  internet retrieval which was often blocked by workplace firewalls. cdot significantly reduces
+  the complexity of this down to a single file, or allows high throughput internet resource
+  (cdot REST). This has proven useful to the community, demonstrated by adoption by 12 groups
+  outside our lab (Github search November 2026). Nine use Python data providers and 3 read the
+  JSON data (including 2 Rust projects)
+
+  Aside he asked with it: have we compared the size of SeqRepo / UTA vs cdot? Not yet. cdot
+  data_v0.2.38 files are 90 MB (RefSeq GRCh38), 104 MB (Ensembl GRCh38), 135 and 149 MB (all
+  builds). UTA and SeqRepo sizes not measured.
+
+  (typed 2026-12-03) There are 3 Rust projects that use the JSON data, showing usefulness
+  outside Python ecosystem. "Adoption by 12 projects outside our lab". "cdot reduces the
+  complexity of this down to a single transcript file and a geome fasta most labs already have."
+  "or allows zero local deployment via high throughput internet resource (cdot REST). Change
+  tense
+
+- **Accepted 2026-12-03 (his words, cut and joined only):**
+
+  HGVS libraries require sources of transcript alignments, and transcript and DNA sequences.
+  Existing solutions require large, complicated local deployments, or slow internet retrieval
+  which is often blocked by workplace firewalls. cdot reduces the complexity of this down to a
+  single transcript file and a genome FASTA most labs already have, or allows zero local
+  deployment via high-throughput internet resource (cdot REST). This has proven useful to the
+  community, demonstrated by adoption by {{ adoption.n_projects }} projects outside our lab
+  (GitHub search November 2026). {{ adoption.n_python_projects | number_word | capitalize }} use
+  Python data providers. There are {{ adoption.n_rust_projects }} Rust projects [@Hartmann2026;
+  @HgvsRs; @FerroHgvs] that use the JSON data, showing usefulness outside Python ecosystem.
+
+  Notes: citations for mehari, hgvs-rs and ferro-hgvs added as markup; he did not name them.
+  MaveDB [@Rubin2025] is no longer cited here (it is in the Introduction).
+  `adoption.census_date` is not used (he wrote "November 2026"), so handle it under lint
+  --unused when the section goes in. Left for his paper edit: missing articles ("via high-
+  throughput internet resource", "outside Python ecosystem"); "large" has no number behind it
+  until the UTA and SeqRepo sizes are measured.
+
+- **Added 2026-12-03** (typed, appended to the end of D2 as given, after he asked whether the
+  paper says GTF/GFF is redundant and painful to parse; it did not):
+
+  GTF/GFF file format is large, highly redundant and difficult to parse, and there are
+  historical changes, and differences between RefSeq and Ensembl. cdot does this once and
+  presents it as quick, compact and easy to parse JSON for others to use.
+
+  For his hand edit: no article before "GTF/GFF file format", and "and there are ..., and".
+  He also raised agents calling the REST server (MCP). Not added: nothing in Results tests
+  it and `cdot_rest` has no MCP code.
+  On 2026-12-03 he asked for this to go in, with general gene and transcript annotation and
+  coordinates outside HGVS: see "To add" under Current state in `RUNBOOK.md`.
+
+- **Added 2026-12-07 (review of past versions, item 12, MaveDB uses cdot), as typed:** Nine
+  use Python data providers (including MaveDB)
+
+  Citation `[@Rubin2025]` added. Checked the same day: `VariantEffect/mavedb-api` subclasses
+  cdot's `RESTDataProvider` and uses `ChainedSeqFetcher` and `FastaSeqFetcher`.
+- **Formality pass, third sentence (as typed, 2026-12-07):** cdot reduces local deployment to
+  a single transcript file and a genome FASTA most labs already have, or requires no setup at
+  all using the high-throughput internet resource (cdot REST). [Swapped in as typed.]
 
 ### D3. Other tools that repair HGVS
 
-- **Job:** Related work, and where `clean_hgvs()` fits.
+- **One-line point:** the other tools validate against the reference and report what they
+  can't parse; `clean_hgvs()` repairs the string before parsing, so they complement each
+  other.
 - **Opens with:** cdot isn't the first to repair HGVS.
-- **Lands on:** `clean_hgvs()` runs offline before parsing, reports every change, and never
-  breaks a string that already parsed.
+- **Lands on:** complementary (cdot supplies the coordinate layer and pre-parse repair).
 - **Beats:** VariantValidator [@Freeman2018] (biocommons + own UTA) corrects what it can
-  interpret. Mutalyzer (I1b already gives its number) [@Lefter2021]. LOVD [@LovdHgvsChecker]
-  suggests ranked corrections without a reference. ClinGen Allele Registry [@Pawliczek2018]
-  normalises on registration. In all of these, repair happens inside validation or
-  registration, usually behind a web service.
-- **Must keep:** `[@Freeman2018]`, `[@Lefter2021]`, `[@LovdHgvsChecker]`, `[@Pawliczek2018]`.
-  `literature.mutalyzer_autocorrect_pct` can be dropped here, since it is in I1b.
-- **Your version:**
+  interpret. Mutalyzer [@Lefter2021] (its rates are in I1b, don't repeat). LOVD
+  [@LovdHgvsChecker] suggests ranked corrections without a reference. ClinGen Allele Registry
+  [@Pawliczek2018] normalises on registration. Why they scored lower in R4b: they validate,
+  so an unparseable string is an error. Since VV 4.0.0 (June 2026) it embeds the LOVD checker
+  [@VariantValidator400] and returns its suggestions with the error, without applying them.
+- **Must keep:** `[@Freeman2018]`, `[@Lefter2021]`, `[@LovdHgvsChecker]`, `[@Pawliczek2018]`,
+  `[@VariantValidator400]`.
+- **Your version:** (as typed, three passes; accepted version below)
 
-### D4. Why the tools score differently, and where they're heading
+  (typed 2026-12-03, from the brief reframed the same day around "a lightweight python library
+  that you can use easily"; see `discussion_briefs.md`) Other tools exist to repair invalid HGVS
+  strings, such as webapps (VV, Mutalzyer) and LOVD (php command line). The advantageous use
+  case for cdot's fix_hgvs is as a lightweight Python library, where it is used before calling a
+  Python HGVS library, and requires no web requests or separate tools. We have tuned it on our
+  own errors, so the comparison vs other tools is unfair, but we hope our errros and fixes
+  identified from our users at 18 Australian clinical labs are somewhat representative of
+  general patterns, and thus useful for other.
 
-- **Job:** Interpret R4b.
-- **Opens with:** VariantValidator and Mutalyzer validate against the reference, so an
-  unparseable string is an error for them to report.
-- **Lands on:** the LOVD figure also describes the syntax-repair layer of current
-  VariantValidator.
-- **Beats:** LOVD is the closest comparator (offline, no reference). Since VV 4.0.0 (June 2026)
-  it embeds the LOVD checker [@VariantValidator400] and returns its suggestions with the
-  error, but doesn't apply them. cdot supplies the coordinate layer these services sit on, so
-  it complements them.
-- **Must keep:** `[@VariantValidator400]`. *Checked:* "offline, no reference sequence".
-- **Your version:**
+  (typed 2026-12-03, on the 18 labs) I looked up the 18 labs on Shariant.org.au just then.
+  You'll need to add citations etc I expect
 
-### D5. Limitations
+  Done: fact `literature.shariant_n_labs` (18), bib entry `ShariantSite`, note in PROVENANCE.md.
+  Not yet cited anywhere, so `vibepaper lint --unused` will flag it until D3 is in
+  `discussion.md`. A fetch of the site could not confirm the number (the page loads its content
+  in the browser). Still open from the feedback: sentence 1 calls VariantValidator and Mutalyzer
+  webapps (both can be installed locally); `fix_hgvs()` vs `clean_hgvs()` for "no web requests";
+  whether to cut the repeated "comparison is unfair" clause; a clause on the others checking
+  against the reference sequence.
 
-- **Job:** Honest limits.
+  (typed 2026-12-03, second pass, after the first was returned with notes in capitals) Other
+  tools exist to repair invalid HGVS strings, such as VV, Mutalyzer and LOVD, though these
+  involve installing tools and data. cdot's hgvs repair can be used as a lightweight Python
+  library where fixes are pure string operations and don't require data or a separate tool. We
+  have tuned it on our own errors (Results R4) but we hope our errors and fixes identified from
+  our users at 18 Australian clinical labs and research users are somewhat representative of
+  general patterns, so categorising and fixing them are hopefully useful for others.
+
+  He chose not to add a chaining sentence ("chaining other tools is implied by just saying they
+  can clean it"). Feedback given on the second pass, not yet accepted: "though these involve
+  installing tools and data" is not true as written (VariantValidator and Mutalyzer have public
+  web APIs, which is how we tested them, and LOVD needs no data), so cut the clause or retype
+  it; "we hope ... hopefully" repeats, cut "hopefully". The one-line point and beats above
+  are the old framing; the brief in `discussion_briefs.md` has the current one. The accepted
+  text drops `[@Pawliczek2018]` and `[@VariantValidator400]`.
+
+  (typed 2026-12-03, corrections) installing tools or data, or making web requests. yes cut
+  hopefully maybe say "should prove useful for others"
+
+- **Accepted (2026-12-03):**
+
+  Other tools exist to repair invalid HGVS strings, such as VariantValidator [@Freeman2018],
+  Mutalyzer [@Lefter2021] and LOVD [@LovdHgvsChecker], though these involve installing tools or
+  data, or making web requests. cdot's HGVS repair can be used as a lightweight Python library
+  where fixes are pure string operations and don't require data or a separate tool. We have tuned
+  it on our own errors (Results R4) but we hope our errors and fixes identified from our users at
+  {{ literature.shariant_n_labs }} Australian clinical labs [@ShariantSite] and research users are
+  somewhat representative of general patterns, so categorising and fixing them should prove useful
+  for others.
+
+- **Changed 2026-12-07 (review of past versions, item 7, the other tools answer a different
+  question), as typed:** Other tools exist to repair invalid HGVS strings, such as LOVD HGVS
+  checker. VV and Mutalzyer can also repair some errors, though they are designed more as
+  validators which report, rather than fix errors.
+
+  It replaces the first sentence of D3, so "though these involve installing tools or data, or
+  making web requests" is gone. Fixes: "VV" and "Mutalzyer" spelled out, citations added.
+
+- **Changed 2026-12-07 (review of past versions, item 8, LOVD is the closest comparator), as
+  typed:** How about just "Other tools exist to repair invalid HGVS strings, the closest being
+  LOVD HGVS checker"
+
+  Replaces "such as LOVD HGVS checker" in the first sentence. Citation kept. The brief's
+  detail (offline, no reference sequence, a PHP command line tool) was left out.
+
+### D4. Limitations
+
+- **One-line point:** what cdot doesn't cover, and what each limit means.
 - **Opens with:** the main limit is currency.
-- **Lands on:** ClinVar's submitter bias (Table S4), so the scale check is not an unbiased
-  sample.
-- **Beats:** a version released after the last ingest isn't covered until regeneration
-  (automating that is planned). Some residue is valid HGVS biocommons doesn't parse (repeats,
-  alleles; Tables S6, S8). ClinVar submitter bias toward current RefSeq.
+- **Lands on:** your call; the Ensembl test set is the natural last item.
+- **Beats:**
+  1. Currency: a version released after the last ingest isn't covered until regeneration;
+     automating it is planned.
+  2. Grammar: some residue is valid HGVS that biocommons doesn't parse (repeats, alleles;
+     Tables S6, S8). A parser limit, not a data one.
+  3. Ensembl evidence: ClinVar is almost all RefSeq, so Ensembl accuracy rests on the
+     818-pair MANE set (Supplementary Results), and Shariant has no ground truth.
 - **Must keep:** nothing fact-bound.
 - **Your version:**
 
-### D6. Closing: safe by default, heuristics opt-in
+- **Your version:** (as typed 2026-12-03, two passes; accepted version below)
 
-- **Job:** The takeaway.
-- **Opens with:** cdot separates unambiguous cleaning (automatic) from heuristics that can be
-  wrong.
-- **Lands on:** your call. Possibly what this makes possible, eg pooled clinical histories
-  like Shariant become usable.
-- **Beats:** adjacent version and canonical transcript are opt-in and always reported as an
-  `HGVSFix` the caller can inspect or reject.
+  Limitations include some potentially unsafe operations such as version substitution and
+  genome sequence in place on missing transcript sequence. We have defaulted to safe operations,
+  and allowing users to override this at their own risk. Future work includes retrieving these
+  transcript sequences, comparing them to genome and explicitly handling them.
+
+  He dropped the grammar, Ensembl evidence and currency limits. Feedback: "in place on" is a
+  slip for "in place of"; "and allowing" clashes with "have defaulted" (cut "and"); "defaulted
+  to safe operations" is true of version substitution (off unless asked for) but
+  `FastaSeqFetcher` by default builds the sequence from the genome and warns
+  (`genome_mismatch='warn'`; `'raise'` is the opt-in), so the sentence needs a word from him.
+  The brief's "mismatches are not stored" was imprecise: the data records which RefSeq
+  transcripts differ from each genome build and how many bases (`genome_mismatch`), not the
+  positions or the bases, which is what his future-work sentence covers.
+
+  (typed 2026-12-03, second pass, from his first pass returned with notes in capitals)
+  Limitations include some potentially unsafe operations such as version substitution and
+  genome sequence in place of missing transcript sequence (RefSeq transcript can differ from
+  genome). Version substitution is off by default, and we warn when a RefSeq transcript is known
+  to differ from the genome safe operations (users can set this to error, and fall back to other
+  sources with ChainedSeqFetcher). Future work includes retrieving transcript sequences, comparing
+  them to the genome and explicitly handling them.
+
+  Checked: a `FastaSeqFetcher` set to `genome_mismatch='raise'` raises `GenomeMismatchError`, a
+  `HGVSDataNotAvailableError`, so a `ChainedSeqFetcher` moves on to the next source. Cut: the
+  leftover "safe operations" before the bracket. For his hand edit: "(RefSeq transcript can
+  differ from genome)" has no articles.
+
+- **Accepted (2026-12-03):**
+
+  Limitations include some potentially unsafe operations such as version substitution and
+  genome sequence in place of missing transcript sequence (RefSeq transcript can differ from
+  genome). Version substitution is off by default, and we warn when a RefSeq transcript is known
+  to differ from the genome (users can set this to error, and fall back to other sources with
+  `ChainedSeqFetcher`). Future work includes retrieving transcript sequences, comparing them to
+  the genome and explicitly handling them.
+
+### D5. Closing: what cdot makes possible
+
+- **One-line point:** your call. Possibly: pooled clinical histories like Shariant become
+  usable, safely.
+- **Opens with:** safe by default: unambiguous cleaning is automatic, heuristics (adjacent
+  version, canonical transcript) are opt-in and reported as an `HGVSFix`. One clause; Methods
+  already explains it.
+- **Lands on:** the implication.
 - **Must keep:** nothing.
-- **Your version:**
+- **Your version:** (as typed 2026-12-03, two passes; accepted version below)
+
+  cdot came from solving our own problem of resolving as many HGVS strings as possible, including
+  valid (legacy transcripts) and invalid user searches. We have built this into a standalone open
+  source project at <github> released under the MIT licence so that the community can build upon
+  our efforts.
+
+  He asked first whether the paper says it is open source, MIT and on GitHub: only the
+  abstract's Availability block did, so it went here. `<github>` filled with the repository
+  URL. Feedback given: "valid (legacy transcripts) and invalid user searches" reads as if the
+  valid strings were also user searches.
+
+  (typed 2026-12-03, replacing that clause) including valid strings from legacy data using
+  obsolete transcripts, and invalid strings from user searches.
+
+- **Accepted (2026-12-03):**
+
+  cdot came from solving our own problem of resolving as many HGVS strings as possible, including
+  valid strings from legacy data using obsolete transcripts, and invalid strings from user
+  searches. We have built this into a standalone open source project at
+  https://github.com/SACGF/cdot released under the MIT licence so that the community can build
+  upon our efforts.
 
 ---
 
 # Abstract (do last)
+
+**Done 2026-12-07.** A1 and A2 are in `abstract.md` in his words, cut for length by cutting
+only (he approved the list): 160 + 142 words, from 183 + 184. Cut: "(coding)", the release
+name, "historical" before ClinVar records, "Often c. HGVS were the only coordinates available,
+so", "and blocked by our firewall", "searching for HGVS on our site", "(a first for Python HGVS
+libraries)", "across the internet", "Over the internet,", "or 5,738x using batch prefetch",
+"used in our production systems", the rescued-strings parenthesis, and the sentence on 8.4M
+substitutions. The entries below keep the uncut versions. Offered and not taken: cutting the
+deployment sentence, "and data source", and the version substitution sentence.
+
+**Cut again the same day to 74 + 94 = 168 words**, after he pasted the author guidelines ("A
+maximum of 150 words is recommended"). Cutting only, his approved list: "typically",
+"(NM_000492.3)", "with their releases containing only the current versions, for instance",
+"Thus over time,", the two Shariant sentences, "holding less than half of RefSeq transcript
+versions that we could find,", the deployment sentence, "and data source", the list after "as
+possible", "including for T2T-CHM13v2.0", the local speed sentence, ", and benchmarked against
+a private corpus of 32,671 HGVS search strings", and the version substitution sentence. At his
+request the 74.7% moved from the Motivation into the Results ClinVar sentence as a
+parenthesis chopped from his own sentence: "(74.7% using versions that are no longer
+current)". `historical.oldest_classification_years` and `literature.shariant_n_labs` are no
+longer cited from the abstract.
+
+*Corrections (as typed, 2026-12-07):* Just cut "over time". Change to "Cleaning invalid
+strings, we were able to".
 
 ### A1. Motivation
 
 - **Beats:** Shariant pools lab classifications against whatever version each lab used.
   Making it usable means resolving as many real-world strings as possible, including
   malformed ones and old versions. UTA means either a local PostgreSQL or a slow,
-  often-firewalled public server, has ~N alignments (2021), limited history, no Ensembl.
-- **Must keep:** `literature.uta_count`; `[@Tudini2022]`.
-- **Your version:**
+  often-firewalled public server, has ~N alignments (December 2024 release), limited history,
+  no Ensembl. Churn (agreed 2026-12-07): only N% of RefSeq GRCh38 transcript versions are in
+  the latest RefSeq release.
+- **Must keep:** `coverage.uta_count`, `coverage.refseq_grch38_latest_pct`; `[@Tudini2022]`.
+- **Your version (as typed, 2026-12-07):** Clinical labs typically report variants using HGVS
+  c. (coding) strings, which use a transcript version (NM_000492.3) as the reference sequence.
+  RefSeq/Ensembl create new transcript versions over time, with their releases containing only
+  the current versions, for instance 66% of RefSeq GRCh38 transcript versions are not present
+  in the latest release RS_2026_11. Thus over time, a large proportion of historical clinical
+  data becomes stored against legacy transcripts - 74.7% of historical ClinVar records were
+  submitted using non-current versions.
+
+  Our team works on the Australian Genomics project Shariant, which collects clinical variants
+  from 18 Australian clinical labs, including historical data up to 15 years old. Often c.
+  HGVS were the only coordinates available, so resolving legacy HGVS became critical to the
+  project. We found existing transcript resources such as Universal Transcript Archive were
+  incomplete, holding less than half of RefSeq transcript versions, and lacking Ensembl. Local
+  installation was difficult, and using the public server was slow and blocked by our
+  firewall. We also noticed users searching for HGVS on our site were often using invalid
+  HGVS.
+  *Correction (as typed, 2026-12-07):* 74.7% of historical ClinVar records were submitted
+  using versions that are no longer current
+  *Correction (as typed, 2026-12-07):* half of RefSeq transcript versions than we could find
+  then "that we could find". When this goes into `abstract.md`, add a claim to
+  `abstract.claims.toml`: `coverage.uta_count < 0.5 * (coverage.refseq_grch37_count +
+  coverage.refseq_grch38_count)`, which is 42% now.
+- **Accepted 2026-12-07 (your words, numbers as facts, nothing cut).** "(UTA)" inserted at
+  his request; delete it if A2 does not use the abbreviation.
+
+  Clinical labs typically report variants using HGVS c. (coding) strings, which use a
+  transcript version (NM_000492.3) as the reference sequence. RefSeq/Ensembl create new
+  transcript versions over time, with their releases containing only the current versions,
+  for instance {{ (100 - coverage.refseq_grch38_latest_pct) | dp(0) }}% of RefSeq GRCh38
+  transcript versions are not present in the latest release
+  {{ coverage.refseq_grch38_latest_release }}. Thus over time, a large proportion of
+  historical clinical data becomes stored against legacy transcripts -
+  {{ clinvar_submitted.version_not_current_pct | pct(1) }} of historical ClinVar records were
+  submitted using versions that are no longer current.
+
+  Our team works on the Australian Genomics project Shariant, which collects clinical variants
+  from {{ literature.shariant_n_labs }} Australian clinical labs, including historical data up
+  to {{ historical.oldest_classification_years }} years old. Often c. HGVS were the only coordinates available, so resolving legacy HGVS
+  became critical to the project. We found existing transcript resources such as Universal
+  Transcript Archive (UTA) were incomplete, holding less than half of RefSeq transcript versions that
+  we could find, and lacking Ensembl. Local installation was difficult, and using the public server was slow
+  and blocked by our firewall. We also noticed users searching for HGVS on our site were often
+  using invalid HGVS.
 
 ### A2. Results
 
@@ -1114,4 +1717,61 @@ design principle to take away (D6).
   `benchmark.cdot_local_tps`, `benchmark.cdot_local_vs_uta_local_ratio`,
   `benchmark.cdot_rest_vs_uta_remote_ratio`. *Checked:* "with no database required", "cdot
   reproduced ClinVar's genomic coordinate for … versus … for UTA".
-- **Your version:**
+- **Your version (as typed, 2026-12-07):** We introduce cdot, an open source project and data
+  source that complements existing HGVS libraries in support of the goal of resolving as many
+  HGVS as possible: providing transcript versions, fixing malformed strings and substituting
+  versions.
+
+  We provide 1.9M transcript/genome alignments (6.5x UTA) including for T2T-CHM13v2.0 (a first
+  for Python libraries). We validate against 3.2M historical ClinVar HGVS submissions, cdot
+  matches ClinVar's coordinate 99.3% vs UTA's 81.9%.
+
+  Data can be loaded from a single gzipped JSON file or via a REST API across the internet.
+  Our performance is 741 HGVS/s from local JSON, 4x as fast as local UTA. Over the internet,
+  cdot REST is 831x faster than public UTA or 5,738x using batch prefetch.
+
+  We clean invalid strings, and benchmark against a private corpus of 32,671 HGVS search
+  strings used in our production systems. We were able to improve parsing from 91.7% to 97.3%
+  (rescuing 1,828 additional strings - 67% of those that failed).
+
+  To resolve transcript versions unavailable in a build, we allow opt-in version substitution
+  with structure checks. Of the 8.4M where the check passed, none changed coordinates.
+  *Correction (as typed, 2026-12-07):* "resolving as many HGVS strings as possible"
+  *Correction (as typed, 2026-12-07):* A first for Python HGVS libraries.
+- **In `abstract.md` since 2026-12-07, with A1, not yet cut for length (183 + 184 words).
+  Draft (your words, numbers as facts, minimal fixes he asked Claude to make).**
+  The fixes: measurements put in past tense (validated, matched, was, was, benchmarked; what
+  the software is or does stays present), the ClinVar sentence split at its comma with "for"
+  added before the percentage, "substitutions" added after 8.4M, and the spaced hyphen before
+  67% made a comma. He typed 1.9M and 6.5x, the
+  counts before Ensembl T2T was added; the facts render 2.2M and 7.3x.
+
+  We introduce cdot, an open source project and data source that complements existing HGVS
+  libraries in support of the goal of resolving as many HGVS strings as possible: providing
+  transcript versions, fixing malformed strings and substituting versions.
+
+  We provide {{ (coverage.total_count / 1e6) | dp(1) }}M transcript/genome alignments
+  ({{ coverage.improvement_fold | dp(1) }}x UTA) including for T2T-CHM13v2.0 (a first for
+  Python HGVS libraries). We validated against {{ (clinvar_submitted.full_n / 1e6) | dp(1) }}M
+  historical ClinVar HGVS submissions. cdot matched ClinVar's coordinate for
+  {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} vs UTA's
+  {{ clinvar_submitted.uta_resolved_pct | pct(1) }}.
+
+  Data can be loaded from a single gzipped JSON file or via a REST API across the internet.
+  Our performance was {{ benchmark.cdot_local_tps | int }} HGVS/s from local JSON,
+  {{ benchmark.cdot_local_vs_uta_local_ratio | dp(0) }}x as fast as local UTA. Over the
+  internet, cdot REST was {{ benchmark.cdot_rest_vs_uta_remote_ratio | int }}x faster than
+  public UTA or {{ benchmark.cdot_rest_prefetch_vs_uta_remote_ratio | int | commas }}x using
+  batch prefetch.
+
+  We clean invalid strings, and benchmarked against a private corpus of
+  {{ cleaning_corpus.corpus_n | commas }} HGVS search strings used in our production systems.
+  We were able to improve parsing from {{ cleaning_corpus.as_submitted_pct | pct(1) }} to
+  {{ cleaning_corpus.after_pct | pct(1) }} (rescuing {{ cleaning_corpus.rescued | commas }}
+  additional strings, {{ cleaning_corpus.rescued_share_pct | pct(0) }} of those that
+  failed).
+
+  To resolve transcript versions unavailable in a build, we allow opt-in version substitution
+  with structure checks. Of the
+  {{ (version_safety_validation.n_safe_substitutions / 1e6) | dp(1) }}M substitutions
+  where the check passed, none changed coordinates.

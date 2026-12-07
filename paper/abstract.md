@@ -4,36 +4,33 @@
 
 **Motivation:**
 
-cdot was built for the Australian Genomics Shariant project [@Tudini2022], which pools
-variant classifications from clinical laboratories across the country, each recorded
-against whatever transcript version the submitting lab used at the time. Making that
-shared history usable meant resolving as many real-world transcript-level HGVS
-descriptions as possible, including malformed strings and long-retired transcript
-versions. The standard transcript source for the Python HGVS libraries, UTA, forces a
-tradeoff between a locally installed PostgreSQL database and a slow public server that
-many clinical networks firewall; its December 2024 release holds
-{{ coverage.uta_count | commas }} RefSeq alignments, and it retains limited transcript
-history and omits Ensembl.
+Clinical labs report variants using HGVS c. strings, which use a transcript version as the
+reference sequence. RefSeq/Ensembl create new transcript versions,
+{{ (100 - coverage.refseq_grch38_latest_pct) | dp(0) }}% of RefSeq GRCh38 transcript versions
+are not present in the latest release. A large proportion of historical clinical data becomes
+stored against legacy transcripts.
+
+We found existing transcript resources such as Universal Transcript Archive (UTA) were
+incomplete, and lacking Ensembl. We also noticed users were often using invalid HGVS.
 
 **Results:**
 
-cdot provides {{ coverage.total_count | commas }} versioned transcript/genome
-alignments from RefSeq and Ensembl across GRCh37, GRCh38, and, for the first time for
-the Python HGVS libraries, T2T-CHM13v2.0, as a single gzipped JSON file or a REST API
-(cdotlib.org), with no database required.
-On ClinVar's submitted variant descriptions,
-{{ clinvar_submitted.version_not_current_pct | pct(1) }} of which cite a transcript
-version that is no longer current, cdot reproduced ClinVar's genomic coordinate for
-{{ clinvar_submitted.cdot_resolved_pct | pct(1) }} versus
-{{ clinvar_submitted.uta_resolved_pct | pct(1) }} for UTA. Loaded in memory, cdot
-resolves ~{{ benchmark.cdot_local_tps | commas }} HGVS/second,
-{{ benchmark.cdot_local_vs_uta_local_ratio | approx }} times a locally installed UTA,
-and its REST API is
-{{ benchmark.cdot_rest_vs_uta_remote_ratio | orders_of_magnitude }} faster than the
-public UTA server. A parser-independent cleaning step (`clean_hgvs()`) repairs
-common formatting errors before resolution, and an opt-in version-substitution step
-supplies a retired transcript version only when a coordinate-safety check indicates
-the variant's coordinate is unchanged.
+We introduce cdot, an open source project that complements existing HGVS libraries in support
+of the goal of resolving as many HGVS strings as possible.
+
+We provide {{ (coverage.total_count / 1e6) | dp(1) }}M transcript/genome alignments
+({{ coverage.improvement_fold | dp(1) }}x UTA). We validated against
+{{ (clinvar_submitted.full_n / 1e6) | dp(1) }}M historical ClinVar HGVS submissions
+({{ clinvar_submitted.version_not_current_pct | pct(1) }} using versions that are no longer
+current). cdot matched ClinVar's coordinate for
+{{ clinvar_submitted.cdot_resolved_pct | pct(1) }} vs UTA's
+{{ clinvar_submitted.uta_resolved_pct | pct(1) }}.
+
+Data can be loaded from a single gzipped JSON file or via a REST API. cdot REST was
+{{ benchmark.cdot_rest_vs_uta_remote_ratio | int }}x faster than public UTA.
+
+Cleaning invalid strings, we were able to improve parsing from
+{{ cleaning_corpus.as_submitted_pct | pct(1) }} to {{ cleaning_corpus.after_pct | pct(1) }}.
 
 **Availability and Implementation:**
 

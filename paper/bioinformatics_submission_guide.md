@@ -6,8 +6,11 @@
 
 - **Page limit**: 7 pages (~5,000 words)
 - Manuscripts **>20% over the limit are returned without review**
-- **Abstract structure**: Motivation / Results / Availability / Contact / Supplementary
-  Information
+- **Abstract structure**: Motivation / Results / Availability and Implementation / Contact /
+  Supplementary Information. "A maximum of 150 words is recommended." Succinct, only material
+  relevant to the headings. Motivation states the scientific question in the context of the
+  field; Results summarises the advance or novel results and its impact. Hyperlinks are given
+  as clickable text. (Author guidelines, read 2026-12-07.)
 
 ## Application Note (not our target, for reference)
 

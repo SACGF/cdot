@@ -21,3 +21,4 @@ uta_remote_n,25,count
 cdot_local_vs_uta_local_ratio,3.962566844919786,ratio
 cdot_rest_vs_uta_remote_ratio,830.7692307692307,ratio
 rest_prefetch_vs_local_diff_pct,0.6747638326585695,percent
+cdot_rest_prefetch_vs_uta_remote_ratio,5738.461538461538,ratio

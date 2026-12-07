@@ -6,6 +6,7 @@ version_not_current_pct,74.7,percent
 scv_weighted_not_current_pct,69.3,percent
 base_retired_pct,0.7,percent
 not_current_in_cdot_pct,99.3,percent
+not_current_in_uta_pct,76.1,percent
 absent_cdot_pct,0.6,percent
 full_n,3245277,count
 cdot_resolved_pct,99.3,percent

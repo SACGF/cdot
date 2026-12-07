@@ -8,3 +8,4 @@ brca2_accuracy_pct,32.0,percent
 uta_remote_tps,1,
 mane_coverage_pct,97.0,percent
 seqrepo_speedup_fold,1300.0,ratio
+shariant_n_labs,18,count
