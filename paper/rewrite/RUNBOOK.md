@@ -242,7 +242,8 @@ means. Close on the implication, not a summary.
   Second round, decided the same day (see the top
   of `past_versions_review.md`): briefs for 3, 6, 12, 13b and 14, then four main-text points
   from the supplement-only list; 15, 16 and 17 were written into the supplement by Claude.
-  **Next:** the first of those briefs not yet marked done in `past_versions_review.md`, then fix the errors listed in section 5 of the review, then the formality
+  All of the second round is done (2026-12-07; what went where is at the top of
+  `past_versions_review.md`). **Next:** fix the errors listed in section 5 of the review, then the formality
   pass, then Pangram and his printed edit. Open: the abstract is 165 words against a
   recommended 150; R1 "Adding T2T ... brings in 425,133" does not say these are alignments;
   the branch has no PR and is behind `main`; the paper's numbers are still on data 0.2.36.

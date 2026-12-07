@@ -82,10 +82,11 @@ genomic coordinate (CHROM/POS/REF/ALT). For a performance benchmark, we ran
 {{ benchmark.n_pairs | int }} ClinVar pairs through the cdot local JSON, REST and the UTA
 local. We ran only {{ benchmark.uta_remote_n | int }} pairs on the public UTA instance
 for performance reasons. The HGVS engine and sequence source were held consistent between
-runs. We used two data sets to test cleaning functionality: our own production search bar collection, which
-is {{ cleaning_corpus.corpus_n | commas }} queries and private data, and the
-{{ cleaning.inject_sample_size | commas }} clean public ClinVar strings with synthetically
-injected errors, {{ lovd_comparison.n_cases | commas }} cases in total. The synthetic data
+runs. Benchmarks were run after warm up and SeqRepo file descriptor cache enabled. Initial load
+and timings were recorded separately. We used two data sets to test cleaning functionality: our
+own production search bar collection, which is {{ cleaning_corpus.corpus_n | commas }} queries
+and private data, and the {{ cleaning.inject_sample_size | commas }} clean public ClinVar
+strings with synthetically injected errors, {{ lovd_comparison.n_cases | commas }} cases in total. The synthetic data
 was also run on third-party cleaners LOVD [@LovdHgvsChecker], VariantValidator
 [@Freeman2018], and Mutalyzer [@Lefter2021]. We checked transcript version substitution
 safety by comparing consecutive versions of {{ version_stability.sample_n | commas }}

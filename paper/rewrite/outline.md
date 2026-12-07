@@ -868,6 +868,13 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
   We cannot provide this as it is private clinical data. We have converted this to aggregate
   counts which are included in the repository.
 
+- **Added 2026-12-07 (supplement-only list, the throughput conditions), as typed:**
+  Benchmarks run after warm up and SeqRepo file descriptor cache enabled. Initial load and
+  timings recorded separately.
+
+  After "held consistent between runs." Put into past tense with "were" twice (M6 is past
+  tense). Briefed for the Table 2 caption first; he moved it ("This sounds more like methods").
+
 ---
 
 # Results

@@ -26,7 +26,8 @@ pointer under Table S5 now cites `[@VariantValidator400]`. All four are in. Brie
 (I2, "Ensembl (widely used in Europe) is not supported"), 6 (R2, in the Shariant parenthesis), 12 (D2, "(including MaveDB)"), 13b (I3, "frequently c. HGVS was the only form available"), 14 (I1a, the CFTR
 F508del string in brackets after "The c. form"). Section 2 points done: PyHGVS (Methods, "We also
 provide transcripts to PyHGVS"), the era split (R2, a pointer only), what cleaning cannot
-fix (R4, a pointer to Table S6). Leave: 9 (main
+fix (R4, a pointer to Table S6), the throughput conditions (Methods M6, not the Table 2
+caption: "This sounds more like methods"). All of the second round is done. Leave: 9 (main
 text), 10, 11, 13c, 13d, 18, and the section 2 items not named above.
 
 ## 1. Shortlist: gone, and worth a decision
