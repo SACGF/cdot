@@ -48,6 +48,7 @@ FILES = {
     "refseq_t2t":     data_file("cdot.refseq.t2t.json.gz"),
     "ensembl_grch37": data_file("cdot.ensembl.grch37.json.gz"),
     "ensembl_grch38": data_file("cdot.ensembl.grch38.json.gz"),
+    "ensembl_t2t":    data_file("cdot.ensembl.t2t.json.gz"),
     "uta_grch37":     data_file("Homo_sapiens_GRCh37_UTA_20241220.csv"),
     "uta_grch38":     data_file("Homo_sapiens_GRCh38_UTA_20241220.csv"),
 }

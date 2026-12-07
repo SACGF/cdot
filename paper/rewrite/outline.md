@@ -882,7 +882,10 @@ in `results.md`, which the supplement cross-references ("Results R2").
   RS tag). The abstract Motivation (A1) uses the same figure. The sentence points at a new
   Table 1 (transcript versions and the count in the latest release, for RefSeq GRCh37, GRCh38
   and T2T and Ensembl GRCh37 and GRCh38, `coverage.*_latest_count` and `*_latest_pct`, with
-  a total alignments row and a distinct transcript versions row, `coverage.distinct_count`). Its
+  a total alignments row and a distinct transcript versions row, `coverage.distinct_count`).
+  Ensembl T2T was added to the counts the same day at his request (`coverage.ensembl_t2t_count`,
+  a sixth table row; `total_count`, `distinct_count`, `improvement_fold` and `t2t_unique_count`
+  now include it, so "Adding T2T brings in" counts both RefSeq and Ensembl T2T). Its
   caption is Claude's too. The throughput table is now Table 2 and the cleaning table Table 3;
   dictations recorded in this directory keep the numbers they were written with.
 
@@ -1458,7 +1461,42 @@ possible (D5).
   no Ensembl. Churn (agreed 2026-12-07): only N% of RefSeq GRCh38 transcript versions are in
   the latest RefSeq release.
 - **Must keep:** `coverage.uta_count`, `coverage.refseq_grch38_latest_pct`; `[@Tudini2022]`.
-- **Your version:**
+- **Your version (as typed, 2026-12-07):** Clinical labs typically report variants using HGVS
+  c. (coding) strings, which use a transcript version (NM_000492.3) as the reference sequence.
+  RefSeq/Ensembl create new transcript versions over time, with their releases containing only
+  the current versions, for instance 66% of RefSeq GRCh38 transcript versions are not present
+  in the latest release RS_2026_11. Thus over time, a large proportion of historical clinical
+  data becomes stored against legacy transcripts - 74.7% of historical ClinVar records were
+  submitted using non-current versions.
+
+  Our team works on the Australian Genomics project Shariant, which collects clinical variants
+  from 18 Australian clinical labs, including historical data up to 15 years old. Often c.
+  HGVS were the only coordinates available, so resolving legacy HGVS became critical to the
+  project. We found existing transcript resources such as Universal Transcript Archive were
+  incomplete, holding less than half of RefSeq transcript versions, and lacking Ensembl. Local
+  installation was difficult, and using the public server was slow and blocked by our
+  firewall. We also noticed users searching for HGVS on our site were often using invalid
+  HGVS.
+- **Draft (your words, numbers as facts, nothing cut yet):**
+
+  Clinical labs typically report variants using HGVS c. (coding) strings, which use a
+  transcript version (NM_000492.3) as the reference sequence. RefSeq/Ensembl create new
+  transcript versions over time, with their releases containing only the current versions,
+  for instance {{ (100 - coverage.refseq_grch38_latest_pct) | dp(0) }}% of RefSeq GRCh38
+  transcript versions are not present in the latest release
+  {{ coverage.refseq_grch38_latest_release }}. Thus over time, a large proportion of
+  historical clinical data becomes stored against legacy transcripts -
+  {{ clinvar_submitted.version_not_current_pct | pct(1) }} of historical ClinVar records were
+  submitted using non-current versions.
+
+  Our team works on the Australian Genomics project Shariant, which collects clinical variants
+  from {{ literature.shariant_n_labs }} Australian clinical labs, including historical data up
+  to 15 years old. Often c. HGVS were the only coordinates available, so resolving legacy HGVS
+  became critical to the project. We found existing transcript resources such as Universal
+  Transcript Archive were incomplete, holding less than half of RefSeq transcript versions,
+  and lacking Ensembl. Local installation was difficult, and using the public server was slow
+  and blocked by our firewall. We also noticed users searching for HGVS on our site were often
+  using invalid HGVS.
 
 ### A2. Results
 
