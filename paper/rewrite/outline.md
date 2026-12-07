@@ -1474,6 +1474,9 @@ parenthesis chopped from his own sentence: "(74.7% using versions that are no lo
 current)". `historical.oldest_classification_years` and `literature.shariant_n_labs` are no
 longer cited from the abstract.
 
+*Corrections (as typed, 2026-12-07):* Just cut "over time". Change to "Cleaning invalid
+strings, we were able to".
+
 ### A1. Motivation
 
 - **Beats:** Shariant pools lab classifications against whatever version each lab used.

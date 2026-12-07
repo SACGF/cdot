@@ -253,7 +253,13 @@ In this order, once the Discussion and Abstract are in his words:
    what comes back. Known cuts to include: R1b alignment gaps, the Ensembl 818-pair
    sentence, drift concentrated in a few accessions (old R5), the version-removal ablation,
    old D6, the 1,468 submitted-string cleaning count, and the Methods detail now in
-   Supplementary Methods. Anything that comes back is given to him as a brief and written
+   Supplementary Methods. Also what the abstract lost to the 150-word limit on 2026-12-07
+   (the uncut A1 and A2 are in `outline.md`), which may belong in the body: Shariant's
+   historical data being up to 15 years old (`historical.oldest_classification_years`, cited
+   nowhere now; I3 says "many years" twice), c. HGVS often being the only coordinates
+   available, UTA holding less than half of the RefSeq transcript versions cdot holds, the
+   public UTA server being blocked by the firewall, T2T as a first for Python HGVS
+   libraries, and none of the 8.4M checked substitutions changing coordinates. Anything that comes back is given to him as a brief and written
    in his words, not restored as old text.
 
 Both come before Pangram and the printed hand edit. If the review brings text back, that

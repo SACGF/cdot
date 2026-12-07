@@ -5,7 +5,7 @@
 **Motivation:**
 
 Clinical labs report variants using HGVS c. strings, which use a transcript version as the
-reference sequence. RefSeq/Ensembl create new transcript versions over time,
+reference sequence. RefSeq/Ensembl create new transcript versions,
 {{ (100 - coverage.refseq_grch38_latest_pct) | dp(0) }}% of RefSeq GRCh38 transcript versions
 are not present in the latest release. A large proportion of historical clinical data becomes
 stored against legacy transcripts.
@@ -29,7 +29,7 @@ current). cdot matched ClinVar's coordinate for
 Data can be loaded from a single gzipped JSON file or via a REST API. cdot REST was
 {{ benchmark.cdot_rest_vs_uta_remote_ratio | int }}x faster than public UTA.
 
-We clean invalid strings. We were able to improve parsing from
+Cleaning invalid strings, we were able to improve parsing from
 {{ cleaning_corpus.as_submitted_pct | pct(1) }} to {{ cleaning_corpus.after_pct | pct(1) }}.
 
 **Availability and Implementation:**

@@ -10,7 +10,3 @@ message = "abstract: cdot X% 'vs' UTA Y% on submitted descriptions"
 quote = "cdot REST was … faster than public UTA"
 assert = "benchmark.cdot_rest_vs_uta_remote_ratio > 1"
 message = "abstract: cdot REST 'faster than public UTA'"
-
-[[ok]]
-quote = "create new transcript versions over time"
-reason = "'over time' is temporal"
