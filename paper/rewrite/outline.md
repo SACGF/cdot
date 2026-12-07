@@ -1479,7 +1479,11 @@ possible (D5).
   HGVS.
   *Correction (as typed, 2026-12-07):* 74.7% of historical ClinVar records were submitted
   using versions that are no longer current
-- **Draft (your words, numbers as facts, nothing cut yet):**
+  *Correction (as typed, 2026-12-07):* half of RefSeq transcript versions than we could find
+  (the second "than" is cut in the draft). When this goes into `abstract.md`, add a claim to
+  `abstract.claims.toml`: `coverage.uta_count < 0.5 * (coverage.refseq_grch37_count +
+  coverage.refseq_grch38_count)`, which is 42% now.
+- **Draft (your words, numbers as facts, one word cut):**
 
   Clinical labs typically report variants using HGVS c. (coding) strings, which use a
   transcript version (NM_000492.3) as the reference sequence. RefSeq/Ensembl create new
@@ -1495,8 +1499,8 @@ possible (D5).
   from {{ literature.shariant_n_labs }} Australian clinical labs, including historical data up
   to {{ historical.oldest_classification_years }} years old. Often c. HGVS were the only coordinates available, so resolving legacy HGVS
   became critical to the project. We found existing transcript resources such as Universal
-  Transcript Archive were incomplete, holding less than half of RefSeq transcript versions,
-  and lacking Ensembl. Local installation was difficult, and using the public server was slow
+  Transcript Archive were incomplete, holding less than half of RefSeq transcript versions we
+  could find, and lacking Ensembl. Local installation was difficult, and using the public server was slow
   and blocked by our firewall. We also noticed users searching for HGVS on our site were often
   using invalid HGVS.
 
