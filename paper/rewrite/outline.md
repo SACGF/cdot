@@ -115,6 +115,13 @@ three-part answer (I3) → what the paper provides and tests (I4).
   genomic coordinates.
 - **Accepted after informality pass:** HGVS is the clinical standard for describing variants [@DenDunnen2016]. The c. form is typically preferred in clinical genetics because medical scientists find it easier to reason about. In genomics, we need to convert them to genomic coordinates. To do this, we require the reference transcript to be at a specific version. These versions of the transcript are aligned to the genome by RefSeq and Ensembl. The exon coordinates from the transcript genome alignments can be used to convert them to genomic coordinates.
 
+- **Added 2026-12-07 (review of past versions, item 14, an example HGVS string), as typed:**
+  ok chuck the well known CFTR one in there, using the latest version and standard
+
+  Put in as a bare parenthesis after "The c. form": (`NM_000492.4:c.1521_1523del`), CFTR
+  F508del on the MANE Select version, in the recommended form without the deleted bases. No
+  words were added, so the text does not say it is CFTR or which part is the version.
+
 ### I1b. Human-entered HGVS is often broken
 
 - **Job:** The second problem, the strings themselves. This sets up cleaning.

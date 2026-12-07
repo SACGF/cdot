@@ -1,8 +1,8 @@
 # Introduction
 
-HGVS is the clinical standard for describing variants [@DenDunnen2016]. The c. form is
-typically preferred in clinical genetics because medical scientists find it easier to reason
-about. In genomics, we need to convert them to genomic coordinates. To do this, we require the
+HGVS is the clinical standard for describing variants [@DenDunnen2016]. The c. form
+(`NM_000492.4:c.1521_1523del`) is typically preferred in clinical genetics because medical
+scientists find it easier to reason about. In genomics, we need to convert them to genomic coordinates. To do this, we require the
 reference transcript to be at a specific version. These versions of the transcript are aligned
 to the genome by RefSeq and Ensembl. The exon coordinates from the transcript genome
 alignments can be used to convert them to genomic coordinates.
