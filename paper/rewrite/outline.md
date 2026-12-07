@@ -1518,4 +1518,54 @@ possible (D5).
   `benchmark.cdot_local_tps`, `benchmark.cdot_local_vs_uta_local_ratio`,
   `benchmark.cdot_rest_vs_uta_remote_ratio`. *Checked:* "with no database required", "cdot
   reproduced ClinVar's genomic coordinate for … versus … for UTA".
-- **Your version:**
+- **Your version (as typed, 2026-12-07):** We introduce cdot, an open source project and data
+  source that complements existing HGVS libraries in support of the goal of resolving as many
+  HGVS as possible: providing transcript versions, fixing malformed strings and substituting
+  versions.
+
+  We provide 1.9M transcript/genome alignments (6.5x UTA) including for T2T-CHM13v2.0 (a first
+  for Python libraries). We validate against 3.2M historical ClinVar HGVS submissions, cdot
+  matches ClinVar's coordinate 99.3% vs UTA's 81.9%.
+
+  Data can be loaded from a single gzipped JSON file or via a REST API across the internet.
+  Our performance is 741 HGVS/s from local JSON, 4x as fast as local UTA. Over the internet,
+  cdot REST is 831x faster than public UTA or 5,738x using batch prefetch.
+
+  We clean invalid strings, and benchmark against a private corpus of 32,671 HGVS search
+  strings used in our production systems. We were able to improve parsing from 91.7% to 97.3%
+  (rescuing 1,828 additional strings - 67% of those that failed).
+
+  To resolve transcript versions unavailable in a build, we allow opt-in version substitution
+  with structure checks. Of the 8.4M where the check passed, none changed coordinates.
+- **Draft (your words, numbers as facts, nothing cut yet).** He typed 1.9M and 6.5x, the
+  counts before Ensembl T2T was added; the facts render 2.2M and 7.3x.
+
+  We introduce cdot, an open source project and data source that complements existing HGVS
+  libraries in support of the goal of resolving as many HGVS as possible: providing transcript
+  versions, fixing malformed strings and substituting versions.
+
+  We provide {{ (coverage.total_count / 1e6) | dp(1) }}M transcript/genome alignments
+  ({{ coverage.improvement_fold | dp(1) }}x UTA) including for T2T-CHM13v2.0 (a first for
+  Python libraries). We validate against {{ (clinvar_submitted.full_n / 1e6) | dp(1) }}M
+  historical ClinVar HGVS submissions, cdot matches ClinVar's coordinate
+  {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} vs UTA's
+  {{ clinvar_submitted.uta_resolved_pct | pct(1) }}.
+
+  Data can be loaded from a single gzipped JSON file or via a REST API across the internet.
+  Our performance is {{ benchmark.cdot_local_tps | int }} HGVS/s from local JSON,
+  {{ benchmark.cdot_local_vs_uta_local_ratio | dp(0) }}x as fast as local UTA. Over the
+  internet, cdot REST is {{ benchmark.cdot_rest_vs_uta_remote_ratio | int }}x faster than
+  public UTA or {{ benchmark.cdot_rest_prefetch_vs_uta_remote_ratio | int | commas }}x using
+  batch prefetch.
+
+  We clean invalid strings, and benchmark against a private corpus of
+  {{ cleaning_corpus.corpus_n | commas }} HGVS search strings used in our production systems.
+  We were able to improve parsing from {{ cleaning_corpus.as_submitted_pct | pct(1) }} to
+  {{ cleaning_corpus.after_pct | pct(1) }} (rescuing {{ cleaning_corpus.rescued | commas }}
+  additional strings - {{ cleaning_corpus.rescued_share_pct | pct(0) }} of those that
+  failed).
+
+  To resolve transcript versions unavailable in a build, we allow opt-in version substitution
+  with structure checks. Of the
+  {{ (version_safety_validation.n_safe_substitutions / 1e6) | dp(1) }}M where the check
+  passed, none changed coordinates.
