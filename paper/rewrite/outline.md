@@ -1382,6 +1382,14 @@ possible (D5).
   somewhat representative of general patterns, so categorising and fixing them should prove useful
   for others.
 
+- **Changed 2026-12-07 (review of past versions, item 7, the other tools answer a different
+  question), as typed:** Other tools exist to repair invalid HGVS strings, such as LOVD HGVS
+  checker. VV and Mutalzyer can also repair some errors, though they are designed more as
+  validators which report, rather than fix errors.
+
+  It replaces the first sentence of D3, so "though these involve installing tools or data, or
+  making web requests" is gone. Fixes: "VV" and "Mutalzyer" spelled out, citations added.
+
 ### D4. Limitations
 
 - **One-line point:** what cdot doesn't cover, and what each limit means.

@@ -235,8 +235,9 @@ means. Close on the implication, not a summary.
   Done: 1 (R3 load time, "once loaded it averaged"), 2 (R1, T2T "previously unavailable to
   Python HGVS libraries"), 4 (Methods, `fix_hgvs()` "offers the novel ability to substitute
   another version"; a novelty check is on `todo.md`), 5 (R4 names the VariantGrid platforms,
-  new `[@Homan2021]`). **Next:** brief 7 (VariantValidator and Mutalyzer validate against the
-  reference sequence, so an unparseable string is an error to report; D3 or R4), then 8 (LOVD
+  new `[@Homan2021]`), 7 (D3 opens on LOVD, then VariantValidator and Mutalyzer "designed more
+  as validators"; the "installing tools or data, or making web requests" clause went with the
+  old first sentence). **Next:** brief 8 (LOVD
   runs offline with no reference sequence; D3 groups it with tools that need installing or
   web requests), then 13 (Shariant data up to 15 years old,
   `historical.oldest_classification_years`, into I3 where "many years" appears twice). After

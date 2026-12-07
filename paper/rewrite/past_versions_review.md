@@ -12,8 +12,8 @@ The author decides. Mark each item: **back** (and where), **supplement**, or **l
 
 **Decided 2026-12-07:** shortlist items 1, 2, 4, 5, 7, 8 and 13 (the 15 years, into I3) come
 back, one brief at a time. The rest of the shortlist is undecided. Done the same day: 1 (R3),
-2 (R1), 4 (Methods, "novel", with a novelty check added to `todo.md`), 5 (R4). Still to
-brief: 7, 8 and 13.
+2 (R1), 4 (Methods, "novel", with a novelty check added to `todo.md`), 5 (R4), 7 (D3, new
+first two sentences). Still to brief: 8 and 13.
 
 ## 1. Shortlist: gone, and worth a decision
 

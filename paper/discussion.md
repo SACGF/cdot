@@ -28,9 +28,10 @@ quick, compact and easy to parse JSON for others to use.
 
 ## D3: Other tools that repair HGVS
 
-Other tools exist to repair invalid HGVS strings, such as VariantValidator [@Freeman2018],
-Mutalyzer [@Lefter2021] and LOVD [@LovdHgvsChecker], though these involve installing tools or
-data, or making web requests. cdot's HGVS repair can be used as a lightweight Python library
+Other tools exist to repair invalid HGVS strings, such as LOVD HGVS checker
+[@LovdHgvsChecker]. VariantValidator [@Freeman2018] and Mutalyzer [@Lefter2021] can also repair
+some errors, though they are designed more as validators which report, rather than fix errors.
+cdot's HGVS repair can be used as a lightweight Python library
 where fixes are pure string operations and don't require data or a separate tool. We have tuned
 it on our own errors (Results R4) but we hope our errors and fixes identified from our users at
 {{ literature.shariant_n_labs }} Australian clinical labs [@ShariantSite] and research users are
