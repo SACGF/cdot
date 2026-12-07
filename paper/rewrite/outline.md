@@ -1062,6 +1062,10 @@ placeholders until his dictation replaces them; the dictation briefs are in
   genomic coordinates (UTA: 76.1%) .... (UTA: 81.9%, ...." Read as: "(vs UTA 76.1%)" →
   "(UTA: 76.1%)" after "versions used", "matched 99.3%" gains "of provided genomic
   coordinates", and "(vs UTA at 81.9%, see" → "(UTA: 81.9%, see".
+- **Formality pass, Shariant parenthesis (as typed, 2026-12-07):** "clinical labs (36,010
+  comprised of 3,731 distinct transcripts, of which 1,654 have more than 1 version)". Swapped
+  in with one tense fix, "have" → "had". The rest of the sentence ("vs UTA", "so test
+  conversion only") was left as it was.
 
   Replaces "(36,010)". The two new numbers are `historical.n_unique_tx` and
   `historical.n_multi_version`.
