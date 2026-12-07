@@ -1127,6 +1127,7 @@ placeholders until his dictation replaces them; the dictation briefs are in
 - **Formality pass, second sentence after Table 2 (as typed, 2026-12-07):** The remote REST
   server (without batch requests), ran at 108 HGVS/s against public UTA's 0.13 (830x faster).
   [Swapped in with the comma after the parenthesis cut.]
+  *Correction (as typed):* The remote cdot REST server
 
 ### R4a. Cleaning makes most failing real-world queries usable [private data]
 
