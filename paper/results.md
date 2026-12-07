@@ -7,9 +7,8 @@ cdot has {{ coverage.total_count | commas }} alignments compared to
 {{ coverage.uta_count | commas }} in the 2024 UTA release [@Hart2020],
 {{ coverage.improvement_fold | dp(1) }} times as many. This gain comes from ingesting every
 archived RefSeq release, and also from bringing in Ensembl transcripts which UTA lacks.
-Of the {{ coverage.refseq_grch38_count | commas }} RefSeq GRCh38 transcript versions,
-{{ coverage.refseq_grch38_latest_pct | pct(0) }} are in the latest RefSeq annotation
-release (Table 1).
+Of the {{ coverage.refseq_grch38_count | commas }} RefSeq GRCh38 transcript versions, just
+over a third are in the latest release (Table 1).
 Ensembl GRCh38 alone accounts for {{ coverage.ensembl_unique_count | commas }} transcript
 versions. Adding T2T brings in {{ coverage.t2t_unique_count | commas }}.
 

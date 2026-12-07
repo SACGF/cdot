@@ -874,10 +874,10 @@ in `results.md`, which the supplement cross-references ("Results R2").
   archived RefSeq release, and also from bringing in Ensembl transcripts which UTA lacks.
   Ensembl GRCh38 alone accounts for {{ coverage.ensembl_unique_count | commas }} transcript
   versions. Adding T2T brings in {{ coverage.t2t_unique_count | commas }}.
-- **Added 2026-12-07, Claude's sentence, for him to rewrite:** after "which UTA lacks."
-  `results.md` now has "Of the {{ coverage.refseq_grch38_count | commas }} RefSeq GRCh38
-  transcript versions, {{ coverage.refseq_grch38_latest_pct | pct(0) }} are in the latest
-  RefSeq annotation release." New facts `coverage.refseq_grch38_latest_count` and
+- **Added 2026-12-07, his sentence (as typed, replacing Claude's placeholder):** after "which
+  UTA lacks." `results.md` now has "Of the {{ coverage.refseq_grch38_count | commas }} RefSeq
+  GRCh38 transcript versions, just over a third are in the latest release (Table 1)", with a
+  claim in `results.claims.toml` that the share is between 33.3% and 37%. New facts `coverage.refseq_grch38_latest_count` and
   `coverage.refseq_grch38_latest_pct` (`compute_coverage.py`, the release with the highest
   RS tag). The abstract Motivation (A1) uses the same figure. The sentence points at a new
   Table 1 (transcript versions and the count in the latest release, for RefSeq GRCh37, GRCh38
