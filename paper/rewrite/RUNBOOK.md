@@ -228,12 +228,29 @@ means. Close on the implication, not a summary.
   7.3x UTA, 1,835,279 distinct transcript versions on data 0.2.36), and the throughput and
   cleaning tables became Tables 2 and 3. All the main text is now his. **Next:** the
   formality pass, then the review of past versions (see "After the humanizing pass").
-- **Review of past versions: done (2026-12-07), awaiting his decisions.** The lists are in
+- **Where we left off (2026-12-07, end of session).** He picked shortlist items 1, 2, 4, 5,
+  7, 8 and 13 from `past_versions_review.md` to bring back, as briefs one at a time, each with
+  "Where you are" and the surrounding sentences quoted from the built text
+  (`paper/build/paper/*.md`, not from memory: a number quoted from memory was wrong once).
+  Done: 1 (R3 load time, "once loaded it averaged"), 2 (R1, T2T "previously unavailable to
+  Python HGVS libraries"), 4 (Methods, `fix_hgvs()` "offers the novel ability to substitute
+  another version"; a novelty check is on `todo.md`), 5 (R4 names the VariantGrid platforms,
+  new `[@Homan2021]`). **Next:** brief 7 (VariantValidator and Mutalyzer validate against the
+  reference sequence, so an unparseable string is an error to report; D3 or R4), then 8 (LOVD
+  runs offline with no reference sequence; D3 groups it with tools that need installing or
+  web requests), then 13 (Shariant data up to 15 years old,
+  `historical.oldest_classification_years`, into I3 where "many years" appears twice). After
+  those: ask about the undecided shortlist items (3, 6, 9 to 12, 14 to 18) and the
+  supplement-only list, fix the errors listed in section 5 of the review, then the formality
+  pass, then Pangram and his printed edit. Open: the abstract is 165 words against a
+  recommended 150; R1 "Adding T2T ... brings in 425,133" does not say these are alignments;
+  the branch has no PR and is behind `main`; the paper's numbers are still on data 0.2.36.
+- **Review of past versions: done (2026-12-07).** The lists are in
   `past_versions_review.md`: a shortlist of 18 gone items, supplement-only items the main
   text may need, minor gone items, deliberate retractions not to restore, and errors found in
   the current text (stale pointers in the supplement, unused bibliography entries). It was
-  run before the formality pass so that restored text gets one pass. **Next:** he marks each
-  shortlist item back, supplement or leave; each "back" is given to him as a brief.
+  run before the formality pass so that restored text gets one pass. His decisions so far
+  are at the top of that file.
 - **Abstract (older note).** (Discussion: see above.) Their outline entries describe the target
   structure. The LOVD/VariantValidator/Mutalyzer move into Results is done; the Discussion's
   first paragraph is the moved two-corpora point, a placeholder for D1. Do the Abstract last.
