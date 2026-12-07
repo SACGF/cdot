@@ -1087,6 +1087,11 @@ placeholders until his dictation replaces them; the dictation briefs are in
   {{ cleaning_corpus.rescued | commas }} strings rescued,
   {{ cleaning_corpus.rescued_share_pct | pct(0) }} of those that failed originally). All
   parseable strings remained so after cleaning.
+- **Added 2026-12-07 (review of past versions, item 5, VariantGrid as the corpus source), as
+  typed:** production search boxes on VariantGrid based platforms (Shariant, variantgrid.com,
+  RUNX1db (citation: doi: 10.3324/haematol.2021.278762), SA Pathology Clinical intranet
+  server) by users searching for variants. In `results.md` with `[@VariantGrid]` and a new
+  `[@Homan2021]` bibliography entry made from the DOI's Crossref record.
 
 ### R4b. Other tools repair only part of the same errors
 
