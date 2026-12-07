@@ -1,5 +1,6 @@
 field,value,type
 total_count,1954742,count
+distinct_count,1596790,count
 refseq_grch37_count,197847,count
 refseq_grch38_count,518810,count
 t2t_count,186644,count

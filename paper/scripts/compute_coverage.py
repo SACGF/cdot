@@ -43,15 +43,14 @@ def release_key(url: str) -> tuple:
     return tuple(int(g) for g in m.groups(default="0")) if m else ()
 
 
-def count_transcript_build_pairs(json_gz_path: str) -> tuple[int, int, int]:
-    """Return (alignment_count, unique_accession_count, latest_release_count) from a cdot
-    JSON.gz file.
+def count_transcript_build_pairs(json_gz_path: str) -> tuple[int, set, int]:
+    """Return (alignment_count, accessions, latest_release_count) from a cdot JSON.gz file.
 
     Each transcript × genome_build pair is one alignment. latest_release_count is how many
     of them come from the file's newest annotation release.
     """
     if not json_gz_path:
-        return 0, 0, 0
+        return 0, set(), 0
     path = Path(json_gz_path)
     if not path.exists():
         raise FileNotFoundError(path)
@@ -64,7 +63,7 @@ def count_transcript_build_pairs(json_gz_path: str) -> tuple[int, int, int]:
     )
     latest_url = max(url_counts, key=release_key)
     print(f"  {path.name}: latest release {latest_url}")
-    return sum(url_counts.values()), len(transcripts), url_counts[latest_url]
+    return sum(url_counts.values()), set(transcripts), url_counts[latest_url]
 
 
 def count_uta_alignments(csv_path: str) -> int:
@@ -86,12 +85,15 @@ def main():
     parser.add_argument("--uta-grch38",     required=True)
     args = parser.parse_args()
 
-    refseq_grch37_count, _, refseq_grch37_latest = count_transcript_build_pairs(args.refseq_grch37)
-    refseq_grch38_count, _, refseq_grch38_latest = count_transcript_build_pairs(args.refseq_grch38)
-    t2t_count,           _, t2t_latest           = count_transcript_build_pairs(args.refseq_t2t)
-    ensembl_grch37_count, _, ensembl_grch37_latest = count_transcript_build_pairs(args.ensembl_grch37)
-    ensembl_grch38_count, ensembl_unique_count, ensembl_grch38_latest = (
-        count_transcript_build_pairs(args.ensembl_grch38))
+    refseq_grch37_count, refseq_grch37_ids, refseq_grch37_latest = count_transcript_build_pairs(args.refseq_grch37)
+    refseq_grch38_count, refseq_grch38_ids, refseq_grch38_latest = count_transcript_build_pairs(args.refseq_grch38)
+    t2t_count, t2t_ids, t2t_latest = count_transcript_build_pairs(args.refseq_t2t)
+    ensembl_grch37_count, ensembl_grch37_ids, ensembl_grch37_latest = count_transcript_build_pairs(args.ensembl_grch37)
+    ensembl_grch38_count, ensembl_grch38_ids, ensembl_grch38_latest = count_transcript_build_pairs(args.ensembl_grch38)
+    ensembl_unique_count = len(ensembl_grch38_ids)
+    # A transcript version aligned to several builds is one alignment per build, counted once here
+    distinct_count = len(refseq_grch37_ids | refseq_grch38_ids | t2t_ids
+                         | ensembl_grch37_ids | ensembl_grch38_ids)
 
     # T2T unique = transcripts in T2T not present in GRCh37/38
     # Approximate: use T2T count as upper bound (would need cross-file comparison for exact value)
@@ -106,6 +108,7 @@ def main():
 
     facts = {
         "total_count":          total_count,
+        "distinct_count":       distinct_count,
         "refseq_grch37_count":  refseq_grch37_count,
         "refseq_grch38_count":  refseq_grch38_count,
         "t2t_count":            t2t_count,
@@ -133,6 +136,7 @@ def main():
     FACTS.write(out, facts)
     print(f"Written: {out}")
     print(f"  Total alignments:     {total_count:,}")
+    print(f"  Distinct versions:    {distinct_count:,}")
     print(f"  UTA count:            {uta_count:,}")
     print(f"  Improvement:          {improvement_fold}×")
     print(f"  Ensembl unique:       {ensembl_unique_count:,}")

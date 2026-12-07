@@ -23,7 +23,8 @@ are in the latest annotation release of that source.
 | RefSeq | T2T-CHM13v2.0 | {{ coverage.t2t_count | commas }} | {{ coverage.t2t_latest_count | commas }} ({{ coverage.t2t_latest_pct | pct(0) }}) |
 | Ensembl | GRCh37 | {{ coverage.ensembl_grch37_count | commas }} | {{ coverage.ensembl_grch37_latest_count | commas }} ({{ coverage.ensembl_grch37_latest_pct | pct(0) }}) |
 | Ensembl | GRCh38 | {{ coverage.ensembl_grch38_count | commas }} | {{ coverage.ensembl_grch38_latest_count | commas }} ({{ coverage.ensembl_grch38_latest_pct | pct(0) }}) |
-| Total | | {{ coverage.total_count | commas }} | |
+| Total alignments | | {{ coverage.total_count | commas }} | |
+| Distinct transcript versions | | {{ coverage.distinct_count | commas }} | |
 
 ## R2: ClinVar and clinical resolution accuracy
 

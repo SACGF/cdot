@@ -881,7 +881,8 @@ in `results.md`, which the supplement cross-references ("Results R2").
   `coverage.refseq_grch38_latest_pct` (`compute_coverage.py`, the release with the highest
   RS tag). The abstract Motivation (A1) uses the same figure. The sentence points at a new
   Table 1 (transcript versions and the count in the latest release, for RefSeq GRCh37, GRCh38
-  and T2T and Ensembl GRCh37 and GRCh38, `coverage.*_latest_count` and `*_latest_pct`). Its
+  and T2T and Ensembl GRCh37 and GRCh38, `coverage.*_latest_count` and `*_latest_pct`, with
+  a total alignments row and a distinct transcript versions row, `coverage.distinct_count`). Its
   caption is Claude's too. The throughput table is now Table 2 and the cleaning table Table 3;
   dictations recorded in this directory keep the numbers they were written with.
 
