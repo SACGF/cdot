@@ -221,8 +221,8 @@ means. Close on the implication, not a summary.
     he prints the paper and edits it by hand.
 - **Abstract: done (2026-12-07).** Motivation and Results typed by him, minimal fixes and
   approved cuts only, in `abstract.md` with `abstract.claims.toml` rewritten (302 words for
-  the two parts; the journal's abstract limit is not confirmed, third-party guides say 150
-  words recommended, check the official author guidelines). The same day R1 gained a sentence
+  the two parts; the author guidelines recommend a maximum of 150 words, so it has to be cut
+  to about half, see `bioinformatics_submission_guide.md`). The same day R1 gained a sentence
   and Table 1 (transcript versions by source and build and the number in the latest release),
   both in his words, Ensembl T2T was added to the coverage counts (2,193,231 alignments,
   7.3x UTA, 1,835,279 distinct transcript versions on data 0.2.36), and the throughput and
