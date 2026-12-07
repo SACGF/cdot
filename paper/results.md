@@ -92,9 +92,9 @@ in {{ benchmark_fullscale.wall_min | int }} minutes. We estimate the same run wo
 corpus of {{ cleaning_corpus.corpus_n | commas }} HGVS-like strings entered into
 production search boxes on VariantGrid [@VariantGrid] based platforms (Shariant,
 variantgrid.com, RUNX1db [@Homan2021], SA Pathology Clinical intranet server) by users
-searching for variants. Errors are typically white-space
-and non-printable characters from copy/pasting from Word and PDFs, lost casing,
-re-arranged syntax and genes and protein pasted before/after (Table 3). Those parseable by
+searching for variants. Errors were typically white-space
+and non-printable characters from copy-pasting from Word and PDFs, lost casing,
+re-arranged syntax and genes and protein pasted before or after (Table 3). Those parseable by
 biocommons HGVS rose from {{ cleaning_corpus.as_submitted_pct | pct(1) }} to
 {{ cleaning_corpus.after_pct | pct(1) }} after cleaning (additional
 {{ cleaning_corpus.rescued | commas }} strings rescued,

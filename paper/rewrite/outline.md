@@ -1183,6 +1183,9 @@ placeholders until his dictation replaces them; the dictation briefs are in
 - **Formality pass, first sentence (as typed, 2026-12-07):** We evaluated HGVS string cleaning
   against our private... [replaces "We evaluated our invalid HGVS fixing against our
   private"; the rest of the sentence is unchanged.]
+- **Formality pass, second sentence (as typed, 2026-12-07):** Errors were typically ...
+  copy-pasting .... genes and protein pasted before or after. ["are" → "were",
+  "copy/pasting" → "copy-pasting", "before/after" → "before or after"; "(Table 3)" kept.]
 
 ### R4b. Other tools repair only part of the same errors
 
