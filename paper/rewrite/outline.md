@@ -874,6 +874,8 @@ in `results.md`, which the supplement cross-references ("Results R2").
   archived RefSeq release, and also from bringing in Ensembl transcripts which UTA lacks.
   Ensembl GRCh38 alone accounts for {{ coverage.ensembl_unique_count | commas }} transcript
   versions. Adding T2T brings in {{ coverage.t2t_unique_count | commas }}.
+- **Added 2026-12-07 (review of past versions, item 2, T2T first), as typed:** Adding T2T
+  (previously unavailable to Python HGVS libraries) brings in 425,133
 - **Added 2026-12-07, his sentence (as typed, replacing Claude's placeholder):** after "which
   UTA lacks." `results.md` now has "Of the {{ coverage.refseq_grch38_count | commas }} RefSeq
   GRCh38 transcript versions, just over a third are in the latest release (Table 1)", with a

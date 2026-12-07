@@ -10,7 +10,8 @@ archived RefSeq release, and also from bringing in Ensembl transcripts which UTA
 Of the {{ coverage.refseq_grch38_count | commas }} RefSeq GRCh38 transcript versions, just
 over a third are in the latest release (Table 1).
 Ensembl GRCh38 alone accounts for {{ coverage.ensembl_unique_count | commas }} transcript
-versions. Adding T2T brings in {{ coverage.t2t_unique_count | commas }}.
+versions. Adding T2T (previously unavailable to Python HGVS libraries) brings in
+{{ coverage.t2t_unique_count | commas }}.
 
 **Table 1. cdot transcript versions by source/build, and number in latest release.**
 
