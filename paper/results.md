@@ -131,8 +131,12 @@ Supplementary Results and Supplementary Figure S1. Transcript structures were co
 across genome builds: {{ version_stability.refseq_struct_portable_pct | pct(1) }} of RefSeq
 and {{ version_stability.ensembl_struct_portable_pct | pct(0) }} of Ensembl transcript
 versions were identical across GRCh37, GRCh38 and T2T, so the check (Methods) is robust even
-when the requested transcript version was never aligned to the desired build. Evaluating cdot's check on
-{{ version_safety_validation.n_safe_substitutions | commas }} ClinVar transcript version
-substitutions, {{ version_safety_validation.n_resolved_under_w | commas }} resolved to
-identical coordinates under a substitute, and
-{{ version_safety_validation.n_coordinate_changes }} gave different coordinates.
+when the requested transcript version was never aligned to the desired build. The check
+flagged
+{{ (100 * version_safety_validation.n_unsafe_substitutions / (version_safety_validation.n_safe_substitutions + version_safety_validation.n_unsafe_substitutions)) | dp(1) }}%
+of the
+~{{ ((version_safety_validation.n_safe_substitutions + version_safety_validation.n_unsafe_substitutions) / 1e6) | dp(0) }}M
+potential ClinVar transcript version substitutions. Of the
+{{ version_safety_validation.n_safe_substitutions | commas }} that could be attempted,
+{{ version_safety_validation.n_unresolved_under_w | commas }} failed to resolve, the rest produced identical
+genomic coordinates after substitution.

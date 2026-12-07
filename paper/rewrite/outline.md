@@ -1306,6 +1306,15 @@ possible (D5).
   identical across GRCh37, GRCh38 and T2T, so the check (Methods) is robust even when the
   requested transcript version was never aligned to the desired build." [Swapped in as
   typed.]
+- **Formality pass, last sentence (as typed, 2026-12-07):** "The check flagged only 749 of
+  ClinVar's 8,411,749 transcript version substitutions, the rest gave identical genomic
+  coordinates after substitution." Not swapped in: the 749 passed the check and then did not
+  resolve; the check flagged 2,571,471 others (`version_safety_validation.csv`).
+  *Retyped:* "The check flagged 23.4% of the ~11M potential ClinVar transcript version
+  substitutions. Of the 8,411,749 that could be attempted, 749 failed to resolve, the rest
+  produced identical genomic coordinates after substitution." [Swapped in as typed; 23.4%
+  and 11M are computed in the template from `n_unsafe_substitutions` and
+  `n_safe_substitutions`.]
 
 ### D1. Two corpora, two failure modes
 
