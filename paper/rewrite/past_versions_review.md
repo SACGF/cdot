@@ -10,6 +10,9 @@ written in his words.
 
 The author decides. Mark each item: **back** (and where), **supplement**, or **leave**.
 
+**Decided 2026-12-07:** shortlist items 1, 2, 4, 5, 7, 8 and 13 (the 15 years, into I3) come
+back, one brief at a time. The rest of the shortlist is undecided.
+
 ## 1. Shortlist: gone, and worth a decision
 
 1. **JSON load time.** A GRCh38 RefSeq file loads in about 5 s (`benchmark.grch38_load_time_s`,
