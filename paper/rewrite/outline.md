@@ -1483,7 +1483,8 @@ possible (D5).
   then "that we could find". When this goes into `abstract.md`, add a claim to
   `abstract.claims.toml`: `coverage.uta_count < 0.5 * (coverage.refseq_grch37_count +
   coverage.refseq_grch38_count)`, which is 42% now.
-- **Draft (your words, numbers as facts, nothing cut yet):**
+- **Accepted 2026-12-07 (your words, numbers as facts, nothing cut).** "(UTA)" inserted at
+  his request; delete it if A2 does not use the abbreviation.
 
   Clinical labs typically report variants using HGVS c. (coding) strings, which use a
   transcript version (NM_000492.3) as the reference sequence. RefSeq/Ensembl create new
@@ -1499,7 +1500,7 @@ possible (D5).
   from {{ literature.shariant_n_labs }} Australian clinical labs, including historical data up
   to {{ historical.oldest_classification_years }} years old. Often c. HGVS were the only coordinates available, so resolving legacy HGVS
   became critical to the project. We found existing transcript resources such as Universal
-  Transcript Archive were incomplete, holding less than half of RefSeq transcript versions that
+  Transcript Archive (UTA) were incomplete, holding less than half of RefSeq transcript versions that
   we could find, and lacking Ensembl. Local installation was difficult, and using the public server was slow
   and blocked by our firewall. We also noticed users searching for HGVS on our site were often
   using invalid HGVS.
