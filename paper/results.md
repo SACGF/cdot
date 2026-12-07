@@ -12,8 +12,7 @@ over a third are in the latest release (Table 1).
 Ensembl GRCh38 alone accounts for {{ coverage.ensembl_unique_count | commas }} transcript
 versions. Adding T2T brings in {{ coverage.t2t_unique_count | commas }}.
 
-**Table 1. Transcript versions in cdot by source and genome build**, and how many of them
-are in the latest annotation release of that source.
+**Table 1. cdot transcript versions by source/build, and number in latest release.**
 
 | Source | Genome build | Transcript versions | In latest release |
 |---|---|---|---|

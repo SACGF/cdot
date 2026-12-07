@@ -886,7 +886,8 @@ in `results.md`, which the supplement cross-references ("Results R2").
   Ensembl T2T was added to the counts the same day at his request (`coverage.ensembl_t2t_count`,
   a sixth table row; `total_count`, `distinct_count`, `improvement_fold` and `t2t_unique_count`
   now include it, so "Adding T2T brings in" counts both RefSeq and Ensembl T2T). Its
-  caption is Claude's too. The throughput table is now Table 2 and the cleaning table Table 3;
+  caption is his (as typed, 2026-12-07): "cdot transcript versions by source/build, and number
+  in latest release". The throughput table is now Table 2 and the cleaning table Table 3;
   dictations recorded in this directory keep the numbers they were written with.
 
 ### R1b. Alignment gaps
