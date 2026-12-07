@@ -1,11 +1,34 @@
 # Claims for abstract.md (vibepaper claims sidecar, see the
 # README's "Claims sidecars"). A quote must match one sentence.
 
-[[ok]]
-quote = "with no database required"
-reason = "'no database required' describes the distribution format"
+[[claim]]
+quote = "holding less than half of RefSeq transcript versions that we could find"
+assert = "coverage.uta_count < 0.5 * (coverage.refseq_grch37_count + coverage.refseq_grch38_count)"
+message = "abstract: UTA holds 'less than half' of the RefSeq GRCh37 and GRCh38 transcript versions cdot holds"
 
 [[claim]]
-quote = "cdot reproduced ClinVar's genomic coordinate for … versus … for UTA"
+quote = "cdot matched ClinVar's coordinate for … vs UTA's …"
 assert = "clinvar_submitted.cdot_resolved_pct > clinvar_submitted.uta_resolved_pct"
-message = "abstract: cdot X% 'versus' UTA Y% on submitted descriptions"
+message = "abstract: cdot X% 'vs' UTA Y% on submitted descriptions"
+
+[[ok]]
+quote = "create new transcript versions over time, with their releases containing only the current versions"
+reason = "'over time' is temporal and 'only' describes what a release contains"
+
+[[ok]]
+quote = "Thus over time, a large proportion"
+reason = "'over time' is temporal"
+
+[[claim]]
+quote = "cdot REST was … faster than public UTA or … using batch prefetch"
+assert = "benchmark.cdot_rest_prefetch_vs_uta_remote_ratio > benchmark.cdot_rest_vs_uta_remote_ratio > 1"
+message = "abstract: cdot REST 'faster than public UTA', more so with batch prefetch"
+
+[[claim]]
+quote = "none changed coordinates"
+assert = "version_safety_validation.n_coordinate_changes == 0"
+message = "abstract: 'none changed coordinates' under a substitute the check passed"
+
+[[ok]]
+quote = "Over the internet, cdot REST was"
+reason = "'over' is a preposition"
