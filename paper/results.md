@@ -9,9 +9,21 @@ cdot has {{ coverage.total_count | commas }} alignments compared to
 archived RefSeq release, and also from bringing in Ensembl transcripts which UTA lacks.
 Of the {{ coverage.refseq_grch38_count | commas }} RefSeq GRCh38 transcript versions,
 {{ coverage.refseq_grch38_latest_pct | pct(0) }} are in the latest RefSeq annotation
-release.
+release (Table 1).
 Ensembl GRCh38 alone accounts for {{ coverage.ensembl_unique_count | commas }} transcript
 versions. Adding T2T brings in {{ coverage.t2t_unique_count | commas }}.
+
+**Table 1. Transcript versions in cdot by source and genome build**, and how many of them
+are in the latest annotation release of that source.
+
+| Source | Genome build | Transcript versions | In latest release |
+|---|---|---|---|
+| RefSeq | GRCh37 | {{ coverage.refseq_grch37_count | commas }} | {{ coverage.refseq_grch37_latest_count | commas }} ({{ coverage.refseq_grch37_latest_pct | pct(0) }}) |
+| RefSeq | GRCh38 | {{ coverage.refseq_grch38_count | commas }} | {{ coverage.refseq_grch38_latest_count | commas }} ({{ coverage.refseq_grch38_latest_pct | pct(0) }}) |
+| RefSeq | T2T-CHM13v2.0 | {{ coverage.t2t_count | commas }} | {{ coverage.t2t_latest_count | commas }} ({{ coverage.t2t_latest_pct | pct(0) }}) |
+| Ensembl | GRCh37 | {{ coverage.ensembl_grch37_count | commas }} | {{ coverage.ensembl_grch37_latest_count | commas }} ({{ coverage.ensembl_grch37_latest_pct | pct(0) }}) |
+| Ensembl | GRCh38 | {{ coverage.ensembl_grch38_count | commas }} | {{ coverage.ensembl_grch38_latest_count | commas }} ({{ coverage.ensembl_grch38_latest_pct | pct(0) }}) |
+| Total | | {{ coverage.total_count | commas }} | |
 
 ## R2: ClinVar and clinical resolution accuracy
 
@@ -40,7 +52,7 @@ coordinate for these, so test conversion only).
 
 ## R3: Throughput
 
-**Table 1. End-to-end HGVS resolution throughput by transcript backend**: median (IQR)
+**Table 2. End-to-end HGVS resolution throughput by transcript backend**: median (IQR)
 HGVS/s over {{ benchmark.n_repeats | int }} timed passes of the identical
 {{ benchmark.n_pairs | commas }}-pair ClinVar set, engine and sequence layer held
 constant (Methods). The public remote UTA row uses the first
@@ -73,14 +85,14 @@ in {{ benchmark_fullscale.wall_min | int }} minutes. We estimate the same run wo
 corpus of {{ cleaning_corpus.corpus_n | commas }} HGVS-like strings entered into
 production search boxes by users searching for variants. Errors are typically white-space
 and non-printable characters from copy/pasting from Word and PDFs, lost casing,
-re-arranged syntax and genes and protein pasted before/after (Table 2). Those parseable by
+re-arranged syntax and genes and protein pasted before/after (Table 3). Those parseable by
 biocommons HGVS rose from {{ cleaning_corpus.as_submitted_pct | pct(1) }} to
 {{ cleaning_corpus.after_pct | pct(1) }} after cleaning (additional
 {{ cleaning_corpus.rescued | commas }} strings rescued,
 {{ cleaning_corpus.rescued_share_pct | pct(0) }} of those that failed originally). All
 parseable strings remained so after cleaning.
 
-**Table 2. Fixes applied across the production corpus (N = {{ cleaning_corpus.corpus_n | commas }}).** Each row is a
+**Table 3. Fixes applied across the production corpus (N = {{ cleaning_corpus.corpus_n | commas }}).** Each row is a
 cleaning fix category, with the number of rescued queries in which it fired and its
 share of the {{ cleaning_corpus.rescued | commas }} rescued queries. Categories overlap
 (a single query may need several fixes), so the counts sum to more than the total.

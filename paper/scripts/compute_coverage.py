@@ -31,40 +31,40 @@ from pathlib import Path
 from facts_io import FACTS  # noqa: E402
 
 
-def count_transcript_build_pairs(json_gz_path: str) -> tuple[int, int]:
-    """Return (alignment_count, unique_accession_count) from a cdot JSON.gz file.
+# The release a source url is from: RefSeq "-RS_2025_08/", Ensembl "release-116/" or (T2T)
+# "geneset/2022_07/".
+RELEASE_PATTERN = re.compile(r"(?:-RS_|release-|geneset/)(\d+)(?:_(\d+))?/")
 
-    Each transcript × genome_build pair is one alignment.
+
+def release_key(url: str) -> tuple:
+    """Sort key that puts the newest annotation release last. Urls with no release tag (the
+    oldest RefSeq files, UTA) sort first."""
+    m = RELEASE_PATTERN.search(url)
+    return tuple(int(g) for g in m.groups(default="0")) if m else ()
+
+
+def count_transcript_build_pairs(json_gz_path: str) -> tuple[int, int, int]:
+    """Return (alignment_count, unique_accession_count, latest_release_count) from a cdot
+    JSON.gz file.
+
+    Each transcript × genome_build pair is one alignment. latest_release_count is how many
+    of them come from the file's newest annotation release.
     """
     if not json_gz_path:
-        return 0, 0
+        return 0, 0, 0
     path = Path(json_gz_path)
     if not path.exists():
         raise FileNotFoundError(path)
     with gzip.open(path, "rt") as fh:
         data = json.load(fh)
     transcripts = data.get("transcripts", {})
-    unique_accessions = set(transcripts.keys())
-    alignments = sum(
-        len(tx.get("genome_builds", {})) for tx in transcripts.values()
-    )
-    return alignments, len(unique_accessions)
-
-
-def count_latest_refseq_release(json_gz_path: str, genome_build: str) -> int:
-    """Return how many of a merged RefSeq file's transcripts are in the newest annotation
-    release, the one with the highest RS_<year>_<month> tag among the source urls."""
-    with gzip.open(json_gz_path, "rt") as fh:
-        transcripts = json.load(fh)["transcripts"]
     url_counts = Counter(
-        tx["genome_builds"][genome_build]["url"]
-        for tx in transcripts.values() if genome_build in tx["genome_builds"]
+        build_data["url"]
+        for tx in transcripts.values() for build_data in tx.get("genome_builds", {}).values()
     )
-    rs_tag = re.compile(r"-RS_(\d{4}_\d{2})/")
-    latest_url = max((url for url in url_counts if rs_tag.search(url)),
-                     key=lambda url: rs_tag.search(url).group(1))
-    print(f"  Latest {genome_build} RefSeq release: {latest_url}")
-    return url_counts[latest_url]
+    latest_url = max(url_counts, key=release_key)
+    print(f"  {path.name}: latest release {latest_url}")
+    return sum(url_counts.values()), len(transcripts), url_counts[latest_url]
 
 
 def count_uta_alignments(csv_path: str) -> int:
@@ -86,11 +86,12 @@ def main():
     parser.add_argument("--uta-grch38",     required=True)
     args = parser.parse_args()
 
-    refseq_grch37_count, _ = count_transcript_build_pairs(args.refseq_grch37)
-    refseq_grch38_count, _ = count_transcript_build_pairs(args.refseq_grch38)
-    t2t_count,           _ = count_transcript_build_pairs(args.refseq_t2t)
-    ensembl_grch37_count, _ = count_transcript_build_pairs(args.ensembl_grch37)
-    ensembl_grch38_count, ensembl_unique_count = count_transcript_build_pairs(args.ensembl_grch38)
+    refseq_grch37_count, _, refseq_grch37_latest = count_transcript_build_pairs(args.refseq_grch37)
+    refseq_grch38_count, _, refseq_grch38_latest = count_transcript_build_pairs(args.refseq_grch38)
+    t2t_count,           _, t2t_latest           = count_transcript_build_pairs(args.refseq_t2t)
+    ensembl_grch37_count, _, ensembl_grch37_latest = count_transcript_build_pairs(args.ensembl_grch37)
+    ensembl_grch38_count, ensembl_unique_count, ensembl_grch38_latest = (
+        count_transcript_build_pairs(args.ensembl_grch38))
 
     # T2T unique = transcripts in T2T not present in GRCh37/38
     # Approximate: use T2T count as upper bound (would need cross-file comparison for exact value)
@@ -100,8 +101,6 @@ def main():
         refseq_grch37_count + refseq_grch38_count + t2t_count
         + ensembl_grch37_count + ensembl_grch38_count
     )
-    refseq_grch38_latest_count = count_latest_refseq_release(args.refseq_grch38, "GRCh38")
-    refseq_grch38_latest_pct = round(100 * refseq_grch38_latest_count / refseq_grch38_count, 1)
     uta_count = count_uta_alignments(args.uta_grch37) + count_uta_alignments(args.uta_grch38)
     improvement_fold = round(total_count / uta_count, 1) if uta_count else 0
 
@@ -109,8 +108,6 @@ def main():
         "total_count":          total_count,
         "refseq_grch37_count":  refseq_grch37_count,
         "refseq_grch38_count":  refseq_grch38_count,
-        "refseq_grch38_latest_count": refseq_grch38_latest_count,
-        "refseq_grch38_latest_pct":   refseq_grch38_latest_pct,
         "t2t_count":            t2t_count,
         "ensembl_grch37_count": ensembl_grch37_count,
         "ensembl_grch38_count": ensembl_grch38_count,
@@ -119,6 +116,17 @@ def main():
         "uta_count":            uta_count,
         "improvement_fold":     improvement_fold,
     }
+
+    # How much of each file is in its newest annotation release
+    for name, count, latest in [
+        ("refseq_grch37", refseq_grch37_count, refseq_grch37_latest),
+        ("refseq_grch38", refseq_grch38_count, refseq_grch38_latest),
+        ("t2t", t2t_count, t2t_latest),
+        ("ensembl_grch37", ensembl_grch37_count, ensembl_grch37_latest),
+        ("ensembl_grch38", ensembl_grch38_count, ensembl_grch38_latest),
+    ]:
+        facts[f"{name}_latest_count"] = latest
+        facts[f"{name}_latest_pct"] = round(100 * latest / count, 1) if count else 0.0
 
     out = Path("output/facts/coverage.csv")
     out.parent.mkdir(parents=True, exist_ok=True)

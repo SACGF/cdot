@@ -32,7 +32,7 @@ requires systems administration capability. Many workplaces, clinical labs and
 hospitals firewall off all connections other than HTTPS, which means that they are unable
 to connect to the public Postgres instance. The protocol for communication with UTA requires
 several round trips to perform the conversion, which means the performance is
-{{ benchmark.uta_remote_tps | dp(2) }} HGVS/s (Table 1).
+{{ benchmark.uta_remote_tps | dp(2) }} HGVS/s (Table 2).
 
 cdot was split out of the Australian Genomics Shariant project [@Tudini2022]. The goal of
 Shariant is to collect variant classifications from the different labs across Australia. We

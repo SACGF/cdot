@@ -2,8 +2,6 @@ field,value,type
 total_count,1954742,count
 refseq_grch37_count,197847,count
 refseq_grch38_count,518810,count
-refseq_grch38_latest_count,178369,count
-refseq_grch38_latest_pct,34.4,percent
 t2t_count,186644,count
 ensembl_grch37_count,196501,count
 ensembl_grch38_count,854940,count
@@ -11,3 +9,13 @@ ensembl_unique_count,854940,count
 t2t_unique_count,186644,count
 uta_count,301271,count
 improvement_fold,6.5,ratio
+refseq_grch37_latest_count,90364,count
+refseq_grch37_latest_pct,45.7,percent
+refseq_grch38_latest_count,178369,count
+refseq_grch38_latest_pct,34.4,percent
+t2t_latest_count,180091,count
+t2t_latest_pct,96.5,percent
+ensembl_grch37_latest_count,196501,count
+ensembl_grch37_latest_pct,100.0,percent
+ensembl_grch38_latest_count,646577,count
+ensembl_grch38_latest_pct,75.6,percent

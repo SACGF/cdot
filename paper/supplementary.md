@@ -173,7 +173,7 @@ from ClinVar's normalised form. Transcript version age is computed by
 per-transcript source URL identifies whether an entry survives only through cdot's
 historical releases.
 
-Throughput (Table 1) is measured by `compute_benchmark.py`: every configuration
+Throughput (Table 2) is measured by `compute_benchmark.py`: every configuration
 resolves the identical committed set of {{ benchmark.n_pairs | commas }} ClinVar pairs
 through the same biocommons/hgvs engine with the sequence layer held constant (one
 shared local SeqRepo, file-descriptor cache enabled), so only the transcript-data layer
@@ -538,7 +538,7 @@ Examples are synthesised from public `NM_000059.4` (BRCA2). Totals also appear i
   align: left
 -->
 
-Weighted by the production rescue-op distribution (Results Table 2) the totals are
+Weighted by the production rescue-op distribution (Results Table 3) the totals are
 {{ lovd_comparison.cdot_weighted_pct | pct(1) }} for `clean_hgvs()`,
 {{ lovd_comparison.lovd_top1_weighted_pct | pct(1) }} for LOVD top-1,
 {{ vv_mutalyzer_comparison.vv_weighted_pct | pct(1) }} for VariantValidator and
