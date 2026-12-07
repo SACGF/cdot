@@ -11,7 +11,7 @@ assert = "clinvar_vcf_residual.indel_mismatch * 2 > clinvar_vcf_residual.n_incor
 message = "mismatches 'mostly' indels (over half of Table S4), then paralog SNVs (the next class)"
 
 [[claim]]
-quote = "cdot had … of the historical transcript versions used (vs UTA … ) and matched … (vs UTA at …"
+quote = "cdot had … of the historical transcript versions used (UTA: … ) and matched … of provided genomic coordinates (UTA: …"
 assert = "clinvar_submitted.not_current_in_cdot_pct > clinvar_submitted.not_current_in_uta_pct and clinvar_submitted.cdot_resolved_pct > clinvar_submitted.uta_resolved_pct"
 message = "submitted pairs: cdot holds and resolves more than UTA"
 

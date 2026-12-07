@@ -45,9 +45,9 @@ versions). This is not available in the ClinVar variant summary file which uses 
 transcript versions. We
 used these {{ clinvar_submitted.full_n | commas }} unique pairs as a historical test. cdot
 had {{ clinvar_submitted.not_current_in_cdot_pct | pct(1) }} of the historical transcript
-versions used (vs UTA {{ clinvar_submitted.not_current_in_uta_pct | pct(1) }}) and
-matched {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} (vs UTA at
-{{ clinvar_submitted.uta_resolved_pct | pct(1) }}, see Supplementary Results for submissions by
+versions used (UTA: {{ clinvar_submitted.not_current_in_uta_pct | pct(1) }}) and
+matched {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} of provided genomic coordinates
+(UTA: {{ clinvar_submitted.uta_resolved_pct | pct(1) }}, see Supplementary Results for submissions by
 date range). **[private data].** From our own
 Shariant [@Tudini2022] historical submissions from Australian clinical labs
 ({{ historical.n_lines | commas }} - {{ historical.n_unique_tx | commas }} distinct

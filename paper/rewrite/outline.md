@@ -1058,6 +1058,10 @@ placeholders until his dictation replaces them; the dictation briefs are in
   "VCF" → "file", his own correction of 2026-11-30, because the variant summary is a
   tab-separated text file (`variant_summary.txt.gz`), not a VCF. "ClinVar release" keeps his
   plural verb.
+- **Formality pass, cdot vs UTA sentence (as typed, 2026-12-07):** "matched 99.3% of provided
+  genomic coordinates (UTA: 76.1%) .... (UTA: 81.9%, ...." Read as: "(vs UTA 76.1%)" →
+  "(UTA: 76.1%)" after "versions used", "matched 99.3%" gains "of provided genomic
+  coordinates", and "(vs UTA at 81.9%, see" → "(UTA: 81.9%, see".
 
   Replaces "(36,010)". The two new numbers are `historical.n_unique_tx` and
   `historical.n_multi_version`.
