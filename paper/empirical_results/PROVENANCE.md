@@ -321,6 +321,10 @@ per-source rates and the cdot-only cause split come from `benchmark_historical.p
 `head_to_head.cdot_only_by_cause`); `n_unique_tx` / `n_multi_version` are counted from
 the corpus accessions.
 
+`oldest_classification_years` is not from the benchmark. The oldest classification in
+Shariant has a last curation date of 2011-10-25 (reported by the author, 2026-12-07), which
+is 15 whole years before that day.
+
 ## clinvar_vcf.csv, clinvar_vcf_residual.csv (frozen)
 
 Full-ClinVar cdot-only resolution accuracy scored against the ClinVar VCF coordinate

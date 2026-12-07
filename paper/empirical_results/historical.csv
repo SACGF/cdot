@@ -15,3 +15,4 @@ cdot_refseq_pct,99.7,percent
 cdot_ensembl_pct,47.4,percent
 uta_refseq_pct,93.8,percent
 uta_ensembl_pct,0.0,percent
+oldest_classification_years,15,count

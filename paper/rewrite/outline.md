@@ -1493,7 +1493,7 @@ possible (D5).
 
   Our team works on the Australian Genomics project Shariant, which collects clinical variants
   from {{ literature.shariant_n_labs }} Australian clinical labs, including historical data up
-  to 15 years old. Often c. HGVS were the only coordinates available, so resolving legacy HGVS
+  to {{ historical.oldest_classification_years }} years old. Often c. HGVS were the only coordinates available, so resolving legacy HGVS
   became critical to the project. We found existing transcript resources such as Universal
   Transcript Archive were incomplete, holding less than half of RefSeq transcript versions,
   and lacking Ensembl. Local installation was difficult, and using the public server was slow
