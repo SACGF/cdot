@@ -1477,6 +1477,8 @@ possible (D5).
   installation was difficult, and using the public server was slow and blocked by our
   firewall. We also noticed users searching for HGVS on our site were often using invalid
   HGVS.
+  *Correction (as typed, 2026-12-07):* 74.7% of historical ClinVar records were submitted
+  using versions that are no longer current
 - **Draft (your words, numbers as facts, nothing cut yet):**
 
   Clinical labs typically report variants using HGVS c. (coding) strings, which use a
@@ -1487,7 +1489,7 @@ possible (D5).
   {{ coverage.refseq_grch38_latest_release }}. Thus over time, a large proportion of
   historical clinical data becomes stored against legacy transcripts -
   {{ clinvar_submitted.version_not_current_pct | pct(1) }} of historical ClinVar records were
-  submitted using non-current versions.
+  submitted using versions that are no longer current.
 
   Our team works on the Australian Genomics project Shariant, which collects clinical variants
   from {{ literature.shariant_n_labs }} Australian clinical labs, including historical data up
