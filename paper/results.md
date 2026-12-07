@@ -127,11 +127,11 @@ version pair substitutions,
 {{ (100 - version_stability.refseq_preserving_pct) | dp(0) }}% moved genomic coordinates. In
 {{ version_stability.ensembl_pairs | commas }} Ensembl pairs,
 {{ (100 - version_stability.ensembl_preserving_pct) | dp(0) }}% moved. Details are in
-Supplementary Results and Supplementary Figure S1. Comparing transcript structures across
-genome builds, {{ version_stability.refseq_struct_portable_pct | pct(1) }} of RefSeq and
-{{ version_stability.ensembl_struct_portable_pct | pct(0) }} of Ensembl are identical
-across GRCh37, GRCh38 and T2T, so the check (Methods) is robust even if the requested
-transcript version was never aligned to your desired build. Evaluating cdot's check on
+Supplementary Results and Supplementary Figure S1. Transcript structures were compared
+across genome builds: {{ version_stability.refseq_struct_portable_pct | pct(1) }} of RefSeq
+and {{ version_stability.ensembl_struct_portable_pct | pct(0) }} of Ensembl transcript
+versions were identical across GRCh37, GRCh38 and T2T, so the check (Methods) is robust even
+when the requested transcript version was never aligned to the desired build. Evaluating cdot's check on
 {{ version_safety_validation.n_safe_substitutions | commas }} ClinVar transcript version
 substitutions, {{ version_safety_validation.n_resolved_under_w | commas }} resolved to
 identical coordinates under a substitute, and

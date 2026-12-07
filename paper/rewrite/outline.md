@@ -1301,6 +1301,11 @@ possible (D5).
 - **Formality pass, first sentence (as typed, 2026-12-07):** Checking 19,393 consecutive
   RefSeq transcript version pair substitutions, 4% moved genomic coordinates. [replaces "We
   report the risks of transcript version substitution: Checking ... moved coordinates."]
+- **Formality pass, fourth sentence (as typed, 2026-12-07):** "Transcript structures were
+  compared across genome builds: 99.4% of RefSeq and 100% of Ensembl transcript versions were
+  identical across GRCh37, GRCh38 and T2T, so the check (Methods) is robust even when the
+  requested transcript version was never aligned to the desired build." [Swapped in as
+  typed.]
 
 ### D1. Two corpora, two failure modes
 
