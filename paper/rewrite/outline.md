@@ -1538,6 +1538,7 @@ possible (D5).
   To resolve transcript versions unavailable in a build, we allow opt-in version substitution
   with structure checks. Of the 8.4M where the check passed, none changed coordinates.
   *Correction (as typed, 2026-12-07):* "resolving as many HGVS strings as possible"
+  *Correction (as typed, 2026-12-07):* A first for Python HGVS libraries.
 - **Draft (your words, numbers as facts, nothing cut yet).** He typed 1.9M and 6.5x, the
   counts before Ensembl T2T was added; the facts render 2.2M and 7.3x.
 
@@ -1547,7 +1548,7 @@ possible (D5).
 
   We provide {{ (coverage.total_count / 1e6) | dp(1) }}M transcript/genome alignments
   ({{ coverage.improvement_fold | dp(1) }}x UTA) including for T2T-CHM13v2.0 (a first for
-  Python libraries). We validate against {{ (clinvar_submitted.full_n / 1e6) | dp(1) }}M
+  Python HGVS libraries). We validate against {{ (clinvar_submitted.full_n / 1e6) | dp(1) }}M
   historical ClinVar HGVS submissions, cdot matches ClinVar's coordinate
   {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} vs UTA's
   {{ clinvar_submitted.uta_resolved_pct | pct(1) }}.
