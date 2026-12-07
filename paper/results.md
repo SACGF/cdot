@@ -88,7 +88,7 @@ in {{ benchmark_fullscale.wall_min | int }} minutes. We estimate the same run wo
 
 ## R4: String cleaning recovers malformed real-world HGVS
 
-**[private data].** We evaluated our invalid HGVS fixing against our private real-world
+**[private data].** We evaluated HGVS string cleaning against our private real-world
 corpus of {{ cleaning_corpus.corpus_n | commas }} HGVS-like strings entered into
 production search boxes on VariantGrid [@VariantGrid] based platforms (Shariant,
 variantgrid.com, RUNX1db [@Homan2021], SA Pathology Clinical intranet server) by users

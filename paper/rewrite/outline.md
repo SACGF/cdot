@@ -1179,6 +1179,9 @@ placeholders until his dictation replaces them; the dictation briefs are in
   RUNX1db (citation: doi: 10.3324/haematol.2021.278762), SA Pathology Clinical intranet
   server) by users searching for variants. In `results.md` with `[@VariantGrid]` and a new
   `[@Homan2021]` bibliography entry made from the DOI's Crossref record.
+- **Formality pass, first sentence (as typed, 2026-12-07):** We evaluated HGVS string cleaning
+  against our private... [replaces "We evaluated our invalid HGVS fixing against our
+  private"; the rest of the sentence is unchanged.]
 
 ### R4b. Other tools repair only part of the same errors
 
