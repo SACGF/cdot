@@ -249,6 +249,18 @@ means. Close on the implication, not a summary.
   then Pangram and his printed edit. Open: the abstract is 165 words against a
   recommended 150; R1 "Adding T2T ... brings in 425,133" does not say these are alignments;
   the branch has no PR and is behind `main`; the paper's numbers are still on data 0.2.36.
+- **Re-measure on current data, started 2026-12-07.** PR #302 put the rewrite on `main`.
+  The full re-measure (PyPI client 0.2.40, data release 0.2.39, ClinVar 2026-10) is running
+  on the dev machine from a second worktree, `/data/cdot/paper-rerun-worktree` (branch
+  `paper-rerun-data-0239-112`), so the main checkout is free for the formality pass. Script:
+  `/data/clinvar/2026-10/handover-tools/rerun/lane40.sh`; progress in `lane.log` under
+  `/data/clinvar/2026-10/runs-0.2.40-data-0.2.39/`, which ends with `LANE_DONE`. Order: the
+  quick facts, the two ClinVar passes, the version substitution validation (writes
+  `version_safety_unresolved.csv`, see `todo.md`), then the timing runs. Not in the script:
+  the VariantValidator and Mutalyzer comparison, which does not depend on cdot. When it is
+  done: copy the results into `paper/empirical_results/` as PROVENANCE.md describes, update
+  the provenance sidecars, read `vibepaper diff --against main`, fix any claim the new
+  numbers break (ask him for the words), and open a PR to `main`.
 - **Where we left off (2026-12-07, formality pass, second session).** The pass is under way:
   three sentences at a time quoted from the built text, he retypes, swapped in with minimal
   fixes, recorded in `outline.md` under each entry as "Formality pass ... (as typed,
