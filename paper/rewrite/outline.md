@@ -1038,6 +1038,9 @@ placeholders until his dictation replaces them; the dictation briefs are in
   local resources, cdot JSON takes 5.2 seconds initially to load, averaging 741 HGVS/s
   ("takes" made "took" for the past tense of Results; the rest of his sentence, ", and
   outperformed UTA by a factor of", is kept; 5.2 is `benchmark.grch38_load_time_s`).
+  *Correction (as typed):* took 5.2 seconds initially to load, once loaded it averages 741
+  HGVS/s ("averages" made "averaged"). The rate excludes the load, which he had assumed it
+  included; see `compute_benchmark.py` (load, prefetch and warm-up are untimed).
 
 ### R4a. Cleaning makes most failing real-world queries usable [private data]
 
