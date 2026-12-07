@@ -228,6 +228,12 @@ means. Close on the implication, not a summary.
   7.3x UTA, 1,835,279 distinct transcript versions on data 0.2.36), and the throughput and
   cleaning tables became Tables 2 and 3. All the main text is now his. **Next:** the
   formality pass, then the review of past versions (see "After the humanizing pass").
+- **Review of past versions: done (2026-12-07), awaiting his decisions.** The lists are in
+  `past_versions_review.md`: a shortlist of 18 gone items, supplement-only items the main
+  text may need, minor gone items, deliberate retractions not to restore, and errors found in
+  the current text (stale pointers in the supplement, unused bibliography entries). It was
+  run before the formality pass so that restored text gets one pass. **Next:** he marks each
+  shortlist item back, supplement or leave; each "back" is given to him as a brief.
 - **Abstract (older note).** (Discussion: see above.) Their outline entries describe the target
   structure. The LOVD/VariantValidator/Mutalyzer move into Results is done; the Discussion's
   first paragraph is the moved two-corpora point, a placeholder for D1. Do the Abstract last.
