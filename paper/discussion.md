@@ -6,7 +6,7 @@ Clinical high-throughput sequencing is in its second decade, and many labs have 
 historical data sets, with coordinates stored as HGVS. It is important for auditing and data
 sharing to be able to resolve these years later. These HGVS strings are almost all valid, but
 due to legacy transcript versions, a fraction were previously unresolvable. cdot recovers nearly
-all of them (Results R2). There are also invalid HGVS strings moving through labs, being copied
+all of them (Results R2). There are also invalid HGVS strings circulating through labs, being copied
 out of reports, or typed by hand. Our private free-text search for HGVS gives us real production
 examples, allowing us to quantify the types of errors, and provide fixes to rescue a large
 proportion of these (Results R4).

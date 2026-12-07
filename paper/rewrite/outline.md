@@ -1371,6 +1371,9 @@ possible (D5).
 - **Formality pass, first sentence (as typed, 2026-12-07):** ... many labs have large
   historical data sets, with coordinates stored as HGVS [replaces "many labs are sitting on
   many years of reports, with results stored against HGVS"].
+- **Formality pass, fifth sentence (as typed, 2026-12-07):** There are also invalid HGVS
+  strings circulating through labs, being copied out of reports, or typed by hand.
+  ["moving" → "circulating"]
 
 ### D2. A general source of versioned alignments
 
