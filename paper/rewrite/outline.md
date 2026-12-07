@@ -1034,6 +1034,10 @@ placeholders until his dictation replaces them; the dictation briefs are in
   UTA. A local process resolved all {{ benchmark_fullscale.n_pairs | commas }} ClinVar pairs in
   {{ benchmark_fullscale.wall_min | int }} minutes. We estimate the same run would take
   {{ benchmark_fullscale.uta_remote_days | approx(per=365, noun='year') }} using remote UTA.
+- **Added 2026-12-07 (review of past versions, item 1, JSON load time), as typed:** Using
+  local resources, cdot JSON takes 5.2 seconds initially to load, averaging 741 HGVS/s
+  ("takes" made "took" for the past tense of Results; the rest of his sentence, ", and
+  outperformed UTA by a factor of", is kept; 5.2 is `benchmark.grch38_load_time_s`).
 
 ### R4a. Cleaning makes most failing real-world queries usable [private data]
 
