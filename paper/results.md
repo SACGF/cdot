@@ -2,7 +2,8 @@
 
 ## R1: Transcript coverage
 
-The following counts are of a transcript version aligned to a particular genome build.
+Subsequent counts are of alignments: a transcript version aligned against a particular
+genome build.
 cdot has {{ coverage.total_count | commas }} alignments compared to
 {{ coverage.uta_count | commas }} in the 2024 UTA release [@Hart2020],
 {{ coverage.improvement_fold | dp(1) }} times as many. This gain comes from ingesting every
@@ -11,7 +12,7 @@ Of the {{ coverage.refseq_grch38_count | commas }} RefSeq GRCh38 transcript vers
 over a third are in the latest release (Table 1).
 Ensembl GRCh38 alone accounts for {{ coverage.ensembl_unique_count | commas }} transcript
 versions. Adding T2T (previously unavailable to Python HGVS libraries) brings in
-{{ coverage.t2t_unique_count | commas }}.
+{{ coverage.t2t_unique_count | commas }} additional alignments.
 
 **Table 1. cdot transcript versions by source/build, and number in latest release.**
 
@@ -37,10 +38,11 @@ ClinVar's provided genomic (VCF) coordinates. The {{ clinvar_vcf.incorrect_pct |
 that resolved to a different coordinate than ClinVar were mostly differences in indel
 representation, and paralog transcripts with multiple loci (Supplementary Table S4).
 
-ClinVar provide a VCV XML which contains historical submissions, including the original
+ClinVar release a VCV XML which contains historical submissions, including the original
 c.HGVS and transcript provided by the lab at submission time (of which
 {{ clinvar_submitted.version_not_current_pct | pct(1) }} used non-current transcript
-versions), compared to the ClinVar variant summary file which uses current versions. We
+versions). This is not available in the ClinVar variant summary file which uses current
+transcript versions. We
 used these {{ clinvar_submitted.full_n | commas }} unique pairs as a historical test. cdot
 had {{ clinvar_submitted.not_current_in_cdot_pct | pct(1) }} of the historical transcript
 versions used (vs UTA {{ clinvar_submitted.not_current_in_uta_pct | pct(1) }}) and

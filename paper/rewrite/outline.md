@@ -935,6 +935,10 @@ in `results.md`, which the supplement cross-references ("Results R2").
   caption is his (as typed, 2026-12-07): "cdot transcript versions by source/build, and number
   in latest release". The throughput table is now Table 2 and the cleaning table Table 3;
   dictations recorded in this directory keep the numbers they were written with.
+- **Formality pass (as typed, 2026-12-07):** "Subsequent counts are of alignments: a
+  transcript version aligned against a particular genome build." [replaces the first
+  sentence] and "... brings in 425,133 additional alignments" [end of the last sentence].
+  Swapped in as typed.
 
 ### R1b. Alignment gaps
 
@@ -1047,6 +1051,13 @@ placeholders until his dictation replaces them; the dictation briefs are in
 
 - **Added 2026-12-07 (review of past versions, item 6, Shariant version multiplicity), as
   typed:** (36,010 - 3,731 distinct transcripts of which 1,654 have >1 version)
+- **Formality pass, first sentence (as typed, 2026-12-07):** "ClinVar release a VCV...
+  transcript versions). This is not available in the ClinVar variant summary VCF which uses
+  current transcript versions." [replaces "ClinVar provide ... versions), compared to the
+  ClinVar variant summary file which uses current versions."] Swapped in with one fix:
+  "VCF" → "file", his own correction of 2026-11-30, because the variant summary is a
+  tab-separated text file (`variant_summary.txt.gz`), not a VCF. "ClinVar release" keeps his
+  plural verb.
 
   Replaces "(36,010)". The two new numbers are `historical.n_unique_tx` and
   `historical.n_multi_version`.
