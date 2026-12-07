@@ -47,8 +47,9 @@ versions used (vs UTA {{ clinvar_submitted.not_current_in_uta_pct | pct(1) }}) a
 matched {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} (vs UTA at
 {{ clinvar_submitted.uta_resolved_pct | pct(1) }}). **[private data].** From our own
 Shariant [@Tudini2022] historical submissions from Australian clinical labs
-({{ historical.n_lines | commas }}) cdot resolved {{ historical.cdot_resolved_pct | pct(1) }}
-vs UTA {{ historical.uta_resolved_pct | pct(1) }} (we had no ground truth genomic
+({{ historical.n_lines | commas }} - {{ historical.n_unique_tx | commas }} distinct
+transcripts of which {{ historical.n_multi_version | commas }} have >1 version) cdot resolved
+{{ historical.cdot_resolved_pct | pct(1) }} vs UTA {{ historical.uta_resolved_pct | pct(1) }} (we had no ground truth genomic
 coordinate for these, so test conversion only).
 
 ## R3: Throughput

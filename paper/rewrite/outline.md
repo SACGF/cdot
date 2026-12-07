@@ -1018,6 +1018,12 @@ placeholders until his dictation replaces them; the dictation briefs are in
   {{ historical.uta_resolved_pct | pct(1) }} (we had no ground truth genomic coordinate for
   these, so test conversion only).
 
+- **Added 2026-12-07 (review of past versions, item 6, Shariant version multiplicity), as
+  typed:** (36,010 - 3,731 distinct transcripts of which 1,654 have >1 version)
+
+  Replaces "(36,010)". The two new numbers are `historical.n_unique_tx` and
+  `historical.n_multi_version`.
+
 ### R3. cdot is faster than UTA
 
 - **One-line result:** cdot is about 4× faster than UTA locally and about 830× faster
