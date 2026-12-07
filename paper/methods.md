@@ -42,8 +42,8 @@ function is exposed as `clean_hgvs()`, which does not load any data. It is calle
 
 ## Version substitution
 
-When the requested transcript version is not available, `fix_hgvs()` can substitute another
-version. This is off by default because it can be wrong. The function accepts a parameter
+When the requested transcript version is not available, `fix_hgvs()` offers the novel
+ability to substitute another version. This is off by default because it can be wrong. The function accepts a parameter
 `version_fallback`, where the caller sets the resolution strategy, such as trying higher
 versions then lower, closest or the latest. Checks are made to ensure the substituted
 transcript version has an identical CDS structure: the CDS length plus the length of coding

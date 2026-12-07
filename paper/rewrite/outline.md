@@ -670,7 +670,11 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
   version substitution doesn't match, by default we just leave the string unchanged and it
   returns an error `HGVSFix`. You can override this to change the string and return a warning
   that the coordinates may have moved.
-
+- **Added 2026-12-07 (review of past versions, item 4, substitution is a client feature), as
+  typed:** fix_hgvs() offers the novel ability to substitute another version (replacing "can
+  substitute another version" in the first sentence). Claude flagged that "novel" is wider
+  than what is known: biocommons HGVS has no version substitution with any data provider, but
+  other tools were not checked.
 
 ### M5. Data providers and client libraries
 
