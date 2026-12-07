@@ -25,6 +25,13 @@ re-run on the PyPI client and the published data, then read `vibepaper diff`.
 
 ## Before submission
 
+- **Check the novelty claims.** Methods says `fix_hgvs()` "offers the novel ability to
+  substitute another version", and R1 says T2T was "previously unavailable to Python HGVS
+  libraries". Search for other tools that substitute a transcript version when the requested
+  one is missing (VariantValidator, Mutalyzer, LOVD, hgvs-rs, ferro-hgvs, Ensembl VEP,
+  TransVar) and for T2T transcript data usable from biocommons HGVS or PyHGVS. If one is
+  found, scope or drop the claim.
+
 - Author list and corresponding author. Core: Dave Lawrence and the Shariant team who helped
   debug HGVS issues. Consider inviting a biocommons/hgvs maintainer and a clinical genomics
   collaborator. Acknowledge the NCBI RefSeq, Ensembl and biocommons teams.
