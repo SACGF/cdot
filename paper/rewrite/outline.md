@@ -1232,6 +1232,11 @@ placeholders until his dictation replaces them; the dictation briefs are in
   {{ vv_mutalyzer_comparison.vv_weighted_pct | pct(0) }} and Mutalyzer
   {{ vv_mutalyzer_comparison.mut_weighted_pct | pct(0) }} (Supplementary Table S5). None
   altered a valid input.
+- **Formality pass, tool comparison sentence (as typed, 2026-12-07):** "In the unfair
+  comparison to benchmark other tools using our own data set (which we tuned our own tool to
+  fix), LOVD fixed 69%, and  VariantValidator 54% and Mutalyzer 34% using their public APIs
+  in August 2026. (See supplementary Table S5)." [Swapped in with the pointer joined to the
+  sentence as "(see Supplementary Table S5)".]
 
 ### R5. Version substitution: risky without a check, safe with cdot's
 
@@ -1293,6 +1298,9 @@ lands on what cdot makes possible.
 **Flow:** what fails in real-world HGVS and why (D1) → cdot as a general source others
 already use (D2) → how it fits with other repair tools (D3) → limitations (D4) → what it makes
 possible (D5).
+- **Formality pass, first sentence (as typed, 2026-12-07):** Checking 19,393 consecutive
+  RefSeq transcript version pair substitutions, 4% moved genomic coordinates. [replaces "We
+  report the risks of transcript version substitution: Checking ... moved coordinates."]
 
 ### D1. Two corpora, two failure modes
 

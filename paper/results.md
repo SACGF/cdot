@@ -113,18 +113,18 @@ share of the {{ cleaning_corpus.rescued | commas }} rescued queries. Categories 
 
 
 We produced a synthetic test set of invalid HGVS strings with errors weighted by our
-production data. It is an unfair comparison to benchmark other tools using our own data
-set (which we tuned our own tool to fix), though doing so LOVD fixed
-{{ lovd_comparison.lovd_top1_weighted_pct | pct(0) }}, and using their public APIs in
-August 2026 VariantValidator {{ vv_mutalyzer_comparison.vv_weighted_pct | pct(0) }} and
-Mutalyzer {{ vv_mutalyzer_comparison.mut_weighted_pct | pct(0) }} (Supplementary Table
-S5). None altered a valid input.
+production data. In the unfair comparison to benchmark other tools using our own data
+set (which we tuned our own tool to fix), LOVD fixed
+{{ lovd_comparison.lovd_top1_weighted_pct | pct(0) }}, and VariantValidator
+{{ vv_mutalyzer_comparison.vv_weighted_pct | pct(0) }} and Mutalyzer
+{{ vv_mutalyzer_comparison.mut_weighted_pct | pct(0) }} using their public APIs in August
+2026 (see Supplementary Table S5). None altered a valid input.
 
 ## R5: Transcript version substitution and coordinate safety
 
-We report the risks of transcript version substitution: Checking
-{{ version_stability.refseq_pairs | commas }} consecutive RefSeq version pairs,
-{{ (100 - version_stability.refseq_preserving_pct) | dp(0) }}% moved coordinates. In
+Checking {{ version_stability.refseq_pairs | commas }} consecutive RefSeq transcript
+version pair substitutions,
+{{ (100 - version_stability.refseq_preserving_pct) | dp(0) }}% moved genomic coordinates. In
 {{ version_stability.ensembl_pairs | commas }} Ensembl pairs,
 {{ (100 - version_stability.ensembl_preserving_pct) | dp(0) }}% moved. Details are in
 Supplementary Results and Supplementary Figure S1. Comparing transcript structures across
