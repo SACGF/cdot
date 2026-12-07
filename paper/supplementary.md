@@ -17,9 +17,9 @@ Ensembl FTP sites:
 
 2. **Ensembl GTF** [@Martin2023]: {{ sources.ensembl_grch37_releases | int }} GRCh37,
    {{ sources.ensembl_grch38_releases | int }} GRCh38, and
-   {{ sources.ensembl_t2t_releases | int }} T2T-CHM13v2.0 releases, spanning Ensembl
-   releases 81 to 116 (Supplementary Table S2); GTF is used because Ensembl's GFF3
-   files omit transcript protein versions.
+   {{ sources.ensembl_t2t_releases | int }} T2T-CHM13v2.0 releases (Supplementary
+   Table S2). The GRCh38 releases run from 81 to 116, and the GRCh37 releases are 82, 85
+   and 87. GTF is used because Ensembl's GFF3 files omit transcript protein versions.
 
 3. **UTA**: the Universal Transcript Archive computes its own alignments, so it holds
    some accessions never published in any annotation file; these fill gaps predating
@@ -68,11 +68,10 @@ cannot fix (no colon at all, a bare variant body, an insertion given as a length
 of a sequence) is flagged as an `ERROR`-level fix; cleaning never raises and returns its
 best attempt.
 
-One repair needs transcript data: a bare-number accession whose RefSeq prefix was
-dropped entirely (`000059.4:c.68del`). `resolve_missing_accession_prefix()`, applied by
-`fix_hgvs()` when a data provider is supplied, generates the candidate accessions the
-kind letter allows and restores the prefix only when exactly one exists in the loaded
-data, reported as an `HGVSFix` like every other repair.
+One repair needs transcript data: restoring a RefSeq accession prefix that was dropped
+entirely (`000059.4:c.68del`). `fix_hgvs()` applies it when a data provider is supplied,
+and reports it as an `HGVSFix` like every other repair (described under Supplementary
+Table S7).
 
 A caller can restrict cleaning to a subset of the operations with the `ops` argument of
 `clean_hgvs()`, either a set of the operations wanted or all of them minus the ones not
@@ -81,18 +80,17 @@ operation without one it relies on gives a warning.
 
 ### Version substitution (detail)
 
-A separate, opt-in helper, `get_best_transcript_version()`, addresses transcript-version
-drift. Substituting a different version is a heuristic that can be wrong, so it is
-never applied automatically: when the requested version is absent from a caller's data,
-the helper returns the best available adjacent version (up-then-down, closest, or
-latest strategies) as a reported `HGVSFix`, and the caller decides whether to accept
-it. Before a substitution is offered as safe, cdot applies a build-independent check: a
-transcript version's intrinsic CDS structure (CDS length plus coding-exon segment
-lengths in transcript coordinates) is the same in every build, and a substitution
-passes only when the two versions' structures match, their CDS alignment gaps match,
-and, for a UTR variant, the relevant UTR length is preserved
-(`intrinsic_cds_structure()`, `is_version_substitution_safe()`; Supplementary Methods).
-The check is validated against ClinVar in Results R5.
+Substituting a different transcript version is a heuristic that can be wrong, so it is
+off unless the caller passes a strategy as `version_fallback` to `fix_hgvs()`, which
+calls `resolve_transcript_version()`. When the requested version is absent from the
+caller's data, the candidate versions are ranked by the strategy (higher versions then
+lower, closest, or latest). The candidate is then checked for coordinate safety
+(`is_version_substitution_safe()`, described in "Version-substitution safety gate
+detail" below). A substitution that passes is applied and reported as a warning-level
+`HGVSFix`. One that fails is refused by default, leaving the string unchanged with an
+`ERROR`-level fix, and the caller can choose instead to substitute anyway with a warning
+that the coordinate may have moved. Results R5 reports how often consecutive versions
+move a coordinate.
 
 ### Access and client libraries (detail)
 
@@ -120,10 +118,9 @@ hdp = JSONDataProvider(["cdot-0.2.36.refseq.GRCh38.json.gz"])
 
 Sequence data comes from SeqRepo [@Hart2020] or cdot's `FastaSeqFetcher`, which
 reconstructs a transcript sequence by splicing its exon ranges out of a local genome
-FASTA, enabling fully offline operation. That reproduces an Ensembl transcript exactly
-but is not guaranteed to match a curated RefSeq transcript, whose sequence can differ
-from the genome at a few positions (Supplementary Methods). `ChainedSeqFetcher` tries
-several sequence sources in a caller-defined order.
+FASTA, enabling fully offline operation. That reproduces an Ensembl transcript exactly;
+the limits for RefSeq are in "RefSeq transcript sequence and `FastaSeqFetcher`" below.
+`ChainedSeqFetcher` tries several sequence sources in a caller-defined order.
 
 **PyHGVS integration**: `JSONPyHGVSTranscriptFactory` exposes the same data to the
 Counsyl PyHGVS library. PyHGVS is no longer maintained, so new development targets the
@@ -151,7 +148,7 @@ Ensembl is asked for).
 ### Benchmarking (detail)
 
 Resolution accuracy and throughput are measured with scripts committed to the
-repository (`paper/scripts/`); protocol detail is in Supplementary Methods.
+repository (`paper/scripts/`); protocol detail is in the subsections that follow.
 `benchmark_resolution.py` resolves real (g.HGVS, c.HGVS) pairs through a pluggable
 provider (local JSON, REST, or UTA) and reports resolution rate, recovery from cleaning
 and version substitution, and speed; the ClinVar pair set is built by
@@ -183,10 +180,9 @@ two or more versions; the same run bins preserved coding bases by relative CDS p
 
 The submitted-string corpus (Results R2) is built by
 `build_clinvar_submitted_pairs.py` from the per-submission HGVS attributes of a ClinVar
-VCV XML release (ClinVarVCVRelease_2026-10): each SCV's first transcript c./n.
-expression is joined verbatim to the variant's VCF coordinate via its AlleleID and
-collapsed to unique (AlleleID, string) pairs, each tagged with the earliest SCV
-submission date (Supplementary Methods). Scoring uses the VCF coordinate rather than
+VCV XML release (ClinVarVCVRelease_2026-10), as unique (AlleleID, string) pairs joined to
+the variant's VCF coordinate and tagged with the earliest SCV submission date
+("Submitted-string corpus construction" below). Scoring uses the VCF coordinate rather than
 the g.HGVS string, since a submitted string may legitimately spell an indel differently
 from ClinVar's normalised form. Transcript version age is computed by
 `compute_submitted_version_age.py` against the released cdot RefSeq JSON, whose
@@ -196,10 +192,10 @@ historical releases.
 Throughput (Table 2) is measured by `compute_benchmark.py`: every configuration
 resolves the identical committed set of {{ benchmark.n_pairs | commas }} ClinVar pairs
 through the same biocommons/hgvs engine with the sequence layer held constant (one
-shared local SeqRepo, file-descriptor cache enabled), so only the transcript-data layer
-varies between rows. Each configuration is timed over
-{{ benchmark.n_repeats | int }} passes and reported as median (IQR), steady-state
-resolution only (exclusions in Supplementary Methods). The REST rows run against the
+shared local SeqRepo), so only the transcript-data layer varies between rows. Each
+configuration is timed over {{ benchmark.n_repeats | int }} passes and reported as median
+(IQR), steady-state resolution only (what is excluded, and the SeqRepo setting, are in
+"Throughput measurement detail" below). The REST rows run against the
 production server at cdotlib.org over the public internet; the public remote UTA row
 uses the first {{ benchmark.uta_remote_n | int }} pairs, a full-size pass being
 impractical at ~{{ benchmark.uta_remote_tps | dp(1) }} HGVS/s.
@@ -226,9 +222,7 @@ reproduction.
 
 The two ecosystems canonicalise a parenthesised gene symbol in opposite directions
 (biocommons keeps `NM_x.y(GENE):c.`, LOVD removes the symbol), so the comparison
-ignores that annotation on both sides. A secondary metric accepting the target anywhere
-in LOVD's ranked correction list gave identical results, so top-1 ranking cost LOVD
-nothing. Every injected category is string-repairable by construction
+ignores that annotation on both sides. Every injected category is string-repairable by construction
 (`inject_and_clean.py` does not inject errors whose repair needs transcript data, such
 as a missing accession prefix), so both tools are eligible on every case.
 
@@ -407,9 +401,10 @@ As a control, `paper/scripts/inject_and_clean.py` injects each `clean_hgvs()` fi
 category into a seeded sample of clean, parseable ClinVar c.HGVS strings and confirms
 the cleaner recovers the canonical target with
 {{ cleaning.inject_regressions | int }} regressions (Supplementary Table S5).
-Because this benchmark injects the very errors it then repairs, its recovery rate is
-reported in the supplement only; its purpose is the no-regression guarantee on which
-the production result depends.
+Because this benchmark injects the very errors it then repairs, cdot's recovery rate on
+it is reported in the supplement only. It is used as a regression check (cleaning a
+valid string must leave it parseable) and as the public case set on which the other
+tools are compared (Results R4).
 
 ### How transcript versions drift
 
@@ -493,8 +488,8 @@ laboratories citing mostly current RefSeq versions, so this is a reproducible sc
 check, not an unbiased sample of the transcripts clinical labs use. ClinVar's
 `variant_summary` Name column is RefSeq-centric, so the Ensembl share at this scale is
 near zero; ClinVar's comprehensive Ensembl HGVS lives in `hgvs4variation.txt.gz`, which
-this pass does not ingest. The Ensembl resolution evidence is therefore the R2
-per-source split, not this table.
+this pass does not ingest. The Ensembl resolution evidence is therefore the Ensembl pair
+set in Supplementary Results ("Current-version ClinVar check"), not this table.
 
 Total pairs: {{ clinvar_vcf.n_pairs | commas }}.
 
@@ -547,7 +542,8 @@ canonical target. The LOVD columns come from `paper/scripts/lovd_head_to_head.py
 (LOVD HGVS syntax checker {{ lovd_comparison.lovd_version }}, local PHP CLI; "top-1" scores the checker's
 highest-confidence suggested correction) and the VariantValidator (VV) and Mutalyzer
 columns from `paper/scripts/vv_mutalyzer_head_to_head.py` (public REST APIs,
-{{ vv_mutalyzer_comparison.service_date }}), all under the scoring rule in Methods.
+{{ vv_mutalyzer_comparison.service_date }}), all under the scoring rule in Supplementary
+Methods ("Benchmarking (detail)").
 Production ops with no string-level injector (structure reconstruction, empty-version
 dropping, provider-verified accession-prefix restoration) are absent by design.
 Examples are synthesised from public `NM_000059.4` (BRCA2). Totals also appear in
@@ -589,8 +585,8 @@ Mutalyzer's lowercased-accession rate is one-sided in the opposite direction to 
 (it re-cases `enst...` but not `nm_...`). VariantValidator's responses for input it
 could not parse embedded the LOVD syntax checker's ranked suggestions in
 {{ vv_mutalyzer_comparison.vv_lovd_suggestion_cases | commas }} of the
-{{ vv_mutalyzer_comparison.n_cases | commas }} cases without applying them, which it has done since version 4.0.0
-[@VariantValidator400].
+{{ vv_mutalyzer_comparison.n_cases | commas }} cases without applying them, which it has
+done since version 4.0.0 [@VariantValidator400].
 
 ### Table S6: Residual error classes after cleaning
 
@@ -598,7 +594,7 @@ could not parse embedded the LOVD syntax checker's ranked suggestions in
 genuine-HGVS production queries that still fail to parse after cleaning (Supplementary
 Results, "Residual errors"), under a fixed decision-tree taxonomy. The
 {{ cleaning_corpus.nonhgvs_n | int }} non-HGVS queries that slipped the corpus regex
-are excluded (Results). Counts and % below are of the
+are excluded. Counts and % below are of the
 {{ cleaning_corpus.residual_n | commas }} residual queries; examples are synthesised
 from public BRCA2 `NM_000059.4`.
 
@@ -612,8 +608,8 @@ single-label and single-rater; no second-rater adjudication was done, so no inte
 agreement (κ) is reported. The taxonomy is version `v1`. When a later cdot release
 rescued further residual queries, only those queries were removed from the class the
 earlier rating had given them (delta re-rating by Claude Fable 5 and Claude Opus 5.5,
-Anthropic, on 2026-08-17 and 2026-11-02); no other class changed. Counts are for cdot
-0.2.37. Synthesised examples (from public `NM_000059.4` / `NM_001754.5`) illustrate
+Anthropic, on 2026-08-17 and 2026-11-02); no other class changed. Counts are for the cdot
+client 0.2.37 (cleaning is client code; the data release used elsewhere is 0.2.36). Synthesised examples (from public `NM_000059.4` / `NM_001754.5`) illustrate
 each class; no corpus string is reproduced.
 
 ### Figure S1: Positional drift along the CDS across version bumps

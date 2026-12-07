@@ -208,6 +208,19 @@ TransVar; ClinVar resolution by build; MANE coverage with a BRCA2 example; JSON 
 
 ## 5. Errors found in the current text along the way
 
+**Fixed 2026-12-07**, all but two. The stale pointers and the "Supplementary Methods"
+self-references now name the subsection. "Version substitution (detail)" and the Figure 1
+box and legend describe `fix_hgvs(version_fallback=...)` and `resolve_transcript_version()`,
+as the code does (a checked substitution is applied with a warning, not left to the caller).
+The Ensembl sentence says which releases are GRCh37 (82, 85, 87, which was right) and which
+GRCh38 (81 to 116). Table S6 says 0.2.37 is the client and 0.2.36 the data. The injection
+control no longer calls itself a guarantee the main text depends on. Each duplicated passage
+is kept in one place with a pointer from the other. `[@Pawliczek2018]` and `[@VepHgvsGaps]`
+were removed from `references.bib`; `[@VariantGrid]` and `[@VariantValidator400]` are cited
+again. Not fixed: the "..." rows of Tables S1 and S2 (need per-release counts from the
+pipeline), and a new finding, that the RefSeq release counts in Supplementary Methods include
+the UTA and historical-file entries (both on `todo.md`).
+
 - Table S5 note ends "(Discussion)" for VariantValidator embedding LOVD suggestions; the
   Discussion no longer mentions it.
 - Table S4 caveat cites "the R2 per-source split"; it is now in Supplementary Results,

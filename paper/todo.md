@@ -37,6 +37,13 @@ re-run on the PyPI client and the published data, then read `vibepaper diff`.
   collaborator. Acknowledge the NCBI RefSeq, Ensembl and biocommons teams.
 - Fill the placeholders: `[Zenodo DOI]` and `[email]` in `abstract.md`, and the `...` rows of
   Tables S1 and S2 in `supplementary.md`.
+- The `sources.refseq_*_releases` counts in Supplementary Methods look too high.
+  `compute_sources.py` counts every entry under a build in `cdot_transcripts.yaml`, which for
+  RefSeq includes the UTA entry (GRCh37 and GRCh38) and, for GRCh38, the historical
+  alignment file that the same sentence then adds with "plus". The frozen facts are 9, 22
+  and 5; without those entries they would be 8, 20 and 5 for data 0.2.36. The yaml now also
+  has RS_2026_11, which the text ("through RS_2025_08") does not, so fix the script and the
+  sentence together with the re-run on newer data. Found 2026-12-07, not changed.
 - The version-removal ablation of `get_best_transcript_version()` is not reported; if it
   should be, run `benchmark_resolution.py`'s degraded mode and add the counts as a fact.
 - HTSeq, Snakemake and PyHGVS have no citation; UTA, RefSeq and Ensembl are cited.

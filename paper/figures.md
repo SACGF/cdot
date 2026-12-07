@@ -13,5 +13,5 @@ one of cdot's data providers (in-memory `JSONDataProvider`, `RESTDataProvider`, 
 `EnsemblTarkDataProvider`) and transcript sequence from the sequence layer (SeqRepo
 and/or `FastaSeqFetcher`, tried in order via `ChainedSeqFetcher`). Opt-in helpers
 rewrite the input string: `resolve_gene_hgvs()` maps a gene symbol to its MANE
-transcript, and `get_best_transcript_version()` substitutes an adjacent transcript
+transcript, and `resolve_transcript_version()` substitutes an adjacent transcript
 version after a coordinate-safety check.
