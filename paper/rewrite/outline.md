@@ -240,6 +240,14 @@ three-part answer (I3) → what the paper provides and tests (I4).
   (c. HGVS often the only coordinates, UTA under half of RefSeq versions, the public UTA server
   blocked by our firewall) none was asked for.
 
+  *Changed 2026-12-07, second round (item 13b, c. HGVS often the only coordinates), as
+  typed:* These records were up to 15 years old, and frequently c. HGVS was the only form
+  available. Thus, resolving historical HGVS was one of the most critical problems in Shariant
+
+  Replaces both the 15 years sentence and "One of the most critical problems in Shariant was
+  how to resolve historical HGVS that were often many years old." Full stop added. "many
+  years" is now gone from I3.
+
   *Informality pass, I3 search box and three problems (as dictated):* People were searching
   using HTVSs with many subtle and different problems, and we tried to resolve these to what
   the users actually intended.

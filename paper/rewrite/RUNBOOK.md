@@ -215,7 +215,7 @@ means. Close on the implication, not a summary.
     already formal). He keeps the conversational I1b opener ("One of the surprising things
     we've seen").
   - **Left for his paper edit (noted, not fixed):** I1a "convert them" after the singular
-    "The c. form"; I3 "went back many years" then "many years old"; I3 list not parallel
+    "The c. form"; I3 list not parallel
     ("cleaning … collecting … and conversion"); I4 "server" twice.
   - Do another pass over Results and the Discussion once they are written. After the passes
     he prints the paper and edits it by hand.
@@ -238,7 +238,8 @@ means. Close on the implication, not a summary.
   new `[@Homan2021]`), 7 (D3 opens on LOVD, then VariantValidator and Mutalyzer "designed more
   as validators"; the "installing tools or data, or making web requests" clause went with the
   old first sentence), 8 (D3, "the closest being LOVD HGVS checker"), 13 (I3, "These records
-  were up to 15 years old", so "many years" now appears once). Second round, decided the same day (see the top
+  were up to 15 years old", and after 13b "many years" is gone).
+  Second round, decided the same day (see the top
   of `past_versions_review.md`): briefs for 3, 6, 12, 13b and 14, then four main-text points
   from the supplement-only list; 15, 16 and 17 were written into the supplement by Claude.
   **Next:** the first of those briefs not yet marked done in `past_versions_review.md`, then fix the errors listed in section 5 of the review, then the formality

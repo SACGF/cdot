@@ -39,8 +39,9 @@ Shariant is to collect variant classifications from the different labs across Au
 found the most common form that these variants were stored in was HGVS, but they came from
 dozens of different systems. There were multiple commercial systems, custom built software
 solutions, and also spreadsheets. These records were up to
-{{ historical.oldest_classification_years }} years old. One of the most critical problems in
-Shariant was how to resolve historical HGVS that were often many years old.
+{{ historical.oldest_classification_years }} years old, and frequently c. HGVS was the only
+form available. Thus, resolving historical HGVS was one of the most critical problems in
+Shariant.
 
 We also found people entering HGVS strings in the search box, looking for existing classifications.
 People were searching using HGVS strings with many subtle and different problems, and we tried to
