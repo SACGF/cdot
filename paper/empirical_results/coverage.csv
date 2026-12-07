@@ -2,6 +2,8 @@ field,value,type
 total_count,1954742,count
 refseq_grch37_count,197847,count
 refseq_grch38_count,518810,count
+refseq_grch38_latest_count,178369,count
+refseq_grch38_latest_pct,34.4,percent
 t2t_count,186644,count
 ensembl_grch37_count,196501,count
 ensembl_grch38_count,854940,count

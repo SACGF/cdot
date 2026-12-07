@@ -874,6 +874,12 @@ in `results.md`, which the supplement cross-references ("Results R2").
   archived RefSeq release, and also from bringing in Ensembl transcripts which UTA lacks.
   Ensembl GRCh38 alone accounts for {{ coverage.ensembl_unique_count | commas }} transcript
   versions. Adding T2T brings in {{ coverage.t2t_unique_count | commas }}.
+- **Added 2026-12-07, Claude's sentence, for him to rewrite:** after "which UTA lacks."
+  `results.md` now has "Of the {{ coverage.refseq_grch38_count | commas }} RefSeq GRCh38
+  transcript versions, {{ coverage.refseq_grch38_latest_pct | pct(0) }} are in the latest
+  RefSeq annotation release." New facts `coverage.refseq_grch38_latest_count` and
+  `coverage.refseq_grch38_latest_pct` (`compute_coverage.py`, the release with the highest
+  RS tag). The abstract Motivation (A1) uses the same figure.
 
 ### R1b. Alignment gaps
 
@@ -1443,8 +1449,10 @@ possible (D5).
 - **Beats:** Shariant pools lab classifications against whatever version each lab used.
   Making it usable means resolving as many real-world strings as possible, including
   malformed ones and old versions. UTA means either a local PostgreSQL or a slow,
-  often-firewalled public server, has ~N alignments (2021), limited history, no Ensembl.
-- **Must keep:** `literature.uta_count`; `[@Tudini2022]`.
+  often-firewalled public server, has ~N alignments (December 2024 release), limited history,
+  no Ensembl. Churn (agreed 2026-12-07): only N% of RefSeq GRCh38 transcript versions are in
+  the latest RefSeq release.
+- **Must keep:** `coverage.uta_count`, `coverage.refseq_grch38_latest_pct`; `[@Tudini2022]`.
 - **Your version:**
 
 ### A2. Results

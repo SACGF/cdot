@@ -24,6 +24,8 @@ import argparse
 import csv
 import gzip
 import json
+import re
+from collections import Counter
 from pathlib import Path
 
 from facts_io import FACTS  # noqa: E402
@@ -47,6 +49,22 @@ def count_transcript_build_pairs(json_gz_path: str) -> tuple[int, int]:
         len(tx.get("genome_builds", {})) for tx in transcripts.values()
     )
     return alignments, len(unique_accessions)
+
+
+def count_latest_refseq_release(json_gz_path: str, genome_build: str) -> int:
+    """Return how many of a merged RefSeq file's transcripts are in the newest annotation
+    release, the one with the highest RS_<year>_<month> tag among the source urls."""
+    with gzip.open(json_gz_path, "rt") as fh:
+        transcripts = json.load(fh)["transcripts"]
+    url_counts = Counter(
+        tx["genome_builds"][genome_build]["url"]
+        for tx in transcripts.values() if genome_build in tx["genome_builds"]
+    )
+    rs_tag = re.compile(r"-RS_(\d{4}_\d{2})/")
+    latest_url = max((url for url in url_counts if rs_tag.search(url)),
+                     key=lambda url: rs_tag.search(url).group(1))
+    print(f"  Latest {genome_build} RefSeq release: {latest_url}")
+    return url_counts[latest_url]
 
 
 def count_uta_alignments(csv_path: str) -> int:
@@ -82,6 +100,8 @@ def main():
         refseq_grch37_count + refseq_grch38_count + t2t_count
         + ensembl_grch37_count + ensembl_grch38_count
     )
+    refseq_grch38_latest_count = count_latest_refseq_release(args.refseq_grch38, "GRCh38")
+    refseq_grch38_latest_pct = round(100 * refseq_grch38_latest_count / refseq_grch38_count, 1)
     uta_count = count_uta_alignments(args.uta_grch37) + count_uta_alignments(args.uta_grch38)
     improvement_fold = round(total_count / uta_count, 1) if uta_count else 0
 
@@ -89,6 +109,8 @@ def main():
         "total_count":          total_count,
         "refseq_grch37_count":  refseq_grch37_count,
         "refseq_grch38_count":  refseq_grch38_count,
+        "refseq_grch38_latest_count": refseq_grch38_latest_count,
+        "refseq_grch38_latest_pct":   refseq_grch38_latest_pct,
         "t2t_count":            t2t_count,
         "ensembl_grch37_count": ensembl_grch37_count,
         "ensembl_grch38_count": ensembl_grch38_count,
