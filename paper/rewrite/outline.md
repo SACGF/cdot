@@ -1133,6 +1133,13 @@ placeholders until his dictation replaces them; the dictation briefs are in
   {{ cleaning_corpus.rescued | commas }} strings rescued,
   {{ cleaning_corpus.rescued_share_pct | pct(0) }} of those that failed originally). All
   parseable strings remained so after cleaning.
+- **Added 2026-12-07 (supplement-only list, what cleaning cannot fix), as typed:**
+  (additional 1,828 strings rescued, 67% of those that failed originally, detailed breakdown
+  in Supp)
+
+  "Supp" became "Supplementary Table S6" (the classes of the 887 strings that still failed).
+  A pointer only: the text does not say that most of the residual is unfixable.
+
 - **Added 2026-12-07 (review of past versions, item 5, VariantGrid as the corpus source), as
   typed:** production search boxes on VariantGrid based platforms (Shariant, variantgrid.com,
   RUNX1db (citation: doi: 10.3324/haematol.2021.278762), SA Pathology Clinical intranet
