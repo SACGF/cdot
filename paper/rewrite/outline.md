@@ -773,6 +773,11 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
   sources.
 
 
+- **Added 2026-12-07 (review of past versions, supplement-only list, PyHGVS is supported), as
+  typed:** We also provide transcripts to PyHGVS
+
+  After the three providers ("...official transcript archive, TARK."). Full stop added.
+
 ### M6. Evaluation
 
 - **Job:** One overview of how each result was measured. The detail is in the supplement.

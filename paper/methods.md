@@ -57,19 +57,19 @@ changed string and a warning that the coordinates may have moved.
 ## Access and client libraries
 
 cdot implements a biocommons HGVS data provider, so it can be swapped in to load the cdot
-transcript versions (Figure 1B). We provide three providers: `JSONDataProvider`, which
-loads the gzipped JSON into memory; `RESTDataProvider`, which makes network calls to
-cdotlib.org (it also has a prefetch, which batches them into more efficient calls); and
-`EnsemblTarkDataProvider`, which reads from Ensembl's official transcript archive, TARK.
-biocommons uses the `SeqFetcher` interface for sequence retrieval and provides a SeqRepo
-implementation [@Hart2020]. cdot implements a `SeqFetcher` (`FastaSeqFetcher`) that can
-load a local FASTA file, which pulls out the exon sequences and pastes them together to
-make a transcript. This works perfectly for Ensembl transcripts, which exactly match the
-genome, but is not guaranteed to be safe for RefSeq, where the transcript reference and the
-genome reference can have gaps and mismatches.
-We also provide `ChainedSeqFetcher`, which can be configured with other
-`SeqFetcher`s and take the first that succeeds. This can be used to prefer SeqRepo sequences
-when available, and fall back on the FASTA file.
+transcript versions (Figure 1B). We provide three providers: `JSONDataProvider`, which loads
+the gzipped JSON into memory; `RESTDataProvider`, which makes network calls to cdotlib.org (it
+also has a prefetch, which batches them into more efficient calls); and
+`EnsemblTarkDataProvider`, which reads from Ensembl's official transcript archive, TARK. We
+also provide transcripts to PyHGVS. biocommons uses the `SeqFetcher` interface for sequence
+retrieval and provides a SeqRepo implementation [@Hart2020]. cdot implements a `SeqFetcher`
+(`FastaSeqFetcher`) that can load a local FASTA file, which pulls out the exon sequences and
+pastes them together to make a transcript. This works perfectly for Ensembl transcripts, which
+exactly match the genome, but is not guaranteed to be safe for RefSeq, where the transcript
+reference and the genome reference can have gaps and mismatches. We also provide
+`ChainedSeqFetcher`, which can be configured with other `SeqFetcher`s and take the first that
+succeeds. This can be used to prefer SeqRepo sequences when available, and fall back on the
+FASTA file.
 
 ## Evaluation
 
