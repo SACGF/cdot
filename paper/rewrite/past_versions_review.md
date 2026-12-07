@@ -16,6 +16,15 @@ back, one brief at a time. The rest of the shortlist is undecided. Done the same
 first two sentences), 8 (D3, "the closest being LOVD HGVS checker"), 13 (I3, "These records were up to 15 years
 old"; the other three points of item 13 were not asked for). All seven are done.
 
+**Decided 2026-12-07, second round:** back, as briefs in this order: 3, 6, 12, 13b (c. HGVS
+often the only coordinates, I3) and 14. Then the main-text points from section 2, also as
+briefs: PyHGVS is supported (Methods), a pointer to the era split (R2), what cleaning cannot
+fix (R4), a pointer to the throughput conditions (Table 2 caption). Supplement, written by
+Claude (the supplement is AI text): 15 ("Canonical transcript selection (detail)"), 16
+("Benchmarking (detail)"), 17 ("String cleaning (detail)"), and for 9 the stale "(Discussion)"
+pointer under Table S5 now cites `[@VariantValidator400]`. All four are in. Leave: 9 (main
+text), 10, 11, 13c, 13d, 18, and the section 2 items not named above.
+
 ## 1. Shortlist: gone, and worth a decision
 
 1. **JSON load time.** A GRCh38 RefSeq file loads in about 5 s (`benchmark.grch38_load_time_s`,

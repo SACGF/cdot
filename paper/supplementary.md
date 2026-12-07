@@ -74,6 +74,11 @@ dropped entirely (`000059.4:c.68del`). `resolve_missing_accession_prefix()`, app
 kind letter allows and restores the prefix only when exactly one exists in the loaded
 data, reported as an `HGVSFix` like every other repair.
 
+A caller can restrict cleaning to a subset of the operations with the `ops` argument of
+`clean_hgvs()`, either a set of the operations wanted or all of them minus the ones not
+wanted. The selected operations still run in the fixed pipeline order, and selecting an
+operation without one it relies on gives a warning.
+
 ### Version substitution (detail)
 
 A separate, opt-in helper, `get_best_transcript_version()`, addresses transcript-version
@@ -133,6 +138,16 @@ pipeline given `BRCA1:c.68_69del` can resolve it through `NM_007294.4`. The sele
 is a sensible default for search and gene-name lookup, not an authoritative clinical
 choice.
 
+The default tag order is MANE Select, MANE Plus Clinical, RefSeq Select, then Ensembl
+canonical, and the caller can pass a different order. Tags are stored per genome build as
+the source annotation gives them, so the result depends on the build asked for: MANE is
+defined on GRCh38, and on GRCh37 the lookup falls through to RefSeq Select or Ensembl
+canonical. When no transcript of the gene carries a tag in the list, an `ERROR`-level fix
+is returned, unless the caller sets `fallback_to_longest`, which picks the longest spliced
+transcript and reports it as a warning. The lookup returns RefSeq transcripts by default,
+and does not cross to Ensembl when the gene has no RefSeq transcript (or the reverse when
+Ensembl is asked for).
+
 ### Benchmarking (detail)
 
 Resolution accuracy and throughput are measured with scripts committed to the
@@ -153,7 +168,12 @@ originals.
 sequence-aware validation services, VariantValidator [@Freeman2018] and Mutalyzer
 [@Lefter2021], over their public REST APIs
 ({{ vv_mutalyzer_comparison.service_date }}; remote services cannot be version-pinned,
-so the service date and each API's reported version are recorded instead). On the
+so the service date and each API's reported version are recorded instead).
+VariantValidator has a separate endpoint for Ensembl transcripts, so each request went to
+the GRCh38 endpoint for the accession family of the case's target, and a case counted as
+recovered when the validated transcript description equalled the target. Mutalyzer's
+`normalize` endpoint returns a corrected and a normalised description, and a case counted
+when either equalled the target. On the
 uncorrupted originals, a valid input the service *alters* is a false correction while one
 it *rejects* is counted separately as a validity or coverage position. Version-substitution
 safety is measured by `compute_version_stability.py` on GRCh38, over a seeded
@@ -569,7 +589,8 @@ Mutalyzer's lowercased-accession rate is one-sided in the opposite direction to 
 (it re-cases `enst...` but not `nm_...`). VariantValidator's responses for input it
 could not parse embedded the LOVD syntax checker's ranked suggestions in
 {{ vv_mutalyzer_comparison.vv_lovd_suggestion_cases | commas }} of the
-{{ vv_mutalyzer_comparison.n_cases | commas }} cases without applying them (Discussion).
+{{ vv_mutalyzer_comparison.n_cases | commas }} cases without applying them, which it has done since version 4.0.0
+[@VariantValidator400].
 
 ### Table S6: Residual error classes after cleaning
 
