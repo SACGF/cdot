@@ -1462,6 +1462,18 @@ libraries)", "across the internet", "Over the internet,", "or 5,738x using batch
 substitutions. The entries below keep the uncut versions. Offered and not taken: cutting the
 deployment sentence, "and data source", and the version substitution sentence.
 
+**Cut again the same day to 74 + 94 = 168 words**, after he pasted the author guidelines ("A
+maximum of 150 words is recommended"). Cutting only, his approved list: "typically",
+"(NM_000492.3)", "with their releases containing only the current versions, for instance",
+"Thus over time,", the two Shariant sentences, "holding less than half of RefSeq transcript
+versions that we could find,", the deployment sentence, "and data source", the list after "as
+possible", "including for T2T-CHM13v2.0", the local speed sentence, ", and benchmarked against
+a private corpus of 32,671 HGVS search strings", and the version substitution sentence. At his
+request the 74.7% moved from the Motivation into the Results ClinVar sentence as a
+parenthesis chopped from his own sentence: "(74.7% using versions that are no longer
+current)". `historical.oldest_classification_years` and `literature.shariant_n_labs` are no
+longer cited from the abstract.
+
 ### A1. Motivation
 
 - **Beats:** Shariant pools lab classifications against whatever version each lab used.

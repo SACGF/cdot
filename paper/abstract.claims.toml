@@ -2,18 +2,9 @@
 # README's "Claims sidecars"). A quote must match one sentence.
 
 [[claim]]
-quote = "holding less than half of RefSeq transcript versions that we could find"
-assert = "coverage.uta_count < 0.5 * (coverage.refseq_grch37_count + coverage.refseq_grch38_count)"
-message = "abstract: UTA holds 'less than half' of the RefSeq GRCh37 and GRCh38 transcript versions cdot holds"
-
-[[claim]]
 quote = "cdot matched ClinVar's coordinate for … vs UTA's …"
 assert = "clinvar_submitted.cdot_resolved_pct > clinvar_submitted.uta_resolved_pct"
 message = "abstract: cdot X% 'vs' UTA Y% on submitted descriptions"
-
-[[ok]]
-quote = "create new transcript versions over time, with their releases containing only the current versions"
-reason = "'over time' is temporal and 'only' describes what a release contains"
 
 [[claim]]
 quote = "cdot REST was … faster than public UTA"
@@ -21,5 +12,5 @@ assert = "benchmark.cdot_rest_vs_uta_remote_ratio > 1"
 message = "abstract: cdot REST 'faster than public UTA'"
 
 [[ok]]
-quote = "Thus over time, a large proportion"
+quote = "create new transcript versions over time"
 reason = "'over time' is temporal"
