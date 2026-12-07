@@ -25,7 +25,7 @@ quote = "of which … had more than 1 version"
 reason = "'more than 1 version' is the definition of historical.n_multi_version"
 
 [[claim]]
-quote = "outperformed UTA by a factor of"
+quote = "outperformed local UTA by a factor of"
 assert = "3.5 <= benchmark.cdot_local_vs_uta_local_ratio < 4.5"
 message = "local JSON vs local UTA rounds to 'a factor of 4'"
 

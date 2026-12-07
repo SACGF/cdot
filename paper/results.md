@@ -73,9 +73,9 @@ constant (Methods). The public remote UTA row uses the first
 | cdot local JSON | {{ benchmark.cdot_local_tps | int }} ({{ benchmark.cdot_local_tps_q1 | int }}–{{ benchmark.cdot_local_tps_q3 | int }}) |
 
 
-Using local resources, cdot JSON took {{ benchmark.grch38_load_time_s | dp(1) }} seconds
-initially to load, once loaded it averaged {{ benchmark.cdot_local_tps | int }} HGVS/s, and
-outperformed UTA by a factor of {{ benchmark.cdot_local_vs_uta_local_ratio | dp(0) }}.
+A local cdot JSON file took {{ benchmark.grch38_load_time_s | dp(1) }} seconds to
+initially load. Once loaded, it averaged {{ benchmark.cdot_local_tps | int }} HGVS/s, and
+outperformed local UTA by a factor of {{ benchmark.cdot_local_vs_uta_local_ratio | dp(0) }}.
 Using remote without batch requests, cdot REST ran at {{ benchmark.cdot_rest_tps | int }}
 HGVS/s against public UTA's {{ benchmark.uta_remote_tps | dp(2) }}
 ({{ benchmark.cdot_rest_vs_uta_remote_ratio | int }}x faster). Using batch pre-fetching,

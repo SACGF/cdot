@@ -1119,6 +1119,11 @@ placeholders until his dictation replaces them; the dictation briefs are in
   *Correction (as typed):* took 5.2 seconds initially to load, once loaded it averages 741
   HGVS/s ("averages" made "averaged"). The rate excludes the load, which he had assumed it
   included; see `compute_benchmark.py` (load, prefetch and warm-up are untimed).
+- **Formality pass, first sentence after Table 2 (as typed, 2026-12-07):** A local cdot JSON
+  file took 5.2 seconds to initially load. Once loaded, it averaged 741 HGVS/s, and
+  outperformed UTA by a factor of 4. [Swapped in as typed. Noted to him and not changed:
+  741 is the median of the timed passes (Table 2).]
+  *Correction (as typed):* outperformed local UTA
 
 ### R4a. Cleaning makes most failing real-world queries usable [private data]
 
