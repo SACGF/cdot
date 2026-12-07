@@ -26,8 +26,8 @@ alignments and storing them in a Postgres database.
 
 UTA's popularity demonstrates it is an excellent resource, though the implementation has a
 number of drawbacks. Performing its own alignments means that the process is lengthy and
-complex, Ensembl is not supported, and many historical RefSeq transcripts are missing. The
-total number of transcript alignments is {{ coverage.uta_count | commas }}. A drawback of a Postgres database is that setting up a local instance
+complex, Ensembl (widely used in Europe) is not supported, and many historical RefSeq
+transcripts are missing. The total number of transcript alignments is {{ coverage.uta_count | commas }}. A drawback of a Postgres database is that setting up a local instance
 requires systems administration capability. Many workplaces, clinical labs and
 hospitals firewall off all connections other than HTTPS, which means that they are unable
 to connect to the public Postgres instance. The protocol for communication with UTA requires

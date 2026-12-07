@@ -222,6 +222,12 @@ three-part answer (I3) → what the paper provides and tests (I4).
   *Informality pass (as dictated):* A drawback of Postgres database is that setting up a local
   instance requires systems administration capability.
 
+  *Changed 2026-12-07 (review of past versions, item 3, why Ensembl matters), as typed:*
+  "Ensembl (widely used in Europe) is not supported"
+
+  No citation: it is his statement. The 44% RefSeq/Ensembl loss-of-function agreement
+  [@McCarthy2014] was offered and not used.
+
   *Informality pass, I3 (as dictated):* These often went back many years.
 
    One of the most critical problems in Sharint was how to resolve historical Hgvs that were
