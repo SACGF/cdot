@@ -1124,6 +1124,9 @@ placeholders until his dictation replaces them; the dictation briefs are in
   outperformed UTA by a factor of 4. [Swapped in as typed. Noted to him and not changed:
   741 is the median of the timed passes (Table 2).]
   *Correction (as typed):* outperformed local UTA
+- **Formality pass, second sentence after Table 2 (as typed, 2026-12-07):** The remote REST
+  server (without batch requests), ran at 108 HGVS/s against public UTA's 0.13 (830x faster).
+  [Swapped in with the comma after the parenthesis cut.]
 
 ### R4a. Cleaning makes most failing real-world queries usable [private data]
 
