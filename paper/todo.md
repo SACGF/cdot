@@ -15,6 +15,11 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
 The paper's numbers are from client 0.2.35/0.2.36 and data 0.2.36. Once both are released,
 re-run on the PyPI client and the published data, then read `vibepaper diff`.
 
+- Look at the safe version substitutions that did not resolve under the substitute version
+  (749 of 8,411,749 on data 0.2.36, `version_safety_validation.n_unresolved_under_w`). They
+  were only counted in that run. `validate_safe_versions.py` now writes them to
+  `output/version_safety_unresolved.csv` with the failure bucket. After the re-run, work out
+  why they fail, and whether R5 should say so.
 - Transcript counts (`coverage.csv`) will move. Data 0.2.37 adds RefSeq RS_2026_11 (GRCh38 and
   T2T), the 24 mitochondrial tRNA/rRNA fake transcripts (#145) and RefSeq transcripts that are
   only on alt loci or patches (#251). Check the per-source counts against the release notes'

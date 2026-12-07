@@ -30,12 +30,16 @@ Per AGENTS.md: never run against full datasets in development. Verify the logic
 with a small table from tests/test_data/clinvar_hgvs/; the headline is a dedicated
 run over the full-ClinVar A1 table.
 
+Safe substitutions that do not resolve under W have no coordinate to compare. They are
+counted (n_unresolved_under_w) and written to --unresolved-out with their failure bucket.
+
 Usage:
     python paper/scripts/validate_safe_versions.py \
         output/clinvar_pass/refseq.csv --rest \
         --out output/facts/version_safety_validation.csv
 """
 import argparse
+import csv
 import logging
 import sys
 from pathlib import Path
@@ -70,6 +74,8 @@ def main():
     ap.add_argument("--build", default="GRCh38")
     ap.add_argument("--fasta", nargs="+", help="genome FASTA(s) for local sequence fetching")
     ap.add_argument("--out", default="output/facts/version_safety_validation.csv")
+    ap.add_argument("--unresolved-out", default="output/version_safety_unresolved.csv",
+                    help="safe substitutions that did not resolve under the substitute version")
     ap.add_argument("--show-changes", action="store_true",
                     help="print every coordinate change (each is a safety-check bug)")
     ap.add_argument("--debug", action="store_true")
@@ -108,6 +114,7 @@ def main():
     agg = {"variants_with_alt": 0, "safe_subs": 0, "unsafe_subs": 0,
            "resolved_under_w": 0, "coordinate_changes": 0, "unresolved_under_w": 0}
     changes = []
+    unresolved = []
     for _, row in rows.iterrows():
         tx, v = row["tx"], int(row["version"])
         v_coord = row["converted_g"]
@@ -131,6 +138,7 @@ def main():
                 bucket, w_coord = classify(am, hp, v_coord, c_w)
             if w_coord is None:
                 agg["unresolved_under_w"] += 1
+                unresolved.append((tx, v, w, c_w, v_coord, bucket))
                 continue
             agg["resolved_under_w"] += 1
             if bucket != "correct":  # classify scores against v_coord, so != correct means moved
@@ -150,6 +158,11 @@ def main():
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     FACTS.write(out, facts)
+    with open(args.unresolved_out, "w", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["tx", "version", "substitute_version", "c_hgvs_substituted",
+                         "coord_cited_version", "bucket"])
+        writer.writerows(unresolved)
 
     print(f"  provider              : {label}")
     print(f"  variants w/ alt version: {agg['variants_with_alt']}")
@@ -162,7 +175,7 @@ def main():
         print("  !! safe substitutions that moved the coordinate (safety-check bugs):")
         for tx, v, w, vc, wc in changes[:20]:
             print(f"     {tx} .{v}->.{w}: {vc} -> {wc}")
-    print(f"  Written: {out}")
+    print(f"  Written: {out}, {args.unresolved_out}")
 
 
 if __name__ == "__main__":
