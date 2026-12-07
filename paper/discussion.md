@@ -20,8 +20,9 @@ single transcript file and a genome FASTA most labs already have, or allows zero
 deployment via high-throughput internet resource (cdot REST). This has proven useful to the
 community, demonstrated by adoption by {{ adoption.n_projects }} projects outside our lab
 (GitHub search November 2026). {{ adoption.n_python_projects | number_word | capitalize }} use
-Python data providers. There are {{ adoption.n_rust_projects }} Rust projects [@Hartmann2026;
-@HgvsRs; @FerroHgvs] that use the JSON data, showing usefulness outside Python ecosystem.
+Python data providers (including MaveDB [@Rubin2025]). There are
+{{ adoption.n_rust_projects }} Rust projects [@Hartmann2026; @HgvsRs; @FerroHgvs] that use the
+JSON data, showing usefulness outside Python ecosystem.
 GTF/GFF file format is large, highly redundant and difficult to parse, and there are historical
 changes, and differences between RefSeq and Ensembl. cdot does this once and presents it as
 quick, compact and easy to parse JSON for others to use.

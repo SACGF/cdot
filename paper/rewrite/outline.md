@@ -1334,6 +1334,12 @@ possible (D5).
   On 2026-12-03 he asked for this to go in, with general gene and transcript annotation and
   coordinates outside HGVS: see "To add" under Current state in `RUNBOOK.md`.
 
+- **Added 2026-12-07 (review of past versions, item 12, MaveDB uses cdot), as typed:** Nine
+  use Python data providers (including MaveDB)
+
+  Citation `[@Rubin2025]` added. Checked the same day: `VariantEffect/mavedb-api` subclasses
+  cdot's `RESTDataProvider` and uses `ChainedSeqFetcher` and `FastaSeqFetcher`.
+
 ### D3. Other tools that repair HGVS
 
 - **One-line point:** the other tools validate against the reference and report what they
