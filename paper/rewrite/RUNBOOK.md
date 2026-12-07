@@ -249,6 +249,43 @@ means. Close on the implication, not a summary.
   then Pangram and his printed edit. Open: the abstract is 165 words against a
   recommended 150; R1 "Adding T2T ... brings in 425,133" does not say these are alignments;
   the branch has no PR and is behind `main`; the paper's numbers are still on data 0.2.36.
+- **Where we left off (2026-12-07, formality pass, second session).** The pass is under way:
+  three sentences at a time quoted from the built text, he retypes, swapped in with minimal
+  fixes, recorded in `outline.md` under each entry as "Formality pass ... (as typed,
+  2026-12-07)", lint and check run, one commit per swap.
+  - **Results: done** (R1 to R5). From his list: R1 "additional alignments", the R2 Shariant
+    parenthesis and the R4 Table S6 pointer are fixed. Left as he typed them, each pointed
+    out to him: "ClinVar release" (plural verb); "averaged 741" in R3 (741 is the median of
+    the timed passes); "830x" and "5,738x"; "public UTA" then "remote UTA" in R3; the rest of
+    the Shariant sentence (36,010 has no noun, "vs UTA", "so test conversion only"); and in
+    the R5 last sentence the comma splice ("749 failed to resolve, the rest produced") and
+    "~11M".
+  - **R5 last sentence was rewritten for a fact.** It now gives the share the check flagged
+    (23.4% of about 11M, computed in the template from `n_unsafe_substitutions` and
+    `n_safe_substitutions`) and the 749 accepted substitutions that failed to resolve. The
+    749 were only counted in the run, so `validate_safe_versions.py` now writes them to
+    `output/version_safety_unresolved.csv`, and `todo.md` has an item to examine them after
+    the re-run.
+  - **Discussion: D1 done, D2 as far as its third sentence.** Left as typed in D1's last
+    sentence: "allowing the quantification of error types, and benchmark our cleaning
+    function" is not parallel. Its "a large proportion" claim was removed from
+    `discussion.claims.toml` with the wording (40 asserts now).
+  - **Given to him and not yet retyped (D2):** "This has proven useful to the community,
+    demonstrated by adoption by ..."; "There are 3 Rust projects ... showing usefulness
+    outside Python ecosystem"; "GTF/GFF file format is large, ... and there are historical
+    changes, and differences ..." (with the next sentence, "cdot does this once and presents
+    it as quick, compact and easy to parse JSON"). Start the next session by rebuilding and
+    quoting these three again.
+  - **Still to do, in order:** the rest of the Discussion (D3 "the closest being LOVD HGVS
+    checker", D3 to D5 in general, and the `## D1` to `## D5` headings, which are Claude's
+    words; the `## R1:` to `## R5:` labels in the Results headings and the "(Results R2)" and
+    "(Results R4)" pointers that rely on them have not been raised with him yet), then the
+    abstract, then what the first pass left in the Introduction (I1a "convert them" and the
+    unexplained example string, the I3 list, I4 "server" twice) and Methods (M6 "Benchmarks
+    were run after warm up and SeqRepo file descriptor cache enabled. Initial load and
+    timings were recorded separately."). When the pass is done: give him the word count,
+    remind him the abstract is over the recommended 150 words, and give the main text with
+    numbers rendered and no `{{ }}` or `[@...]` markup for Pangram.
 - **Review of past versions: done (2026-12-07).** The lists are in
   `past_versions_review.md`: a shortlist of 18 gone items, supplement-only items the main
   text may need, minor gone items, deliberate retractions not to restore, and errors found in
