@@ -1537,12 +1537,13 @@ possible (D5).
 
   To resolve transcript versions unavailable in a build, we allow opt-in version substitution
   with structure checks. Of the 8.4M where the check passed, none changed coordinates.
+  *Correction (as typed, 2026-12-07):* "resolving as many HGVS strings as possible"
 - **Draft (your words, numbers as facts, nothing cut yet).** He typed 1.9M and 6.5x, the
   counts before Ensembl T2T was added; the facts render 2.2M and 7.3x.
 
   We introduce cdot, an open source project and data source that complements existing HGVS
-  libraries in support of the goal of resolving as many HGVS as possible: providing transcript
-  versions, fixing malformed strings and substituting versions.
+  libraries in support of the goal of resolving as many HGVS strings as possible: providing
+  transcript versions, fixing malformed strings and substituting versions.
 
   We provide {{ (coverage.total_count / 1e6) | dp(1) }}M transcript/genome alignments
   ({{ coverage.improvement_fold | dp(1) }}x UTA) including for T2T-CHM13v2.0 (a first for
