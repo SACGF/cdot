@@ -1453,6 +1453,9 @@ possible (D5).
 
   Citation `[@Rubin2025]` added. Checked the same day: `VariantEffect/mavedb-api` subclasses
   cdot's `RESTDataProvider` and uses `ChainedSeqFetcher` and `FastaSeqFetcher`.
+- **Formality pass, third sentence (as typed, 2026-12-07):** cdot reduces local deployment to
+  a single transcript file and a genome FASTA most labs already have, or requires no setup at
+  all using the high-throughput internet resource (cdot REST). [Swapped in as typed.]
 
 ### D3. Other tools that repair HGVS
 
