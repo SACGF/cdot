@@ -1374,6 +1374,8 @@ possible (D5).
 - **Formality pass, fifth sentence (as typed, 2026-12-07):** There are also invalid HGVS
   strings circulating through labs, being copied out of reports, or typed by hand.
   ["moving" → "circulating"]
+  *Retyped:* Invalid HGVS strings are circulating through labs, being copied out of reports,
+  or typed by hand.
 
 ### D2. A general source of versioned alignments
 
