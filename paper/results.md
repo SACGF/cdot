@@ -96,10 +96,10 @@ searching for variants. Errors were typically white-space
 and non-printable characters from copy-pasting from Word and PDFs, lost casing,
 re-arranged syntax and genes and protein pasted before or after (Table 3). Those parseable by
 biocommons HGVS rose from {{ cleaning_corpus.as_submitted_pct | pct(1) }} to
-{{ cleaning_corpus.after_pct | pct(1) }} after cleaning (additional
-{{ cleaning_corpus.rescued | commas }} strings rescued,
-{{ cleaning_corpus.rescued_share_pct | pct(0) }} of those that failed originally, detailed
-breakdown in Supplementary Table S6). All parseable strings remained so after cleaning.
+{{ cleaning_corpus.after_pct | pct(1) }} after cleaning (rescuing
+{{ cleaning_corpus.rescued | commas }} strings, or
+{{ cleaning_corpus.rescued_share_pct | pct(0) }} of those that failed originally, see
+Supplementary Table S6 for more details). All parseable strings remained so after cleaning.
 
 **Table 3. Fixes applied across the production corpus (N = {{ cleaning_corpus.corpus_n | commas }}).** Each row is a
 cleaning fix category, with the number of rescued queries in which it fired and its

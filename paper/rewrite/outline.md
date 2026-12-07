@@ -1186,6 +1186,10 @@ placeholders until his dictation replaces them; the dictation briefs are in
 - **Formality pass, second sentence (as typed, 2026-12-07):** Errors were typically ...
   copy-pasting .... genes and protein pasted before or after. ["are" → "were",
   "copy/pasting" → "copy-pasting", "before/after" → "before or after"; "(Table 3)" kept.]
+- **Formality pass, third sentence parenthesis (as typed, 2026-12-07):** (rescuing 1,828
+  strings, or 67% of those that failed originally, see Supplementary Table S6 for more
+  details). [Swapped in as typed. Noted to him: Table S6 is the strings cleaning did not
+  fix, which "more details" still does not say.]
 
 ### R4b. Other tools repair only part of the same errors
 
