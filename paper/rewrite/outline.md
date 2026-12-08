@@ -1768,6 +1768,9 @@ strings, we were able to".
 - **Formality pass, UTA sentence (as typed, 2026-12-08):** Existing transcript resources
   such as the Universal Transcript Archive (UTA) were incomplete, and lacking Ensembl
   transcripts. [Swapped in as typed.]
+- **Formality pass, last Motivation sentence (as typed, 2026-12-08):** "User searched for
+  invalid HGVS strings" [Swapped in for "We also noticed users were often using invalid
+  HGVS.", in the same place, with "Users" for "User" and a full stop.]
 
 ### A2. Results
 
