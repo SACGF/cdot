@@ -8,8 +8,8 @@ Clinical labs report variants using HGVS c. strings, which use a transcript vers
 reference sequence. RefSeq/Ensembl create new transcript versions, leading to replacement
 over time. For instance,
 {{ (100 - coverage.refseq_grch38_latest_pct) | dp(0) }}% of RefSeq GRCh38 transcript versions
-are not present in the latest release. A large proportion of historical clinical data becomes
-stored against legacy transcripts.
+are not present in the latest release. A large proportion of historical clinical data is
+recorded against legacy transcripts.
 
 We found existing transcript resources such as Universal Transcript Archive (UTA) were
 incomplete, and lacking Ensembl. We also noticed users were often using invalid HGVS.

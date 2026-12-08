@@ -1763,6 +1763,8 @@ strings, we were able to".
   transcript versions, leading to replacement over time. For instance, 66% of RefSeq GRCh38
   transcript versions are not present in the latest release. [Swapped in as typed, the 66%
   as the fact expression.]
+- **Formality pass, sentence after it (as typed, 2026-12-08):** A large proportion of
+  historical clinical data is recorded against legacy transcripts. [Swapped in as typed.]
 
 ### A2. Results
 
