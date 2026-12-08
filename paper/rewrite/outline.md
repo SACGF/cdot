@@ -1671,6 +1671,13 @@ possible (D5).
   have built an open source...." [Swapped in for "We have built this into a standalone open
   source"; the rest of the sentence kept.]
 
+**Discussion subheadings removed (2026-12-08).** The `## D1:` to `## D5:` headings were
+Claude's words. He said to remove them if a Discussion does not usually have subheadings. The
+Bioinformatics author guidelines give no rule on headings, and of 4 recent Bioinformatics
+software papers read (PMC12208055, PMC12034383, PMC12202049, PMC11904302) none had Discussion
+subheadings (one had a Discussion section, 3 had none). 2 of the 4 had Results subheadings,
+numbered by the journal (2.1, 3.1). The D1 to D5 labels remain in this outline only.
+
 ---
 
 # Abstract (do last)
