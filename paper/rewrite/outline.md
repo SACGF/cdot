@@ -1851,3 +1851,8 @@ strings, we were able to".
 - **Formality pass, first sentence (as typed, 2026-12-08):** We introduce cdot, an open
   source project that complements existing HGVS libraries with the goal of resolving as many
   HGVS strings as possible. [Swapped in as typed: "with" for "in support of".]
+- **Formality pass, alignments and ClinVar sentences (as typed, 2026-12-08):** We provide 2.2M
+  transcript/genome alignments (7.3x UTA). We validated this by performing c. HGVS to genomic
+  coordinate conversion against 3.2M historical ClinVar HGVS submissions (74.7% using versions
+  that are no longer current). cdot matched ClinVar for 99.3% vs UTA's 81.9%. [Swapped in as
+  typed, numbers as facts. The claim quote in `abstract.claims.toml` was updated.]

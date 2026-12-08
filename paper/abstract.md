@@ -23,10 +23,11 @@ We introduce cdot, an open source project that complements existing HGVS librari
 goal of resolving as many HGVS strings as possible.
 
 We provide {{ (coverage.total_count / 1e6) | dp(1) }}M transcript/genome alignments
-({{ coverage.improvement_fold | dp(1) }}x UTA). We validated against
+({{ coverage.improvement_fold | dp(1) }}x UTA). We validated this by performing
+c. HGVS to genomic coordinate conversion against
 {{ (clinvar_submitted.full_n / 1e6) | dp(1) }}M historical ClinVar HGVS submissions
 ({{ clinvar_submitted.version_not_current_pct | pct(1) }} using versions that are no longer
-current). cdot matched ClinVar's coordinate for
+current). cdot matched ClinVar for
 {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} vs UTA's
 {{ clinvar_submitted.uta_resolved_pct | pct(1) }}.
 

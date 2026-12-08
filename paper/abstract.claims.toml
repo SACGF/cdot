@@ -2,7 +2,7 @@
 # README's "Claims sidecars"). A quote must match one sentence.
 
 [[claim]]
-quote = "cdot matched ClinVar's coordinate for … vs UTA's …"
+quote = "cdot matched ClinVar for … vs UTA's …"
 assert = "clinvar_submitted.cdot_resolved_pct > clinvar_submitted.uta_resolved_pct"
 message = "abstract: cdot X% 'vs' UTA Y% on submitted descriptions"
 
