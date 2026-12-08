@@ -1858,3 +1858,7 @@ strings, we were able to".
   typed, numbers as facts. The claim quote in `abstract.claims.toml` was updated.]
 - **Formality pass, REST sentence (as typed, 2026-12-08):** cdot REST was 830x faster than
   the public UTA database. [Swapped in as typed; claim quote updated.]
+- **Formality pass, cleaning sentence (as typed, 2026-12-08):** After cleaning invalid
+  strings, improve parsing from 91.7% to 97.3%. [As typed it has no subject. Swapped in as
+  "After cleaning invalid strings, parsing improved from ...": his words reordered and
+  "improve" put in the past tense. Pointed out to him.]
