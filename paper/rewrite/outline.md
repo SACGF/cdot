@@ -1667,6 +1667,9 @@ possible (D5).
 - **Formality pass, first sentence (as typed, 2026-12-08, with "..." for the words kept):**
   "cdot arose from... using historical transcripts" [Swapped in: "arose" for "came",
   "historical" for "obsolete".]
+- **Formality pass, last sentence (as typed, 2026-12-08, with "..." for the words kept):** "We
+  have built an open source...." [Swapped in for "We have built this into a standalone open
+  source"; the rest of the sentence kept.]
 
 ---
 
