@@ -10,3 +10,7 @@ message = "'nearly all' of the legacy transcript versions: cdot holds over 99% i
 quote = "There are … Rust projects"
 assert = "adoption.n_python_projects + adoption.n_rust_projects == adoption.n_projects and adoption.n_rust_projects == 3"
 message = "the Python and Rust projects make up the total, and 3 Rust projects are cited (mehari, hgvs-rs, ferro-hgvs)"
+
+[[ok]]
+quote = "a genome FASTA most labs already have, or requires no setup at all"
+reason = "describes deployment, not the adoption count: the sentences run together for lint because 'cdot' starts them in lower case"

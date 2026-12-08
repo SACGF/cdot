@@ -17,7 +17,7 @@ HGVS libraries require sources of transcript alignments, and transcript and DNA 
 Existing solutions require large, complicated local deployments, or slow internet retrieval
 which is often blocked by workplace firewalls. cdot reduces local deployment to a single
 transcript file and a genome FASTA most labs already have, or requires no setup at all using
-the high-throughput internet resource (cdot REST). This has proven useful to the
+the high-throughput internet resource (cdot REST). cdot has proven useful to the
 community, demonstrated by adoption by {{ adoption.n_projects }} projects outside our lab
 (GitHub search November 2026). {{ adoption.n_python_projects | number_word | capitalize }} use
 Python data providers (including MaveDB [@Rubin2025]). There are
