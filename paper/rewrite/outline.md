@@ -1465,6 +1465,10 @@ possible (D5).
   in as typed.] Retyped the same day with "the data" for "it": cdot handles this complexity
   and makes the data available as quick, compact and easy to parse JSON for others to use.
   [Swapped in as typed.]
+- **Formality pass, Rust sentence (as typed, 2026-12-08):** "There are 3 Rust projects that
+  use the JSON data" [Swapped in: ", showing usefulness outside Python ecosystem" cut.] "Nine
+  use Python data providers (including MaveDB)." stays as it is, with "Nine" as a word
+  because it starts the sentence.
 - **Formality pass, adoption sentence (as typed, 2026-12-08):** "cdot has proven useful" for
   "This has proven useful". He asked about "adoption from" and kept "adoption by"; he is not
   concerned by the double "by". [Swapped in: the opening two words only.]

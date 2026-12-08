@@ -9,9 +9,10 @@ public/private fact model.
 - **Numbers are digits, including those under 10** ("3 Rust projects", "over 5 years"). The
   Bioinformatics author guidelines and OUP's manuscript preparation page give no rule
   (checked 2026-12-08), so this is the author's preference, applied the same way everywhere.
-  A sentence does not start with a digit: reorder it so the number is not first. These stay
-  as words: "one", "the two" when it means both of a pair already named ("the two
-  versions"), and ordinals ("first"). Do not use the `number_word` filter in a section.
+  A number that starts a sentence is a word ("Nine use ..."), which is the only place for
+  the `number_word` filter (`{{ n | number_word | capitalize }}`). These also stay as
+  words: "one", "the two" when it means both of a pair already named ("the two versions"),
+  and ordinals ("first").
   Changing a word to a digit is mechanical, so an agent may do it in the author's text.
 - **No private-corpus strings.** The cleaning rescue rates, the per-fix distribution and the
   injection weights in `scripts/inject_and_clean.py` come from the private `cdot_private`

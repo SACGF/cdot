@@ -22,7 +22,7 @@ community, demonstrated by adoption by {{ adoption.n_projects }} projects outsid
 (GitHub search November 2026). {{ adoption.n_python_projects | number_word | capitalize }} use
 Python data providers (including MaveDB [@Rubin2025]). There are
 {{ adoption.n_rust_projects }} Rust projects [@Hartmann2026; @HgvsRs; @FerroHgvs] that use the
-JSON data, showing usefulness outside Python ecosystem.
+JSON data.
 The GTF/GFF files are large, highly redundant and difficult to parse, complicated by historical
 changes, and differences between RefSeq and Ensembl. cdot handles this complexity and makes the
 data available as quick, compact and easy to parse JSON for others to use.
