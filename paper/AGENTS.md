@@ -17,6 +17,10 @@ public/private fact model.
   injection weights in `scripts/inject_and_clean.py` come from the private `cdot_private`
   corpus. Only aggregate numbers are cited, as frozen constants. Synthesise any example from
   the public ones (BRCA2 `NM_000059.4`, RUNX1 `NM_001754.5`).
+- **"cdot" is always lower case**, including at the start of a sentence. Never write "Cdot".
+  Lint's sentence splitter does not break before a lower-case word, so a sentence that
+  starts with "cdot" is read together with the one before it. If that puts a claim word
+  beside an unrelated fact, accept it with an `[[ok]]` in the claims sidecar.
 - **LLM classification tasks emit short class names** (eg `Truncated`, `No reference`,
   `Bad accession`), not long ALL_CAPS taxonomy keys. Do it at the source so the tables need no
   post-processing.
