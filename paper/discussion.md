@@ -24,8 +24,8 @@ Python data providers (including MaveDB [@Rubin2025]). There are
 {{ adoption.n_rust_projects }} Rust projects [@Hartmann2026; @HgvsRs; @FerroHgvs] that use the
 JSON data, showing usefulness outside Python ecosystem.
 The GTF/GFF files are large, highly redundant and difficult to parse, complicated by historical
-changes, and differences between RefSeq and Ensembl. cdot handles this complexity and makes it
-available as quick, compact and easy to parse JSON for others to use.
+changes, and differences between RefSeq and Ensembl. cdot handles this complexity and makes the
+data available as quick, compact and easy to parse JSON for others to use.
 
 ## D3: Other tools that repair HGVS
 

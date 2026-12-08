@@ -1462,7 +1462,9 @@ possible (D5).
   historical changes, and differences between RefSeq and Ensembl.]
 - **Formality pass, sentence after it (as typed, 2026-12-08):** cdot handles this complexity
   and makes it available as quick, compact and easy to parse JSON for others to use. [Swapped
-  in as typed.]
+  in as typed.] Retyped the same day with "the data" for "it": cdot handles this complexity
+  and makes the data available as quick, compact and easy to parse JSON for others to use.
+  [Swapped in as typed.]
 - **Formality pass, adoption sentence (as typed, 2026-12-08):** "cdot has proven useful" for
   "This has proven useful". He asked about "adoption from" and kept "adoption by"; he is not
   concerned by the double "by". [Swapped in: the opening two words only.]
