@@ -298,6 +298,8 @@ means. Close on the implication, not a summary.
   headings, and the "(Results R2)" and "(Results R4)" pointers in the Discussion and the
   supplement that rely on them. **Next:** the abstract, then the Introduction and Methods
   leftovers listed in the entry above.
+  He does not mind "x" ("7.3x", "830x") and "vs" in the text and will let the journal's
+  editor change them (2026-12-08), so do not raise them in the formality pass.
 - **Review of past versions: done (2026-12-07).** The lists are in
   `past_versions_review.md`: a shortlist of 18 gone items, supplement-only items the main
   text may need, minor gone items, deliberate retractions not to restore, and errors found in
