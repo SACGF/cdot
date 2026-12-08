@@ -1856,3 +1856,5 @@ strings, we were able to".
   coordinate conversion against 3.2M historical ClinVar HGVS submissions (74.7% using versions
   that are no longer current). cdot matched ClinVar for 99.3% vs UTA's 81.9%. [Swapped in as
   typed, numbers as facts. The claim quote in `abstract.claims.toml` was updated.]
+- **Formality pass, REST sentence (as typed, 2026-12-08):** cdot REST was 830x faster than
+  the public UTA database. [Swapped in as typed; claim quote updated.]

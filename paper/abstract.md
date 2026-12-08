@@ -32,7 +32,8 @@ current). cdot matched ClinVar for
 {{ clinvar_submitted.uta_resolved_pct | pct(1) }}.
 
 Data can be loaded from a single gzipped JSON file or via a REST API. cdot REST was
-{{ benchmark.cdot_rest_vs_uta_remote_ratio | int }}x faster than public UTA.
+{{ benchmark.cdot_rest_vs_uta_remote_ratio | int }}x faster than the public UTA
+database.
 
 Cleaning invalid strings, we were able to improve parsing from
 {{ cleaning_corpus.as_submitted_pct | pct(1) }} to {{ cleaning_corpus.after_pct | pct(1) }}.
