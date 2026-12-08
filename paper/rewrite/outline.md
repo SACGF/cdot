@@ -1460,6 +1460,9 @@ possible (D5).
   "The GTF/GFF files are large ... parse, complicated by historical changes ..." [Swapped in:
   The GTF/GFF files are large, highly redundant and difficult to parse, complicated by
   historical changes, and differences between RefSeq and Ensembl.]
+- **Formality pass, sentence after it (as typed, 2026-12-08):** cdot handles this complexity
+  and makes it available as quick, compact and easy to parse JSON for others to use. [Swapped
+  in as typed.]
 
 ### D3. Other tools that repair HGVS
 
