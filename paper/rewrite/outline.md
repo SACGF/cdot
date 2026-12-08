@@ -1773,6 +1773,9 @@ strings, we were able to".
   HGVS.", in the same place, with "Users" for "User" and a full stop.]
   Moved the same day to its own paragraph at the end of the Motivation, at his request: it
   is a separate problem from the UTA one.
+  Retyped the same day, after he said the Motivation is the place for the story: Users
+  searching for variants often entered invalid HGVS strings. We could often tell what they
+  intended, and wanted to redirect them to the correct results. [Swapped in as typed.]
 
 ### A2. Results
 

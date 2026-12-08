@@ -14,7 +14,8 @@ recorded against legacy transcripts.
 Existing transcript resources such as the Universal Transcript Archive (UTA) were
 incomplete, and lacking Ensembl transcripts.
 
-Users searched for invalid HGVS strings.
+Users searching for variants often entered invalid HGVS strings. We could often tell what
+they intended, and wanted to redirect them to the correct results.
 
 **Results:**
 
