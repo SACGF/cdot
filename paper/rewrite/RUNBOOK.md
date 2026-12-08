@@ -300,6 +300,36 @@ means. Close on the implication, not a summary.
   leftovers listed in the entry above.
   He does not mind "x" ("7.3x", "830x") and "vs" in the text and will let the journal's
   editor change them (2026-12-08), so do not raise them in the formality pass.
+- **Where we left off (2026-12-08, end of session).** The formality pass has finished the
+  Discussion and the abstract. Abstract: every Motivation and Results sentence was retyped
+  and swapped in (recorded under A1 and A2 in `outline.md`). The invalid-strings point is
+  its own paragraph at the end of the Motivation, as a short story ("Users searching for
+  variants often entered invalid HGVS strings. We could often tell what they intended ...");
+  he wants the story there. The cleaning sentence was typed without a subject and went in as
+  "After cleaning invalid strings, parsing improved from ...", with a new claim in
+  `abstract.claims.toml` (41 asserts). The abstract's two parts are about 193 words against
+  the recommended 150.
+  **Given to him and not yet retyped (Introduction leftovers).** Start the next session by
+  rebuilding and quoting these three again from `paper/build/paper/introduction.md`:
+  1. First paragraph: "The c. form (`NM_000492.4:c.1521_1523del`) is typically preferred ...
+     In genomics, we need to convert them to genomic coordinates." ("convert them" after a
+     singular, twice in the paragraph; the example string is not introduced; "genomics ...
+     genomic").
+  2. "We had to solve a number of problems: cleaning invalid HGVS strings, collecting as many
+     historical transcript versions as possible, and conversion between different genome
+     builds." (list not parallel; "a number of" for 3).
+  3. "JSON is also the standard format for transferring data across the internet via a REST
+     server, which means it was easy to provide a web server which can be accessed through
+     most workplace firewalls." ("server" twice, "which ... which", "which means it was
+     easy", mixed tenses).
+  **Then, in order:** Methods M6 ("Benchmarks were run after warm up and SeqRepo file
+  descriptor cache enabled. Initial load and timings were recorded separately."); his
+  decision on the `R1:` to `R5:` prefixes of the Results headings and the "(Results R2)"
+  style pointers (Claude's recommendation: drop the prefixes and point by topic or table);
+  his answer on whether the last D3 sentence ends at "general patterns" (it has "so" twice);
+  then the word count, the reminder about the abstract's length, and the main text with
+  numbers rendered and no `{{ }}` or `[@...]` markup for Pangram. Work is on branch
+  `paper-formality-pass-112`, pushed, no PR.
 - **Review of past versions: done (2026-12-07).** The lists are in
   `past_versions_review.md`: a shortlist of 18 gone items, supplement-only items the main
   text may need, minor gone items, deliberate retractions not to restore, and errors found in
