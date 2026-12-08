@@ -11,8 +11,8 @@ over time. For instance,
 are not present in the latest release. A large proportion of historical clinical data is
 recorded against legacy transcripts.
 
-We found existing transcript resources such as Universal Transcript Archive (UTA) were
-incomplete, and lacking Ensembl. We also noticed users were often using invalid HGVS.
+Existing transcript resources such as the Universal Transcript Archive (UTA) were
+incomplete, and lacking Ensembl transcripts. We also noticed users were often using invalid HGVS.
 
 **Results:**
 

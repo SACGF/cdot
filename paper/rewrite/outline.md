@@ -1765,6 +1765,9 @@ strings, we were able to".
   as the fact expression.]
 - **Formality pass, sentence after it (as typed, 2026-12-08):** A large proportion of
   historical clinical data is recorded against legacy transcripts. [Swapped in as typed.]
+- **Formality pass, UTA sentence (as typed, 2026-12-08):** Existing transcript resources
+  such as the Universal Transcript Archive (UTA) were incomplete, and lacking Ensembl
+  transcripts. [Swapped in as typed.]
 
 ### A2. Results
 
