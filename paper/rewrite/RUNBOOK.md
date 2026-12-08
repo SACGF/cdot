@@ -286,6 +286,18 @@ means. Close on the implication, not a summary.
     timings were recorded separately."). When the pass is done: give him the word count,
     remind him the abstract is over the recommended 150 words, and give the main text with
     numbers rendered and no `{{ }}` or `[@...]` markup for Pangram.
+- **Where we left off (2026-12-08, formality pass, third session).** The Discussion is done:
+  D2 finished, D3, D4 and D5 retyped and swapped in (recorded in `outline.md`), and the
+  `## D1:` to `## D5:` headings removed from `discussion.md` (the author guidelines give no
+  rule, and none of 4 recent Bioinformatics software papers read had Discussion subheadings).
+  Left as typed and pointed out to him: the last D3 sentence has "so" twice (the end of the
+  sentence was kept on a reading of his "..."), "HGVS repair" beside "cleaning tool" in D3,
+  the comma in "validators which report, rather than fix errors", and the note-form
+  parenthesis in D4. `literature.shariant_n_labs` is uncited ("multiple clinical labs") and
+  listed under `unused_ok`. Not decided by him: the `R1:` to `R5:` prefixes on the Results
+  headings, and the "(Results R2)" and "(Results R4)" pointers in the Discussion and the
+  supplement that rely on them. **Next:** the abstract, then the Introduction and Methods
+  leftovers listed in the entry above.
 - **Review of past versions: done (2026-12-07).** The lists are in
   `past_versions_review.md`: a shortlist of 18 gone items, supplement-only items the main
   text may need, minor gone items, deliberate retractions not to restore, and errors found in
