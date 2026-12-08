@@ -19,8 +19,8 @@ they intended, and wanted to redirect them to the correct results.
 
 **Results:**
 
-We introduce cdot, an open source project that complements existing HGVS libraries in support
-of the goal of resolving as many HGVS strings as possible.
+We introduce cdot, an open source project that complements existing HGVS libraries with the
+goal of resolving as many HGVS strings as possible.
 
 We provide {{ (coverage.total_count / 1e6) | dp(1) }}M transcript/genome alignments
 ({{ coverage.improvement_fold | dp(1) }}x UTA). We validated against

@@ -1847,3 +1847,7 @@ strings, we were able to".
   with structure checks. Of the
   {{ (version_safety_validation.n_safe_substitutions / 1e6) | dp(1) }}M substitutions
   where the check passed, none changed coordinates.
+
+- **Formality pass, first sentence (as typed, 2026-12-08):** We introduce cdot, an open
+  source project that complements existing HGVS libraries with the goal of resolving as many
+  HGVS strings as possible. [Swapped in as typed: "with" for "in support of".]
