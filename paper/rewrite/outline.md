@@ -1555,6 +1555,10 @@ possible (D5).
   Replaces "such as LOVD HGVS checker" in the first sentence. Citation kept. The brief's
   detail (offline, no reference sequence, a PHP command line tool) was left out.
 
+- **Formality pass, first sentence (as typed, 2026-12-08):** Other tools exist to repair
+  invalid HGVS strings, such as the LOVD HGVS checker [LovdHgvsChecker] [Swapped in as typed,
+  full stop added. "the closest being" (item 8 of the review of past versions) is gone again.]
+
 ### D4. Limitations
 
 - **One-line point:** what cdot doesn't cover, and what each limit means.
