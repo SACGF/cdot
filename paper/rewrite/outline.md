@@ -1558,6 +1558,9 @@ possible (D5).
 - **Formality pass, first sentence (as typed, 2026-12-08):** Other tools exist to repair
   invalid HGVS strings, such as the LOVD HGVS checker [LovdHgvsChecker] [Swapped in as typed,
   full stop added. "the closest being" (item 8 of the review of past versions) is gone again.]
+- **Formality pass, library sentence (as typed, 2026-12-08):** cdot's HGVS repair is a
+  lightweight Python library where fixes can be pure string operations and do not require
+  transcript data or a separate tool. [Swapped in as typed.]
 
 ### D4. Limitations
 
