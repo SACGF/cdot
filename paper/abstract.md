@@ -5,7 +5,8 @@
 **Motivation:**
 
 Clinical labs report variants using HGVS c. strings, which use a transcript version as the
-reference sequence. RefSeq/Ensembl create new transcript versions,
+reference sequence. RefSeq/Ensembl create new transcript versions, leading to replacement
+over time. For instance,
 {{ (100 - coverage.refseq_grch38_latest_pct) | dp(0) }}% of RefSeq GRCh38 transcript versions
 are not present in the latest release. A large proportion of historical clinical data becomes
 stored against legacy transcripts.

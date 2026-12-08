@@ -1759,6 +1759,11 @@ strings, we were able to".
   and blocked by our firewall. We also noticed users searching for HGVS on our site were often
   using invalid HGVS.
 
+- **Formality pass, second sentence (as typed, 2026-12-08):** RefSeq/Ensembl create new
+  transcript versions, leading to replacement over time. For instance, 66% of RefSeq GRCh38
+  transcript versions are not present in the latest release. [Swapped in as typed, the 66%
+  as the fact expression.]
+
 ### A2. Results
 
 - **Beats:** N alignments, RefSeq + Ensembl, three builds (first T2T for the Python
