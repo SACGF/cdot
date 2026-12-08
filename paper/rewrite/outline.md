@@ -1567,6 +1567,9 @@ possible (D5).
   patterns..." [Swapped in as typed, with the end of the sentence kept: ", so categorising
   and fixing them should prove useful for others." The lab count
   (`literature.shariant_n_labs`), "Australian" and "and research users" are gone.]
+- **Formality pass, second sentence (as typed, 2026-12-08):** "they are primarily
+  validators" [Swapped in for "they are designed more as validators"; "which report, rather
+  than fix errors" kept, with its comma.]
 
 ### D4. Limitations
 
