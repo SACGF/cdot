@@ -44,8 +44,8 @@ Limitations include the potentially unsafe operations of version substitution an
 genome sequence in place of missing transcript sequence (RefSeq transcript can differ from
 genome). Version substitution is off by default, and we warn when a RefSeq transcript is known
 to differ from the genome (users can set this to error, and fall back to other sources with
-`ChainedSeqFetcher`). Future work includes retrieving transcript sequences, comparing them to
-the genome and explicitly handling them.
+`ChainedSeqFetcher`). Future work includes retrieving transcript sequences, flagging
+mismatches to the genome and raising errors on affected bases.
 
 ## D5: An open source project
 

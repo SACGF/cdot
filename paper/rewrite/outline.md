@@ -1628,6 +1628,9 @@ possible (D5).
   potentially unsafe operations of version substitution and genome sequence in place of
   missing transcript sequence (RefSeq transcript can differ from genome). [Swapped in as
   typed.]
+- **Formality pass, last sentence (as typed, 2026-12-08):** Future work includes retrieving
+  transcript sequences, flagging mismatches to the genome and raising errors on affected
+  bases [Swapped in as typed, full stop added.]
 
 ### D5. Closing: what cdot makes possible
 
