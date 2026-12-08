@@ -12,7 +12,9 @@ are not present in the latest release. A large proportion of historical clinical
 recorded against legacy transcripts.
 
 Existing transcript resources such as the Universal Transcript Archive (UTA) were
-incomplete, and lacking Ensembl transcripts. Users searched for invalid HGVS strings.
+incomplete, and lacking Ensembl transcripts.
+
+Users searched for invalid HGVS strings.
 
 **Results:**
 

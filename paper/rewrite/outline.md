@@ -1771,6 +1771,8 @@ strings, we were able to".
 - **Formality pass, last Motivation sentence (as typed, 2026-12-08):** "User searched for
   invalid HGVS strings" [Swapped in for "We also noticed users were often using invalid
   HGVS.", in the same place, with "Users" for "User" and a full stop.]
+  Moved the same day to its own paragraph at the end of the Motivation, at his request: it
+  is a separate problem from the UTA one.
 
 ### A2. Results
 
