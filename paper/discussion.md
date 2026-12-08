@@ -23,7 +23,7 @@ community, demonstrated by adoption by {{ adoption.n_projects }} projects outsid
 Python data providers (including MaveDB [@Rubin2025]). There are
 {{ adoption.n_rust_projects }} Rust projects [@Hartmann2026; @HgvsRs; @FerroHgvs] that use the
 JSON data, showing usefulness outside Python ecosystem.
-GTF/GFF file format is large, highly redundant and difficult to parse, and there are historical
+The GTF/GFF files are large, highly redundant and difficult to parse, complicated by historical
 changes, and differences between RefSeq and Ensembl. cdot does this once and presents it as
 quick, compact and easy to parse JSON for others to use.
 

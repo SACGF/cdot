@@ -1456,6 +1456,10 @@ possible (D5).
 - **Formality pass, third sentence (as typed, 2026-12-07):** cdot reduces local deployment to
   a single transcript file and a genome FASTA most labs already have, or requires no setup at
   all using the high-throughput internet resource (cdot REST). [Swapped in as typed.]
+- **Formality pass, GTF/GFF sentence (as typed, 2026-12-08, with "..." for the words kept):**
+  "The GTF/GFF files are large ... parse, complicated by historical changes ..." [Swapped in:
+  The GTF/GFF files are large, highly redundant and difficult to parse, complicated by
+  historical changes, and differences between RefSeq and Ensembl.]
 
 ### D3. Other tools that repair HGVS
 
