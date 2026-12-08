@@ -49,8 +49,8 @@ mismatches to the genome and raising errors on affected bases.
 
 ## D5: An open source project
 
-cdot came from solving our own problem of resolving as many HGVS strings as possible, including
-valid strings from legacy data using obsolete transcripts, and invalid strings from user
+cdot arose from solving our own problem of resolving as many HGVS strings as possible, including
+valid strings from legacy data using historical transcripts, and invalid strings from user
 searches. We have built this into a standalone open source project at
 https://github.com/SACGF/cdot released under the MIT licence so that the community can build
 upon our efforts.
