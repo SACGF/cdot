@@ -9,4 +9,4 @@ message = "'nearly all' of the legacy transcript versions: cdot holds over 99% i
 [[claim]]
 quote = "There are … Rust projects"
 assert = "adoption.n_python_projects + adoption.n_rust_projects == adoption.n_projects and adoption.n_rust_projects == 3"
-message = "the Python and Rust projects make up the total, and three Rust projects are cited (mehari, hgvs-rs, ferro-hgvs)"
+message = "the Python and Rust projects make up the total, and 3 Rust projects are cited (mehari, hgvs-rs, ferro-hgvs)"

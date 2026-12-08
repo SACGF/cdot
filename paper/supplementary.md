@@ -4,7 +4,7 @@
 
 ### Data sources and generation (detail)
 
-cdot merges three transcript-annotation sources into a single dataset per build
+cdot merges 3 transcript-annotation sources into a single dataset per build
 (Figure 1A), downloading the complete run of historical releases from the RefSeq and
 Ensembl FTP sites:
 
@@ -94,7 +94,7 @@ move a coordinate.
 
 ### Access and client libraries (detail)
 
-cdot's client stack (Figure 1B) offers three data providers behind the same interface.
+cdot's client stack (Figure 1B) offers 3 data providers behind the same interface.
 
 **Local JSON**: `JSONDataProvider` loads a JSON.gz file into memory with lazy interval
 trees and lookup dictionaries; retrieval is O(1).
@@ -175,7 +175,7 @@ uncorrupted originals, a valid input the service *alters* is a false correction 
 it *rejects* is counted separately as a validity or coverage position. Version-substitution
 safety is measured by `compute_version_stability.py` on GRCh38, over a seeded
 {{ version_stability.sample_n | commas }}-accession sample of accessions cdot holds at
-two or more versions; the same run bins preserved coding bases by relative CDS position
+2 or more versions; the same run bins preserved coding bases by relative CDS position
 (Supplementary Figure S1).
 
 The submitted-string corpus (Results R2) is built by
@@ -213,7 +213,7 @@ ClinicalAssertion (SCV), the first RefSeq/Ensembl transcript c./n. expression am
 what defines "the" submitted string when an SCV carries several HGVS expressions.
 Submitted HGVS is not deduplicated across SCVs in ClinVar, so the builder collapses SCV
 rows to unique (AlleleID, submitted string) pairs, retaining the collapsed submission
-count; distinct strings for the same variant (for example, two laboratories citing
+count; distinct strings for the same variant (for example, 2 laboratories citing
 different transcript versions) are all kept. The cdot-versus-UTA comparison (Results R2)
 is run over the whole corpus; a committed 500-pair random sample (seed 42) is for quick
 reproduction.
@@ -264,7 +264,7 @@ it also catches transient-revert versions (a coordinate that goes A→B→A) tha
 genomic-bracket check between neighbours cannot see.
 
 Identical transcript structure does not on its own guarantee safety, so the gate adds
-two refinements. An alignment gap (a transcript-vs-genome indel) present in one version
+2 refinements. An alignment gap (a transcript-vs-genome indel) present in one version
 and not the other shifts every coding base downstream of it, so the gate also requires
 the two versions' CDS alignment gaps to match. And because the structure is
 build-independent it cannot see the variant's position relative to the UTRs: a 5' or 3'
@@ -311,7 +311,7 @@ Because the pair sets are Ensembl-enriched, their aggregate rate is not a like-f
 accuracy score and we do not report one.
 
 On the full variant_summary corpus, the residual also includes
-{{ clinvar_vcf_residual.unaligned_between_exons_transcripts | number_word }} transcripts
+{{ clinvar_vcf_residual.unaligned_between_exons_transcripts }} transcripts
 with bases that align to neither of two adjacent exons, where cdot mostly gives the same
 coordinate as UTA and ClinVar places the unaligned bases differently (Supplementary
 Table S4).

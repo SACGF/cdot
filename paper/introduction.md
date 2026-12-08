@@ -10,15 +10,15 @@ coordinates.
 
 One of the surprising things we've seen is that HGVS strings are often broken in a way that
 suggests that humans have either just typed them out by hand or copy-pasted them
-incorrectly. Mutalyzer looked at 26 million descriptions submitted over five years and found
+incorrectly. Mutalyzer looked at 26 million descriptions submitted over 5 years and found
 only half were correct, {{ literature.mutalyzer_error_pct | pct(0) }} had errors, and it
 could only fix {{ literature.mutalyzer_autocorrect_pct | pct(0) }} [@Lefter2021].
 
-The two main Python HGVS libraries are biocommons HGVS [@Wang2018] and PyHGVS. Biocommons
+The 2 main Python HGVS libraries are biocommons HGVS [@Wang2018] and PyHGVS. Biocommons
 abstracts transcript data retrieval inside the data provider interface, which has become a
 standard being adopted by a number of other tools, including VariantValidator [@Freeman2018]
 and MaveDB [@Rubin2025]. We found
-{{ adoption.n_interface_implementers | number_word }} by searching public GitHub
+{{ adoption.n_interface_implementers }} by searching public GitHub
 repositories, so this is a lower bound. PyHGVS provides its own simple data structures.
 
 The default implementation of the biocommons HGVS data provider is UTA, the Universal

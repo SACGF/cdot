@@ -57,7 +57,7 @@ changed string and a warning that the coordinates may have moved.
 ## Access and client libraries
 
 cdot implements a biocommons HGVS data provider, so it can be swapped in to load the cdot
-transcript versions (Figure 1B). We provide three providers: `JSONDataProvider`, which loads
+transcript versions (Figure 1B). We provide 3 providers: `JSONDataProvider`, which loads
 the gzipped JSON into memory; `RESTDataProvider`, which makes network calls to cdotlib.org (it
 also has a prefetch, which batches them into more efficient calls); and
 `EnsemblTarkDataProvider`, which reads from Ensembl's official transcript archive, TARK. We
@@ -83,7 +83,7 @@ genomic coordinate (CHROM/POS/REF/ALT). For a performance benchmark, we ran
 local. We ran only {{ benchmark.uta_remote_n | int }} pairs on the public UTA instance
 for performance reasons. The HGVS engine and sequence source were held consistent between
 runs. Benchmarks were run after warm up and SeqRepo file descriptor cache enabled. Initial load
-and timings were recorded separately. We used two data sets to test cleaning functionality: our
+and timings were recorded separately. We used 2 data sets to test cleaning functionality: our
 own production search bar collection, which is {{ cleaning_corpus.corpus_n | commas }} queries
 and private data, and the {{ cleaning.inject_sample_size | commas }} clean public ClinVar
 strings with synthetically injected errors, {{ lovd_comparison.n_cases | commas }} cases in total. The synthetic data
