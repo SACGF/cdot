@@ -40,7 +40,7 @@ them should prove useful for others.
 
 ## D4: Limitations
 
-Limitations include some potentially unsafe operations such as version substitution and
+Limitations include the potentially unsafe operations of version substitution and
 genome sequence in place of missing transcript sequence (RefSeq transcript can differ from
 genome). Version substitution is off by default, and we warn when a RefSeq transcript is known
 to differ from the genome (users can set this to error, and fall back to other sources with

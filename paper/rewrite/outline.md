@@ -1624,6 +1624,11 @@ possible (D5).
   `ChainedSeqFetcher`). Future work includes retrieving transcript sequences, comparing them to
   the genome and explicitly handling them.
 
+- **Formality pass, first sentence (as typed, 2026-12-08):** Limitations include the
+  potentially unsafe operations of version substitution and genome sequence in place of
+  missing transcript sequence (RefSeq transcript can differ from genome). [Swapped in as
+  typed.]
+
 ### D5. Closing: what cdot makes possible
 
 - **One-line point:** your call. Possibly: pooled clinical histories like Shariant become
