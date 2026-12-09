@@ -322,9 +322,10 @@ means. Close on the implication, not a summary.
   The text for Pangram was given to him as a file made from `paper/build/paper/*.md`: the
   abstract's Motivation and Results, then the Introduction to the Discussion, with citations,
   backticks, bold, the `[private data]` labels, tables and table captions removed.
-  **Next:** his Pangram result, a PR for `paper-formality-pass-112` to `main`, his printed
-  hand edit, and the re-measure (see "Re-measure on current data" on branch
-  `paper-rerun-data-0239-112`, which runs on another machine).
+  Pangram scored that text 100% human (2026-12-09), and the branch was merged into `main`
+  the same day without a PR, at his request.
+  **Next:** his printed hand edit, and the re-measure (see "Re-measure on current data" on
+  branch `paper-rerun-data-0239-112`, which runs on another machine).
 - **Review of past versions: done (2026-12-07).** The lists are in
   `past_versions_review.md`: a shortlist of 18 gone items, supplement-only items the main
   text may need, minor gone items, deliberate retractions not to restore, and errors found in
