@@ -306,7 +306,8 @@ UTA's rate is membership of the exact cited accession.version
 in its GRCh38 alignment set, which is what resolution through UTA requires; the live
 database gives the same rates. On RefSeq the two backends are at parity (cdot
 {{ clinvar.cdot_refseq_pct | pct(1) }}, UTA {{ clinvar.uta_refseq_pct | pct(1) }}).
-UTA stores no Ensembl alignments, so on the Ensembl set it resolves
+UTA stores no versioned Ensembl transcripts and no Ensembl alignments to GRCh38 (its
+Ensembl set is unversioned and aligned to GRCh37), so on the Ensembl set it resolves
 {{ clinvar.uta_ensembl_pct | pct(1) }} against cdot's {{ clinvar.cdot_ensembl_pct | pct(1) }}.
 Because the pair sets are Ensembl-enriched, their aggregate rate is not a like-for-like
 accuracy score and we do not report one.

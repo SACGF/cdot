@@ -51,7 +51,8 @@ things are recorded here, deliberately from two samples:
 2. Per-source split, measured on the *committed* `tests/test_data/clinvar_hgvs/*.tsv`
    (500 RefSeq NM_ + 818 Ensembl ENST) so a referee can reproduce it. It shows WHERE
    the gap is: RefSeq is at parity (both hold every cited current version), the whole
-   gap is Ensembl (UTA holds no ENST at all).
+   gap is Ensembl (UTA's ENST transcripts are unversioned and aligned to GRCh37 only, by
+   `genebuild`, so it holds none of the cited versions).
 
 cdot sequences are served by cdot's own `FastaSeqFetcher` (transcript sequence spliced
 from a local genome FASTA), so no pair is dropped for a missing sequence: this covers
@@ -78,7 +79,8 @@ UTA coverage is membership of the exact cited accession.version in UTA's GRCh38
 alignment set (biocommons has no version fallback, so holding the exact version is
 what UTA resolution requires). Against the UTA GRCh38 alignment dump (`ac` column of
 `Homo_sapiens_GRCh38_UTA_20241220.csv`): RefSeq 500/500 = 100.0%, Ensembl 0 (no ENST
-rows in UTA at all) = 0.0%. The live UTA DB gives the same rates; the offline
+rows: the dump is `splign` only, and UTA's `genebuild` ENST alignments are unversioned and
+on GRCh37) = 0.0%. The live UTA DB gives the same rates; the offline
 cdot-JSON conversion of UTA is NOT used because its splign projection under-counts.
 
 ## clinvar_submitted.csv, clinvar_submitted_residual.csv
@@ -226,7 +228,7 @@ difference of `hot_tps` from `cold_tps`) and `uta_remote_days` (`n_pairs` divide
 ## injection_benchmark.csv, residual_taxonomy.csv, cleaning_fix_categories.csv (table CSVs, not facts)
 
 Multi-row table CSVs rendered inline by the `<!-- include-csv: ... -->` directive in
-`supplementary.md` (Tables S5 and S6) and `results.md` (Table 2, frozen with
+`supplementary.md` (Tables S5 and S6) and `results.md` (Table 3, frozen with
 `cleaning_corpus.csv`), so the numbers live in a CSV rather than hardcoded
 in the markdown. `vibepaper`'s fact loader skips multi-row CSVs, so these are not `{{ }}`
 facts; edit the CSV to change the table.
@@ -245,7 +247,7 @@ facts; edit the CSV to change the table.
 R4 production cleaning-corpus headline numbers, transcribed from a deterministic run of
 `cdot_private/analyze_cleaning.py` (`clean_hgvs()` plus provider-verified accession
 restoration) over the private search-box corpus (issue #112). Not reproducible here (the
-corpus is private); these are the literal constants R4 / Table 2 / Table S6 render from.
+corpus is private); these are the literal constants R4 / Table 3 / Table S6 render from.
 
 `corpus_n` (32,671) is the loosely-HGVS search-box corpus after removing a small residue
 of non-HGVS input (81 queries: pasted URLs, report templates, prose) that slipped the
@@ -263,9 +265,9 @@ Updated 2026-12-09 for PyPI cdot 0.2.40 by comparing `clean_hgvs()` on every cor
 between 0.2.37 and 0.2.40: 4 more rows are rescued, none regress, and 3 other rows (2 of
 them non-HGVS) are cleaned differently but still fail. The 4 are a transcript variant
 followed by a protein description, which `STRIPPED_PROTEIN_SUFFIX` now removes, so they
-leave the Trailing / concatenated class of Table S6 (36 to 32) and Table 2 gains 4 in
+leave the Trailing / concatenated class of Table S6 (36 to 32) and Table 3 gains 4 in
 protein suffix and 1 each in structural punctuation and wrapper (one row has all three).
-Recomputing Table 2 from the 0.2.37 results gave the committed counts. The
+Recomputing Table 3 from the 0.2.37 results gave the committed counts. The
 provider-verified restoration was not run again and is taken as still 1. The paragraph
 below describes the 0.2.36 measurement this started from.
 
@@ -278,10 +280,10 @@ row holding two variants (twice), which still fails to parse, and a sentence quo
 variant, from which 0.2.36 extracts it. That one is not counted as a rescue. So
 `rescued` = 1,828 - 1 + 1 and `residual_n` = 968 - 1 - (81 - 1). cdot 0.2.35 parsed the
 report row too, keeping only its first variant, and gives the same `rescued`,
-`residual_n` and Table 2 counts once all three are excluded. The same procedure on PyPI cdot 0.2.33 reproduces the
-previous snapshot (1,721 rescued, 994 residual) and the previous Table 2 row counts exactly.
+`residual_n` and Table 3 counts once all three are excluded. The same procedure on PyPI cdot 0.2.33 reproduces the
+previous snapshot (1,721 rescued, 994 residual) and the previous Table 3 row counts exactly.
 
-Table 2 groups the rescued rows by `HGVSFixCode` (a row counts once per category):
+Table 3 groups the rescued rows by `HGVSFixCode` (a row counts once per category):
 whitespace `STRIPPED_WHITESPACE`; structural punctuation `FIXED_SEPARATOR_TYPO`,
 `STRIPPED_SURROUNDING_PUNCTUATION`, `FIXED_MULTIPLE_COLON`, `STRIPPED_UNBALANCED_BRACKETS`,
 `FIXED_MULTIPLE_DOT`, `FIXED_MULTIPLE_UNDERSCORE`, `STRIPPED_LEADING_JUNK`,
@@ -294,8 +296,28 @@ whitespace `STRIPPED_WHITESPACE`; structural punctuation `FIXED_SEPARATOR_TYPO`,
 `ADDED_TRANSCRIPT_UNDERSCORE`; plus the one provider-verified restoration. The Table S6
 taxonomy is an LLM classification, refreshed by delta re-rating only the residual
 queries a new release rescues (Supplementary Table S6). Refresh by re-running the
-procedure above and editing this CSV, `cleaning_fix_categories.csv` (Table 2) and
+procedure above and editing this CSV, `cleaning_fix_categories.csv` (Table 3) and
 `residual_taxonomy.csv`.
+
+Table 3's "% of all searches" column and `fix_fired_pct`, measured 2026-12-09 with cdot
+0.2.40 (repository checkout): the same loop as `analyze_cleaning.py` (parse, `clean_hgvs()`
+with no provider, parse again), counting a row for a category when any of its fix codes
+is returned, whatever the row's outcome. The grouping is the one above, with
+`ADDED_MISSING_KIND` added to prefix/kind (it fires on 18 rows that still fail, so it is
+in no rescued count). Restricted to rescued rows, the loop reproduces the Table 3 counts
+exactly. Fired / rescued / parsed as submitted anyway / still failing: structural
+punctuation 756 / 691 / 3 / 62; whitespace 739 / 663 / 0 / 76; wrapper 392 / 288 / 90 /
+14; reconstruction 322 / 243 / 1 / 78; protein suffix 159 / 143 / 0 / 16; genomic ref in
+parens 59 / 57 / 0 / 2; prefix/kind 127 / 47 / 62 / 18; base re-casing 119 / 42 / 72 / 5;
+other 32 / 11 / 21 / 0. A fix in at least one category fired on 2,307 rows (7.1% of
+32,671). The provider-verified restoration was not run again and is taken as 1 row.
+Percentages are of `corpus_n`. The per-row labels of the 81 non-HGVS rows were not kept,
+so they are removed by shape: the sentence row above, and the 21 still-failing rows of 5
+or more whitespace-separated tokens (pasted prose and report text, each with a fix fired).
+The other 59 are among the still-failing rows and could lower a count further. No
+still-failing row with a fix fired holds a URL, and dropping every such row that has
+neither an accession nor a c./g. position changes one figure at 1 decimal place, structure
+reconstruction (1.0% to 0.8%).
 
 ## historical.csv (Tier 2, computed only with the private corpus)
 
@@ -464,7 +486,10 @@ identical to 0.2.34, as no transcript sources were added between them); re-run
 2026-11-04 on PyPI cdot 0.2.36, identical. `uta_count` (and so `improvement_fold`) is
 measured from the uta_20241220 GRCh37 and GRCh38 alignment dumps
 (`Homo_sapiens_GRCh3?_UTA_20241220.csv`, the release the comparison runs use), measured
-2026-11-24: 152,996 + 148,275 distinct accession versions.
+2026-11-24: 152,996 + 148,275 distinct accession versions. The dumps hold `splign`
+alignments only, so `uta_count` is RefSeq. UTA's 164,601 Ensembl alignments (`genebuild`,
+GRCh37 only, accessions without a version) are left out because they cannot resolve a
+versioned Ensembl HGVS. Counting them would give about 465,872 and 4.8x.
 
 ### benchmark.csv
 

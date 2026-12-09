@@ -1,12 +1,12 @@
-# cdot: fast, versioned RefSeq and Ensembl transcript data for HGVS resolution
+# cdot: resolving as many HGVS strings as possible
 
 # Abstract
 
 **Motivation:**
 
-Clinical labs report variants using HGVS c. strings, which use a transcript version as the
-reference sequence. A large proportion of historical clinical data is recorded against
-legacy transcripts.
+Clinical labs typically report variants using HGVS c. strings, which use a transcript
+version as the reference sequence. A large proportion of historical clinical data is
+recorded against legacy transcripts.
 
 Existing transcript resources such as the Universal Transcript Archive (UTA) were
 incomplete, and lacking Ensembl transcripts.
