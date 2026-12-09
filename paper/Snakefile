@@ -106,11 +106,10 @@ ALLBUILDS = {
     "ensembl_allbuilds": release_file("all-builds-ensembl-grch37_grch38_t2t-chm13v2.0"),
 }
 
-# UTA: the local database the comparison runs use, and its per-build alignment dumps
+# UTA: the local database the comparison runs use, and its GRCh38 alignment dump
 # (Homo_sapiens_GRCh38_UTA_20241220.csv for schema uta_20241220).
 UTA_SCHEMA = config.get("uta_uri", "").rsplit("/", 1)[-1] or cfg("uta_uri")
-UTA_DUMP = {build: f"{cfg('uta_dump_dir')}/Homo_sapiens_{build}_{UTA_SCHEMA.upper()}.csv"
-            for build in ("GRCh37", "GRCh38")}
+UTA_DUMP = {"GRCh38": f"{cfg('uta_dump_dir')}/Homo_sapiens_GRCh38_{UTA_SCHEMA.upper()}.csv"}
 
 FASTA = cfg("fasta")
 # The genome build every resolution and timing run is on.
@@ -139,7 +138,7 @@ COMPUTED_FACTS = ["coverage.csv", "sources.csv", "cleaning.csv",
 # Measured or counted by hand, or transcribed from published papers: only copied in.
 # What produced each is in EMPIRICAL/PROVENANCE.md.
 FROZEN_FACTS = ["literature.csv", "adoption.csv", "genomic_mismatch.csv",
-                "cleaning_corpus.csv"]
+                "cleaning_corpus.csv", "uta_alignments.csv"]
 
 # Computed only when their config key is given, because they need something a referee
 # may not have; otherwise the committed measurement is copied like a frozen fact.
@@ -244,11 +243,10 @@ rule frozen_fact:
 # ---------------------------------------------------------------------------
 
 rule coverage:
-    """Transcript counts of the 6 release files, against the UTA alignment dumps."""
+    """Transcript counts of the 6 release files, against the committed UTA alignment count."""
     input:
         **RELEASE,
-        uta_grch37 = UTA_DUMP["GRCh37"],
-        uta_grch38 = UTA_DUMP["GRCh38"],
+        uta_facts = f"{EMPIRICAL}/uta_alignments.csv",
     output: f"{GEN_FACTS}/coverage.csv"
     params:
         flags = lambda wc, input: " ".join(f"--{k.replace('_', '-')} {v}" for k, v in input.items()),

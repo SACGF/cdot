@@ -13,22 +13,20 @@ Usage:
         --ensembl-grch37 cdot.ensembl.grch37.json.gz \
         --ensembl-grch38 cdot.ensembl.grch38.json.gz \
         --ensembl-t2t    cdot.ensembl.t2t.json.gz \
-        --uta-grch37     Homo_sapiens_GRCh37_UTA_20241220.csv \
-        --uta-grch38     Homo_sapiens_GRCh38_UTA_20241220.csv
+        --uta-facts      paper/empirical_results/uta_alignments.csv
 
-The UTA count is the number of distinct accession versions in each build's UTA alignment
-dump (`ac` column), summed over builds, the same unit as cdot's total.
+The UTA count is the committed total of count_uta_alignments.py: every versioned transcript
+UTA has aligned to the same 3 genome builds, in the same unit as cdot's total.
 """
 
 import argparse
-import csv
 import gzip
 import json
 import re
 from collections import Counter
 from pathlib import Path
 
-from facts_io import FACTS  # noqa: E402
+from facts_io import FACTS, read_facts  # noqa: E402
 
 
 # The release a source url is from: RefSeq "-RS_2025_08/", Ensembl "release-116/" or (T2T)
@@ -67,13 +65,6 @@ def count_transcript_build_pairs(json_gz_path: str) -> tuple[int, set, int, str]
     return sum(url_counts.values()), set(transcripts), url_counts[latest_url], latest_url
 
 
-def count_uta_alignments(csv_path: str) -> int:
-    """Return the number of distinct accession versions in a UTA alignment dump."""
-    csv.field_size_limit(10**9)
-    with open(csv_path, newline="") as fh:
-        return len({row["ac"] for row in csv.DictReader(fh)})
-
-
 def main():
     parser = argparse.ArgumentParser(description="Compute cdot transcript coverage stats.")
     parser.add_argument("--refseq-grch37",  default="")
@@ -82,8 +73,7 @@ def main():
     parser.add_argument("--ensembl-grch37", default="")
     parser.add_argument("--ensembl-grch38", default="")
     parser.add_argument("--ensembl-t2t",    default="")
-    parser.add_argument("--uta-grch37",     required=True)
-    parser.add_argument("--uta-grch38",     required=True)
+    parser.add_argument("--uta-facts",      required=True)
     args = parser.parse_args()
 
     refseq_grch37_count, refseq_grch37_ids, refseq_grch37_latest, _ = count_transcript_build_pairs(args.refseq_grch37)
@@ -104,7 +94,7 @@ def main():
         refseq_grch37_count + refseq_grch38_count + t2t_count
         + ensembl_grch37_count + ensembl_grch38_count + ensembl_t2t_count
     )
-    uta_count = count_uta_alignments(args.uta_grch37) + count_uta_alignments(args.uta_grch38)
+    uta_count = read_facts(args.uta_facts)["total_count"]
     improvement_fold = round(total_count / uta_count, 1) if uta_count else 0
 
     facts = {

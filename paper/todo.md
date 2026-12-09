@@ -39,6 +39,16 @@ them.
 
 ## Open decisions for the author
 
+- **The UTA count is now every versioned transcript UTA aligns (#305), and one sentence no
+  longer matches it.** `coverage.uta_count` is 391,352 (was 301,271) and `improvement_fold`
+  5.8 (was 7.5): every alignment method and contig on GRCh37, GRCh38 and T2T
+  (`uta_alignments.csv`, and its entry in `PROVENANCE.md`). UTA's 164,601 unversioned
+  Ensembl alignments stay out, as chosen in A2 of `edits_required.md`. The numbers render,
+  and no claim check covers this sentence, so it is his to retype:
+  - Results, Transcript coverage: "Adding T2T (previously unavailable to Python HGVS
+    libraries)". UTA `uta_20241220` has 89,126 RefSeq transcripts aligned to T2T-CHM13v2.0
+    and biocommons HGVS resolves on them (checked with `NM_000059.4`). What cdot adds on
+    T2T is Ensembl and more RefSeq versions (427,035 alignments against 89,126).
 - **Add to the Discussion (asked for 2026-12-03, not written):** cdot as a general source of
   gene and transcript annotation and coordinates outside HGVS, and as a resource LLM agents
   can use. Nothing in the main text says either. The second Discussion paragraph (deployment
@@ -135,7 +145,8 @@ tables, with ClinVar 2026-10. The re-measure is `snakemake -s paper/Snakefile re
   libraries". Search for other tools that substitute a transcript version when the requested
   one is missing (VariantValidator, Mutalyzer, LOVD, hgvs-rs, ferro-hgvs, Ensembl VEP,
   TransVar) and for T2T transcript data usable from biocommons HGVS or PyHGVS. If one is
-  found, scope or drop the claim.
+  found, scope or drop the claim. The T2T claim is already known to be wrong: UTA has T2T
+  alignments (see the UTA count item above).
 
 - Author list and corresponding author. Core: Dave Lawrence and the Shariant team who helped
   debug HGVS issues. Consider inviting a biocommons/hgvs maintainer and a clinical genomics
