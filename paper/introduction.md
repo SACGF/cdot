@@ -51,11 +51,11 @@ resolve these to what the users actually intended.
 cdot appears to do many things but they are all in service of the central goal of correctly
 resolving as many HGVS strings as possible. Valid HGVS strings can fail to resolve (lack of
 data) and many real-world strings are invalid. We aim to fix both. We had to solve a number
-of problems: cleaning invalid HGVS strings, collecting as many historical transcript
-versions as possible, and conversion between different genome builds. As not all transcript
-versions were available in all builds, we attempted to find the nearest transcript version
-available for that build that had the same exonic structure and was safe to substitute
-(opt-in and flagged).
+of problems including cleaning invalid HGVS strings, collecting as many historical
+transcript versions as possible, and converting between different genome builds. As not all
+transcript versions were available in all builds, we attempted to find the nearest
+transcript version available for that build that had the same exonic structure and was safe
+to substitute (opt-in and flagged).
 
 cdot does not perform its own HGVS resolution, but instead extends existing libraries, by
 providing transcript resources or as a cleaning pre-processor. cdot reads the official GFF

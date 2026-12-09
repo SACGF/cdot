@@ -355,6 +355,10 @@ three-part answer (I3) → what the paper provides and tests (I4).
   D4 limitation, and a trailing count such as "dup5" is invalid and is a cleaning fix.
 - **2026-12-02:** he approved changing every "HGVSs" in `introduction.md` to "HGVS strings".
   The dictations and accepted text above are left as recorded.
+- **Formality pass, problems sentence (as typed, 2026-12-09):** We had to solve a number of
+  problems including cleaning invalid HGVS strings, collecting as many historical transcript
+  versions as possible, and converting between different genome builds. [Swapped in as
+  typed.]
 
 
 ### I4. What cdot provides and what the paper tests
