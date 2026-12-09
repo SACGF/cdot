@@ -65,11 +65,9 @@ them.
 - Optional clause for the limitations paragraph: transcripts aligned to patch scaffolds
   depend on which genome patch release the user's FASTA has (#295, and a comment on #283).
   Nothing is measured, so no number.
-- Scaffold-to-chromosome version bumps count as drift (decided 2026-12-09), and the
-  supplement's predictor figure now counts a contig change as flagged, as the shipped check
-  does (`refseq_drift_flagged_pct` 100.0). What they still move on data 0.2.39:
-  `refseq_top5_drift_share_pct` is 78.3 (was 92.7), and the RefSeq share that moved in
-  Results is 4.5% of pairs (was 4.0%).
+- Scaffold-to-chromosome version bumps count as drift (decided 2026-12-09). On data 0.2.39
+  that leaves `refseq_top5_drift_share_pct` at 78.3 (was 92.7) and the RefSeq share that
+  moved in Results at 4.5% of pairs (was 4.0%).
 - Drift being concentrated in a few accessions (`version_stability.*_accessions_drift_pct`,
   `*_top5_drift_share_pct`) is no longer in Results. Decide whether that point comes back.
 - The Table 3 caption could say the provider-verified prefix fix (1 rescue) needs the
@@ -85,6 +83,12 @@ The committed numbers are from client 0.2.40 and data 0.2.39, built from the 202
 tables, with ClinVar 2026-10. The re-measure is `snakemake -s paper/Snakefile remeasure`
 (`README.md`).
 
+- `version_stability.csv` was measured on 2026-12-09 with a local build of `main` labelled
+  cdot 0.2.41 (venv `/data/cdot/venv-cdot-0.2.41-local`, config
+  `/data/clinvar/2026-10/remeasure-0.2.41-local.yaml`), because
+  `compute_version_stability.py` calls the steps of the check added in #306 and no release
+  has them. Every other number is from client 0.2.40. The complete run before submission
+  needs a client release with #306.
 - No complete run has finished. One on client 0.2.40 and data 0.2.39 was started on
   2026-12-09 as a test of the pipeline and stopped after 10 of 27 steps, during
   `version_safety_validation`. The 2 long cdot passes, the submitted-pairs aggregation,

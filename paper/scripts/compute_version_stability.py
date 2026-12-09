@@ -46,6 +46,9 @@ from pathlib import Path
 
 
 from cdot.hgvs.version_safety import (
+    _cds_gaps_safe,
+    _cds_placement_safe,
+    _cds_structure_safe,
     cds_genomic_map,
     intrinsic_cds_structure,
     _genomic_at,
@@ -248,12 +251,12 @@ def positional_facts(label, deciles):
 
 
 def crossbuild_stats(transcripts, build, other, sample, seed):
-    """Structure portability (X2), and how well a structure or contig change predicts drift (X4)."""
+    """Structure portability (X2), and the share of drift each step of the shipped check refuses (X4)."""
     by_acc = _by_acc(transcripts)
     accs = _sample([a for a, v in by_acc.items() if len(v) > 1], sample, seed)
 
     x2_same = x2_total = 0
-    drift = drift_flagged = 0
+    drift = drift_struct_flagged = drift_flagged = 0
     same_struct = same_struct_preserved = 0
     for acc in accs:
         vmap = by_acc[acc]
@@ -274,24 +277,24 @@ def crossbuild_stats(transcripts, build, other, sample, seed):
             frac = _preserved_fraction(a, b)
             if frac is None:
                 continue
-            sa = intrinsic_cds_structure(vmap[lo], build)
-            sb = intrinsic_cds_structure(vmap[hi], build)
-            # What the shipped check compares without the genomic CDS map: the
-            # build-independent structure, and the contig the version is on.
-            unchanged = sa == sb and a["contig"] == b["contig"]
+            # The steps of the shipped check (cdot.hgvs.version_safety), in its order.
+            pair = (vmap[lo], vmap[hi], build)
+            struct_safe = _cds_structure_safe(*pair)[0]
+            safe = struct_safe and _cds_gaps_safe(*pair)[0] and _cds_placement_safe(*pair)[0]
             if frac < 1.0:
                 drift += 1
-                if not unchanged:
-                    drift_flagged += 1
-            if unchanged:
+                drift_struct_flagged += not struct_safe
+                drift_flagged += not safe
+            if struct_safe:
                 same_struct += 1
                 if frac == 1.0:
                     same_struct_preserved += 1
 
     return {
         "struct_portable_pct": round(100 * x2_same / x2_total, 1) if x2_total else 0.0,
+        "drift_struct_flagged_pct": round(100 * drift_struct_flagged / drift, 1) if drift else 0.0,
         "drift_flagged_pct": round(100 * drift_flagged / drift, 1) if drift else 0.0,
-        "unchanged_preserved_pct": (
+        "struct_unchanged_preserved_pct": (
             round(100 * same_struct_preserved / same_struct, 1) if same_struct else 0.0),
     }
 

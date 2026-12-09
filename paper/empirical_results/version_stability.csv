@@ -16,8 +16,10 @@ ensembl_pervariant_safety,0.987,fraction
 ensembl_accessions_drift_pct,2.0,percent
 ensembl_top5_drift_share_pct,100.0,percent
 refseq_struct_portable_pct,99.5,percent
+refseq_drift_struct_flagged_pct,88.3,percent
 refseq_drift_flagged_pct,100.0,percent
-refseq_unchanged_preserved_pct,100.0,percent
+refseq_struct_unchanged_preserved_pct,99.4,percent
 ensembl_struct_portable_pct,99.7,percent
-ensembl_drift_flagged_pct,99.5,percent
-ensembl_unchanged_preserved_pct,100.0,percent
+ensembl_drift_struct_flagged_pct,99.5,percent
+ensembl_drift_flagged_pct,100.0,percent
+ensembl_struct_unchanged_preserved_pct,100.0,percent

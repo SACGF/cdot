@@ -443,6 +443,86 @@ def is_known_replacement(transcript_id: str, version: int, substitute_version: i
     return key in _version_replacement_blocklist.KNOWN_REPLACEMENT_SUBSTITUTIONS
 
 
+def _version_label(transcript, role: str) -> str:
+    """Version label for a reason: ".3" from the record id, else ``role``."""
+    match = _VERSIONED_ID.match(transcript.get("id") or "")
+    return f".{match.group(2)}" if match else role
+
+
+# The steps of is_version_substitution_safe for a coding pair, in the order it runs
+# them. Each returns (safe, reason), with an empty reason when safe.
+
+def _cds_structure_safe(transcript, substitute_transcript, genome_build: Optional[str] = None) -> tuple[bool, str]:
+    """The two versions have the same build-independent intrinsic CDS structure."""
+    transcript_struct = intrinsic_cds_structure(transcript, genome_build)
+    substitute_struct = intrinsic_cds_structure(substitute_transcript, genome_build)
+    if substitute_struct is None:
+        # The substitute claims a CDS but it is unusable (malformed exons /
+        # zero-length CDS): nothing to compare against.
+        substitute_label = _version_label(substitute_transcript, "the substitute")
+        return False, f"substitute version {substitute_label} has no usable CDS structure; cannot verify"
+    if transcript_struct is None:
+        # The requested version is present but its CDS is unusable. There is no
+        # structure to compare; is_version_substitution_safe_by_accession brackets
+        # it instead.
+        transcript_label = _version_label(transcript, "the requested version")
+        return False, f"requested version {transcript_label} has no usable CDS structure; cannot verify"
+    if transcript_struct != substitute_struct:
+        return False, describe_structure_change(transcript_struct, substitute_struct)
+    return True, ""
+
+
+def _cds_gaps_safe(transcript, substitute_transcript, genome_build: Optional[str] = None) -> tuple[bool, str]:
+    """The two versions have the same CDS alignment gaps.
+
+    Identical transcript structure is necessary but not sufficient: an alignment
+    gap (a transcript-vs-genome indel) present in one version and not the other
+    shifts every coding base downstream of it.  Gaps are build-specific, so this
+    is exact when both versions are placed in ``genome_build``, conservative
+    across builds.
+    """
+    if cds_alignment_gaps(transcript, genome_build) != cds_alignment_gaps(substitute_transcript, genome_build):
+        return False, "CDS alignment gap differs (coding coordinate would shift)"
+    return True, ""
+
+
+def _cds_placement_safe(transcript, substitute_transcript, genome_build: Optional[str] = None) -> tuple[bool, str]:
+    """The two versions' CDS is on the same contig at the same genomic position.
+
+    Intrinsic structure is build-independent and so is blind to genomic
+    *placement*: a version can re-align the same CDS to a different locus (a rare
+    re-placement, eg NM_018263).  When both versions are placed in
+    ``genome_build`` their genomic CDS maps are compared, recomputed from the
+    loaded annotation.  When the requested version is absent from ``genome_build``
+    this cannot be checked and the step passes.
+    """
+    transcript_map = cds_genomic_map(transcript, genome_build) if genome_build else None
+    substitute_map = cds_genomic_map(substitute_transcript, genome_build) if genome_build else None
+    if transcript_map is not None and substitute_map is not None:
+        if (transcript_map["contig"] != substitute_map["contig"]
+                or transcript_map["segs"] != substitute_map["segs"]):
+            return False, "CDS genomic placement differs (coordinate would shift)"
+    return True, ""
+
+
+def _utr_safe(transcript, substitute_transcript, genome_build: Optional[str] = None,
+              cited_position: Optional[str] = None) -> tuple[bool, str]:
+    """For a cited UTR position, the two versions have the same length of that UTR.
+
+    The CDS steps say nothing about where a c.-N / c.*N position falls.
+    """
+    regions = utr_regions_touched(cited_position)
+    if regions:
+        transcript_utr = utr_lengths(transcript, genome_build)
+        substitute_utr = utr_lengths(substitute_transcript, genome_build)
+        if transcript_utr is not None and substitute_utr is not None:
+            if "five_prime" in regions and transcript_utr[0] != substitute_utr[0]:
+                return False, "5'UTR length differs (UTR coordinate would shift)"
+            if "three_prime" in regions and transcript_utr[1] != substitute_utr[1]:
+                return False, "3'UTR length differs (UTR coordinate would shift)"
+    return True, ""
+
+
 def is_version_substitution_safe(transcript, substitute_transcript, genome_build: Optional[str] = None,
                                  cited_position: Optional[str] = None) -> tuple[bool, str]:
     """Is substituting ``substitute_transcript`` for ``transcript`` coordinate-safe?
@@ -495,9 +575,8 @@ def is_version_substitution_safe(transcript, substitute_transcript, genome_build
     if transcript_match and substitute_match and transcript_match.group(1) == substitute_match.group(1):
         if is_known_replacement(transcript_match.group(1), int(transcript_match.group(2)), int(substitute_match.group(2))):
             return False, "known genomic re-placement (blocklisted)"
-    # Version labels for the reasons: ".3" from the record id, else the role.
-    transcript_label = f".{transcript_match.group(2)}" if transcript_match else "the requested version"
-    substitute_label = f".{substitute_match.group(2)}" if substitute_match else "the substitute"
+    transcript_label = _version_label(transcript, "the requested version")
+    substitute_label = _version_label(substitute_transcript, "the substitute")
 
     transcript_coding, substitute_coding = has_cds(transcript), has_cds(substitute_transcript)
     if transcript_coding != substitute_coding:
@@ -524,53 +603,13 @@ def is_version_substitution_safe(transcript, substitute_transcript, genome_build
                 return False, "exon genomic placement differs (coordinate would shift)"
         return True, "identical exon structure (non-coding)"
 
-    transcript_struct = intrinsic_cds_structure(transcript, genome_build)
-    substitute_struct = intrinsic_cds_structure(substitute_transcript, genome_build)
-    if substitute_struct is None:
-        # The substitute claims a CDS but it is unusable (malformed exons /
-        # zero-length CDS): nothing to compare against.
-        return False, f"substitute version {substitute_label} has no usable CDS structure; cannot verify"
-    if transcript_struct is None:
-        # The requested version is present but its CDS is unusable. There is no
-        # structure to compare; is_version_substitution_safe_by_accession brackets
-        # it instead.
-        return False, f"requested version {transcript_label} has no usable CDS structure; cannot verify"
-    if transcript_struct != substitute_struct:
-        return False, describe_structure_change(transcript_struct, substitute_struct)
-    # Identical transcript structure is necessary but not sufficient: an
-    # alignment gap (a transcript-vs-genome indel) present in one version
-    # and not the other shifts every coding base downstream of it, so the
-    # CDS alignment gaps must match too (gaps are build-specific, so this
-    # is exact when both versions are placed in genome_build, conservative
-    # across builds).
-    if cds_alignment_gaps(transcript, genome_build) != cds_alignment_gaps(substitute_transcript, genome_build):
-        return False, "CDS alignment gap differs (coding coordinate would shift)"
-    # Intrinsic structure is build-independent and so is blind to genomic
-    # *placement*: a version can re-align the same CDS to a different locus
-    # (a rare re-placement, eg NM_018263). When both versions are placed in
-    # genome_build we can see this directly by comparing their genomic CDS
-    # maps - recomputed from the loaded annotation, so no precomputed list and
-    # never stale. (Cross-build, where the requested version is absent from
-    # genome_build, this cannot be checked and falls back to the build-
-    # independent structure.)
-    transcript_map = cds_genomic_map(transcript, genome_build) if genome_build else None
-    substitute_map = cds_genomic_map(substitute_transcript, genome_build) if genome_build else None
-    if transcript_map is not None and substitute_map is not None:
-        if (transcript_map["contig"] != substitute_map["contig"]
-                or transcript_map["segs"] != substitute_map["segs"]):
-            return False, "CDS genomic placement differs (coordinate would shift)"
-    # The CDS is coordinate-safe. A non-coding cited position additionally
-    # needs the relevant UTR length unchanged, since the CDS check says
-    # nothing about where a c.-N / c.*N position falls.
-    regions = utr_regions_touched(cited_position)
-    if regions:
-        transcript_utr = utr_lengths(transcript, genome_build)
-        substitute_utr = utr_lengths(substitute_transcript, genome_build)
-        if transcript_utr is not None and substitute_utr is not None:
-            if "five_prime" in regions and transcript_utr[0] != substitute_utr[0]:
-                return False, "5'UTR length differs (UTR coordinate would shift)"
-            if "three_prime" in regions and transcript_utr[1] != substitute_utr[1]:
-                return False, "3'UTR length differs (UTR coordinate would shift)"
+    for step in (_cds_structure_safe, _cds_gaps_safe, _cds_placement_safe):
+        safe, reason = step(transcript, substitute_transcript, genome_build)
+        if not safe:
+            return False, reason
+    safe, reason = _utr_safe(transcript, substitute_transcript, genome_build, cited_position)
+    if not safe:
+        return False, reason
     return True, "identical CDS structure"
 
 
