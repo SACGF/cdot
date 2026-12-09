@@ -290,14 +290,10 @@ means. Close on the implication, not a summary.
   D2 finished, D3, D4 and D5 retyped and swapped in (recorded in `outline.md`), and the
   `## D1:` to `## D5:` headings removed from `discussion.md` (the author guidelines give no
   rule, and none of 4 recent Bioinformatics software papers read had Discussion subheadings).
-  Left as typed and pointed out to him: the last D3 sentence has "so" twice (the end of the
-  sentence was kept on a reading of his "..."), "HGVS repair" beside "cleaning tool" in D3,
-  the comma in "validators which report, rather than fix errors", and the note-form
-  parenthesis in D4. `literature.shariant_n_labs` is uncited ("multiple clinical labs") and
-  listed under `unused_ok`. Not decided by him: the `R1:` to `R5:` prefixes on the Results
-  headings, and the "(Results R2)" and "(Results R4)" pointers in the Discussion and the
-  supplement that rely on them. **Next:** the abstract, then the Introduction and Methods
-  leftovers listed in the entry above.
+  Left as typed and pointed out to him: "HGVS repair" beside "cleaning tool" in D3, the
+  comma in "validators which report, rather than fix errors", and the note-form parenthesis
+  in D4. `literature.shariant_n_labs` is uncited ("multiple clinical labs") and listed under
+  `unused_ok`.
   He does not mind "x" ("7.3x", "830x") and "vs" in the text and will let the journal's
   editor change them (2026-12-08), so do not raise them in the formality pass.
 - **Where we left off (2026-12-08, end of session).** The formality pass has finished the
@@ -309,27 +305,26 @@ means. Close on the implication, not a summary.
   "After cleaning invalid strings, parsing improved from ...", with a new claim in
   `abstract.claims.toml` (41 asserts). The abstract's two parts are about 193 words against
   the recommended 150.
-  **Given to him and not yet retyped (Introduction leftovers).** Start the next session by
-  rebuilding and quoting these three again from `paper/build/paper/introduction.md`:
-  1. First paragraph: "The c. form (`NM_000492.4:c.1521_1523del`) is typically preferred ...
-     In genomics, we need to convert them to genomic coordinates." ("convert them" after a
-     singular, twice in the paragraph; the example string is not introduced; "genomics ...
-     genomic").
-  2. "We had to solve a number of problems: cleaning invalid HGVS strings, collecting as many
-     historical transcript versions as possible, and conversion between different genome
-     builds." (list not parallel; "a number of" for 3).
-  3. "JSON is also the standard format for transferring data across the internet via a REST
-     server, which means it was easy to provide a web server which can be accessed through
-     most workplace firewalls." ("server" twice, "which ... which", "which means it was
-     easy", mixed tenses).
-  **Then, in order:** Methods M6 ("Benchmarks were run after warm up and SeqRepo file
-  descriptor cache enabled. Initial load and timings were recorded separately."); his
-  decision on the `R1:` to `R5:` prefixes of the Results headings and the "(Results R2)"
-  style pointers (Claude's recommendation: drop the prefixes and point by topic or table);
-  his answer on whether the last D3 sentence ends at "general patterns" (it has "so" twice);
-  then the word count, the reminder about the abstract's length, and the main text with
-  numbers rendered and no `{{ }}` or `[@...]` markup for Pangram. Work is on branch
-  `paper-formality-pass-112`, pushed, no PR.
+- **Where we left off (2026-12-09).** The formality pass is finished. The three
+  Introduction sentences and the two Methods M6 sentences were retyped and swapped in
+  (recorded in `outline.md` under I1a, I3, I4 and M6). The Introduction now says the REST
+  server is provided at cdotlib.org. His decisions the same day: the `R1:` to `R5:` prefixes
+  are off the Results headings, the three "(Results R2)" and "(Results R4)" pointers are cut
+  from the Discussion, the supplement points by heading name ("Results, Throughput"), and
+  the last D3 sentence ends at "general patterns".
+  Left as typed and pointed out to him: in the first Introduction paragraph the last
+  sentence still has "convert them" (after "convert this" three sentences earlier), "this"
+  is used twice running for two things, and the example string is a bare parenthesis; the
+  REST sentence has two "which" clauses; M6 has "with SeqRepo file descriptor cache" without
+  "the".
+  Main text is 3,364 of 5,000 words, 41 asserts pass. The abstract's Motivation and Results
+  are 193 words against the recommended 150, not yet trimmed.
+  The text for Pangram was given to him as a file made from `paper/build/paper/*.md`: the
+  abstract's Motivation and Results, then the Introduction to the Discussion, with citations,
+  backticks, bold, the `[private data]` labels, tables and table captions removed.
+  **Next:** his Pangram result, a PR for `paper-formality-pass-112` to `main`, his printed
+  hand edit, and the re-measure (see "Re-measure on current data" on branch
+  `paper-rerun-data-0239-112`, which runs on another machine).
 - **Review of past versions: done (2026-12-07).** The lists are in
   `past_versions_review.md`: a shortlist of 18 gone items, supplement-only items the main
   text may need, minor gone items, deliberate retractions not to restore, and errors found in
