@@ -491,7 +491,7 @@ identical to 0.2.34, as no transcript sources were added between them); re-run
 `paper/scripts/count_uta_alignments.py` against a local `uta_20241220`, measured 2026-12-09.
 It counts UTA's alignments on the 3 genome builds cdot covers in cdot's unit, a transcript
 version aligned to a build, with every alignment method and every contig of the build, so
-UTA gets the largest figure it can be given (#305). Each transcript version is counted once
+UTA gets the largest figure it can be given (SACGF/cdot_private#3). Each transcript version is counted once
 per build, however many contigs or methods it is aligned by (about 8,000 per build on
 GRCh37 and GRCh38 are on more than one contig).
 

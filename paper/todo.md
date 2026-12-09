@@ -39,7 +39,7 @@ them.
 
 ## Open decisions for the author
 
-- **The UTA count is now every versioned transcript UTA aligns (#305), and one sentence no
+- **The UTA count is now every versioned transcript UTA aligns (SACGF/cdot_private#3), and one sentence no
   longer matches it.** `coverage.uta_count` is 391,352 (was 301,271) and `improvement_fold`
   5.8 (was 7.5): every alignment method and contig on GRCh37, GRCh38 and T2T
   (`uta_alignments.csv`, and its entry in `PROVENANCE.md`). UTA's 164,601 unversioned
@@ -65,16 +65,11 @@ them.
 - Optional clause for the limitations paragraph: transcripts aligned to patch scaffolds
   depend on which genome patch release the user's FASTA has (#295, and a comment on #283).
   Nothing is measured, so no number.
-- **Do scaffold-to-chromosome version bumps count as drift?** Since data 0.2.37 about 21,600
-  RefSeq GRCh38 versions are only on a patch or alt locus (`NT_`/`NW_`), because that is the
-  only place NCBI aligns them. A bump from one of those to a version on the chromosome has the
-  same structure and a different contig, and `compute_version_stability.py` counts it as
-  drift, as the shipped check does (it refuses the substitution). On data 0.2.39 that moved
-  `version_stability.refseq_drift_struct_flagged_pct` from 99.9 to 88.3,
-  `refseq_top5_drift_share_pct` from 92.7 to 78.3 and the RefSeq share that moved in Results
-  from 4.0% to 4.5% of pairs. Decide whether the measurement keeps them or only compares
-  versions on the same kind of contig. It changes the Results sentence and the supplement's
-  drift section. Only the supplement uses the structure-flagged figure.
+- Scaffold-to-chromosome version bumps count as drift (decided 2026-12-09), and the
+  supplement's predictor figure now counts a contig change as flagged, as the shipped check
+  does (`refseq_drift_flagged_pct` 100.0). What they still move on data 0.2.39:
+  `refseq_top5_drift_share_pct` is 78.3 (was 92.7), and the RefSeq share that moved in
+  Results is 4.5% of pairs (was 4.0%).
 - Drift being concentrated in a few accessions (`version_stability.*_accessions_drift_pct`,
   `*_top5_drift_share_pct`) is no longer in Results. Decide whether that point comes back.
 - The Table 3 caption could say the provider-verified prefix fix (1 rescue) needs the

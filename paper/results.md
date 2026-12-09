@@ -126,9 +126,9 @@ set (which we tuned our own tool to fix), LOVD fixed
 
 Checking {{ version_stability.refseq_pairs | commas }} consecutive RefSeq transcript
 version pair substitutions,
-{{ (100 - version_stability.refseq_preserving_pct) | dp(0) }}% moved genomic coordinates. In
+{{ version_stability.refseq_moved_pct | pct(1) }} moved genomic coordinates. In
 {{ version_stability.ensembl_pairs | commas }} Ensembl pairs,
-{{ (100 - version_stability.ensembl_preserving_pct) | dp(0) }}% moved. Details are in
+{{ version_stability.ensembl_moved_pct | pct(1) }} moved. Details are in
 Supplementary Results and Supplementary Figure S1. Transcript structures were compared
 across genome builds: {{ version_stability.refseq_struct_portable_pct | pct(1) }} of RefSeq
 and {{ version_stability.ensembl_struct_portable_pct | pct(1) }} of Ensembl transcript

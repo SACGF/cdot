@@ -208,7 +208,7 @@ def drift_stats(transcripts, build, sample, seed):
 
     stats = {
         "pairs": pairs,
-        "preserving_pct": pct(preserving),
+        "moved_pct": pct(full_drift + partial_drift),
         "full_drift_pct": pct(full_drift),
         "partial_drift_pct": pct(partial_drift),
         "pervariant_safety": round(bases_pres / bases_total, 3) if bases_total else 0.0,
@@ -248,7 +248,7 @@ def positional_facts(label, deciles):
 
 
 def crossbuild_stats(transcripts, build, other, sample, seed):
-    """Structure portability (X2) and structure⇔drift equivalence (X4)."""
+    """Structure portability (X2), and how well a structure or contig change predicts drift (X4)."""
     by_acc = _by_acc(transcripts)
     accs = _sample([a for a, v in by_acc.items() if len(v) > 1], sample, seed)
 
@@ -276,19 +276,22 @@ def crossbuild_stats(transcripts, build, other, sample, seed):
                 continue
             sa = intrinsic_cds_structure(vmap[lo], build)
             sb = intrinsic_cds_structure(vmap[hi], build)
+            # What the shipped check compares without the genomic CDS map: the
+            # build-independent structure, and the contig the version is on.
+            unchanged = sa == sb and a["contig"] == b["contig"]
             if frac < 1.0:
                 drift += 1
-                if sa != sb:
+                if not unchanged:
                     drift_flagged += 1
-            if sa == sb:
+            if unchanged:
                 same_struct += 1
                 if frac == 1.0:
                     same_struct_preserved += 1
 
     return {
         "struct_portable_pct": round(100 * x2_same / x2_total, 1) if x2_total else 0.0,
-        "drift_struct_flagged_pct": round(100 * drift_flagged / drift, 1) if drift else 0.0,
-        "struct_unchanged_preserved_pct": (
+        "drift_flagged_pct": round(100 * drift_flagged / drift, 1) if drift else 0.0,
+        "unchanged_preserved_pct": (
             round(100 * same_struct_preserved / same_struct, 1) if same_struct else 0.0),
     }
 

@@ -101,7 +101,7 @@ mismatches to the genome and raising errors on affected bases."
 The full UTA dump has 64 RefSeq alignments on GRCh37 that are `blat` only and missing from
 cdot's RefSeq GRCh37 file.
 
-- [x] Raise an issue to look at them: https://github.com/SACGF/cdot/issues/305
+- [x] Raise an issue to look at them: https://github.com/SACGF/cdot_private/issues/3
 - [ ] Ignore
 
 ## Part B. Sentences that need your words

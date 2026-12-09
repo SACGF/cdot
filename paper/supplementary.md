@@ -273,16 +273,19 @@ UTR variant can move when only the UTR length changes (UTR annotations change be
 versions far more often than the CDS), so for a cited UTR position the matching UTR
 length must be preserved too, while a coding variant on a UTR-only change stays safe.
 
-As a predictor of genomic drift, an intrinsic-structure change flags
-{{ version_stability.refseq_drift_struct_flagged_pct | pct(1) }} of drifting RefSeq
-bumps and {{ version_stability.ensembl_drift_struct_flagged_pct | pct(1) }} of drifting
+As a predictor of genomic drift, a change of intrinsic structure or of contig flags
+{{ version_stability.refseq_drift_flagged_pct | pct(1) }} of drifting RefSeq
+bumps and {{ version_stability.ensembl_drift_flagged_pct | pct(1) }} of drifting
 Ensembl bumps, while conversely
-{{ version_stability.refseq_struct_unchanged_preserved_pct | pct(0) }} (RefSeq) /
-{{ version_stability.ensembl_struct_unchanged_preserved_pct | pct(0) }} (Ensembl) of
-structure-unchanged bumps are genomically preserved. The build-independent structure
-cannot see a re-alignment of the same CDS structure to a different genomic locus, so
-cdot additionally compares the two versions' genomic CDS maps when both are loaded, and
-ships a small precomputed blocklist of these re-placements for the case where the
+{{ version_stability.refseq_unchanged_preserved_pct | pct(0) }} (RefSeq) /
+{{ version_stability.ensembl_unchanged_preserved_pct | pct(0) }} (Ensembl) of
+bumps with neither change are genomically preserved. The contig matters for RefSeq
+versions that NCBI aligns only to a patch or alt scaffold: a bump from one of those to a
+version on the chromosome keeps the structure and moves every coordinate. A contig
+belongs to one genome build, so cdot compares it, with the rest of the two versions'
+genomic CDS maps, only when both versions are on the requested build. That comparison
+also catches a re-alignment of the same CDS structure to a different locus on the same
+contig. cdot ships a small precomputed blocklist of these re-placements for the case where the
 requested version is absent from the loaded data. A structural mismatch, or a version
 absent from every build (where only a probabilistic genomic-bracket check remains), is
 refused by default.
