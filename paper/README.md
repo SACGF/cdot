@@ -122,7 +122,7 @@ expect_cdot: 0.2.40                # stop if that venv has another cdot version
 data_dir: /path/to/data_v0.2.39    # the data release's files, named as released
 data_version: 0.2.39
 uta_uri: postgresql://user@host:5432/uta/uta_20241220   # a local UTA
-uta_dump_dir: /path/to/uta         # Homo_sapiens_GRCh3{7,8}_UTA_20241220.csv
+uta_dump_dir: /path/to/uta         # Homo_sapiens_GRCh38_UTA_20241220.csv
 seqrepo_dir: /path/to/seqrepo/latest
 fasta: /path/to/GCF_000001405.39_GRCh38.p13_genomic.fna.gz   # NCBI GRCh38, NC_ contig names
 clinvar_release: 2026-10           # label written to the provenance sidecars
@@ -150,7 +150,7 @@ that directory.
 
 | Facts CSV | Rule | Script (`paper/scripts/`) | Time |
 |---|---|---|---|
-| `coverage.csv` | `coverage` | `compute_coverage.py` over the 6 release files and the 2 UTA dumps | 1 min |
+| `coverage.csv` | `coverage` | `compute_coverage.py` over the 6 release files and `uta_alignments.csv` | 1 min |
 | `sources.csv` | `sources` | `compute_sources.py` over `cdot_transcripts.yaml` | seconds |
 | `versions.csv` | `versions` | `compute_versions.py` over the provenance sidecars of the ClinVar passes | seconds |
 | `version_stability.csv`, `positional_drift.csv` | `version_stability` | `compute_version_stability.py` | 2 min |
@@ -179,6 +179,9 @@ Not computed by any rule, and copied from `paper/empirical_results/` by both bui
 
 - `literature.csv`, `adoption.csv`: from published papers and a census by hand.
 - `genomic_mismatch.csv`: an older analysis kept as supporting work.
+- `uta_alignments.csv`: every versioned transcript alignment the UTA release holds, per genome build, counted
+  from the database by `count_uta_alignments.py`. A UTA release does not change, so run it
+  again only for a new one.
 - `cleaning_corpus.csv` and the table CSVs `cleaning_fix_categories.csv` and
   `residual_taxonomy.csv`: the private cleaning corpus (see below).
 - `injection_benchmark.csv` (Table S5): its per-category rows are transcribed from the

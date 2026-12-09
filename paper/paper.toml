@@ -47,6 +47,8 @@ unused_ok = [
     # per-service and per-source breakdowns of the head-to-heads (Table S5 holds them)
     "vv_mutalyzer_comparison.*",
     "lovd_comparison.*",
+    # per-build breakdown of the UTA alignment count; the text cites the total as coverage.uta_count
+    "uta_alignments.*",
     # bucket and era counts behind the percentages the text cites
     "clinvar_submitted.*",
     "submitter_attribution.*",

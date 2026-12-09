@@ -484,12 +484,37 @@ include SACGF and biocommons projects, unlike `n_projects`.
 `paper/scripts/compute_coverage.py` over the release JSON.gz files. Committed snapshot: data 0.2.36, measured 2026-10-13 (counts
 identical to 0.2.34, as no transcript sources were added between them); re-run
 2026-11-04 on PyPI cdot 0.2.36, identical. `uta_count` (and so `improvement_fold`) is
-measured from the uta_20241220 GRCh37 and GRCh38 alignment dumps
-(`Homo_sapiens_GRCh3?_UTA_20241220.csv`, the release the comparison runs use), measured
-2026-11-24: 152,996 + 148,275 distinct accession versions. The dumps hold `splign`
-alignments only, so `uta_count` is RefSeq. UTA's 164,601 Ensembl alignments (`genebuild`,
-GRCh37 only, accessions without a version) are left out because they cannot resolve a
-versioned Ensembl HGVS. Counting them would give about 465,872 and 4.8x.
+`uta_alignments.total_count` (below).
+
+### uta_alignments.csv (frozen)
+
+`paper/scripts/count_uta_alignments.py` against a local `uta_20241220`, measured 2026-12-09.
+It counts UTA's alignments on the 3 genome builds cdot covers in cdot's unit, a transcript
+version aligned to a build, with every alignment method and every contig of the build, so
+UTA gets the largest figure it can be given (#305). Each transcript version is counted once
+per build, however many contigs or methods it is aligned by (about 8,000 per build on
+GRCh37 and GRCh38 are on more than one contig).
+
+- GRCh37 153,534: `splign`, plus the transcripts aligned only by `blat`, `splign-manual` or
+  `BLAST` (the BIC accessions `U14680.1` and `U43746.1`).
+- GRCh38 148,692.
+- T2T-CHM13v2.0 89,126, all `splign`. biocommons HGVS resolves on them
+  (`AssemblyMapper(assembly_name="T2T-CHM13v2.0")`, checked with `NM_000059.4` on hgvs
+  1.5.7).
+
+All are RefSeq `NM_`/`NR_` except the 2 BIC accessions and, on GRCh37 and GRCh38, UTA's 37
+mitochondrial transcripts (`NC_012920.1_<start>_<end>`), which cdot's files also hold 37 of.
+
+Not counted:
+
+- UTA's 164,601 Ensembl alignments (`unversioned_ensembl_count`: method `genebuild`, GRCh37
+  only). Their accessions have no version, so they cannot resolve an HGVS that cites a
+  versioned Ensembl transcript. Counting them would give 555,953 and 4.1x.
+- Alignments to assemblies cdot does not cover (CHM1_1.1 34,096 transcripts, HuRef `AC_`
+  contigs 33,841) and to RefSeqGene (`NG_`) records.
+
+`splign_chromosome_count` (301,271) is what the data build's 2 UTA dumps hold: `splign`
+alignments on the 24 chromosomes of GRCh37 and GRCh38.
 
 ### benchmark.csv
 
