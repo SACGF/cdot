@@ -419,6 +419,9 @@ three-part answer (I3) → what the paper provides and tests (I4).
   paragraph, with "by" added and the list reordered at his request (transcripts first,
   cleaning last): "cdot does not perform its own HGVS resolution, but instead extends
   existing libraries, by providing transcript resources or as a cleaning pre-processor."
+- **Formality pass, JSON and REST sentence (as typed, 2026-12-09):** JSON is also the standard
+  format for transferring data across the internet via a REST server, making it possible to
+  access through most workplace firewalls which allow web traffic. [Swapped in as typed.]
 
 
 # Methods
