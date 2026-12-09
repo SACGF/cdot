@@ -547,13 +547,13 @@ def merge_historical(args):
                         if description := previous_tv.get("description"):
                             historical_transcript_version["description"] = description
                     previous_build_data = previous_tv["genome_builds"][args.genome_build]
-                    previous_alignments = previous_build_data.get("alt_alignments") or {}
                     if _on_chromosome(previous_build_data) and \
                             not _on_chromosome(historical_transcript_version["genome_builds"][args.genome_build]):
-                        # eg the later source has the transcript only on a patch, keep the chromosome placement
-                        previous_alignments = _all_alignments(previous_build_data)
-                    _add_missing_alt_alignments(historical_transcript_version, previous_tv, args.genome_build,
-                                                previous_alignments)
+                        # eg the later source has the transcript only on a patch
+                        _keep_chromosome_alignment(historical_transcript_version, previous_tv, args.genome_build)
+                    else:
+                        _add_missing_alt_alignments(historical_transcript_version, previous_tv, args.genome_build,
+                                                    previous_build_data.get("alt_alignments") or {})
                 transcript_versions[transcript_accession] = historical_transcript_version
 
     genes = {}  # Only keep those that are used in kept transcript versions
@@ -583,19 +583,49 @@ def _on_chromosome(build_data) -> bool:
     return build_data["contig"].startswith("NC_")
 
 
+_ALIGNMENT_FIELDS = ("strand", "exons", "start", "stop", "cds_start", "cds_end")
+_CODONS = ("start_codon", "stop_codon")
+
+
 def _all_alignments(build_data) -> dict:
     """ The primary alignment and alt_alignments, by contig, primary first on its contig """
-    primary = {k: build_data[k] for k in ("strand", "exons", "start", "stop", "cds_start", "cds_end")
-               if k in build_data}
+    primary = {k: build_data[k] for k in _ALIGNMENT_FIELDS if k in build_data}
     alignments = dict(build_data.get("alt_alignments") or {})
     alignments[build_data["contig"]] = [primary] + alignments.get(build_data["contig"], [])
     return alignments
 
 
+def _same_cds(transcript_version, other_tv) -> bool:
+    return all(other_tv.get(codon) == transcript_version.get(codon) for codon in _CODONS)
+
+
+def _keep_chromosome_alignment(transcript_version, previous_tv, genome_build):
+    """ transcript_version is off the chromosome and previous_tv (an earlier source) is on it. Makes the
+        chromosome alignment the primary one, with the fields that describe it, and moves transcript_version's
+        alignments to alt_alignments. They are dropped when the CDS differs (alt_alignments have genomic CDS
+        coordinates), and the codons are then the chromosome alignment's """
+    build_data = transcript_version["genome_builds"][genome_build]
+    previous_build_data = previous_tv["genome_builds"][genome_build]
+    alt_alignments = dict(previous_build_data.get("alt_alignments") or {})
+    if _same_cds(transcript_version, previous_tv):
+        alt_alignments |= _all_alignments(build_data)
+    else:
+        for codon in _CODONS:
+            transcript_version.pop(codon, None)
+            if codon in previous_tv:
+                transcript_version[codon] = previous_tv[codon]
+    of_alignment = ("url", "contig", *_ALIGNMENT_FIELDS, "genome_mismatch", "note", "warnings")
+    for key in (*of_alignment, "alt_alignments", "other_chroms"):
+        build_data.pop(key, None)
+    build_data.update({k: previous_build_data[k] for k in of_alignment if k in previous_build_data})
+    if alt_alignments:
+        _set_alt_alignments(build_data, alt_alignments)
+
+
 def _add_missing_alt_alignments(transcript_version, other_tv, genome_build, other_alignments: dict):
     """ Adds the other source's alignments on contigs transcript_version doesn't align to, eg patches
         missing from UTA. Only when the CDS is the same, as alt_alignments have genomic CDS coordinates """
-    if any(other_tv.get(codon) != transcript_version.get(codon) for codon in ("start_codon", "stop_codon")):
+    if not _same_cds(transcript_version, other_tv):
         return
     build_data = transcript_version["genome_builds"][genome_build]
     alt_alignments = build_data.get("alt_alignments") or {}

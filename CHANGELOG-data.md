@@ -11,6 +11,10 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ## [unreleased]
 
+### Fixed
+
+- #303 - A transcript on the chromosome in an earlier source and only on a patch or alt locus (`NT_`/`NW_`) in a later one keeps the chromosome alignment as its primary one (eg `NM_207414.2`, which had lost it)
+
 ## [0.2.39] - 2026-12-03
 
 ### Added

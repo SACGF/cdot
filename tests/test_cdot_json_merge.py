@@ -394,28 +394,43 @@ class TestCdotJsonMerge(unittest.TestCase):
                          {"NT_000002.1": [patch]})
 
     def test_merge_historical_keeps_chromosome_placement(self):
-        """ #291 - when a later source has the transcript only on a patch, the earlier source's alignment on
-            the chromosome is kept in alt_alignments """
+        """ #303 - when a later source has the transcript only on a patch, the earlier source's alignment on
+            the chromosome stays the primary one, on the later source's transcript. The patch alignment goes
+            in alt_alignments, or is dropped when its CDS differs """
         old_url = "http://example.com/old.gff3"
-        new_url = "http://example.com/uta.csv"
+        new_url = "http://example.com/new.gff3"
         patch = {"strand": "-", "exons": [[10, 110, 1, 0, 100, None]], "start": 10, "stop": 110}
-        old_tx = self._transcript("NM_007294.3", "BRCA1", "672", old_url)
         second = {"strand": "-", "exons": [[300, 400, 1, 0, 100, None]], "start": 300, "stop": 400}
-        old_tx["genome_builds"]["GRCh38"]["alt_alignments"] = {"NC_000017.11": [second]}
-        new_tx = self._transcript("NM_007294.3", "BRCA1", "_BRCA1", new_url)
-        new_tx["genome_builds"]["GRCh38"] |= {"contig": "NW_000001.1"} | patch
         old = {"genome_builds": ["GRCh38"], "genes": {"672": {"gene_symbol": "BRCA1", "url": old_url}},
-               "transcripts": {"NM_007294.3": old_tx}}
-        new = {"genome_builds": ["GRCh38"], "genes": {"_BRCA1": {"gene_symbol": "BRCA1", "url": new_url}},
-               "transcripts": {"NM_007294.3": new_tx}}
+               "transcripts": {}}
+        new = {"genome_builds": ["GRCh38"], "genes": {"672": {"gene_symbol": "BRCA1", "url": new_url}},
+               "transcripts": {}}
+        for accession in ["NM_007294.3", "NM_007300.4"]:
+            old_tx = self._transcript(accession, "BRCA1", "672", old_url) | {"start_codon": 10, "stop_codon": 90}
+            old_tx["genome_builds"]["GRCh38"] |= {"alt_alignments": {"NC_000017.11": [second]},
+                                                  "note": "old note"}
+            old["transcripts"][accession] = old_tx
+            new_tx = self._transcript(accession, "BRCA1", "672", new_url) | {"start_codon": 10, "stop_codon": 90,
+                                                                             "description": "new description"}
+            new_tx["genome_builds"]["GRCh38"] |= {"contig": "NW_000001.1", "note": "patch note",
+                                                  "tag": "RefSeq Select"} | patch
+            new["transcripts"][accession] = new_tx
+        new["transcripts"]["NM_007300.4"]["stop_codon"] = 40
         input_filenames = [self._write("old.json.gz", old), self._write("new.json.gz", new)]
         output_filename = self._path("merged.json.gz")
         self._run("merge_historical", *input_filenames, "--genome-build=GRCh38", "--output", output_filename)
-        build_data = self._load(output_filename)["transcripts"]["NM_007294.3"]["genome_builds"]["GRCh38"]
-        self.assertEqual(build_data["url"], new_url)
-        self.assertEqual(build_data["contig"], "NW_000001.1")
-        self.assertEqual(build_data["alt_alignments"],
-                         {"NC_000017.11": [{"strand": "-", "exons": [[100, 200, 1, 0, 100, None]]}, second]})
+        merged = self._load(output_filename)["transcripts"]
+
+        chromosome = {"url": old_url, "contig": "NC_000017.11", "strand": "-",
+                      "exons": [[100, 200, 1, 0, 100, None]], "note": "old note", "tag": "RefSeq Select"}
+        self.assertEqual(merged["NM_007294.3"]["description"], "new description")
+        self.assertEqual(merged["NM_007294.3"]["genome_builds"]["GRCh38"],
+                         chromosome | {"alt_alignments": {"NC_000017.11": [second], "NW_000001.1": [patch]},
+                                       "other_chroms": ["NW_000001.1"]})
+        self.assertEqual(merged["NM_007300.4"]["description"], "new description")
+        self.assertEqual(merged["NM_007300.4"]["stop_codon"], 90)
+        self.assertEqual(merged["NM_007300.4"]["genome_builds"]["GRCh38"],
+                         chromosome | {"alt_alignments": {"NC_000017.11": [second]}})
 
     def test_merge_historical_no_genes(self):
         input_filenames = self._merge_inputs()
