@@ -65,22 +65,19 @@ them.
 ## Re-measure on client 0.2.40 / data 0.2.39
 
 The paper's numbers are from client 0.2.35 to 0.2.37 and data 0.2.36. A full re-measure on
-the PyPI client 0.2.40, data release 0.2.39 and ClinVar 2026-10 was started on 2026-12-07
-from a second worktree, `/data/cdot/paper-rerun-worktree` (branch
-`paper-rerun-data-0239-112`), on the machine that holds `/data/clinvar`. The script is
-`/data/clinvar/2026-10/handover-tools/rerun/lane40.sh` and is not in this repository. It
-logs to `lane.log` under `/data/clinvar/2026-10/runs-0.2.40-data-0.2.39/`, ending with
-`LANE_DONE`. Order: the quick facts, the 2 ClinVar passes, the version substitution
-validation, then the timing runs. It does not run the VariantValidator and Mutalyzer
-comparison, which does not depend on cdot.
+the PyPI client 0.2.40, data release 0.2.39 and ClinVar 2026-10 ran on 2026-12-07 on the
+machine that holds `/data/clinvar`, driven by a shell script outside this repository. 2 of
+its steps failed (the submitted-pairs aggregation and the full-scale timing), and none of its
+results are in `paper/empirical_results/`. The plan is to fix the scripts, make the
+re-measure a Snakemake target and run that.
 
-When it is done: copy the results into `paper/empirical_results/` as `PROVENANCE.md`
+After a complete run: copy the results into `paper/empirical_results/` as `PROVENANCE.md`
 describes, update the provenance sidecars, read
 `vibepaper diff --config paper/paper.toml --facts-dir paper/empirical_results --against main`,
 fix any claim the new numbers break (ask the author for the words), and open a PR to `main`.
 
 What the Snakemake pipeline recomputes, what it does not, and what to fix so a re-measure is
-one target are in `script_notes.md`.
+one target are in `script_notes.md`, with what the 2026-12-07 run did and where its files are.
 
 - Look at the safe version substitutions that did not resolve under the substitute version
   (749 of 8,411,749 on data 0.2.36, `version_safety_validation.n_unresolved_under_w`). They
