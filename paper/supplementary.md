@@ -11,7 +11,7 @@ Ensembl FTP sites:
 1. **RefSeq GFF3** [@OLeary2016]: {{ sources.refseq_grch37_releases | int }} GRCh37,
    {{ sources.refseq_grch38_releases | int }} GRCh38, and
    {{ sources.refseq_t2t_releases | int }} T2T-CHM13v2.0 NCBI annotation releases
-   through RS_2025_08 (Supplementary Table S1), plus NCBI's historical
+   through {{ sources.refseq_latest_release }} (Supplementary Table S1), plus NCBI's historical
    transcript-alignment file (RS_2024_08), covering GRCh38 versions replaced or
    suppressed before any archived release.
 
@@ -113,7 +113,7 @@ UTA in any biocommons/hgvs pipeline:
 
 ```python
 from cdot.hgvs.dataproviders import JSONDataProvider
-hdp = JSONDataProvider(["cdot-0.2.36.refseq.GRCh38.json.gz"])
+hdp = JSONDataProvider(["cdot-{{ clinvar_vcf._prov.tools.cdot_data }}.refseq.GRCh38.json.gz"])
 ```
 
 Sequence data comes from SeqRepo [@Hart2020] or cdot's `FastaSeqFetcher`, which
@@ -454,7 +454,7 @@ transcripts form a short, identifiable list that can be flagged or blocklisted.
 | GRCh38 | 81–116 | ... |
 | T2T-CHM13v2.0 | rapid release 2022_06, 2022_07 | ... |
 
-### Table S3: JSON schema fields (data release 0.2.36)
+### Table S3: JSON schema fields (data release {{ clinvar_vcf._prov.tools.cdot_data }})
 
 A summary of the fields biocommons/hgvs resolution consumes; the full JSON Schema is
 `docs/cdot-json-schema.json` in the repository.
@@ -608,9 +608,9 @@ Opus 4, Anthropic; 2026-06-17) applying the shared decision tree to each unique 
 single-label and single-rater; no second-rater adjudication was done, so no inter-rater
 agreement (κ) is reported. The taxonomy is version `v1`. When a later cdot release
 rescued further residual queries, only those queries were removed from the class the
-earlier rating had given them (delta re-rating by Claude Fable 5 and Claude Opus 5.5,
-Anthropic, on 2026-08-17 and 2026-11-02); no other class changed. Counts are for the cdot
-client 0.2.37 (cleaning is client code; the data release used elsewhere is 0.2.36). Synthesised examples (from public `NM_000059.4` / `NM_001754.5`) illustrate
+earlier rating had given them (delta re-rating by Claude Fable 5, Claude Opus 5.5 and Claude Fable 5.2,
+Anthropic, on 2026-08-17, 2026-11-02 and 2026-12-09); no other class changed. Counts are for
+the cdot client {{ clinvar_vcf._prov.tools.cdot }}. Synthesised examples (from public `NM_000059.4` / `NM_001754.5`) illustrate
 each class; no corpus string is reproduced.
 
 ### Figure S1: Positional drift along the CDS across version bumps

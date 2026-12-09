@@ -1,7 +1,8 @@
 field,value,type
-refseq_grch37_releases,9,count
-refseq_grch38_releases,22,count
-refseq_t2t_releases,5,count
+refseq_grch37_releases,8,count
+refseq_grch38_releases,21,count
+refseq_t2t_releases,6,count
 ensembl_grch37_releases,3,count
 ensembl_grch38_releases,36,count
 ensembl_t2t_releases,2,count
+refseq_latest_release,RS_2026_11,

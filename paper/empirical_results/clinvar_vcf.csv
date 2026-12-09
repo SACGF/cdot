@@ -1,11 +1,11 @@
 field,value,type
 n_pairs,4583798,count
-n_resolved,4559178,count
-n_correct,4557096,count
+n_resolved,4559191,count
+n_correct,4557110,count
 resolved_pct,99.46,percent
 matched_pct,99.42,percent
 matched_of_resolved_pct,99.954,percent
-incorrect,2082,count
+incorrect,2081,count
 incorrect_pct,0.05,percent
-no_data,1051,count
-error,23569,count
+no_data,1044,count
+error,23563,count

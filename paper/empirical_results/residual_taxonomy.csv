@@ -1,8 +1,8 @@
 Class,Queries,What it is (*example*)
-Truncated,284 (32.0%),"cut off before a complete variant: `NM_000059.4:c.68_69` (range, no edit)"
-No reference,277 (31.2%),"a bare variant body, no transcript/gene/accession: `c.68_69delAG`"
-Edit syntax,98 (11.0%),malformed or non-standard edit operation: `NM_000059.4:c.68AG>T` (multi-base reference in a substitution)
-Bad accession,81 (9.1%),"misplaced or truncated version, or a missing prefix with no unique data match: `NM_000059/4:c.68del` (slash in place of the version dot)"
-Grammar gap,81 (9.1%),legitimate HGVS the biocommons grammar rejects: `NM_000059.4:c.(67+1_68-1)_(70+1_71-1)del` (uncertain-range deletion)
-Trailing / concatenated,36 (4.1%),"extra characters after a complete variant, or several run together: `NM_000059.4:c.68delAG;c.70A>G`"
+Truncated,284 (32.2%),"cut off before a complete variant: `NM_000059.4:c.68_69` (range, no edit)"
+No reference,277 (31.4%),"a bare variant body, no transcript/gene/accession: `c.68_69delAG`"
+Edit syntax,98 (11.1%),malformed or non-standard edit operation: `NM_000059.4:c.68AG>T` (multi-base reference in a substitution)
+Bad accession,81 (9.2%),"misplaced or truncated version, or a missing prefix with no unique data match: `NM_000059/4:c.68del` (slash in place of the version dot)"
+Grammar gap,81 (9.2%),legitimate HGVS the biocommons grammar rejects: `NM_000059.4:c.(67+1_68-1)_(70+1_71-1)del` (uncertain-range deletion)
+Trailing / concatenated,32 (3.6%),"extra characters after a complete variant, or several run together: `NM_000059.4:c.68delAG;c.70A>G`"
 Insertion (length only),30 (3.4%),"an insertion given as a base count, not a sequence: `NM_000059.4:c.68_69ins5` (position and length recoverable; inserted bases not)"

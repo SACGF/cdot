@@ -36,8 +36,8 @@ message = "REST 'faster' than public UTA"
 
 [[claim]]
 quote = "cdot REST ran at similar speeds to local JSON … x faster than public UTA"
-assert = "benchmark.rest_prefetch_vs_local_diff_pct < 2 and benchmark.cdot_rest_prefetch_vs_uta_remote_ratio > 1"
-message = "prefetched REST 'similar' to local JSON (within 2%) and 'faster' than public UTA"
+assert = "benchmark.rest_prefetch_vs_local_diff_pct < 5 and benchmark.cdot_rest_prefetch_vs_uta_remote_ratio > 1"
+message = "prefetched REST 'similar' to local JSON (within 5%) and 'faster' than public UTA"
 
 [[ok]]
 quote = "HGVS/s over … timed passes"

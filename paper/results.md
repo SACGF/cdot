@@ -129,7 +129,7 @@ version pair substitutions,
 {{ (100 - version_stability.ensembl_preserving_pct) | dp(0) }}% moved. Details are in
 Supplementary Results and Supplementary Figure S1. Transcript structures were compared
 across genome builds: {{ version_stability.refseq_struct_portable_pct | pct(1) }} of RefSeq
-and {{ version_stability.ensembl_struct_portable_pct | pct(0) }} of Ensembl transcript
+and {{ version_stability.ensembl_struct_portable_pct | pct(1) }} of Ensembl transcript
 versions were identical across GRCh37, GRCh38 and T2T, so the check (Methods) is robust even
 when the requested transcript version was never aligned to the desired build. The check
 flagged

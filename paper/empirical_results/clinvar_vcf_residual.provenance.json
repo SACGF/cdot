@@ -1,9 +1,10 @@
 {
-  "command": "paper/scripts/resolve_clinvar_pass.py clinvar_pairs.GRCh38.tsv --json cdot-0.2.36.refseq.GRCh38.json.gz --fasta GRCh38.fna.gz (see PROVENANCE.md)",
-  "date": "2026-11-05",
+  "command": "categorize_vcf_residual.py /data/clinvar/2026-10/interim-2026-12-07/clinvar_pairs.GRCh38.tsv /data/clinvar/2026-10/interim-2026-12-07/cdot-0.2.40_data-0.2.39/vcf_pass_cdot.csv --json /data/cdot/data_v0.2.39/cdot-0.2.39.refseq.GRCh38.json.gz --out output/facts/clinvar_vcf_residual.csv --examples-out output/facts/clinvar_vcf_residual_examples.csv --clinvar 2026-10",
+  "date": "2026-12-07",
   "tools": {
-    "cdot": "0.2.37",
-    "cdot_data": "0.2.36",
-    "clinvar": "2026-10"
+    "cdot": "0.2.40",
+    "cdot_data": "0.2.39",
+    "clinvar": "2026-10",
+    "hgvs": "1.5.7"
   }
 }

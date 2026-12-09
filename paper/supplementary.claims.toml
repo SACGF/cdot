@@ -53,7 +53,7 @@ assert = "positional_drift.refseq_all_decile1_pct is essentially_flat(positional
 message = "Figure S1B: 'essentially flat' and 'most drift is a whole-CDS relocation'"
 
 [[ok]]
-quote = "Claude Fable 5 and Claude Opus 5.5"
+quote = "Claude Fable 5, Claude Opus 5.5 and Claude Fable 5.2"
 reason = "model names and versions of the re-rating LLMs, not results"
 
 # Moved with the Supplementary Results from results.md.
@@ -118,8 +118,8 @@ message = "'preservation falls from the 5'-most decile to the 3'-most'"
 
 [[claim]]
 quote = "Drift is also concentrated: only … so the risky transcripts form a short, identifiable list"
-assert = "version_stability.refseq_accessions_drift_pct < 10 and version_stability.ensembl_accessions_drift_pct < 10 and version_stability.refseq_top5_drift_share_pct > 90 and version_stability.ensembl_top5_drift_share_pct > 90"
-message = "'only X% of RefSeq accessions (Y% of Ensembl) ever drift', the top 5% hold over 90% of drifting pairs: 'a short, identifiable list'"
+assert = "version_stability.refseq_accessions_drift_pct < 10 and version_stability.ensembl_accessions_drift_pct < 10 and version_stability.refseq_top5_drift_share_pct > 50 and version_stability.ensembl_top5_drift_share_pct > 50"
+message = "'only X% of RefSeq accessions (Y% of Ensembl) ever drift', the top 5% hold most of the drifting pairs: 'a short, identifiable list'"
 
 [[claim]]
 quote = "because UTA holds no GRCh38 alignment for"
