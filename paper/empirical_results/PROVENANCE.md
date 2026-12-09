@@ -6,23 +6,20 @@ facts CSV is vertical (`field,value,type`, one row per fact) and is read by the 
 (`percent`, `count`, ...) comes from the field name (`paper/scripts/facts_io.py`); when
 editing a frozen file by hand, add a new fact with the type its name implies.
 
-Two kinds of file live here:
+Most of these files are computed by a rule in `paper/Snakefile`
+(`snakemake -s paper/Snakefile remeasure`, see `paper/README.md` for the rules, scripts and
+config). The rest are **frozen**: counted by hand, transcribed from published papers, or
+measured on a private corpus, and only copied into the facts dir. This file records what
+the committed numbers were measured on (date, cdot client and data release, ClinVar and UTA
+releases) and, for a frozen file, how it was produced. Update the entry when a number is
+re-measured.
 
-* **Computed** results have a Snakefile rule that regenerates them from data or a
-  benchmark run. When the required inputs are absent the rule copies the committed
-  file from here instead, so a build always renders. See the rule docstrings in
-  `paper/Snakefile`.
-* **Frozen** results have no compute path: they were measured once (or transcribed
-  from published papers) and committed. The Snakefile's `frozen_fact` rule just
-  copies them into the facts dir. Their provenance is recorded below, because there
-  is no script or rule to read it off.
+A CSV whose tool versions the paper cites has a `<name>.provenance.json` sidecar, which the
+templates read as `{{ <name>._prov.tools.cdot }}`. The scripts write it: a resolution pass
+records the versions it ran with beside its per-variant table, and the scripts that compute
+facts from the table pass them on (`write_pass_provenance` in `paper/scripts/facts_io.py`).
 
-Refreshing a frozen result means re-running the command recorded below by hand and
-editing the CSV here, then updating the note in this file (date, data version, what
-changed). A CSV whose tool versions the paper cites also has a `<name>.provenance.json`
-sidecar (cdot, data release, ClinVar and UTA versions, and the run date), which the
-templates read as `{{ <name>._prov.tools.cdot }}`; update it with
-`vibepaper.provenance.write_provenance()` when the CSV is re-measured.
+The commands below are the ones the rules run, shown with the file names of the measurement.
 
 ---
 
@@ -43,7 +40,7 @@ Static constants transcribed from published papers, not measured here.
   author on 2026-12-03. The page builds its content in the browser, so a plain fetch does
   not show the count.
 
-## clinvar.csv (frozen)
+## clinvar.csv
 
 R2 cdot-vs-UTA ClinVar resolution facts, with a RefSeq-vs-Ensembl breakdown. Two
 things are recorded here, deliberately from two samples:
@@ -84,7 +81,7 @@ what UTA resolution requires). Against the UTA GRCh38 alignment dump (`ac` colum
 rows in UTA at all) = 0.0%. The live UTA DB gives the same rates; the offline
 cdot-JSON conversion of UTA is NOT used because its splign projection under-counts.
 
-## clinvar_submitted.csv, clinvar_submitted_residual.csv (frozen)
+## clinvar_submitted.csv, clinvar_submitted_residual.csv
 
 R2 submitted-HGVS ClinVar corpus facts: version-age distribution plus the cdot-vs-UTA
 comparison on strings as the submitting labs wrote them.
@@ -157,8 +154,8 @@ whose genome-built sequence `FastaSeqFetcher` assembled wrongly in 0.2.35 (fixed
 same release). 10 further pairs, all on minus-strand gapped transcripts, change between
 non-correct buckets or leave `correct` (1).
 
-The facts CSV is aggregated from the two pass tables, joined row by row on the pairs
-file. A pair counts for cdot when its `fixed_bucket` (after `fix_hgvs`) is `correct` and
+The facts CSV is aggregated from the two pass tables by
+`paper/scripts/aggregate_clinvar_submitted.py`, joined row by row on the pairs file. A pair counts for cdot when its `fixed_bucket` (after `fix_hgvs`) is `correct` and
 for UTA when its `bucket` is `correct`; `rescued_by_fix` is cdot `bucket != correct`
 with `fixed_bucket == correct`, `regressions` the reverse. Eras use the earliest SCV
 submission year (2008-2015, 2016-2020, 2021-2026). The version-age columns come from
@@ -173,7 +170,7 @@ from the counts.
 re-resolved to recover the exception class (`HGVSInvalidVariantError` reference_mismatch,
 `HGVSInvalidIntervalError` position_out_of_bounds, `HGVSParseError` grammar_unsupported).
 
-## submitter_attribution.csv (frozen)
+## submitter_attribution.csv
 
 R2 submitter attribution of absent-from-cdot transcript versions (why version
 substitution is needed at all). `paper/scripts/submitter_attribution.py` streams the
@@ -193,7 +190,7 @@ citations, and 82.9% of the 287 distinct absent versions are cited by one submit
 alone (the self-alignment signature). Only the aggregate CSV is committed; the
 per-submitter table (`--top-out`, which names laboratories) is NOT checked in.
 
-## benchmark_fullscale.csv (frozen)
+## benchmark_fullscale.csv
 
 R3 full-scale throughput of a single local-JSON process over the whole current ClinVar
 (g.HGVS, c.HGVS) pair set (`clinvar_pairs.GRCh38.tsv` from ClinVar 2026-10, cdot 0.2.37
@@ -223,9 +220,8 @@ The 0.2.37 range across three runs is under 1%. The controlled backend compariso
 Derived rows, which the R3 wording is generated from: `hot_vs_cold_diff_pct` (percent
 difference of `hot_tps` from `cold_tps`) and `uta_remote_days` (`n_pairs` divided by
 `benchmark.csv`'s `uta_remote_tps`, in days: the same pass against the public remote UTA).
-`measure_fullscale.py` writes them; for the current values they were computed from the
-rows above with `measure_fullscale.py --derive-only --out benchmark_fullscale.csv
---benchmark-csv benchmark.csv`. Re-run that after either CSV changes.
+`measure_fullscale.py --derive-only --measured <measured rows> --out benchmark_fullscale.csv
+--benchmark-csv benchmark.csv` adds them to the measured rows (rule `benchmark_fullscale`).
 
 ## injection_benchmark.csv, residual_taxonomy.csv, cleaning_fix_categories.csv (table CSVs, not facts)
 
@@ -256,12 +252,22 @@ of non-HGVS input (81 queries: pasted URLs, report templates, prose) that slippe
 collection regex and is a data-collection artifact, not something cleaning could repair
 (issue #112 feedback). Removing it from the denominator: as-submitted parseable
 `as_submitted_pct` 91.7%, after-cleaning `after_pct` 97.3% (`gain_pct` +5.6%, `rescued`
-1,828 = `rescued_share_pct` ~67% of the `failed_pp` 8.3 points that failed
-as-submitted, `regressions` 0 parseable rows made unparseable), residual `residual_n` 887 (`residual_pct` 2.7%); `nonhgvs_n` 81.
-The three `residual_*_pct` shares are of the 887 residual queries, summed from the Table S6
+1,832 = `rescued_share_pct` ~67% of the `failed_pp` 8.3 points that failed
+as-submitted, `regressions` 0 parseable rows made unparseable), residual `residual_n` 883 (`residual_pct` 2.7%); `nonhgvs_n` 81.
+The three `residual_*_pct` shares are of the 883 residual queries, summed from the Table S6
 classes (`residual_taxonomy.csv`): incomplete = Truncated + No reference (561), fixable =
-Edit syntax + Bad accession + Trailing / concatenated + Insertion (length only) (245),
+Edit syntax + Bad accession + Trailing / concatenated + Insertion (length only) (241),
 grammar gap = Grammar gap (81).
+
+Updated 2026-12-09 for PyPI cdot 0.2.40 by comparing `clean_hgvs()` on every corpus row
+between 0.2.37 and 0.2.40: 4 more rows are rescued, none regress, and 3 other rows (2 of
+them non-HGVS) are cleaned differently but still fail. The 4 are a transcript variant
+followed by a protein description, which `STRIPPED_PROTEIN_SUFFIX` now removes, so they
+leave the Trailing / concatenated class of Table S6 (36 to 32) and Table 2 gains 4 in
+protein suffix and 1 each in structural punctuation and wrapper (one row has all three).
+Recomputing Table 2 from the 0.2.37 results gave the committed counts. The
+provider-verified restoration was not run again and is taken as still 1. The paragraph
+below describes the 0.2.36 measurement this started from.
 
 Measured 2026-11-04 with PyPI cdot 0.2.36 (`combined_search_hgvs.csv`, 32,752 rows):
 `clean_hgvs()` takes 29,956 parseable rows to 31,784 (1,828 rescued, 0 regressed, 968
@@ -291,7 +297,7 @@ queries a new release rescues (Supplementary Table S6). Refresh by re-running th
 procedure above and editing this CSV, `cleaning_fix_categories.csv` (Table 2) and
 `residual_taxonomy.csv`.
 
-## historical.csv (frozen, Tier 2)
+## historical.csv (Tier 2, computed only with the private corpus)
 
 Historical clinical-lab resolution benchmark (cdot vs UTA). The source corpus is the
 set of HGVS descriptions imported into the Shariant platform: real, patient-derived
@@ -325,13 +331,13 @@ the corpus accessions.
 Shariant has a last curation date of 2011-10-25 (reported by the author, 2026-12-07), which
 is 15 whole years before that day.
 
-## clinvar_vcf.csv, clinvar_vcf_residual.csv (frozen)
+## clinvar_vcf.csv, clinvar_vcf_residual.csv
 
 Full-ClinVar cdot-only resolution accuracy scored against the ClinVar VCF coordinate
 (R1 / Supplementary S4). Built by `paper/scripts/build_clinvar_pairs.py` (joining
 variant_summary c.HGVS to the VCF ground truth via AlleleID) and resolved by
-`paper/scripts/resolve_clinvar_pass.py` over the full pair set: a dedicated multi-hour
-run against a production RefSeq GRCh38 JSON.gz, which is why there is no rule.
+`paper/scripts/resolve_clinvar_pass.py` over the full pair set (rule `vcf_pass`);
+`summarize_clinvar_pass.py --facts-out` counts the table into `clinvar_vcf.csv`.
 Measured 2026-11-05: ClinVar `variant_summary` and `clinvar_20261025.GRCh38.vcf.gz`,
 cdot 0.2.37 from PyPI, data_v0.2.36 RefSeq GRCh38, FastaSeqFetcher (1 h 53 min wall).
 Comparing `c_to_g` output as a VCF tuple (via biocommons Babelfish) is
@@ -379,17 +385,16 @@ an exon), which biocommons HGVS maps to a genomic deletion that includes the int
 (`g.32363533_32370402del`); 2 have intronic offsets, and 2 are ClinVar joins of a
 multi-base deletion to an SNV.
 
-## clinvar_residual_positions.csv (frozen)
+## clinvar_residual_positions.csv
 
 Where along the CDS the residual `incorrect` projections of that same full-ClinVar VCF
 pass (cdot 0.2.37, 2026-11-05) sit, binned into deciles (1 = 5'-most tenth) against the `correct` rows' baseline
 distribution, with 5'UTR / 3'UTR / non-coding citations counted separately. Companion
 to the version-bump positional drift in `positional_drift.csv`. Produced by
 `paper/scripts/bin_residual_positions.py` from the per-variant table of the run above
-plus the same release JSON.gz; frozen for the same reason (the table is a dedicated
-full run).
+plus the same release JSON.gz.
 
-## clinvar_source_breakdown.csv (frozen)
+## clinvar_source_breakdown.csv
 
 Per-source resolution outcome breakdown of the full-ClinVar pass (Supplementary S4),
 produced by `paper/scripts/summarize_clinvar_pass.py` from the same per-variant table.
@@ -406,7 +411,7 @@ that most string mismatches are representation differences rather than cdot
 coordinate errors (raw 0.513% vs genuine 0.025%). Superseded for the headline numbers
 by the VCF-coordinate scoring in `clinvar_vcf.csv`, kept as the supporting analysis.
 
-## version_safety_validation.csv (frozen)
+## version_safety_validation.csv
 
 Empirical ClinVar validation of safe transcript-version substitution (R5b): take every
 ClinVar variant where another version of its transcript exists and
@@ -430,8 +435,7 @@ variants, 8,409,757 tested, 8,403,420 resolved, 6,337 unresolved, 0 moved), the 
 client change is #235, so both shifts come from transcripts with bases that align to
 neither of two adjacent exons: more VCF-pass rows on them resolve and so enter the test,
 and substitutes onto them now resolve. The structural Tier-1 claim of
-`version_stability.csv` becomes an observed zero error rate. Frozen because it consumes
-the same dedicated full-ClinVar run.
+`version_stability.csv` becomes an observed zero error rate.
 
 ## adoption.csv (frozen)
 
@@ -451,16 +455,11 @@ include SACGF and biocommons projects, unlike `n_projects`.
 
 ---
 
-## Computed results
-
-These have a Snakefile rule; the rule docstring records what regenerates them and what
-inputs it needs. The measurement conditions behind the committed snapshot are noted
-here.
+## Release-file, cleaning and Table 1 results
 
 ### coverage.csv
 
-`paper/scripts/compute_coverage.py` over the release JSON.gz files (needs
-`--config data_dir=...`). Committed snapshot: data 0.2.36, measured 2026-10-13 (counts
+`paper/scripts/compute_coverage.py` over the release JSON.gz files. Committed snapshot: data 0.2.36, measured 2026-10-13 (counts
 identical to 0.2.34, as no transcript sources were added between them); re-run
 2026-11-04 on PyPI cdot 0.2.36, identical. `uta_count` (and so `improvement_fold`) is
 measured from the uta_20241220 GRCh37 and GRCh38 alignment dumps
@@ -477,8 +476,7 @@ with fd caching), run alone on the machine with `UTA_DB_URL` unset, since
 median (q1, q3) HGVS/s over 5 passes of the committed 500-pair set (remote UTA: first
 25 pairs). See R3 / Table 1. The remote UTA row does not depend on the cdot client and
 is kept from the 2026-11-03 run (`--skip-uta-remote` on 2026-11-04 and 2026-11-05;
-the script writes the other facts and the remote ones are merged back from the
-committed file). Against the 0.2.36 snapshot every row moves by 3% or less (local JSON
+with `--uta-remote-from` the script takes the remote rows from the committed file). Against the 0.2.36 snapshot every row moves by 3% or less (local JSON
 744 -> 741, REST 111 -> 108, prefetched REST 733 -> 746, local UTA 186 -> 187), within
 run-to-run variation; one local UTA repeat dropped to 107 HGVS/s, which the median
 absorbs.

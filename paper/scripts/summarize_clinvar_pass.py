@@ -28,9 +28,11 @@ Per AGENTS.md: never run against full datasets in development. Verify on a table
 built from tests/test_data/clinvar_hgvs/; the real S4 is a dedicated full run.
 
 Usage:
-    # pure aggregation (no provider, instant)
+    # pure aggregation (no provider, instant); --facts-out also writes the totals as the
+    # clinvar_vcf.csv facts
     python paper/scripts/summarize_clinvar_pass.py output/clinvar_pass/refseq.csv \
-        --out output/facts/clinvar_source_breakdown.csv
+        --out output/facts/clinvar_source_breakdown.csv \
+        --facts-out output/facts/clinvar_vcf.csv --clinvar 2026-10
 
     # also split no_data into unknown-accession vs unknown-version
     python paper/scripts/summarize_clinvar_pass.py output/clinvar_pass/refseq.csv \
@@ -43,7 +45,7 @@ import sys
 from pathlib import Path
 
 import pandas as pd
-from facts_io import FACTS  # noqa: E402
+from facts_io import FACTS, write_pass_provenance  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -94,6 +96,9 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("results", help="A1 per-variant table (resolve_clinvar_pass.py output)")
     ap.add_argument("--out", default="output/facts/clinvar_source_breakdown.csv")
+    ap.add_argument("--facts-out", help="also write the totals as facts (clinvar_vcf.csv), "
+                    "with the pass's versions as its provenance")
+    ap.add_argument("--clinvar", help="ClinVar release of the pairs (eg 2026-10), for the provenance")
     ap.add_argument("--split-no-data", action="store_true",
                     help="split no_data into unknown-accession vs unknown-version (needs a provider)")
     # provider flags (only used with --split-no-data)
@@ -143,7 +148,23 @@ def main():
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    breakdown.to_csv(out, index=False)
+    breakdown.to_csv(out, index=False, lineterminator="\n")
+    if args.facts_out:
+        total = rows[-1]
+        FACTS.write(args.facts_out, {
+            "n_pairs": total["n"],
+            "n_resolved": total["resolved"],
+            "n_correct": total["matched"],
+            "resolved_pct": total["resolved_pct"],
+            "matched_pct": total["matched_pct"],
+            "matched_of_resolved_pct": round(100 * total["matched"] / total["resolved"], 3),
+            "incorrect": total["incorrect"],
+            "incorrect_pct": pct(total["incorrect"], total["n"]),
+            "no_data": total["no_data"],
+            "error": total["error"],
+        })
+        write_pass_provenance(args.facts_out, args.results, clinvar=args.clinvar)
+        print(f"  Written: {args.facts_out}")
 
     print("== ClinVar pass breakdown by source (Supplementary S4) ==")
     print("   NOTE: ClinVar is skewed to large (largely US) labs and current RefSeq")

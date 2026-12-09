@@ -26,18 +26,16 @@ Two build modes. Both render the Markdown sections to `output/cdot_<date>.docx`
 install the tooling with `pip install -e '.[paper]'` (adds `vibepaper`, `snakemake`,
 and `weasyprint` for the optional PDF output).
 
-Numbers in the text are not hard-coded — they are `{{ fact }}` templates filled from
+Numbers in the text are not hard-coded. They are `{{ fact }}` templates filled from
 facts CSVs (`field,value,type`, one row per fact). The render always reads facts from the
 **facts dir** (`output/facts/`, set by `facts_dir` in `paper.toml`). The two modes
-differ only in **how that dir gets populated**:
+differ only in how that dir gets populated:
 
-- **full** regenerates the facts there from production data / benchmark runs;
-- **quick** copies the committed *stored results* from `paper/empirical_results/` into it.
+- the **quick** build copies the committed results from `paper/empirical_results/` into it;
+- **remeasure** computes them there from the data, then refreshes `paper/empirical_results/`.
 
-`paper/empirical_results/` is the checked-in snapshot of measured results (it is *not*
-the facts dir — "facts" are the generated values). A full build refreshes the ones it
-recomputed; the rest are only ever edited by hand, with their provenance recorded in
-`paper/empirical_results/PROVENANCE.md`.
+`paper/empirical_results/` is the checked-in snapshot of measured results.
+`paper/empirical_results/PROVENANCE.md` records what each committed number was measured on.
 
 ### Quick build (default) — seconds, no data needed
 
@@ -91,57 +89,106 @@ Either form adds `--pdf`, which needs the **weasyprint** toolchain (pulled in by
 .venv/bin/vibepaper build --config paper/paper.toml --is-pdf-available
 ```
 
-To attach a PDF to a **full** build (or the quick build by hand), pass
-`--config pdf=true`:
+`remeasure` renders a PDF too with `--config pdf=true`.
+
+### Re-measuring the numbers
 
 ```bash
-snakemake -s paper/Snakefile full --config pdf=true --cores 1 \
-    --config data_dir=/path/to/cdot_data ...
+snakemake -s paper/Snakefile remeasure --cores 1 --configfile remeasure.yaml
 ```
 
-### Full build — regenerates every fact, then renders
+computes every facts CSV that has a rule into `output/facts/`, redraws Figure S1, renders
+the paper and, if the render succeeds, copies the new facts to `paper/empirical_results/`.
+Then read `vibepaper diff --config paper/paper.toml --facts-dir paper/empirical_results
+--against main`, fix any claim the new numbers break (see `AGENTS.md`) and update
+`PROVENANCE.md`. If a claim fails the render, the snapshot is left alone and the new facts
+are in `output/facts/`.
 
-Recomputes the reproducible (public-data) facts from scratch, refreshes the
-`paper/empirical_results/` snapshot, then renders. Slow, and needs the inputs each fact requires.
+A rule needs its inputs. A config key that is not set, or a path that does not exist, is a
+missing input and stops the run; nothing falls back to the committed numbers. One facts
+file can be computed on its own
+(`snakemake -s paper/Snakefile --cores 1 --configfile remeasure.yaml output/facts/coverage.csv`).
 
-```bash
-snakemake -s paper/Snakefile full --cores 1 \
-    --config data_dir=/path/to/cdot_data \
-             clinvar_hgvs_csv=/path/to/clinvar_pairs.tsv \
-             uta_uri=postgresql://uta:uta@localhost:5432/uta/uta_20241220
+The whole run takes about 17 hours with ClinVar 2026-10 and needs about 4 GB of memory.
+Use `--cores 1` on a machine with nothing else running: the 2 timing rules (`benchmark`,
+`fullscale`) run after everything else and need it idle. Snakemake stops at the first
+failed rule and a second run carries on from there. Do not use `--keep-going`.
+
+The config file (not committed, its paths are the machine's):
+
+```yaml
+python: /path/to/venv/bin/python   # venv with the cdot release from PyPI, hgvs and vibepaper
+expect_cdot: 0.2.40                # stop if that venv has another cdot version
+data_dir: /path/to/data_v0.2.39    # the data release's files, named as released
+data_version: 0.2.39
+uta_uri: postgresql://user@host:5432/uta/uta_20241220   # a local UTA
+uta_dump_dir: /path/to/uta         # Homo_sapiens_GRCh3{7,8}_UTA_20241220.csv
+seqrepo_dir: /path/to/seqrepo/latest
+fasta: /path/to/GCF_000001405.39_GRCh38.p13_genomic.fna.gz   # NCBI GRCh38, NC_ contig names
+clinvar_release: 2026-10           # label written to the provenance sidecars
+clinvar_xml: /path/to/ClinVarVCVRelease_2026-10.xml.gz
+clinvar_vcf: /path/to/clinvar_20261025.GRCh38.vcf.gz
+clinvar_variant_summary: /path/to/variant_summary.txt.gz
+work_dir: /path/to/work            # pairs TSVs and pass tables, about 1.5 GB
+# optional: without the key the committed measurement is copied
+lovd_checker: /path/to/lovd-hgvs-checker/HGVS.php   # LOVD checker v1.2.2, needs PHP >= 7.4
+private_dir: /path/to/cdot_private                  # the private Shariant corpus
+vv_mutalyzer: true                 # the public VariantValidator and Mutalyzer services
+skip_uta_remote: true              # keep the committed public UTA rows of Table 1 (saves 20 min)
 ```
 
-Every fact lives in a facts CSV in `paper/empirical_results/`. They split two ways:
+`python` is the interpreter the measuring scripts run with. The numbers come from a cdot
+release installed from PyPI, so `remeasure` stops if that interpreter imports cdot from this
+checkout. The scripts also need `vibepaper` in that venv (`facts_io.py` imports it);
+Snakemake and the render use the development `.venv`.
 
-**Computed** — a rule in `paper/Snakefile` regenerates them. When the inputs that rule
-needs are absent, it copies the committed CSV instead, so a build always renders; a
-`full` build writes only these back to `paper/empirical_results/`.
+Under `work_dir`, the pairs TSVs and the UTA pass table depend only on the ClinVar and UTA
+releases and sit at the top. Everything that depends on cdot is in
+`cdot-<client>_data-<data release>/`, so a pass table is never reused for another version.
+The pass tables that are there are reused: to resolve again with the same versions, delete
+that directory.
 
-| Fact CSV | Source | Needs |
-|---|---|---|
-| `coverage.csv` | `paper/scripts/compute_coverage.py` over the release JSON.gz files | `data_dir` |
-| `benchmark.csv` | `paper/scripts/compute_benchmark.py` (Table 2 throughput) | `data_dir`, `uta_uri`, SeqRepo |
-| `version_stability.csv`, `positional_drift.csv` | `paper/scripts/compute_version_stability.py` | `data_dir` |
-| `cleaning.csv` | `paper/scripts/inject_and_clean.py` (public-data injection benchmark) | committed test data (none) |
-| `lovd_comparison.csv` | `paper/scripts/lovd_head_to_head.py` | `lovd_checker` (local PHP CLI) |
-| `sources.csv` | `paper/scripts/compute_sources.py` over `cdot_transcripts.yaml` | committed (none) |
+| Facts CSV | Rule | Script (`paper/scripts/`) | Time |
+|---|---|---|---|
+| `coverage.csv` | `coverage` | `compute_coverage.py` over the 6 release files and the 2 UTA dumps | 1 min |
+| `sources.csv` | `sources` | `compute_sources.py` over `cdot_transcripts.yaml` | seconds |
+| `version_stability.csv`, `positional_drift.csv` | `version_stability` | `compute_version_stability.py` | 2 min |
+| `cleaning.csv` | `cleaning` | `inject_and_clean.py` over committed pairs | seconds |
+| `lovd_comparison.csv` | `lovd_comparison` (with `lovd_checker`) | `lovd_head_to_head.py` | seconds |
+| `vv_mutalyzer_comparison.csv` | `vv_mutalyzer_comparison` (with `vv_mutalyzer`) | `vv_mutalyzer_head_to_head.py`, responses cached in `output/rest_cache/` | minutes from the cache, about 1 h without |
+| `clinvar.csv` | `clinvar_per_source_pass`, `clinvar` | `benchmark_resolution.py` over the committed pairs, `compute_clinvar_per_source.py` | 1 min |
+| `historical.csv` | `historical` (with `private_dir`) | `benchmark_historical.py` | 6 min |
+| (pairs TSVs) | `clinvar_pairs`, `clinvar_submitted_pairs` | `build_clinvar_pairs.py`, `build_clinvar_submitted_pairs.py --xml` | 5 min, 20 min |
+| (VCF pass table) | `vcf_pass` | `resolve_clinvar_pass.py` | 1 h 50 |
+| `clinvar_vcf.csv`, `clinvar_source_breakdown.csv` | `clinvar_vcf` | `summarize_clinvar_pass.py` | seconds |
+| `clinvar_vcf_residual.csv` (and `_examples.csv`) | `clinvar_vcf_residual` | `categorize_vcf_residual.py` | seconds |
+| `clinvar_residual_positions.csv` | `clinvar_residual_positions` | `bin_residual_positions.py` | seconds |
+| `version_safety_validation.csv` | `version_safety_validation` | `validate_safe_versions.py` | 3 h 40 |
+| (submitted pass tables) | `submitted_pass_cdot`, `submitted_pass_uta` | `resolve_clinvar_pass.py --with-fixes`, `--uta` | 1 h 30, 3 h 30 |
+| `submitter_attribution.csv` | `submitter_attribution` | `submitter_attribution.py` | 22 min |
+| `clinvar_submitted.csv`, `clinvar_submitted_residual.csv` | `submitted_version_age`, `clinvar_submitted` | `compute_submitted_version_age.py`, `aggregate_clinvar_submitted.py` | 2 min |
+| `benchmark.csv` | `benchmark` | `compute_benchmark.py` | 1 min, plus 20 for the public UTA rows |
+| `benchmark_fullscale.csv` | `fullscale`, `benchmark_fullscale` | `measure_fullscale.py` | 7 h 45 |
 
-**Frozen** — measured once against data that is not committed here (the full-ClinVar
-pass, the Shariant historical corpus, the submitted-SCV corpus) or transcribed from
-published papers. Nothing recomputes them; the Snakefile's `frozen_fact` rule just
-copies them into the facts dir. To change one, edit the CSV and update its entry in
-`paper/empirical_results/PROVENANCE.md`, which records what produced each number:
-`literature.csv`, `clinvar.csv`, `clinvar_source_breakdown.csv`,
-`clinvar_submitted.csv`, `clinvar_submitted_residual.csv`, `clinvar_vcf.csv`,
-`clinvar_vcf_residual.csv`, `clinvar_residual_positions.csv`, `genomic_mismatch.csv`,
-`historical.csv`, `version_safety_validation.csv`.
+The 4 `*.provenance.json` sidecars (the cdot, data, ClinVar and UTA versions the text
+cites) are written by the same rules: each pass records the versions it ran with beside its
+table, and the scripts that compute facts from the table pass them on.
 
-The full-scale ClinVar throughput runs take ~1.5 h each.
+Not computed by any rule, and copied from `paper/empirical_results/` by both builds:
+
+- `literature.csv`, `adoption.csv`: from published papers and a census by hand.
+- `genomic_mismatch.csv`: an older analysis kept as supporting work.
+- `cleaning_corpus.csv` and the table CSVs `cleaning_fix_categories.csv` and
+  `residual_taxonomy.csv`: the private cleaning corpus (see below).
+- `injection_benchmark.csv` (Table S5): its per-category rows are transcribed from the
+  output of `inject_and_clean.py` and the 3 head-to-heads.
+
+To change one of these, edit the CSV and its entry in `PROVENANCE.md`.
 
 ### Public and private facts
 
-- **Public data (reproducible)** lives in the fact CSVs above and regenerates from
-  public data committed here.
+- **Public data (reproducible)** lives in the facts CSVs above and is recomputed from
+  public data: the cdot data release, ClinVar and UTA.
 - **Private data (production validation, not reproducible):** the cleaning rescue rate
   (91.7% → 97.3%), the per-fix rescue distribution (Results Table 3), and the residual
   error taxonomy come from the private `cdot_private` corpus. They are frozen facts
@@ -150,11 +197,8 @@ The full-scale ClinVar throughput runs take ~1.5 h each.
   When the corpus is re-analysed (`cdot_private/analyze_cleaning.py`), transcribe the new
   aggregate numbers into those CSVs by hand. These are flagged `[private data]` in the text.
 
-To refresh the committed snapshot without a full data run (e.g. after editing one
-analysis script), regenerate that one CSV into `output/facts/` and copy it into
-`paper/empirical_results/`. For a frozen fact there is nothing to regenerate: edit the
-CSV in `paper/empirical_results/` directly, and record the new measurement in
-`paper/empirical_results/PROVENANCE.md`.
+To refresh one committed CSV without a whole re-measure (eg after editing its script),
+compute that file into `output/facts/` and copy it into `paper/empirical_results/`.
 
 ## Key resources
 

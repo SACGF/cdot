@@ -1,105 +1,163 @@
-"""Snakemake workflow: generate cdot paper via vibepaper.
+"""Snakemake workflow: build the cdot paper with vibepaper, and re-measure its numbers.
 
-Quickstart — build paper using existing facts CSVs (run from project root):
+Run from the repository root.
+
+Build the paper from the committed facts (seconds, no data needed):
     snakemake -s paper/Snakefile --cores 1
+    snakemake -s paper/Snakefile pdf --cores 1          # also render a PDF
 
-Recompute coverage/benchmark from production data, then build:
-    snakemake -s paper/Snakefile --cores 1 --config data_dir=/path/to/cdot/data
-
-Build the quick paper AND a PDF (needs the weasyprint toolchain):
-    snakemake -s paper/Snakefile pdf --cores 1
+Re-measure every number that has a script, render, and refresh paper/empirical_results/:
+    snakemake -s paper/Snakefile remeasure --cores 1 --configfile remeasure.yaml
 
 Recompute one facts file:
-    snakemake -s paper/Snakefile --cores 1 output/facts/coverage.csv
+    snakemake -s paper/Snakefile --cores 1 --configfile remeasure.yaml output/facts/coverage.csv
 
-Every fact is in a facts CSV committed under paper/empirical_results/. Some have a
-rule here that recomputes them (see COMPUTED_FACTS); the rest are measured once and
-only copied in (FROZEN_FACTS), with their provenance in
-paper/empirical_results/PROVENANCE.md. To change a frozen number, edit the CSV there.
-
-Config keys (via --config or a config.yaml):
-    data_dir         Directory with production JSON.gz files.
-    clinvar_hgvs_csv Path to ClinVar HGVS benchmark CSV.
-    uta_uri          PostgreSQL URI for UTA, e.g. postgresql://uta_admin@localhost/uta/uta_20210129
-    pdf              Set pdf=true to also render a PDF in the quick/full rules
-                     (e.g. snakemake -s paper/Snakefile full --config pdf=true ...).
+Every fact is in a facts CSV committed under paper/empirical_results/. A rule here
+recomputes most of them (COMPUTED_FACTS); the rest are only copied in (FROZEN_FACTS).
+A rule needs its inputs: a config key that is not set, or a path that does not exist, is
+a missing input and stops the run. paper/README.md has the config keys, what each rule
+needs and how long it takes; paper/empirical_results/PROVENANCE.md has what the committed
+numbers were measured on.
 """
 
+import json
+import subprocess
 from pathlib import Path
 
+from snakemake.exceptions import WorkflowError
+
 # ---------------------------------------------------------------------------
-# Resolve config
+# Config
 # ---------------------------------------------------------------------------
 
-DATA_DIR    = config.get("data_dir", "")
-CLINVAR_CSV = config.get("clinvar_hgvs_csv", "")
+def cfg(key):
+    """A config value used in a path. When it is not set, the missing-input error names the key."""
+    return config.get(key) or f"<--config {key}=... is not set>"
 
-def data_file(stem):
-    """Return path from explicit config or data_dir/<stem>, else empty string."""
-    if stem in config:
-        return config[stem]
-    if DATA_DIR:
-        return str(Path(DATA_DIR) / stem)
-    return ""
 
-FILES = {
-    "refseq_grch37":  data_file("cdot.refseq.grch37.json.gz"),
-    "refseq_grch38":  data_file("cdot.refseq.grch38.json.gz"),
-    "refseq_t2t":     data_file("cdot.refseq.t2t.json.gz"),
-    "ensembl_grch37": data_file("cdot.ensembl.grch37.json.gz"),
-    "ensembl_grch38": data_file("cdot.ensembl.grch38.json.gz"),
-    "ensembl_t2t":    data_file("cdot.ensembl.t2t.json.gz"),
-    "uta_grch37":     data_file("Homo_sapiens_GRCh37_UTA_20241220.csv"),
-    "uta_grch38":     data_file("Homo_sapiens_GRCh38_UTA_20241220.csv"),
-}
+def need(key):
+    """A config value used in a command."""
+    if key not in config:
+        raise WorkflowError(f"--config {key}=... is not set (see paper/README.md)")
+    return config[key]
 
-HAVE_DATA    = any(p and Path(p).exists() for p in FILES.values())
-HAVE_CLINVAR = bool(CLINVAR_CSV and Path(CLINVAR_CSV).exists())
 
-PYTHON = ".venv/bin/python"
+# The interpreter the measuring scripts run with. The paper's numbers come from a cdot
+# release installed from PyPI, so this is usually a venv other than the development one.
+PYTHON = config.get("python", ".venv/bin/python")
 VIBE   = ".venv/bin/vibepaper build --config paper/paper.toml"
+SCRIPTS = "paper/scripts"
 
-# Optionally also render a PDF alongside the .docx. `--pdf` errors if the
-# weasyprint toolchain is missing; opt in with --config pdf=true on quick/full,
-# or use the dedicated `pdf` rule.
+# Optionally also render a PDF alongside the .docx (needs the weasyprint toolchain).
 PDF_FLAG = "--pdf" if config.get("pdf", False) else ""
 
-# The render always reads facts from GEN_FACTS (= paper.toml facts_dir = output/facts).
-# How GEN_FACTS gets populated is the only difference between the two build modes:
-#   FULL  - regenerate the facts there from production data / benchmark runs.
-#   QUICK - copy the committed stored results from EMPIRICAL into there.
-# EMPIRICAL is the checked-in snapshot of measured results (NOT "facts" - those are
-# the generated templating values); `full` refreshes the computed ones after a
-# successful run.
+
+def client():
+    """(version, file) of the cdot client PYTHON imports. A script run as
+    `python paper/scripts/x.py` does not have the repository root on sys.path, so this is
+    the installed package, the same one the scripts get."""
+    code = "import cdot, json; print(json.dumps([cdot.__version__, cdot.__file__]))"
+    out = subprocess.run([PYTHON, "-P", "-c", code], capture_output=True, text=True)
+    if out.returncode:
+        raise WorkflowError(f"{PYTHON} cannot import cdot:\n{out.stderr}")
+    return json.loads(out.stdout)
+
+
+def release_client(wildcards):
+    """Input function of `remeasure`: stops the run unless the client is a release."""
+    version, path = client()
+    if Path(path).resolve().is_relative_to(Path.cwd()):
+        raise WorkflowError(f"{PYTHON} imports cdot from this checkout ({path}). Re-measure with "
+                            "a release installed from PyPI: --config python=/path/to/venv/bin/python")
+    return []
+
+
+# Large intermediate files (pairs TSVs, per-variant pass tables) go under work_dir. Those
+# that depend on the cdot client or data release are in a directory named after both, so a
+# table is never reused for another version.
+WORK = cfg("work_dir")
+DATA_VERSION = cfg("data_version")
+if "work_dir" in config:
+    CDOT_VERSION = client()[0]
+    if str(config.get("expect_cdot", CDOT_VERSION)) != CDOT_VERSION:
+        raise WorkflowError(f"expect_cdot={config['expect_cdot']} but {PYTHON} has cdot {CDOT_VERSION}")
+    RUN = f"{WORK}/cdot-{CDOT_VERSION}_data-{DATA_VERSION}"
+else:
+    RUN = WORK
+
+
+def release_file(name):
+    """A file of data release DATA_VERSION, named as the release ships it."""
+    return f"{cfg('data_dir')}/cdot-{DATA_VERSION}.{name}.json.gz"
+
+
+RELEASE = {
+    "refseq_grch37":  release_file("refseq.GRCh37"),
+    "refseq_grch38":  release_file("refseq.GRCh38"),
+    "refseq_t2t":     release_file("refseq.T2T-CHM13v2.0"),
+    "ensembl_grch37": release_file("ensembl.GRCh37"),
+    "ensembl_grch38": release_file("ensembl.GRCh38"),
+    "ensembl_t2t":    release_file("ensembl.T2T-CHM13v2.0"),
+}
+REFSEQ_GRCH38  = RELEASE["refseq_grch38"]
+ENSEMBL_GRCH38 = RELEASE["ensembl_grch38"]
+ALLBUILDS = {
+    "refseq_allbuilds":  release_file("all-builds-refseq-grch37_grch38_t2t-chm13v2.0"),
+    "ensembl_allbuilds": release_file("all-builds-ensembl-grch37_grch38_t2t-chm13v2.0"),
+}
+
+# UTA: the local database the comparison runs use, and its per-build alignment dumps
+# (Homo_sapiens_GRCh38_UTA_20241220.csv for schema uta_20241220).
+UTA_SCHEMA = config.get("uta_uri", "").rsplit("/", 1)[-1] or cfg("uta_uri")
+UTA_DUMP = {build: f"{cfg('uta_dump_dir')}/Homo_sapiens_{build}_{UTA_SCHEMA.upper()}.csv"
+            for build in ("GRCh37", "GRCh38")}
+
+FASTA = cfg("fasta")
+PAIRS = f"{WORK}/clinvar_pairs.GRCh38.tsv"
+SUBMITTED_PAIRS = f"{WORK}/clinvar_submitted_pairs.GRCh38.tsv"
+VCF_PASS = f"{RUN}/vcf_pass_cdot.csv"
+SUBMITTED_PASS_CDOT = f"{RUN}/submitted_pass_cdot.csv"
+SUBMITTED_PASS_UTA = f"{WORK}/submitted_pass_uta.csv"
+TEST_PAIRS = "tests/test_data/clinvar_hgvs"
+
+# The render always reads facts from GEN_FACTS (= paper.toml facts_dir). The default build
+# copies the committed results from EMPIRICAL into it; `remeasure` computes them there and
+# copies them back to EMPIRICAL after a good render.
 EMPIRICAL  = "paper/empirical_results"
 GEN_FACTS  = "output/facts"
 
-# COMPUTED - a rule below regenerates these from data or a benchmark run. When the
-# inputs it needs are absent the rule copies the committed EMPIRICAL file instead, so
-# a build always renders; `full` writes these back to EMPIRICAL after a good render.
-COMPUTED_FACTS = ["coverage.csv", "benchmark.csv", "cleaning.csv",
-                  "lovd_comparison.csv", "vv_mutalyzer_comparison.csv",
-                  "sources.csv",
-                  "version_stability.csv", "positional_drift.csv"]
+COMPUTED_FACTS = ["coverage.csv", "sources.csv", "cleaning.csv",
+                  "version_stability.csv", "positional_drift.csv", "clinvar.csv",
+                  "clinvar_vcf.csv", "clinvar_source_breakdown.csv",
+                  "clinvar_vcf_residual.csv", "clinvar_residual_positions.csv",
+                  "clinvar_submitted.csv", "clinvar_submitted_residual.csv",
+                  "submitter_attribution.csv", "version_safety_validation.csv",
+                  "benchmark.csv", "benchmark_fullscale.csv"]
 
-# FROZEN - measured once (or transcribed from published papers) and committed under
-# EMPIRICAL; nothing recomputes them, so the `frozen_fact` rule just copies them in.
-# Their provenance (what was run, when, against what data) is in
-# EMPIRICAL/PROVENANCE.md, which is where you edit when a number is re-measured.
-FROZEN_FACTS = ["literature.csv",
-                "clinvar.csv", "clinvar_source_breakdown.csv",
-                "clinvar_submitted.csv", "clinvar_submitted_residual.csv",
-                "clinvar_vcf.csv", "clinvar_vcf_residual.csv",
-                "clinvar_residual_positions.csv", "genomic_mismatch.csv",
-                "historical.csv", "version_safety_validation.csv",
-                "cleaning_corpus.csv", "benchmark_fullscale.csv",
-                "submitter_attribution.csv", "adoption.csv"]
+# Measured or counted by hand, or transcribed from published papers: only copied in.
+# What produced each is in EMPIRICAL/PROVENANCE.md.
+FROZEN_FACTS = ["literature.csv", "adoption.csv", "genomic_mismatch.csv",
+                "cleaning_corpus.csv"]
+
+# Computed only when their config key is given, because they need something a referee
+# may not have; otherwise the committed measurement is copied like a frozen fact.
+OPTIONAL_FACTS = {
+    "lovd_comparison.csv": "lovd_checker",       # a clone of the LOVD checker, and PHP
+    "historical.csv": "private_dir",             # the private Shariant corpus
+    "vv_mutalyzer_comparison.csv": "vv_mutalyzer",  # the public services, by the author
+}
+for fact, key in OPTIONAL_FACTS.items():
+    (COMPUTED_FACTS if config.get(key) else FROZEN_FACTS).append(fact)
 
 FACT_FILES = COMPUTED_FACTS + FROZEN_FACTS
 
-# Provenance sidecars (<fact>.provenance.json: tool versions and date behind a fact
-# CSV, read in templates as {{ <fact>._prov.tools.cdot }}). Copied next to their CSV.
-PROV_FILES = sorted(str(p) for p in Path(EMPIRICAL).glob("*.provenance.json"))
+# Provenance sidecars (<fact>.provenance.json: the tool versions and date behind a facts
+# CSV, read in templates as {{ <fact>._prov.tools.cdot }}), written by the scripts.
+PROV_FACTS = ["clinvar_vcf", "clinvar_vcf_residual", "clinvar_submitted", "clinvar_submitted_residual"]
+PROV_FILES = [f"{EMPIRICAL}/{name}.provenance.json" for name in PROV_FACTS]
+WRITEBACK = ([f"{GEN_FACTS}/{f}" for f in COMPUTED_FACTS]
+             + [f"{GEN_FACTS}/{name}.provenance.json" for name in PROV_FACTS]
+             + [f"{GEN_FACTS}/clinvar_vcf_residual_examples.csv"])
 
 PAPER_SOURCES = [
     "paper/abstract.md",
@@ -116,20 +174,21 @@ PAPER_SOURCES = [
     "paper/paper.toml",
 ]
 
+# Environment of the rules that resolve through SeqRepo (the UTA passes and the timing runs).
+SEQREPO_ENV = f"HGVS_SEQREPO_DIR={cfg('seqrepo_dir')} SEQREPO_FD_CACHE_MAXSIZE=128"
+
 # ---------------------------------------------------------------------------
-# Rules
+# Build
 # ---------------------------------------------------------------------------
 
 rule all:
-    """Default target: the fast (quick) build."""
+    """Default target: build from the committed facts."""
     input: "output/.paper_built_quick"
 
 
 rule quick:
-    """QUICK build: copy the committed stored results from paper/empirical_results/
-    into the facts dir (output/facts/), then render - exactly where a real benchmark
-    run would write them, so the render path is identical. No production data, no
-    private corpus, no network. Seconds. This is the default."""
+    """Copy the committed results from paper/empirical_results/ into the facts dir, then
+    render. No data, no private corpus, no network. Seconds."""
     input:
         sources  = PAPER_SOURCES,
         stored   = [f"{EMPIRICAL}/{f}" for f in FACT_FILES] + PROV_FILES,
@@ -140,12 +199,9 @@ rule quick:
 
 
 rule pdf:
-    """QUICK build that also renders a PDF (output/cdot_<date>.pdf) next to the
-    .docx. Identical to `quick` plus vibepaper --pdf, which needs the weasyprint
-    toolchain (pip install -e '.[paper]', or pip install weasyprint). Probe the
-    toolchain first with:
-        .venv/bin/vibepaper build --config paper/paper.toml --is-pdf-available
-    For a full-build PDF instead, run: snakemake -s paper/Snakefile full --config pdf=true ..."""
+    """`quick` plus a PDF (output/cdot_<date>.pdf), which needs the weasyprint toolchain
+    (pip install -e '.[paper]'). Probe it with:
+        .venv/bin/vibepaper build --config paper/paper.toml --is-pdf-available"""
     input:
         sources = PAPER_SOURCES,
         stored  = [f"{EMPIRICAL}/{f}" for f in FACT_FILES] + PROV_FILES,
@@ -155,216 +211,399 @@ rule pdf:
         "mkdir -p {GEN_FACTS} && cp {EMPIRICAL}/*.csv {EMPIRICAL}/*.provenance.json {GEN_FACTS}/ && {VIBE} --pdf"
 
 
-rule full:
-    """FULL build: regenerate every fact into output/facts/ from scratch, render,
-    then refresh the committed paper/empirical_results/ snapshot. Reproducible facts
-    (coverage, ClinVar resolution, throughput, cleaning injection, sources) are
-    recomputed - several need --config data_dir=... (and clinvar_hgvs_csv=...,
-    uta_uri=...). The Tier-2 cleaning constants (production rescue rates + residual
-    taxonomy in results.md) come from the private cdot_private corpus and are
-    transcribed by hand; see paper/README.md. Slow (the full-ClinVar throughput
-    runs take ~1.5 h each)."""
+rule remeasure:
+    """Compute every fact that has a rule into output/facts/, redraw Figure S1, render,
+    then refresh paper/empirical_results/. The snapshot is only refreshed after a good
+    render, so a run whose new numbers break a claim leaves it alone (the new facts are in
+    output/facts/). About 17 hours with ClinVar 2026-10; run it with --cores 1 on a machine
+    with nothing else running, since the two timing rules come last and need it idle."""
     input:
+        client  = release_client,
         sources = PAPER_SOURCES,
         facts   = [f"{GEN_FACTS}/{f}" for f in FACT_FILES],
     output:
-        touch("output/.paper_built_full"),
-    params:
-        # only the computed facts are written back; the frozen ones came FROM
-        # EMPIRICAL, so copying them back would be a no-op that churns mtimes
-        writeback = " ".join(f"{GEN_FACTS}/{f}" for f in COMPUTED_FACTS),
+        touch("output/.paper_remeasured"),
     shell:
-        # render from the freshly regenerated facts; only refresh the committed
-        # snapshot once the render succeeds, so a botched run can't corrupt it
-        "{VIBE} {PDF_FLAG} && cp {params.writeback} {EMPIRICAL}/"
+        "{PYTHON} {SCRIPTS}/make_positional_figure.py --facts {GEN_FACTS}/positional_drift.csv"
+        " && {VIBE} {PDF_FLAG} && cp {WRITEBACK} {EMPIRICAL}/"
 
 
 rule frozen_fact:
-    """Copy a committed stored result from paper/empirical_results/ into the facts dir.
-
-    These are the facts nothing recomputes: measured once against data that is not
-    committed here (the full-ClinVar pass, the Shariant historical corpus, the
-    submitted-SCV corpus) or transcribed from published papers. They live as CSVs
-    under EMPIRICAL and the values are edited there, not here; what produced each
-    one is recorded in paper/empirical_results/PROVENANCE.md.
-    """
+    """Copy a committed result from paper/empirical_results/ into the facts dir."""
     input:  f"{EMPIRICAL}/{{name}}.csv"
     output: f"{GEN_FACTS}/{{name}}.csv"
     wildcard_constraints:
         name = "|".join(f[:-len(".csv")] for f in FROZEN_FACTS),
-    run:
-        import os, shutil
-        os.makedirs(GEN_FACTS, exist_ok=True)
-        shutil.copy(input[0], output[0])
-        prov = Path(input[0]).with_suffix(".provenance.json")
-        if prov.exists():
-            shutil.copy(prov, GEN_FACTS)
-        print(f"Written: {output[0]} (frozen, copied from {input[0]})")
+    shell:
+        "cp {input} {output}"
 
+# ---------------------------------------------------------------------------
+# Facts from the data release
+# ---------------------------------------------------------------------------
 
 rule coverage:
-    """Compute transcript coverage from production JSON.gz files.
-
-    Requires --config data_dir=/path/to/data (or individual file paths), holding the
-    release JSON.gz files and the uta_20241220 GRCh37/GRCh38 alignment dumps (the UTA
-    count the coverage is compared with).
-    Without data, the committed measurement in paper/empirical_results/ is copied
-    so the paper build still runs.
-    """
-    output: "output/facts/coverage.csv"
-    run:
-        import os, shutil
-        os.makedirs("output/facts", exist_ok=True)
-        if not HAVE_DATA:
-            print("No data_dir - copying the committed measured coverage facts")
-            print("  Run with --config data_dir=/path/to/data to recompute them.")
-            shutil.copy(f"{EMPIRICAL}/coverage.csv", output[0])
-        else:
-            flags = " ".join(
-                f"--{name.replace('_', '-')} {path}"
-                for name, path in FILES.items()
-                if path and Path(path).exists()
-            )
-            shell(f"{PYTHON} paper/scripts/compute_coverage.py {flags}")
-
-
-rule benchmark:
-    """Benchmark HGVS resolution throughput per transcript backend (Table 1).
-
-    Requires --config data_dir=/path/to/data pointing to a GRCh38 RefSeq JSON.gz
-    (plus uta_uri=... for the local-UTA row) and HGVS_SEQREPO_DIR in the environment.
-    paper/scripts/compute_benchmark.py resolves the identical committed 500-pair
-    ClinVar set through every backend, 5 timed passes each, one shared fd-cached
-    SeqRepo sequence layer, reporting median and IQR. The public remote UTA rows take
-    ~20 min (~0.1 HGVS/s); skip them during development with an edited invocation.
-    Without data, the committed measurement in paper/empirical_results/ is copied
-    (a real measurement, not a placeholder; conditions in PROVENANCE.md).
-    """
-    output: "output/facts/benchmark.csv"
-    run:
-        import os, shutil
-        os.makedirs("output/facts", exist_ok=True)
-        grch38 = FILES.get("refseq_grch38", "")
-        if grch38 and Path(grch38).exists():
-            uta_flag = f"--uta-uri {config['uta_uri']}" if "uta_uri" in config else ""
-            shell(f"{PYTHON} paper/scripts/compute_benchmark.py --refseq-grch38 {grch38} {uta_flag}")
-        else:
-            print("No data_dir - copying the committed measured benchmark facts")
-            shutil.copy(f"{EMPIRICAL}/benchmark.csv", output[0])
-
-
-rule cleaning:
-    """Tier-1 reproducible injection cleaning benchmark (issue #112).
-
-    Runs on public ClinVar c.HGVS committed to this repo (no data_dir needed).
-    Writes both the rich fact JSON and the cleaning.csv facts used by the
-    paper templates. The injection weights are frozen constants citing the
-    aggregate production rescue-op distribution (Tier 2) — no corpus data is
-    read; see paper/scripts/inject_and_clean.py.
-    """
-    output: "output/facts/cleaning.csv"
+    """Transcript counts of the 6 release files, against the UTA alignment dumps."""
+    input:
+        **RELEASE,
+        uta_grch37 = UTA_DUMP["GRCh37"],
+        uta_grch38 = UTA_DUMP["GRCh38"],
+    output: f"{GEN_FACTS}/coverage.csv"
+    params:
+        flags = lambda wc, input: " ".join(f"--{k.replace('_', '-')} {v}" for k, v in input.items()),
     shell:
-        "{PYTHON} paper/scripts/inject_and_clean.py"
-
-
-rule lovd_comparison:
-    """Tier-1 head-to-head: clean_hgvs() vs the LOVD HGVS syntax checker (issue #112).
-
-    Runs the exact injection corpus of the `cleaning` rule through the LOVD
-    checker (github.com/LOVDnl/HGVS-syntax-checker, pinned v1.2.2, local PHP
-    CLI) and through clean_hgvs(), scored identically; see
-    paper/scripts/lovd_head_to_head.py for the scoring rules. Needs a local
-    clone of the checker: pass --config lovd_checker=/path/to/HGVS.php (PHP
-    >= 7.4 CLI required). Without it, the frozen measured constants from
-    paper/empirical_results/ are copied (measured 2026-08-17, checker v1.2.2,
-    commit 4cd074ba9cbd, PHP 8.5).
-    """
-    output: "output/facts/lovd_comparison.csv"
-    run:
-        import os, shutil
-        os.makedirs("output/facts", exist_ok=True)
-        checker = config.get("lovd_checker", "")
-        if checker and Path(checker).exists():
-            shell(f"{PYTHON} paper/scripts/lovd_head_to_head.py --checker {checker}")
-        else:
-            print("No lovd_checker - copying the frozen measured LOVD comparison facts")
-            shutil.copy(f"{EMPIRICAL}/lovd_comparison.csv", output[0])
-
-
-rule vv_mutalyzer_comparison:
-    """Head-to-head: clean_hgvs() vs the VariantValidator and Mutalyzer public
-    REST services on the injection corpus (issue #112).
-
-    Same cases and scoring as the lovd_comparison rule, driven by
-    paper/scripts/vv_mutalyzer_head_to_head.py over the public APIs
-    (rest.variantvalidator.org, mutalyzer.nl). Remote services cannot be
-    version-pinned, so the facts record the service date and the version
-    metadata the APIs report (measured 2026-08-18, VariantValidator 4.0.1).
-    The live run needs network access and about an hour. Responses, including
-    rejections, are cached in output/rest_cache/, so after a cdot change a rerun
-    over the same cases only re-scores cdot; opt in with --config
-    vv_mutalyzer=true. Otherwise the frozen measured constants from
-    paper/empirical_results/ are copied.
-    """
-    output: "output/facts/vv_mutalyzer_comparison.csv"
-    run:
-        import os, shutil
-        os.makedirs("output/facts", exist_ok=True)
-        if config.get("vv_mutalyzer", False):
-            shell(f"{PYTHON} paper/scripts/vv_mutalyzer_head_to_head.py")
-        else:
-            print("No vv_mutalyzer=true - copying the frozen measured service comparison facts")
-            shutil.copy(f"{EMPIRICAL}/vv_mutalyzer_comparison.csv", output[0])
+        "{PYTHON} {SCRIPTS}/compute_coverage.py {params.flags}"
 
 
 rule sources:
-    """Count annotation releases ingested per consortium/build (the sources.*_releases
-    facts in Methods) from generate_transcript_data/cdot_transcripts.yaml - the
-    committed source list. No production data needed."""
-    output: "output/facts/sources.csv"
+    """Annotation releases per consortium and build, from cdot_transcripts.yaml."""
+    input: "generate_transcript_data/cdot_transcripts.yaml"
+    output: f"{GEN_FACTS}/sources.csv"
     shell:
-        "{PYTHON} paper/scripts/compute_sources.py"
+        "{PYTHON} {SCRIPTS}/compute_sources.py"
 
 
 rule version_stability:
-    """Tier-1 reproducible transcript-version stability facts (R5; C2 experiment).
-
-    How often a transcript version bump is coordinate-preserving, and the pivotal
-    structure⇔drift equivalence behind cdot's safe-version-fallback check. Computed
-    by paper/scripts/compute_version_stability.py over the *released* cdot JSON.gz
-    files (deterministic given --sample/--seed), reusing the packaged
-    cdot.hgvs.version_safety helpers — so a referee can regenerate it from public
-    release files.
-
-    With single-build GRCh38 data present it recomputes; the all-builds files
-    (needed for the cross-build numbers) are taken from --config
-    refseq_allbuilds=... ensembl_allbuilds=.... Without data the committed
-    measurement in paper/empirical_results/ is copied (GRCh38, --sample 12000
-    --seed 1, cdot 0.2.36; see PROVENANCE.md).
-
-    The same script run also bins preserved coding bases by relative CDS position
-    (deciles, 5'->3') into positional_drift.csv, conditioned on the partial-drift
-    pairs and unconditioned (see the R5 positional-drift figure); it is copied from
-    paper/empirical_results/ alongside version_stability.csv when no data is present.
-    """
+    """How often a transcript version bump keeps coordinates, and where along the CDS it
+    does not (deterministic: --sample 12000 --seed 1)."""
+    input:
+        refseq_grch38  = REFSEQ_GRCH38,
+        ensembl_grch38 = ENSEMBL_GRCH38,
+        **ALLBUILDS,
     output:
-        "output/facts/version_stability.csv",
-        "output/facts/positional_drift.csv",
-    run:
-        import os, shutil
-        os.makedirs("output/facts", exist_ok=True)
-        rs38 = FILES.get("refseq_grch38", "")
-        en38 = FILES.get("ensembl_grch38", "")
-        if rs38 and Path(rs38).exists():
-            flags = [f"--refseq-grch38 {rs38}"]
-            if en38 and Path(en38).exists():
-                flags.append(f"--ensembl-grch38 {en38}")
-            for key in ("refseq_allbuilds", "ensembl_allbuilds"):
-                p = data_file(key)
-                if p and Path(p).exists():
-                    flags.append(f"--{key.replace('_', '-')} {p}")
-            shell(f"{PYTHON} paper/scripts/compute_version_stability.py {' '.join(flags)}")
-        else:
-            print("No data_dir - copying the committed measured version-stability facts")
-            for name, dest in zip(("version_stability.csv", "positional_drift.csv"), output):
-                shutil.copy(f"{EMPIRICAL}/{name}", dest)
+        f"{GEN_FACTS}/version_stability.csv",
+        f"{GEN_FACTS}/positional_drift.csv",
+    params:
+        flags = lambda wc, input: " ".join(f"--{k.replace('_', '-')} {v}" for k, v in input.items()),
+    shell:
+        "{PYTHON} {SCRIPTS}/compute_version_stability.py {params.flags}"
+
+# ---------------------------------------------------------------------------
+# Cleaning
+# ---------------------------------------------------------------------------
+
+rule cleaning:
+    """Injection cleaning benchmark over the committed public ClinVar c.HGVS."""
+    input:
+        f"{TEST_PAIRS}/clinvar_hgvs_500.tsv",
+        f"{TEST_PAIRS}/clinvar_hgvs_ensembl_500.tsv",
+    output: f"{GEN_FACTS}/cleaning.csv"
+    shell:
+        "{PYTHON} {SCRIPTS}/inject_and_clean.py"
+
+
+if config.get("lovd_checker"):
+    rule lovd_comparison:
+        """clean_hgvs() against the LOVD HGVS syntax checker (pinned v1.2.2, local PHP
+        CLI) on the injection corpus. lovd_checker is the path of its HGVS.php."""
+        input: config["lovd_checker"]
+        output: f"{GEN_FACTS}/lovd_comparison.csv"
+        shell:
+            "{PYTHON} {SCRIPTS}/lovd_head_to_head.py --checker {input}"
+
+
+if config.get("vv_mutalyzer"):
+    rule vv_mutalyzer_comparison:
+        """clean_hgvs() against the public VariantValidator and Mutalyzer services on the
+        injection corpus. Responses are cached in output/rest_cache/, so after a cdot change
+        only cdot is scored again; a run with new cases needs the network and about an hour."""
+        output: f"{GEN_FACTS}/vv_mutalyzer_comparison.csv"
+        shell:
+            "{PYTHON} {SCRIPTS}/vv_mutalyzer_head_to_head.py"
+
+# ---------------------------------------------------------------------------
+# Resolution of the committed pairs, and the private historical corpus
+# ---------------------------------------------------------------------------
+
+rule clinvar_per_source_pass:
+    """Resolve the committed RefSeq or Ensembl ClinVar pairs through that release file."""
+    input:
+        pairs = lambda wc: f"{TEST_PAIRS}/" + {"refseq": "clinvar_hgvs_500.tsv",
+                                              "ensembl": "clinvar_hgvs_ensembl.tsv"}[wc.source],
+        json  = lambda wc: RELEASE[f"{wc.source}_grch38"],
+        fasta = FASTA,
+    output: temp("output/clinvar_per_source/{source}.json")
+    wildcard_constraints:
+        source = "refseq|ensembl",
+    shell:
+        "{PYTHON} {SCRIPTS}/benchmark_resolution.py {input.pairs} --json {input.json}"
+        " --fasta {input.fasta} --out {output}"
+
+
+rule clinvar:
+    """Per-source resolution on the committed pairs, cdot against membership in UTA."""
+    input:
+        refseq_pairs  = f"{TEST_PAIRS}/clinvar_hgvs_500.tsv",
+        ensembl_pairs = f"{TEST_PAIRS}/clinvar_hgvs_ensembl.tsv",
+        refseq_json   = "output/clinvar_per_source/refseq.json",
+        ensembl_json  = "output/clinvar_per_source/ensembl.json",
+        uta_grch38    = UTA_DUMP["GRCh38"],
+    output: f"{GEN_FACTS}/clinvar.csv"
+    params:
+        flags = lambda wc, input: " ".join(f"--{k.replace('_', '-')} {v}" for k, v in input.items()),
+    shell:
+        "{PYTHON} {SCRIPTS}/compute_clinvar_per_source.py {params.flags}"
+        " --keep-from {EMPIRICAL}/clinvar.csv --out {output}"
+
+
+if config.get("private_dir"):
+    rule historical:
+        """cdot against local UTA over the private Shariant corpus (private_dir is a
+        checkout of cdot_private). Only the aggregate facts are written."""
+        input:
+            corpus = f"{config['private_dir']}/csv/shariant_imported_alleles_uniq.txt",
+            json   = [REFSEQ_GRCH38, ENSEMBL_GRCH38],
+        output: f"{GEN_FACTS}/historical.csv"
+        params:
+            uta = lambda wc: need("uta_uri"),
+        shell:
+            "{SEQREPO_ENV} {PYTHON} {SCRIPTS}/benchmark_historical.py {input.corpus}"
+            " --json {input.json} --uta-uri {params.uta}"
+            " --facts-out {output} --keep-from {EMPIRICAL}/historical.csv"
+
+# ---------------------------------------------------------------------------
+# ClinVar: pairs
+# ---------------------------------------------------------------------------
+
+rule clinvar_pairs:
+    """(VCF coordinate, c.HGVS) for every ClinVar allele: variant_summary's c.HGVS, at the
+    current transcript version, joined to the VCF by AlleleID."""
+    input:
+        variant_summary = cfg("clinvar_variant_summary"),
+        vcf = cfg("clinvar_vcf"),
+    output: PAIRS
+    shell:
+        "{PYTHON} {SCRIPTS}/build_clinvar_pairs.py {input.variant_summary} {input.vcf} {output}"
+
+
+rule clinvar_submitted_pairs:
+    """(VCF coordinate, c.HGVS as the laboratory submitted it) from the VCV XML."""
+    input:
+        xml = cfg("clinvar_xml"),
+        vcf = cfg("clinvar_vcf"),
+    output: SUBMITTED_PAIRS
+    shell:
+        "{PYTHON} {SCRIPTS}/build_clinvar_submitted_pairs.py --xml {input.xml} {input.vcf} {output}"
+
+# ---------------------------------------------------------------------------
+# ClinVar: all current alleles (the VCF pass)
+# ---------------------------------------------------------------------------
+
+rule vcf_pass:
+    """Resolve every pair through the RefSeq GRCh38 release file (about 2 hours)."""
+    input:
+        pairs = PAIRS,
+        json  = REFSEQ_GRCH38,
+        fasta = FASTA,
+    output:
+        table = VCF_PASS,
+        prov  = f"{RUN}/vcf_pass_cdot.provenance.json",
+    log: f"{RUN}/logs/vcf_pass.log"
+    shell:
+        "{PYTHON} {SCRIPTS}/resolve_clinvar_pass.py {input.pairs} --json {input.json}"
+        " --fasta {input.fasta} --out {output.table} > {log} 2>&1"
+
+
+rule clinvar_vcf:
+    """Resolved and matched rates of the VCF pass, in total and by transcript source."""
+    input: VCF_PASS
+    output:
+        facts     = f"{GEN_FACTS}/clinvar_vcf.csv",
+        prov      = f"{GEN_FACTS}/clinvar_vcf.provenance.json",
+        breakdown = f"{GEN_FACTS}/clinvar_source_breakdown.csv",
+    params:
+        clinvar = lambda wc: need("clinvar_release"),
+    shell:
+        "{PYTHON} {SCRIPTS}/summarize_clinvar_pass.py {input} --out {output.breakdown}"
+        " --facts-out {output.facts} --clinvar {params.clinvar}"
+
+
+rule clinvar_vcf_residual:
+    """Causes of the VCF pass rows that do not match ClinVar's coordinate (Table S4)."""
+    input:
+        pairs = PAIRS,
+        table = VCF_PASS,
+        json  = REFSEQ_GRCH38,
+    output:
+        facts    = f"{GEN_FACTS}/clinvar_vcf_residual.csv",
+        prov     = f"{GEN_FACTS}/clinvar_vcf_residual.provenance.json",
+        examples = f"{GEN_FACTS}/clinvar_vcf_residual_examples.csv",
+    params:
+        clinvar = lambda wc: need("clinvar_release"),
+    shell:
+        "{PYTHON} {SCRIPTS}/categorize_vcf_residual.py {input.pairs} {input.table}"
+        " --json {input.json} --out {output.facts} --examples-out {output.examples}"
+        " --clinvar {params.clinvar}"
+
+
+rule clinvar_residual_positions:
+    """Where along the CDS the non-matching rows of the VCF pass sit."""
+    input:
+        table = VCF_PASS,
+        json  = REFSEQ_GRCH38,
+    output: f"{GEN_FACTS}/clinvar_residual_positions.csv"
+    shell:
+        "{PYTHON} {SCRIPTS}/bin_residual_positions.py {input.table} --json {input.json} --out {output}"
+
+
+rule version_safety_validation:
+    """Resolve every VCF pass variant under each other version of its transcript that the
+    safety check accepts, and compare coordinates (about 3.5 hours). The substitutions
+    that do not resolve are listed beside the pass table."""
+    input:
+        table = VCF_PASS,
+        json  = REFSEQ_GRCH38,
+        fasta = FASTA,
+    output:
+        facts      = f"{GEN_FACTS}/version_safety_validation.csv",
+        unresolved = f"{RUN}/version_safety_unresolved.csv",
+    log: f"{RUN}/logs/version_safety_validation.log"
+    shell:
+        "{PYTHON} {SCRIPTS}/validate_safe_versions.py {input.table} --json {input.json}"
+        " --fasta {input.fasta} --out {output.facts} --unresolved-out {output.unresolved}"
+        " --show-changes > {log} 2>&1"
+
+# ---------------------------------------------------------------------------
+# ClinVar: strings as submitted (cdot against UTA)
+# ---------------------------------------------------------------------------
+
+rule submitted_version_age:
+    """How many submitted strings cite a transcript version that is no longer current."""
+    input:
+        pairs = SUBMITTED_PAIRS,
+        refseq_grch38 = REFSEQ_GRCH38,
+        refseq_allbuilds = ALLBUILDS["refseq_allbuilds"],
+        uta_grch38 = UTA_DUMP["GRCh38"],
+    output: f"{RUN}/clinvar_submitted_version_age.csv"
+    shell:
+        "{PYTHON} {SCRIPTS}/compute_submitted_version_age.py {input.pairs}"
+        " --refseq-grch38 {input.refseq_grch38} --refseq-allbuilds {input.refseq_allbuilds}"
+        " --uta-grch38 {input.uta_grch38} --out {output}"
+
+
+rule submitted_pass_cdot:
+    """Resolve every submitted pair through cdot, as written and after fix_hgvs (about
+    1.5 hours)."""
+    input:
+        pairs = SUBMITTED_PAIRS,
+        json  = REFSEQ_GRCH38,
+        fasta = FASTA,
+    output:
+        table = SUBMITTED_PASS_CDOT,
+        prov  = f"{RUN}/submitted_pass_cdot.provenance.json",
+    log: f"{RUN}/logs/submitted_pass_cdot.log"
+    shell:
+        "{PYTHON} {SCRIPTS}/resolve_clinvar_pass.py {input.pairs} --json {input.json}"
+        " --fasta {input.fasta} --with-fixes --out {output.table} > {log} 2>&1"
+
+
+rule submitted_pass_uta:
+    """Resolve every submitted pair through the local UTA (about 3.5 hours). It does not
+    depend on cdot, so it is kept outside the per-version directory."""
+    input: SUBMITTED_PAIRS
+    output:
+        table = SUBMITTED_PASS_UTA,
+        prov  = f"{WORK}/submitted_pass_uta.provenance.json",
+    params:
+        uta = lambda wc: need("uta_uri"),
+    log: f"{WORK}/logs/submitted_pass_uta.log"
+    shell:
+        "UTA_DB_URL={params.uta} {SEQREPO_ENV} {PYTHON} {SCRIPTS}/resolve_clinvar_pass.py"
+        " {input} --uta --out {output.table} > {log} 2>&1"
+
+
+rule submitter_attribution:
+    """Which submitters cite transcript versions cdot does not hold. The per-submitter
+    table names laboratories: it stays beside the pass tables and is not committed."""
+    input:
+        xml  = cfg("clinvar_xml"),
+        json = REFSEQ_GRCH38,
+    output:
+        facts = f"{GEN_FACTS}/submitter_attribution.csv",
+        top   = f"{RUN}/submitter_top_PRIVATE.csv",
+    shell:
+        "{PYTHON} {SCRIPTS}/submitter_attribution.py --xml {input.xml}"
+        " --refseq-grch38 {input.json} --out {output.facts} --top-out {output.top}"
+
+
+rule clinvar_submitted:
+    """Join the cdot and UTA passes over the submitted pairs, and class the pairs cdot
+    does not match (Table S8)."""
+    input:
+        pairs = SUBMITTED_PAIRS,
+        cdot_pass = SUBMITTED_PASS_CDOT,
+        uta_pass  = SUBMITTED_PASS_UTA,
+        version_age = f"{RUN}/clinvar_submitted_version_age.csv",
+        submitter_attribution = f"{GEN_FACTS}/submitter_attribution.csv",
+        json  = REFSEQ_GRCH38,
+        fasta = FASTA,
+    output:
+        facts    = f"{GEN_FACTS}/clinvar_submitted.csv",
+        prov     = f"{GEN_FACTS}/clinvar_submitted.provenance.json",
+        residual = f"{GEN_FACTS}/clinvar_submitted_residual.csv",
+        residual_prov = f"{GEN_FACTS}/clinvar_submitted_residual.provenance.json",
+    params:
+        clinvar = lambda wc: need("clinvar_release"),
+    shell:
+        "{PYTHON} {SCRIPTS}/aggregate_clinvar_submitted.py {input.pairs}"
+        " --cdot-pass {input.cdot_pass} --uta-pass {input.uta_pass}"
+        " --version-age {input.version_age} --submitter-attribution {input.submitter_attribution}"
+        " --json {input.json} --fasta {input.fasta} --clinvar {params.clinvar}"
+        " --out {output.facts} --residual-out {output.residual}"
+
+# ---------------------------------------------------------------------------
+# Timing. These run after everything else and take every core, so nothing runs beside
+# them. UTA_DB_URL is unset because uta.connect() with no URL reads it, which would turn
+# the public remote UTA row into the local one.
+# ---------------------------------------------------------------------------
+
+ALL_CORES = 1024  # Snakemake caps a rule's threads at --cores
+
+
+rule benchmark:
+    """Table 1: throughput of each transcript backend over the committed 500 pairs, 5
+    timed passes each, one shared SeqRepo. The public remote UTA rows take about 20
+    minutes and do not depend on cdot: skip_uta_remote=true keeps the committed ones."""
+    input:
+        pairs = f"{TEST_PAIRS}/clinvar_hgvs_500.tsv",
+        json  = REFSEQ_GRCH38,
+    output: f"{GEN_FACTS}/benchmark.csv"
+    params:
+        uta = lambda wc: need("uta_uri"),
+        remote = (f"--skip-uta-remote --uta-remote-from {EMPIRICAL}/benchmark.csv"
+                  if config.get("skip_uta_remote") else ""),
+    threads: ALL_CORES
+    shell:
+        "env -u UTA_DB_URL {SEQREPO_ENV} {PYTHON} {SCRIPTS}/compute_benchmark.py"
+        " --refseq-grch38 {input.json} --uta-uri {params.uta} {params.remote} --out {output}"
+
+
+rule fullscale:
+    """One warm-up and 3 timed passes over every ClinVar pair, each in a fresh process
+    (about 8 hours)."""
+    input:
+        pairs = PAIRS,
+        json  = REFSEQ_GRCH38,
+    output: f"{RUN}/benchmark_fullscale_measured.csv"
+    log: f"{RUN}/logs/fullscale.log"
+    threads: ALL_CORES
+    shell:
+        "env -u UTA_DB_URL {SEQREPO_ENV} {PYTHON} {SCRIPTS}/measure_fullscale.py {input.pairs}"
+        " --json {input.json} --runs 3 --out {output} > {log} 2>&1"
+
+
+rule benchmark_fullscale:
+    """Add the rows derived from Table 1 (days against the public remote UTA) to the
+    full-scale measurement."""
+    input:
+        measured  = f"{RUN}/benchmark_fullscale_measured.csv",
+        benchmark = f"{GEN_FACTS}/benchmark.csv",
+    output: f"{GEN_FACTS}/benchmark_fullscale.csv"
+    shell:
+        "{PYTHON} {SCRIPTS}/measure_fullscale.py --derive-only --measured {input.measured}"
+        " --out {output} --benchmark-csv {input.benchmark}"
+
+
+TIMING_RULES = {"benchmark", "fullscale"}
+for _rule in workflow.rules:
+    if _rule.name not in TIMING_RULES:
+        _rule.priority = 1

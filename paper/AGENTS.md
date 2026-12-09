@@ -79,11 +79,14 @@ public/private fact model.
   its type's range fails the load.
 - **Tool and data versions behind a fact come from its provenance sidecar**
   (`empirical_results/<fact>.provenance.json`, `{{ clinvar_vcf._prov.tools.cdot }}`), not
-  typed into the prose. A script that writes a facts CSV whose versions the prose cites
-  should call `vibepaper.provenance.write_provenance()`; for a frozen fact, rewrite the
-  sidecar with that function when the CSV is re-measured. Lint flags a paragraph that mixes
+  typed into the prose. `resolve_clinvar_pass.py` writes the versions it ran with beside
+  its pass table, and a script that computes such a facts CSV from the table passes them on
+  with `write_pass_provenance()` (`scripts/facts_io.py`). Lint flags a paragraph that mixes
   versions of one tool. Write any other CSV with LF line endings
   (`csv.writer(f, lineterminator="\n")`).
+- **Re-measuring** is `snakemake -s paper/Snakefile remeasure` (`README.md`). A new measured
+  fact gets a rule there and a line in `COMPUTED_FACTS`; a script takes its inputs and
+  outputs as arguments, so the rule can name them.
 - **Re-run PRs**: paste
   `vibepaper diff --config paper/paper.toml --facts-dir paper/empirical_results --against main --format md`
   into the PR description (`output/facts/` is not committed, so compare the snapshot).

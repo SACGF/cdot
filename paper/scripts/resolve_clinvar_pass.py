@@ -29,6 +29,10 @@ fix_codes and fixed_bucket are recorded alongside so a recovery analysis can
 attribute rescues (bucket != correct, fixed_bucket == correct) without a second
 pass.
 
+The versions the pass ran with (cdot client and data release, or UTA schema, and hgvs)
+are written beside the table as ``<out stem>.provenance.json``; the scripts that compute
+facts from the table pass them on.
+
 Provider is pluggable (shared with benchmark_resolution.py): defaults to cdot REST
 so it runs with no local data; pass --json a cdot release for the offline run.
 
@@ -51,6 +55,7 @@ Input file: TSV with two columns  g.HGVS <TAB> c.HGVS  (one variant per line).
 import argparse
 import csv
 import logging
+import os
 import re
 import sys
 import time
@@ -58,6 +63,7 @@ from pathlib import Path
 
 import hgvs.parser
 from hgvs.assemblymapper import AssemblyMapper
+from vibepaper.provenance import write_provenance
 
 # Reuse the provider construction, pair loader and classifier from the sibling
 # benchmark script so the two stay in lock-step (same buckets, same provider flags).
@@ -67,6 +73,7 @@ from benchmark_resolution import (  # noqa: E402
     is_vcf_pairs, iter_pairs, iter_vcf_pairs,
 )
 
+import cdot  # noqa: E402
 from cdot.hgvs.clean import HGVSFixSeverity, VersionStrategy  # noqa: E402
 from cdot.hgvs.gene_hgvs import fix_hgvs  # noqa: E402
 
@@ -92,6 +99,18 @@ def run_fix(provider, build, c_hgvs, version_fallback):
         logging.debug("fix_hgvs error on %s: %s", c_hgvs, e)
         return c_hgvs, ""
     return fixed, ";".join(f.code.name for f in fixes if f.severity == HGVSFixSeverity.WARNING)
+
+
+def pass_tools(args, provider):
+    """The versions this pass ran with, for the provenance sidecar beside its table."""
+    tools = {"hgvs": None}
+    if args.uta:
+        tools["uta"] = os.environ.get("UTA_DB_URL", "").rsplit("/", 1)[-1] or "public"
+    else:
+        tools["cdot"] = cdot.__version__
+        if data_version := getattr(provider, "cdot_data_version", None):
+            tools["cdot_data"] = ".".join(str(v) for v in data_version)
+    return tools
 
 
 FIELDNAMES = ["g_hgvs", "c_hgvs", "tx", "version", "bucket", "converted_g",
@@ -208,6 +227,8 @@ def main():
         rows = gen_rows(am, hp, provider, args.build,
                         iter_pairs(args.pairs_file), args.with_fixes, strategy)
     counts, total, wall = stream_to_csv(rows, args.out)
+    if args.out != "/dev/null":
+        write_provenance(args.out, tools=pass_tools(args, provider))
 
     resolved = counts.get("correct", 0) + counts.get("incorrect", 0)
     print(f"  load_time         : {load_time:.2f}s")

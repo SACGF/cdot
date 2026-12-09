@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Count the annotation releases ingested per consortium/build and write
-output/facts/sources.csv (the `sources.*_releases` facts used in Methods).
+Count the annotation releases ingested per consortium/build, and name the newest RefSeq
+one, in output/facts/sources.csv (the `sources.*` facts used in Supplementary Methods).
 
 Source of truth is generate_transcript_data/cdot_transcripts.yaml — the committed
 list of every RefSeq GFF3 / Ensembl GTF release cdot merges, per genome build.
@@ -10,6 +10,7 @@ This is what Supplementary Tables S1/S2 enumerate, so the counts match the paper
 Usage:
     python paper/scripts/compute_sources.py
 """
+import re
 from pathlib import Path
 
 import yaml
@@ -34,8 +35,11 @@ def main():
     row = {}
     for key, (consortium, build) in BUILDS.items():
         entries = cfg.get(consortium, {}).get(build, {}) or {}
-        # each release is a mapping (name -> {url: ...}); ignore stray scalars/comments
-        row[f"{key}_releases"] = sum(1 for v in entries.values() if isinstance(v, dict))
+        # An annotation release is an entry with one url. UTA and NCBI's historical
+        # alignment file are sources too, but not annotation releases.
+        row[f"{key}_releases"] = sum(1 for v in entries.values() if "url" in v)
+    refseq_urls = [v["url"] for entries in cfg["refseq"].values() for v in entries.values() if "url" in v]
+    row["refseq_latest_release"] = max(tag for url in refseq_urls for tag in re.findall(r"RS_\d{4}_\d{2}", url))
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     FACTS.write(OUT, row)

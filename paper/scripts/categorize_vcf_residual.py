@@ -33,7 +33,7 @@ import csv
 import gzip
 import json
 from collections import Counter
-from facts_io import FACTS  # noqa: E402
+from facts_io import FACTS, write_pass_provenance  # noqa: E402
 
 CATEGORIES = ["unaligned_between_exons", "indel_mismatch", "snv_diff_pos", "long_cdot_allele",
               "identity_or_symbolic", "ambiguity_code_allele"]
@@ -82,6 +82,7 @@ def main():
     ap.add_argument("--n-examples", type=int, default=20)
     ap.add_argument("--json", help="cdot JSON.gz the pass used, for unaligned_between_exons")
     ap.add_argument("--build", default="GRCh38")
+    ap.add_argument("--clinvar", help="ClinVar release of the pairs (eg 2026-10), for the provenance")
     args = ap.parse_args()
     csv.field_size_limit(10**9)
     gap_tx = unaligned_between_exons_transcripts(args.json, args.build) if args.json else set()
@@ -123,6 +124,7 @@ def main():
     counts["unaligned_between_exons_transcripts"] = len(gap_cited_tx)
     row = {c: counts[c] for c in COLUMNS}
     FACTS.write(args.out, row)
+    write_pass_provenance(args.out, args.pass_csv, clinvar=args.clinvar)
     print(row)
     if args.examples_out:
         examples.sort(key=lambda e: CATEGORIES.index(e["category"]))

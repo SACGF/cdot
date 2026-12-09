@@ -18,14 +18,14 @@ Methodology (Results R3 / Methods):
   * Public remote UTA is ~0.1 HGVS/s, so a full-size pass is impractical; it is
     measured on the first UTA_REMOTE_N pairs of the same set (documented in Methods).
 
-Writes output/facts/benchmark.csv, including the ratios and percent difference that the
+Writes output/facts/benchmark.csv (or --out), including the ratios and percent difference that the
 R3 wording is generated from (see derived()).
 
 Usage:
     python paper/scripts/compute_benchmark.py \
         --refseq-grch38 cdot.refseq.grch38.json.gz \
         [--uta-uri postgresql://postgres@127.0.0.1:5433/uta/uta_20241220] \
-        [--skip-uta-remote]
+        [--skip-uta-remote --uta-remote-from paper/empirical_results/benchmark.csv]
 
     # recompute only the derived facts of an existing benchmark.csv (no benchmarking)
     python paper/scripts/compute_benchmark.py --derive-only paper/empirical_results/benchmark.csv
@@ -46,7 +46,7 @@ from pathlib import Path
 # layer, dominates every row.
 os.environ.setdefault("SEQREPO_FD_CACHE_MAXSIZE", "128")
 
-from facts_io import FACTS  # noqa: E402
+from facts_io import FACTS, carry_over  # noqa: E402
 from vibepaper.facts import read_facts  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -54,6 +54,7 @@ DEFAULT_PAIRS = REPO_ROOT / "tests/test_data/clinvar_hgvs/clinvar_hgvs_500.tsv"
 
 N_REPEATS = 5
 UTA_REMOTE_N = 25   # public remote UTA is ~0.1 HGVS/s; a 500-pair pass is impractical
+UTA_REMOTE_FACTS = ["uta_remote_tps", "uta_remote_tps_q1", "uta_remote_tps_q3", "uta_remote_n"]
 
 
 def derived(tps):
@@ -151,7 +152,11 @@ def main():
     parser.add_argument("--repeats", type=int, default=N_REPEATS)
     parser.add_argument("--skip-uta-remote", action="store_true",
                         help="skip the (slow, ~25 min) public remote UTA rows")
+    parser.add_argument("--uta-remote-from", metavar="CSV",
+                        help="with --skip-uta-remote: take the public remote UTA rows, which do "
+                             "not depend on cdot, from this benchmark.csv of an earlier run")
     parser.add_argument("--skip-rest", action="store_true", help="skip the REST configurations")
+    parser.add_argument("--out", default="output/facts/benchmark.csv")
     parser.add_argument("--derive-only", metavar="CSV",
                         help="only recompute the derived facts of an existing benchmark.csv")
     args = parser.parse_args()
@@ -250,7 +255,11 @@ def main():
                      uta_remote_tps_q3=round(r["q3"], 2),
                      uta_remote_n=len(remote_pairs))
 
-    out = Path("output/facts/benchmark.csv")
+    elif args.uta_remote_from:
+        carry_over(facts, args.uta_remote_from, UTA_REMOTE_FACTS)
+        medians["uta_remote_tps"] = float(facts["uta_remote_tps"])
+
+    out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     facts.update(derived(medians))
     FACTS.write(out, facts)

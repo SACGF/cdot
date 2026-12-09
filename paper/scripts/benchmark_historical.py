@@ -33,7 +33,8 @@ Usage
     python paper/scripts/benchmark_historical.py CORPUS.txt \
         --json /path/cdot.refseq.grch38.json.gz \
         --uta-uri postgresql://uta:uta@localhost:5432/uta/uta_20241220 \
-        --out output/facts/historical.json
+        --out output/facts/historical.json \
+        --facts-out output/facts/historical.csv --keep-from paper/empirical_results/historical.csv
 
 Input: one HGVS string per line (c. or n.), optionally with a gene symbol in
 parentheses, e.g. ``NM_000016.5(ACADM):c.127G>A`` — the biocommons parser keys on
@@ -45,6 +46,7 @@ import logging
 import random
 import re
 import time
+from collections import defaultdict
 from pathlib import Path
 
 import hgvs.parser
@@ -52,6 +54,7 @@ from hgvs.assemblymapper import AssemblyMapper
 from hgvs.exceptions import HGVSDataNotAvailableError, HGVSInvalidVariantError
 
 from cdot.hgvs.dataproviders import JSONDataProvider, FastaSeqFetcher
+from facts_io import FACTS, carry_over
 
 # transcript accession at the start of a string, captured as (base, version)
 _AC_RE = re.compile(r"^([A-Za-z]+_?\d+)\.(\d+)")
@@ -155,6 +158,35 @@ def pct(n, d):
     return round(100 * n / d, 1) if d else 0.0
 
 
+def historical_facts(results, strings):
+    """The ``historical.csv`` facts, from the results of a run with both providers."""
+    versions = defaultdict(set)
+    for s in strings:
+        if m := _AC_RE.match(s):
+            versions[m.group(1)].add(m.group(2))
+    cdot, uta, head_to_head = results["cdot"], results["uta"], results["head_to_head"]
+    cdot_only = head_to_head["cdot_only"]
+    cause = head_to_head["cdot_only_by_cause"]
+    return {
+        "n_lines": results["n_lines"],
+        "n_unique_tx": len(versions),
+        "n_multi_version": sum(1 for v in versions.values() if len(v) > 1),
+        "cdot_resolved_pct": cdot["resolved_pct"],
+        "uta_resolved_pct": uta["resolved_pct"],
+        "cdot_only_pct": pct(cdot_only, results["n_lines"]),
+        "cdot_only_historical_pct": pct(cause["refseq_historical"], cdot_only),
+        "cdot_only_ensembl_pct": pct(cause["ensembl"], cdot_only),
+        "cdot_only_refseq_absent_pct": pct(cause["refseq_absent"], cdot_only),
+        "cdot_only_other_pct": pct(cause["other"], cdot_only),
+        "corpus_refseq_pct": results["source_mix"]["refseq"]["pct"],
+        "corpus_ensembl_pct": results["source_mix"]["ensembl"]["pct"],
+        "cdot_refseq_pct": cdot["by_source"]["refseq"]["resolved_pct"],
+        "cdot_ensembl_pct": cdot["by_source"]["ensembl"]["resolved_pct"],
+        "uta_refseq_pct": uta["by_source"]["refseq"]["resolved_pct"],
+        "uta_ensembl_pct": uta["by_source"]["ensembl"]["resolved_pct"],
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -167,6 +199,9 @@ def main():
                     "with --replace-reference; default projection needs none)")
     ap.add_argument("--sample", type=int, help="resolve a random N-line subset (testing)")
     ap.add_argument("--out", help="write JSON facts here")
+    ap.add_argument("--facts-out", help="write the historical.csv facts here (needs --json and --uta-uri)")
+    ap.add_argument("--keep-from", help="existing historical.csv, for the facts this script "
+                    "does not measure (oldest_classification_years)")
     ap.add_argument("--debug", action="store_true")
     args = ap.parse_args()
     logging.basicConfig(level=logging.DEBUG if args.debug else logging.INFO,
@@ -267,6 +302,12 @@ def main():
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(results, indent=2))
         print(f"\nWritten: {args.out}")
+    if args.facts_out:
+        facts = historical_facts(results, strings)
+        if args.keep_from:
+            carry_over(facts, args.keep_from, ["oldest_classification_years"])
+        FACTS.write(args.facts_out, facts)
+        print(f"Written: {args.facts_out}")
 
 
 if __name__ == "__main__":
