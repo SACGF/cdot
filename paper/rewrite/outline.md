@@ -426,6 +426,10 @@ three-part answer (I3) → what the paper provides and tests (I4).
   JSON is also the standard format for transferring data across the internet via a REST
   server, which we provide at cdotlib.org, making it possible to access through most
   workplace firewalls which allow web traffic. [Swapped in as typed.]
+  Retyped again the same day for "making it possible to access": JSON is also the standard
+  format for transferring data across the internet via a REST server, which we provide at
+  cdotlib.org, allowing access through most workplace firewalls which permit web traffic.
+  [Swapped in as typed.]
 
 
 # Methods
