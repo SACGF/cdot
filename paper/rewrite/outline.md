@@ -422,6 +422,10 @@ three-part answer (I3) → what the paper provides and tests (I4).
 - **Formality pass, JSON and REST sentence (as typed, 2026-12-09):** JSON is also the standard
   format for transferring data across the internet via a REST server, making it possible to
   access through most workplace firewalls which allow web traffic. [Swapped in as typed.]
+  Told the sentence no longer said cdot provides a REST server, he retyped it the same day:
+  JSON is also the standard format for transferring data across the internet via a REST
+  server, which we provide at cdotlib.org, making it possible to access through most
+  workplace firewalls which allow web traffic. [Swapped in as typed.]
 
 
 # Methods

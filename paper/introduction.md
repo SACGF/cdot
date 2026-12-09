@@ -63,9 +63,10 @@ or GTF releases from RefSeq and Ensembl, and then converts them into a widely su
 format that allows us to collect all of the {{ coverage.total_count | commas }} versioned
 transcript alignments across GRCh37, GRCh38, and T2T genome builds [@Nurk2022]. Almost all
 languages have JSON libraries that have been highly optimized. JSON is also the standard
-format for transferring data across the internet via a REST server, making it possible to
-access through most workplace firewalls which allow web traffic. We provide our cleaning
-library, which fixes many common mistakes and returns a record of what fixes were made.
+format for transferring data across the internet via a REST server, which we provide at
+cdotlib.org, making it possible to access through most workplace firewalls which allow web
+traffic. We provide our cleaning library, which fixes many common mistakes and returns a
+record of what fixes were made.
 
 We validate and benchmark cdot by comparing it against UTA on ClinVar VCV XML, which records
 the original transcript version that was submitted by the lab at the time, giving a
