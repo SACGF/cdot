@@ -3,17 +3,81 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`.
 
-## Review
+## The author's printed edit
 
-- [ ] **Read the rewritten R5 sentence** ("only X% of RefSeq accessions ever drift ...").
-  It now also cites the Ensembl share and the share of drifting pairs held by the top 5%
-  of accessions (`version_stability.ensembl_accessions_drift_pct`,
-  `*_top5_drift_share_pct`), the facts "a short, identifiable list" rests on (PR #245).
+The main text is in the author's words (see `AGENTS.md`) and scored 100% human on Pangram
+on 2026-12-09. These were pointed out to him during the formality pass and left as he typed
+them, for his edit on paper:
 
-## Re-measure on client 0.2.38 / data 0.2.37
+- Abstract: Motivation and Results are 193 words. The author guidelines recommend a maximum
+  of 150 (`bioinformatics_submission_guide.md`).
+- Introduction, first paragraph: the last sentence has "convert them" after "convert this" 3
+  sentences earlier; "this" is used twice running for 2 different things ("convert this to
+  genomic coordinates. To do this, ..."); the example string is a bare parenthesis, with
+  nothing saying it is CFTR or which part is the version.
+- Introduction: "One of the surprising things we've seen ..." and the search box paragraph
+  make overlapping observations. He has not decided whether to trim one.
+- Introduction: the REST sentence has 2 "which" clauses.
+- Methods, Evaluation: "with SeqRepo file descriptor cache enabled" has no "the".
+- Results: "ClinVar release a VCV XML" (plural verb); "averaged 741" in Throughput, where
+  741 is the median of the timed passes; "public UTA" then "remote UTA" in Throughput; in the
+  Shariant sentence 36,010 has no noun, and "so test conversion only"; in the last sentence
+  of the version substitution section a comma splice ("749 failed to resolve, the rest
+  produced") and "~11M".
+- Discussion: "allowing the quantification of error types, and benchmark our cleaning
+  function" is not parallel; "HGVS repair" beside "cleaning tool"; the comma in "validators
+  which report, rather than fix errors"; the note-form parenthesis in the limitations
+  paragraph.
 
-The paper's numbers are from client 0.2.35/0.2.36 and data 0.2.36. Once both are released,
-re-run on the PyPI client and the published data, then read `vibepaper diff`.
+He does not mind "x" ("7.3x", "830x") and "vs" and will let the journal's editor change
+them.
+
+## Open decisions for the author
+
+- **Add to the Discussion (asked for 2026-12-03, not written):** cdot as a general source of
+  gene and transcript annotation and coordinates outside HGVS, and as a resource LLM agents
+  can use. Nothing in the main text says either. The second Discussion paragraph (deployment
+  and adoption) is the likely place, written by him from a brief. What backs it: cdotlib.org
+  serves `llms.txt` (linked from the home page), an OpenAPI spec and an agent skill
+  (SACGF/cdot_rest#15, #16). There is no MCP server. In one trial on 2026-12-03 an agent
+  starting from the home page found where GATA2 is on GRCh38 with curl alone. That is one
+  lookup, not a measurement, so the text can say the API is documented for agents but not
+  how well they do with it. Before the paper points agents at the server, check that
+  `/gene/<symbol>` returns every genome build (it only had the build of the last file
+  loaded) and that a region query on an unknown contig does not return a 500. A claim about
+  use outside HGVS would also want an adopter that uses the JSON for gene or transcript
+  lookups.
+- Optional clause for the limitations paragraph: transcripts aligned to patch scaffolds
+  depend on which genome patch release the user's FASTA has (#295, and a comment on #283).
+  Nothing is measured, so no number.
+- Optional for the version substitution section: the structure check flags 99.9% of
+  drifting RefSeq pairs and 100% of Ensembl
+  (`version_stability.*_drift_struct_flagged_pct`). Only the supplement uses it.
+- Drift being concentrated in a few accessions (`version_stability.*_accessions_drift_pct`,
+  `*_top5_drift_share_pct`) is no longer in Results. Decide whether that point comes back.
+- The Table 3 caption could say the provider-verified prefix fix (1 rescue) needs the
+  transcript data, which the text leaves out.
+- The supplement, the figure caption and the table captions other than Table 1 are AI text.
+  Supplementary Methods repeats itself (`FastaSeqFetcher` and RefSeq, accession prefix
+  repair, the substitution check, the submitted-string corpus, LOVD scoring and throughput
+  each appear twice).
+
+## Re-measure on client 0.2.40 / data 0.2.39
+
+The paper's numbers are from client 0.2.35 to 0.2.37 and data 0.2.36. A full re-measure on
+the PyPI client 0.2.40, data release 0.2.39 and ClinVar 2026-10 was started on 2026-12-07
+from a second worktree, `/data/cdot/paper-rerun-worktree` (branch
+`paper-rerun-data-0239-112`), on the machine that holds `/data/clinvar`. The script is
+`/data/clinvar/2026-10/handover-tools/rerun/lane40.sh` and is not in this repository. It
+logs to `lane.log` under `/data/clinvar/2026-10/runs-0.2.40-data-0.2.39/`, ending with
+`LANE_DONE`. Order: the quick facts, the 2 ClinVar passes, the version substitution
+validation, then the timing runs. It does not run the VariantValidator and Mutalyzer
+comparison, which does not depend on cdot.
+
+When it is done: copy the results into `paper/empirical_results/` as `PROVENANCE.md`
+describes, update the provenance sidecars, read
+`vibepaper diff --config paper/paper.toml --facts-dir paper/empirical_results --against main`,
+fix any claim the new numbers break (ask the author for the words), and open a PR to `main`.
 
 - Look at the safe version substitutions that did not resolve under the substitute version
   (749 of 8,411,749 on data 0.2.36, `version_safety_validation.n_unresolved_under_w`). They

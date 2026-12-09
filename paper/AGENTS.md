@@ -6,6 +6,23 @@ public/private fact model.
 
 ## Conventions
 
+- **The main text is the author's own words. Do not rewrite it.** The abstract,
+  Introduction, Methods, Results and Discussion were typed or dictated by the author
+  sentence by sentence, and the text scores as human-written on Pangram where a light AI
+  tidy of the same sentences scored 100% AI. To change a sentence: quote it from the built
+  text (`paper/build/paper/*.md`, not from memory), say what is wrong with it or what it must
+  say (with the numbers), and let him retype it. Do not write replacement prose. In his text
+  an agent may only cut, join or reorder his words, fix a name or a typo ("hgvs" to "HGVS",
+  "a untimed" to "an untimed"), fill in a `{{ fact }}` or a `[@citation]`, and insert words
+  he gives. Record what he typed in `rewrite/outline.md` under the paragraph's entry. Tell
+  him about factual errors and dropped facts; he wants those caught. Present a paragraph
+  with where it sits (what comes before and after it) first. The supplement, the figure
+  caption and the table captions other than Table 1 are AI text and can be edited directly.
+- **Each Results paragraph has one central result about cdot**, and each Discussion
+  paragraph one point, opening on the topic and landing on it. The Discussion interprets and
+  refers back to Results instead of repeating numbers.
+- Don't run `vibepaper wrap` on a section: it splits long lines without rejoining short
+  ones. Wrap edits by hand.
 - **Numbers are digits, including those under 10** ("3 Rust projects", "over 5 years"). The
   Bioinformatics author guidelines and OUP's manuscript preparation page give no rule
   (checked 2026-12-08), so this is the author's preference, applied the same way everywhere.

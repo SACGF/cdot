@@ -979,7 +979,7 @@ in `results.md`, which the supplement cross-references ("Results R2").
 
 ### Restructure (agreed and applied 2026-11-26)
 
-Each paragraph has one central result about cdot (see the runbook), so Results went from 20
+Each paragraph has one central result about cdot (see `paper/AGENTS.md`), so Results went from 20
 paragraphs to 7. What wasn't about cdot moved to Supplementary Results in `supplementary.md`,
 and the two-corpora point (old R4.4) moved to the start of the Discussion for D1. R1b and the
 hot/cold cache sentence were cut. R2a to R5 in `results.md` hold the old wording, cut, as
@@ -1312,8 +1312,8 @@ placeholders until his dictation replaces them; the dictation briefs are in
 
 # Discussion
 
-**Restructured 2026-11-30** from six paragraphs to five, against the Discussion rules in
-`RUNBOOK.md`: open on the main finding, one point per paragraph, interpret rather than repeat
+**Restructured 2026-11-30** from six paragraphs to five, against the Discussion rules:
+open on the main finding, one point per paragraph, interpret rather than repeat
 Results, no new results, compare with prior work, limitations with what they mean, close on
 the implication. Old D1 was four beats (now only the two-corpora point; the data-format beat
 went to D2, and its 1,468 cleaning count went to Supplementary Results). Old D3 and D4 (other
@@ -1475,7 +1475,7 @@ possible (D5).
   He also raised agents calling the REST server (MCP). Not added: nothing in Results tests
   it and `cdot_rest` has no MCP code.
   On 2026-12-03 he asked for this to go in, with general gene and transcript annotation and
-  coordinates outside HGVS: see "To add" under Current state in `RUNBOOK.md`.
+  coordinates outside HGVS: see "Open decisions for the author" in `todo.md`.
 
 - **Added 2026-12-07 (review of past versions, item 12, MaveDB uses cdot), as typed:** Nine
   use Python data providers (including MaveDB)

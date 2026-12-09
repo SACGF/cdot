@@ -1,6 +1,6 @@
 # Review of past versions: ideas that were cut
 
-Done 2026-12-07 (runbook, "After the humanizing pass", step 2). Every version of
+Done 2026-12-07. Every version of
 `abstract.md`, `introduction.md`, `methods.md`, `results.md`, `discussion.md`, `figures.md`,
 the early `notes.md` and `implementation.md`, and the 2023 notebook was read (about 260 file
 versions, March 2023 to December 2026), and each distinct idea, claim or number was looked for
@@ -170,7 +170,7 @@ Mutalyzer; what each repairs; why LOVD misses free-text damage; TransVar; Ensemb
 TARK asides; VariantValidator could use cdot as a backend; shared transcript data layer
 (15 to 56% annotation disagreement); automated regeneration; VEP-compatible releases;
 pangenome readiness; thin clients and AI agents; JSON as a general gene reference and
-pyreference (see the runbook's "To add" note on general annotation and agents); adoption
+pyreference (see "Open decisions for the author" in `todo.md`); adoption
 count as a lower bound; ferro-hgvs detail; the two-corpora contrast; the closing design
 principle (old D6).
 
@@ -239,6 +239,6 @@ the UTA and historical-file entries (both on `todo.md`).
   depends"; main R4 no longer mentions that control.
 - Duplicated passages inside Supplementary Methods: `FastaSeqFetcher` and RefSeq, accession
   prefix repair, the substitution check, the submitted-string corpus, LOVD scoring, and
-  throughput each appear twice (already noted in the runbook as needing tidying).
+  throughput each appear twice (on `todo.md`).
 - `[@VariantGrid]`, `[@Pawliczek2018]`, `[@VariantValidator400]` and `[@VepHgvsGaps]` are in
   `references.bib` and cited nowhere.
