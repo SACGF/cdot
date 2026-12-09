@@ -11,6 +11,8 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ## [unreleased]
 
+## [0.2.40] - 2026-12-09
+
 ### Fixed
 
 - #303 - A transcript on the chromosome in an earlier source and only on a patch or alt locus (`NT_`/`NW_`) in a later one keeps the chromosome alignment as its primary one (eg `NM_207414.2`, which had lost it)
@@ -140,7 +142,8 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 <!-- Data releases before 0.2.29 were not separately recorded; see the git history of
      generate_transcript_data/ for those. -->
 
-[unreleased]: https://github.com/SACGF/cdot/compare/data_v0.2.39...HEAD
+[unreleased]: https://github.com/SACGF/cdot/compare/data_v0.2.40...HEAD
+[0.2.40]: https://github.com/SACGF/cdot/compare/data_v0.2.39...data_v0.2.40
 [0.2.39]: https://github.com/SACGF/cdot/compare/data_v0.2.38...data_v0.2.39
 [0.2.38]: https://github.com/SACGF/cdot/compare/data_v0.2.37...data_v0.2.38
 [0.2.37]: https://github.com/SACGF/cdot/compare/data_v0.2.36...data_v0.2.37
