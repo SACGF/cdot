@@ -113,8 +113,10 @@ UTA_DUMP = {build: f"{cfg('uta_dump_dir')}/Homo_sapiens_{build}_{UTA_SCHEMA.uppe
             for build in ("GRCh37", "GRCh38")}
 
 FASTA = cfg("fasta")
-PAIRS = f"{WORK}/clinvar_pairs.GRCh38.tsv"
-SUBMITTED_PAIRS = f"{WORK}/clinvar_submitted_pairs.GRCh38.tsv"
+# The genome build every resolution and timing run is on.
+GENOME_BUILD = "GRCh38"
+PAIRS = f"{WORK}/clinvar_pairs.{GENOME_BUILD}.tsv"
+SUBMITTED_PAIRS = f"{WORK}/clinvar_submitted_pairs.{GENOME_BUILD}.tsv"
 VCF_PASS = f"{RUN}/vcf_pass_cdot.csv"
 SUBMITTED_PASS_CDOT = f"{RUN}/submitted_pass_cdot.csv"
 SUBMITTED_PASS_UTA = f"{WORK}/submitted_pass_uta.csv"
@@ -256,13 +258,13 @@ rule coverage:
 
 rule versions:
     """The cdot client, data release, ClinVar, biocommons HGVS and UTA versions the ClinVar
-    passes ran with, from their provenance sidecars."""
+    passes ran with, from their provenance sidecars, and the genome build."""
     input:
         vcf       = f"{GEN_FACTS}/clinvar_vcf.csv",
         submitted = f"{GEN_FACTS}/clinvar_submitted.csv",
     output: f"{GEN_FACTS}/versions.csv"
     shell:
-        "{PYTHON} {SCRIPTS}/compute_versions.py {input} --out {output}"
+        "{PYTHON} {SCRIPTS}/compute_versions.py {input} --build {GENOME_BUILD} --out {output}"
 
 
 rule sources:

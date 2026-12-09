@@ -75,11 +75,11 @@ FASTA file.
 
 Results from this paper that involve public data can be reproduced from a pipeline in this
 repository (`paper/scripts`, described in the Supplementary Methods). For HGVS resolution,
-we used ClinVar version {{ versions.clinvar_version }} and the VCV XML as historical
+we used ClinVar {{ versions.build }} version {{ versions.clinvar_version }} and the VCV XML as historical
 data, which contain the original c.HGVS with the transcript versions provided by labs at
 submission time. We used cdot code version {{ versions.cdot_version }}, data release
 {{ versions.cdot_data_version }}, biocommons HGVS {{ versions.hgvs_version }} and UTA
-{{ versions.uta_version }}. We scored converting c.HGVS to genomic coordinates against ClinVar's own
+{{ versions.uta_version }} ({{ versions.build }}). We scored converting c.HGVS to genomic coordinates against ClinVar's own
 genomic coordinate (CHROM/POS/REF/ALT). For a performance benchmark, we ran
 {{ benchmark.n_pairs | int }} ClinVar pairs through the cdot local JSON, REST and the UTA
 local. We ran only {{ benchmark.uta_remote_n | int }} pairs on the public UTA instance
