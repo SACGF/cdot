@@ -79,6 +79,9 @@ describes, update the provenance sidecars, read
 `vibepaper diff --config paper/paper.toml --facts-dir paper/empirical_results --against main`,
 fix any claim the new numbers break (ask the author for the words), and open a PR to `main`.
 
+What the Snakemake pipeline recomputes, what it does not, and what to fix so a re-measure is
+one target are in `script_notes.md`.
+
 - Look at the safe version substitutions that did not resolve under the substitute version
   (749 of 8,411,749 on data 0.2.36, `version_safety_validation.n_unresolved_under_w`). They
   were only counted in that run. `validate_safe_versions.py` now writes them to
