@@ -132,7 +132,7 @@ COMPUTED_FACTS = ["coverage.csv", "sources.csv", "cleaning.csv",
                   "clinvar_vcf_residual.csv", "clinvar_residual_positions.csv",
                   "clinvar_submitted.csv", "clinvar_submitted_residual.csv",
                   "submitter_attribution.csv", "version_safety_validation.csv",
-                  "benchmark.csv", "benchmark_fullscale.csv"]
+                  "benchmark.csv", "benchmark_fullscale.csv", "versions.csv"]
 
 # Measured or counted by hand, or transcribed from published papers: only copied in.
 # What produced each is in EMPIRICAL/PROVENANCE.md.
@@ -252,6 +252,17 @@ rule coverage:
         flags = lambda wc, input: " ".join(f"--{k.replace('_', '-')} {v}" for k, v in input.items()),
     shell:
         "{PYTHON} {SCRIPTS}/compute_coverage.py {params.flags}"
+
+
+rule versions:
+    """The cdot client, data release, ClinVar, biocommons HGVS and UTA versions the ClinVar
+    passes ran with, from their provenance sidecars."""
+    input:
+        vcf       = f"{GEN_FACTS}/clinvar_vcf.csv",
+        submitted = f"{GEN_FACTS}/clinvar_submitted.csv",
+    output: f"{GEN_FACTS}/versions.csv"
+    shell:
+        "{PYTHON} {SCRIPTS}/compute_versions.py {input} --out {output}"
 
 
 rule sources:

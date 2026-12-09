@@ -152,6 +152,7 @@ that directory.
 |---|---|---|---|
 | `coverage.csv` | `coverage` | `compute_coverage.py` over the 6 release files and the 2 UTA dumps | 1 min |
 | `sources.csv` | `sources` | `compute_sources.py` over `cdot_transcripts.yaml` | seconds |
+| `versions.csv` | `versions` | `compute_versions.py` over the provenance sidecars of the ClinVar passes | seconds |
 | `version_stability.csv`, `positional_drift.csv` | `version_stability` | `compute_version_stability.py` | 2 min |
 | `cleaning.csv` | `cleaning` | `inject_and_clean.py` over committed pairs | seconds |
 | `lovd_comparison.csv` | `lovd_comparison` (with `lovd_checker`) | `lovd_head_to_head.py` | seconds |
