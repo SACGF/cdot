@@ -6,10 +6,22 @@ public/private fact model.
 
 ## Conventions
 
+- **Numbers are digits, including those under 10** ("3 Rust projects", "over 5 years"). The
+  Bioinformatics author guidelines and OUP's manuscript preparation page give no rule
+  (checked 2026-12-08), so this is the author's preference, applied the same way everywhere.
+  A number that starts a sentence is a word ("Nine use ..."), which is the only place for
+  the `number_word` filter (`{{ n | number_word | capitalize }}`). These also stay as
+  words: "one", "the two" when it means both of a pair already named ("the two versions"),
+  and ordinals ("first").
+  Changing a word to a digit is mechanical, so an agent may do it in the author's text.
 - **No private-corpus strings.** The cleaning rescue rates, the per-fix distribution and the
   injection weights in `scripts/inject_and_clean.py` come from the private `cdot_private`
   corpus. Only aggregate numbers are cited, as frozen constants. Synthesise any example from
   the public ones (BRCA2 `NM_000059.4`, RUNX1 `NM_001754.5`).
+- **"cdot" is always lower case**, including at the start of a sentence. Never write "Cdot".
+  Lint's sentence splitter does not break before a lower-case word, so a sentence that
+  starts with "cdot" is read together with the one before it. If that puts a claim word
+  beside an unrelated fact, accept it with an `[[ok]]` in the claims sidecar.
 - **LLM classification tasks emit short class names** (eg `Truncated`, `No reference`,
   `Bad accession`), not long ALL_CAPS taxonomy keys. Do it at the source so the tables need no
   post-processing.

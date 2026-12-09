@@ -2,11 +2,16 @@
 # README's "Claims sidecars"). A quote must match one sentence.
 
 [[claim]]
-quote = "cdot matched ClinVar's coordinate for … vs UTA's …"
+quote = "cdot matched ClinVar for … vs UTA's …"
 assert = "clinvar_submitted.cdot_resolved_pct > clinvar_submitted.uta_resolved_pct"
 message = "abstract: cdot X% 'vs' UTA Y% on submitted descriptions"
 
 [[claim]]
-quote = "cdot REST was … faster than public UTA"
+quote = "cdot REST was … faster than the public UTA database"
 assert = "benchmark.cdot_rest_vs_uta_remote_ratio > 1"
-message = "abstract: cdot REST 'faster than public UTA'"
+message = "abstract: cdot REST 'faster than the public UTA database'"
+
+[[claim]]
+quote = "parsing improved from … to …"
+assert = "cleaning_corpus.after_pct > cleaning_corpus.as_submitted_pct"
+message = "abstract: 'parsing improved' after cleaning (more of the search strings parse)"

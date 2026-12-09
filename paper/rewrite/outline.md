@@ -121,6 +121,9 @@ three-part answer (I3) → what the paper provides and tests (I4).
   Put in as a bare parenthesis after "The c. form": (`NM_000492.4:c.1521_1523del`), CFTR
   F508del on the MANE Select version, in the recommended form without the deleted bases. No
   words were added, so the text does not say it is CFTR or which part is the version.
+- **Formality pass, third sentence (as typed, 2026-12-09):** "It is often necessary to
+  convert this to genomic coordinates." [Swapped in as typed, for "In genomics, we need to
+  convert them to genomic coordinates."]
 
 ### I1b. Human-entered HGVS is often broken
 
@@ -352,6 +355,10 @@ three-part answer (I3) → what the paper provides and tests (I4).
   D4 limitation, and a trailing count such as "dup5" is invalid and is a cleaning fix.
 - **2026-12-02:** he approved changing every "HGVSs" in `introduction.md` to "HGVS strings".
   The dictations and accepted text above are left as recorded.
+- **Formality pass, problems sentence (as typed, 2026-12-09):** We had to solve a number of
+  problems including cleaning invalid HGVS strings, collecting as many historical transcript
+  versions as possible, and converting between different genome builds. [Swapped in as
+  typed.]
 
 
 ### I4. What cdot provides and what the paper tests
@@ -412,6 +419,17 @@ three-part answer (I3) → what the paper provides and tests (I4).
   paragraph, with "by" added and the list reordered at his request (transcripts first,
   cleaning last): "cdot does not perform its own HGVS resolution, but instead extends
   existing libraries, by providing transcript resources or as a cleaning pre-processor."
+- **Formality pass, JSON and REST sentence (as typed, 2026-12-09):** JSON is also the standard
+  format for transferring data across the internet via a REST server, making it possible to
+  access through most workplace firewalls which allow web traffic. [Swapped in as typed.]
+  Told the sentence no longer said cdot provides a REST server, he retyped it the same day:
+  JSON is also the standard format for transferring data across the internet via a REST
+  server, which we provide at cdotlib.org, making it possible to access through most
+  workplace firewalls which allow web traffic. [Swapped in as typed.]
+  Retyped again the same day for "making it possible to access": JSON is also the standard
+  format for transferring data across the internet via a REST server, which we provide at
+  cdotlib.org, allowing access through most workplace firewalls which permit web traffic.
+  [Swapped in as typed.]
 
 
 # Methods
@@ -874,6 +892,13 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
 
   After "held consistent between runs." Put into past tense with "were" twice (M6 is past
   tense). Briefed for the Table 2 caption first; he moved it ("This sounds more like methods").
+- **Formality pass, throughput conditions (as typed, 2026-12-09):** "Benchmarks were taken
+  after an initial untimed run, with SeqRepo file descriptor cache enabled. The initial JSON
+  load and hgvs resolution timings were recorded separately" [Swapped in: "hgvs" to "HGVS"
+  and a full stop.]
+  Told "initial" was in both sentences, he retyped the first the same day: "Benchmarks were
+  taken after a untimed run, with SeqRepo file descriptor cache enabled." [Swapped in: "a"
+  to "an".]
 
 ---
 
@@ -1381,6 +1406,10 @@ possible (D5).
   quantification of error types, and benchmark our cleaning function (Results R4).
   [Swapped in with "provide" → "provides". The "a large proportion" claim was removed from
   `discussion.claims.toml` with the wording.]
+- **2026-12-09, his decision:** the `R1:` to `R5:` prefixes on the Results headings are
+  dropped, and with them "(Results R2)" and "(Results R4)" in this paragraph and "(Results
+  R4)" in D3 (cuts only). The supplement points by heading name instead ("Results,
+  Throughput").
 
 ### D2. A general source of versioned alignments
 
@@ -1456,6 +1485,22 @@ possible (D5).
 - **Formality pass, third sentence (as typed, 2026-12-07):** cdot reduces local deployment to
   a single transcript file and a genome FASTA most labs already have, or requires no setup at
   all using the high-throughput internet resource (cdot REST). [Swapped in as typed.]
+- **Formality pass, GTF/GFF sentence (as typed, 2026-12-08, with "..." for the words kept):**
+  "The GTF/GFF files are large ... parse, complicated by historical changes ..." [Swapped in:
+  The GTF/GFF files are large, highly redundant and difficult to parse, complicated by
+  historical changes, and differences between RefSeq and Ensembl.]
+- **Formality pass, sentence after it (as typed, 2026-12-08):** cdot handles this complexity
+  and makes it available as quick, compact and easy to parse JSON for others to use. [Swapped
+  in as typed.] Retyped the same day with "the data" for "it": cdot handles this complexity
+  and makes the data available as quick, compact and easy to parse JSON for others to use.
+  [Swapped in as typed.]
+- **Formality pass, Rust sentence (as typed, 2026-12-08):** "There are 3 Rust projects that
+  use the JSON data" [Swapped in: ", showing usefulness outside Python ecosystem" cut.] "Nine
+  use Python data providers (including MaveDB)." stays as it is, with "Nine" as a word
+  because it starts the sentence.
+- **Formality pass, adoption sentence (as typed, 2026-12-08):** "cdot has proven useful" for
+  "This has proven useful". He asked about "adoption from" and kept "adoption by"; he is not
+  concerned by the double "by". [Swapped in: the opening two words only.]
 
 ### D3. Other tools that repair HGVS
 
@@ -1539,6 +1584,25 @@ possible (D5).
   Replaces "such as LOVD HGVS checker" in the first sentence. Citation kept. The brief's
   detail (offline, no reference sequence, a PHP command line tool) was left out.
 
+- **Formality pass, first sentence (as typed, 2026-12-08):** Other tools exist to repair
+  invalid HGVS strings, such as the LOVD HGVS checker [LovdHgvsChecker] [Swapped in as typed,
+  full stop added. "the closest being" (item 8 of the review of past versions) is gone again.]
+- **Formality pass, library sentence (as typed, 2026-12-08):** cdot's HGVS repair is a
+  lightweight Python library where fixes can be pure string operations and do not require
+  transcript data or a separate tool. [Swapped in as typed.]
+- **Formality pass, last sentence (as typed, 2026-12-08, with "..." for the words kept):**
+  "... Our cleaning tool is tuned on our own errors (Results R4) but they are generated by
+  users from multiple clinical labs [ShariantSite] so should be representative of general
+  patterns..." [Swapped in as typed, with the end of the sentence kept: ", so categorising
+  and fixing them should prove useful for others." The lab count
+  (`literature.shariant_n_labs`), "Australian" and "and research users" are gone.]
+- **Formality pass, second sentence (as typed, 2026-12-08):** "they are primarily
+  validators" [Swapped in for "they are designed more as validators"; "which report, rather
+  than fix errors" kept, with its comma.]
+- **2026-12-09, his decisions:** the last sentence ends at "general patterns" (", so
+  categorising and fixing them should prove useful for others" cut), and "(Results R4)" is
+  cut with the `R1:` to `R5:` prefixes of the Results headings (see D1).
+
 ### D4. Limitations
 
 - **One-line point:** what cdot doesn't cover, and what each limit means.
@@ -1592,6 +1656,14 @@ possible (D5).
   `ChainedSeqFetcher`). Future work includes retrieving transcript sequences, comparing them to
   the genome and explicitly handling them.
 
+- **Formality pass, first sentence (as typed, 2026-12-08):** Limitations include the
+  potentially unsafe operations of version substitution and genome sequence in place of
+  missing transcript sequence (RefSeq transcript can differ from genome). [Swapped in as
+  typed.]
+- **Formality pass, last sentence (as typed, 2026-12-08):** Future work includes retrieving
+  transcript sequences, flagging mismatches to the genome and raising errors on affected
+  bases [Swapped in as typed, full stop added.]
+
 ### D5. Closing: what cdot makes possible
 
 - **One-line point:** your call. Possibly: pooled clinical histories like Shariant become
@@ -1623,6 +1695,20 @@ possible (D5).
   searches. We have built this into a standalone open source project at
   https://github.com/SACGF/cdot released under the MIT licence so that the community can build
   upon our efforts.
+
+- **Formality pass, first sentence (as typed, 2026-12-08, with "..." for the words kept):**
+  "cdot arose from... using historical transcripts" [Swapped in: "arose" for "came",
+  "historical" for "obsolete".]
+- **Formality pass, last sentence (as typed, 2026-12-08, with "..." for the words kept):** "We
+  have built an open source...." [Swapped in for "We have built this into a standalone open
+  source"; the rest of the sentence kept.]
+
+**Discussion subheadings removed (2026-12-08).** The `## D1:` to `## D5:` headings were
+Claude's words. He said to remove them if a Discussion does not usually have subheadings. The
+Bioinformatics author guidelines give no rule on headings, and of 4 recent Bioinformatics
+software papers read (PMC12208055, PMC12034383, PMC12202049, PMC11904302) none had Discussion
+subheadings (one had a Discussion section, 3 had none). 2 of the 4 had Results subheadings,
+numbered by the journal (2.1, 3.1). The D1 to D5 labels remain in this outline only.
 
 ---
 
@@ -1705,6 +1791,24 @@ strings, we were able to".
   and blocked by our firewall. We also noticed users searching for HGVS on our site were often
   using invalid HGVS.
 
+- **Formality pass, second sentence (as typed, 2026-12-08):** RefSeq/Ensembl create new
+  transcript versions, leading to replacement over time. For instance, 66% of RefSeq GRCh38
+  transcript versions are not present in the latest release. [Swapped in as typed, the 66%
+  as the fact expression.]
+- **Formality pass, sentence after it (as typed, 2026-12-08):** A large proportion of
+  historical clinical data is recorded against legacy transcripts. [Swapped in as typed.]
+- **Formality pass, UTA sentence (as typed, 2026-12-08):** Existing transcript resources
+  such as the Universal Transcript Archive (UTA) were incomplete, and lacking Ensembl
+  transcripts. [Swapped in as typed.]
+- **Formality pass, last Motivation sentence (as typed, 2026-12-08):** "User searched for
+  invalid HGVS strings" [Swapped in for "We also noticed users were often using invalid
+  HGVS.", in the same place, with "Users" for "User" and a full stop.]
+  Moved the same day to its own paragraph at the end of the Motivation, at his request: it
+  is a separate problem from the UTA one.
+  Retyped the same day, after he said the Motivation is the place for the story: Users
+  searching for variants often entered invalid HGVS strings. We could often tell what they
+  intended, and wanted to redirect them to the correct results. [Swapped in as typed.]
+
 ### A2. Results
 
 - **Beats:** N alignments, RefSeq + Ensembl, three builds (first T2T for the Python
@@ -1775,3 +1879,18 @@ strings, we were able to".
   with structure checks. Of the
   {{ (version_safety_validation.n_safe_substitutions / 1e6) | dp(1) }}M substitutions
   where the check passed, none changed coordinates.
+
+- **Formality pass, first sentence (as typed, 2026-12-08):** We introduce cdot, an open
+  source project that complements existing HGVS libraries with the goal of resolving as many
+  HGVS strings as possible. [Swapped in as typed: "with" for "in support of".]
+- **Formality pass, alignments and ClinVar sentences (as typed, 2026-12-08):** We provide 2.2M
+  transcript/genome alignments (7.3x UTA). We validated this by performing c. HGVS to genomic
+  coordinate conversion against 3.2M historical ClinVar HGVS submissions (74.7% using versions
+  that are no longer current). cdot matched ClinVar for 99.3% vs UTA's 81.9%. [Swapped in as
+  typed, numbers as facts. The claim quote in `abstract.claims.toml` was updated.]
+- **Formality pass, REST sentence (as typed, 2026-12-08):** cdot REST was 830x faster than
+  the public UTA database. [Swapped in as typed; claim quote updated.]
+- **Formality pass, cleaning sentence (as typed, 2026-12-08):** After cleaning invalid
+  strings, improve parsing from 91.7% to 97.3%. [As typed it has no subject. Swapped in as
+  "After cleaning invalid strings, parsing improved from ...": his words reordered and
+  "improve" put in the past tense. Pointed out to him.]

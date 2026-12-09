@@ -2,14 +2,14 @@
 # README's "Claims sidecars"). A quote must match one sentence.
 
 [[claim]]
-quote = "submitted over five years and found only half were correct"
+quote = "submitted over 5 years and found only half were correct"
 assert = "49 < literature.mutalyzer_correct_pct < 52"
 message = "Lefter 2021's figures, quoted: 'only half were correct'"
 
 [[claim]]
 quote = "is not supported, and many historical RefSeq transcripts are missing"
 assert = "clinvar.uta_ensembl_pct == 0"
-message = "'Ensembl is not supported' (UTA holds no Ensembl alignments; R2)"
+message = "'Ensembl is not supported' (UTA holds no Ensembl alignments; Results, ClinVar and clinical resolution accuracy)"
 
 [[claim]]
 quote = "allows us to collect all of the"
@@ -19,3 +19,7 @@ message = "'all of the' versioned alignments describes what is ingested, every R
 [[ok]]
 quote = "had errors, and it could only fix"
 reason = "Lefter 2021's figures, quoted"
+
+[[ok]]
+quote = "so this is a lower bound"
+reason = "a GitHub search only finds public repositories, so the count can only be too low"

@@ -4,9 +4,13 @@
 [[claim]]
 quote = "cdot recovers nearly all of them"
 assert = "clinvar_submitted.not_current_in_cdot_pct > 99 and historical.cdot_resolved_pct > 99"
-message = "'nearly all' of the legacy transcript versions: cdot holds over 99% in ClinVar submissions and resolves over 99% of Shariant (Results R2)"
+message = "'nearly all' of the legacy transcript versions: cdot holds over 99% in ClinVar submissions and resolves over 99% of Shariant (Results, ClinVar and clinical resolution accuracy)"
 
 [[claim]]
 quote = "There are … Rust projects"
 assert = "adoption.n_python_projects + adoption.n_rust_projects == adoption.n_projects and adoption.n_rust_projects == 3"
-message = "the Python and Rust projects make up the total, and three Rust projects are cited (mehari, hgvs-rs, ferro-hgvs)"
+message = "the Python and Rust projects make up the total, and 3 Rust projects are cited (mehari, hgvs-rs, ferro-hgvs)"
+
+[[ok]]
+quote = "a genome FASTA most labs already have, or requires no setup at all"
+reason = "describes deployment, not the adoption count: the sentences run together for lint because 'cdot' starts them in lower case"

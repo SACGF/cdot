@@ -68,6 +68,7 @@ unused_ok = [
     "literature.uta_remote_tps",
     "literature.lof_agreement_pct",
     "literature.brca2_accuracy_pct",
+    "literature.shariant_n_labs",
     "literature.mane_coverage_pct",
     "literature.seqrepo_speedup_fold",
 ]

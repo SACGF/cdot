@@ -286,6 +286,45 @@ means. Close on the implication, not a summary.
     timings were recorded separately."). When the pass is done: give him the word count,
     remind him the abstract is over the recommended 150 words, and give the main text with
     numbers rendered and no `{{ }}` or `[@...]` markup for Pangram.
+- **Where we left off (2026-12-08, formality pass, third session).** The Discussion is done:
+  D2 finished, D3, D4 and D5 retyped and swapped in (recorded in `outline.md`), and the
+  `## D1:` to `## D5:` headings removed from `discussion.md` (the author guidelines give no
+  rule, and none of 4 recent Bioinformatics software papers read had Discussion subheadings).
+  Left as typed and pointed out to him: "HGVS repair" beside "cleaning tool" in D3, the
+  comma in "validators which report, rather than fix errors", and the note-form parenthesis
+  in D4. `literature.shariant_n_labs` is uncited ("multiple clinical labs") and listed under
+  `unused_ok`.
+  He does not mind "x" ("7.3x", "830x") and "vs" in the text and will let the journal's
+  editor change them (2026-12-08), so do not raise them in the formality pass.
+- **Where we left off (2026-12-08, end of session).** The formality pass has finished the
+  Discussion and the abstract. Abstract: every Motivation and Results sentence was retyped
+  and swapped in (recorded under A1 and A2 in `outline.md`). The invalid-strings point is
+  its own paragraph at the end of the Motivation, as a short story ("Users searching for
+  variants often entered invalid HGVS strings. We could often tell what they intended ...");
+  he wants the story there. The cleaning sentence was typed without a subject and went in as
+  "After cleaning invalid strings, parsing improved from ...", with a new claim in
+  `abstract.claims.toml` (41 asserts). The abstract's two parts are about 193 words against
+  the recommended 150.
+- **Where we left off (2026-12-09).** The formality pass is finished. The three
+  Introduction sentences and the two Methods M6 sentences were retyped and swapped in
+  (recorded in `outline.md` under I1a, I3, I4 and M6). The Introduction now says the REST
+  server is provided at cdotlib.org. His decisions the same day: the `R1:` to `R5:` prefixes
+  are off the Results headings, the three "(Results R2)" and "(Results R4)" pointers are cut
+  from the Discussion, the supplement points by heading name ("Results, Throughput"), and
+  the last D3 sentence ends at "general patterns".
+  Left as typed and pointed out to him: in the first Introduction paragraph the last
+  sentence still has "convert them" (after "convert this" three sentences earlier), "this"
+  is used twice running for two things, and the example string is a bare parenthesis; the
+  REST sentence has two "which" clauses; M6 has "with SeqRepo file descriptor cache" without
+  "the".
+  Main text is 3,364 of 5,000 words, 41 asserts pass. The abstract's Motivation and Results
+  are 193 words against the recommended 150, not yet trimmed.
+  The text for Pangram was given to him as a file made from `paper/build/paper/*.md`: the
+  abstract's Motivation and Results, then the Introduction to the Discussion, with citations,
+  backticks, bold, the `[private data]` labels, tables and table captions removed.
+  **Next:** his Pangram result, a PR for `paper-formality-pass-112` to `main`, his printed
+  hand edit, and the re-measure (see "Re-measure on current data" on branch
+  `paper-rerun-data-0239-112`, which runs on another machine).
 - **Review of past versions: done (2026-12-07).** The lists are in
   `past_versions_review.md`: a shortlist of 18 gone items, supplement-only items the main
   text may need, minor gone items, deliberate retractions not to restore, and errors found in
