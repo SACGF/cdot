@@ -75,12 +75,17 @@ The committed numbers are from client 0.2.40 and data 0.2.39, built from the 202
 tables, with ClinVar 2026-10. The re-measure is `snakemake -s paper/Snakefile remeasure`
 (`README.md`).
 
-- A complete run on client 0.2.40 and data 0.2.39 was started on 2026-12-09 in the worktree
-  `/data/cdot/paper-remeasure-worktree` (config `/data/clinvar/2026-10/remeasure.yaml`, log
-  `/data/clinvar/2026-10/remeasure-2026-12-09/remeasure.log`). That worktree is from before
-  the `versions` rule. When it finishes, copy its `paper/empirical_results/` here, run the
-  `versions` rule against its outputs, and update the per-entry numbers in `PROVENANCE.md`,
-  which still describe the earlier measurement.
+- No complete run has finished. One on client 0.2.40 and data 0.2.39 was started on
+  2026-12-09 as a test of the pipeline and stopped after 10 of 27 steps, during
+  `version_safety_validation`. The 2 long cdot passes, the submitted-pairs aggregation,
+  `submitter_attribution`, `historical`, `coverage` and `sources` ran at full size without
+  errors. Every other rule ran on the 2026-12-07 tables or on small inputs, except 2 things
+  that have only run on small inputs: `benchmark` with the public remote UTA rows, and the 3
+  full-size passes of `fullscale`. Its pass tables are in
+  `/data/clinvar/2026-10/remeasure-2026-12-09/` (config `/data/clinvar/2026-10/remeasure.yaml`),
+  and can be compared with a run on data 0.2.40.
+- The per-entry numbers in `PROVENANCE.md` still describe the measurement before the
+  2026-12-07 tables. Update them after a complete run.
 - Data 0.2.40 (#303) keeps the chromosome alignment as the primary one for 79 RefSeq GRCh38
   transcripts. It returns 306 submitted ClinVar pairs (3 transcripts) to cdot. Re-measure on
   it once it is published. The percentages quoted in the main text should not move at the
