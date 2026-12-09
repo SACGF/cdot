@@ -50,9 +50,16 @@ them.
 - Optional clause for the limitations paragraph: transcripts aligned to patch scaffolds
   depend on which genome patch release the user's FASTA has (#295, and a comment on #283).
   Nothing is measured, so no number.
-- Optional for the version substitution section: the structure check flags 99.9% of
-  drifting RefSeq pairs and 100% of Ensembl
-  (`version_stability.*_drift_struct_flagged_pct`). Only the supplement uses it.
+- **Do scaffold-to-chromosome version bumps count as drift?** Since data 0.2.37 about 21,600
+  RefSeq GRCh38 versions are only on a patch or alt locus (`NT_`/`NW_`), because that is the
+  only place NCBI aligns them. A bump from one of those to a version on the chromosome has the
+  same structure and a different contig, and `compute_version_stability.py` counts it as
+  drift, as the shipped check does (it refuses the substitution). On data 0.2.39 that moved
+  `version_stability.refseq_drift_struct_flagged_pct` from 99.9 to 88.3,
+  `refseq_top5_drift_share_pct` from 92.7 to 78.3 and the RefSeq share that moved in Results
+  from 4.0% to 4.5% of pairs. Decide whether the measurement keeps them or only compares
+  versions on the same kind of contig. It changes the Results sentence and the supplement's
+  drift section. Only the supplement uses the structure-flagged figure.
 - Drift being concentrated in a few accessions (`version_stability.*_accessions_drift_pct`,
   `*_top5_drift_share_pct`) is no longer in Results. Decide whether that point comes back.
 - The Table 3 caption could say the provider-verified prefix fix (1 rescue) needs the
@@ -62,28 +69,54 @@ them.
   repair, the substitution check, the submitted-string corpus, LOVD scoring and throughput
   each appear twice).
 
-## Re-measure on client 0.2.40 / data 0.2.39
+## Re-measure
 
-The committed numbers are from client 0.2.35 to 0.2.37 and data 0.2.36. The re-measure is
-`snakemake -s paper/Snakefile remeasure` (`README.md`).
+The committed numbers are from client 0.2.40 and data 0.2.39, built from the 2026-12-07
+tables, with ClinVar 2026-10. The re-measure is `snakemake -s paper/Snakefile remeasure`
+(`README.md`).
 
-After a complete run: read
-`vibepaper diff --config paper/paper.toml --facts-dir paper/empirical_results --against main`,
-fix any claim the new numbers break (ask the author for the words), update `PROVENANCE.md`
-and open a PR to `main`.
-
+- A complete run on client 0.2.40 and data 0.2.39 was started on 2026-12-09 in the worktree
+  `/data/cdot/paper-remeasure-worktree` (config `/data/clinvar/2026-10/remeasure.yaml`, log
+  `/data/clinvar/2026-10/remeasure-2026-12-09/remeasure.log`). That worktree is from before
+  the `versions` rule. When it finishes, copy its `paper/empirical_results/` here, run the
+  `versions` rule against its outputs, and update the per-entry numbers in `PROVENANCE.md`,
+  which still describe the earlier measurement.
+- Data 0.2.40 (#303) keeps the chromosome alignment as the primary one for 79 RefSeq GRCh38
+  transcripts. It returns 306 submitted ClinVar pairs (3 transcripts) to cdot. Re-measure on
+  it once it is published. The percentages quoted in the main text should not move at the
+  precision shown.
+- After a complete run: read
+  `vibepaper diff --config paper/paper.toml --facts-dir paper/empirical_results --against main`,
+  fix any claim the new numbers break (ask the author for the words) and update
+  `PROVENANCE.md`.
+- The supplement says the `version_refused` class of the submitted-pairs residual cites "a
+  version absent from the data" (Supplementary Results, and the matching row of the residual
+  table). On data 0.2.39 about 17,800 of its 18,171 pairs cite a version that is in the data
+  but aligned only to a patch or alt locus, so there is no chromosome coordinate to compare.
+  UTA has no data for these either. Reword both places.
+- 2 claim checks were loosened on 2026-12-09 so the new numbers render. Decide whether the
+  wording still holds at the new values: "drift is concentrated" in the supplement (the top
+  5% of accessions must hold over 50% of drifting pairs, was over 90%) and "similar speeds"
+  in Results (prefetched REST within 5% of local JSON, was 2%; it measured 2.3% twice).
+- `versions.csv` holds the versions the 2 ClinVar passes ran with. The benchmark, cleaning
+  and version stability scripts do not record theirs. One run uses one client and one data
+  release, so the Methods sentence is right for a complete run. Results still reads the
+  ClinVar version from `clinvar_vcf._prov`.
 - Look at the safe version substitutions that did not resolve under the substitute version
-  (749 of 8,411,749 on data 0.2.36, `version_safety_validation.n_unresolved_under_w`). They
-  were only counted in that run. `validate_safe_versions.py` now writes them to
-  `output/version_safety_unresolved.csv` with the failure bucket. After the re-run, work out
+  (`version_safety_validation.n_unresolved_under_w`). `validate_safe_versions.py` writes them
+  to `version_safety_unresolved.csv` in the run directory with the failure bucket. Work out
   why they fail, and whether R5 should say so.
-- Transcript counts (`coverage.csv`) will move. Data 0.2.37 adds RefSeq RS_2026_11 (GRCh38 and
-  T2T), the 24 mitochondrial tRNA/rRNA fake transcripts (#145) and RefSeq transcripts that are
-  only on alt loci or patches (#251). Check the per-source counts against the release notes'
+- Check the per-source transcript counts in `coverage.csv` against the release notes'
   `url_counts`.
-- The client now resolves on `alt_alignments` (#251): chrY PAR copies and RefSeq alignments on
-  `NT_`/`NW_` contigs. Look for ClinVar pairs that were `no_data` or wrong-contig failures and
-  now resolve, and whether the resolution rates or failure classes change.
+
+## Data release 0.2.40
+
+- The `data_v0.2.40` draft on GitHub is built and unpublished. Its RefSeq and Ensembl
+  per-build files were diffed against 0.2.39: only the #303 transcripts changed, plus HGNC
+  IDs from a newer HGNC file. The gene records, the all-builds files and the RefSeqGene file
+  were not compared.
+- When it is published, change the example filenames and download URLs in `docs/` from
+  0.2.39 to 0.2.40.
 
 ## Before submission
 
