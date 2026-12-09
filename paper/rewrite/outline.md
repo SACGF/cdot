@@ -892,6 +892,10 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
 
   After "held consistent between runs." Put into past tense with "were" twice (M6 is past
   tense). Briefed for the Table 2 caption first; he moved it ("This sounds more like methods").
+- **Formality pass, throughput conditions (as typed, 2026-12-09):** "Benchmarks were taken
+  after an initial untimed run, with SeqRepo file descriptor cache enabled. The initial JSON
+  load and hgvs resolution timings were recorded separately" [Swapped in: "hgvs" to "HGVS"
+  and a full stop.]
 
 ---
 
