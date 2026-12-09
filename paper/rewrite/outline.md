@@ -70,6 +70,22 @@ Listed so you can veto any of them.
 12. **Results restructure (2026-11-26).** Results cut from 20 paragraphs to 7, one central
     result about cdot each. R1b cut. Details not about cdot move to a new Supplementary
     Results section. See "Restructure" under Results.
+13. **Feedback pass (2026-12-09).** The author read the paper and dictated comments
+    (`../feedback.md`). Cuts, reorders and word swaps he asked for were applied without
+    new prose, and the sentences he still has to write are in `../edits_required.md`,
+    which also lists every change made. By entry: the title is now his phrase "resolving
+    as many HGVS strings as possible"; A1 "typically report"; I1a loses its last sentence
+    and reads "These transcript versions"; I1b moves to after the search box paragraph of
+    I3; I3 "multiple commercial systems and spreadsheets" and the "cdot appears to do many
+    things" sentence is cut; I4 "per second and the number resolved"; M1 "alignment
+    gaps"; M2 loses the `gap` field sentence; M6 "provided aggregate counts"; R3 loses the
+    remote UTA year estimate; D1 "cdot helps recover";
+    D5 is cut. His decisions from `edits_required.md` Part A: the new title stays; the UTA
+    count stays RefSeq only (301,271, 7.5x); citations are at first mention only; the
+    search data is called "corpus" everywhere (M6 "production search corpus", I4 "private
+    search corpus"); the liftover comparison goes in D4; the adoption paragraph (D2) moves
+    to the end, so the Discussion runs D1, D3, D4, D2 and closes on "for others to use.";
+    Table 3 gains "% of all searches", recounted over the whole corpus.
 
 ---
 
@@ -1320,9 +1336,9 @@ went to D2, and its 1,468 cleaning count went to Supplementary Results). Old D3 
 tools, and why they score differently) are merged into D3. Old D6 restated Methods; D5 now
 lands on what cdot makes possible.
 
-**Flow:** what fails in real-world HGVS and why (D1) → cdot as a general source others
-already use (D2) → how it fits with other repair tools (D3) → limitations (D4) → what it makes
-possible (D5).
+**Flow (since 2026-12-09):** what fails in real-world HGVS and why (D1) → how it fits with
+other repair tools (D3) → limitations (D4) → cdot as a general source others already use
+(D2). D5 is cut.
 - **Formality pass, first sentence (as typed, 2026-12-07):** Checking 19,393 consecutive
   RefSeq transcript version pair substitutions, 4% moved genomic coordinates. [replaces "We
   report the risks of transcript version substitution: Checking ... moved coordinates."]

@@ -7,6 +7,7 @@ rescued,1832,count
 regressions,0,count
 failed_pp,8.3,
 rescued_share_pct,67.0,percent
+fix_fired_pct,7.1,percent
 residual_n,883,count
 residual_pct,2.7,percent
 nonhgvs_n,81,count

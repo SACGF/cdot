@@ -3,28 +3,14 @@
 Clinical high-throughput sequencing is in its second decade, and many labs have large
 historical data sets, with coordinates stored as HGVS. It is important for auditing and data
 sharing to be able to resolve these years later. These HGVS strings are almost all valid, but
-due to legacy transcript versions, a fraction were previously unresolvable. cdot recovers nearly
+due to legacy transcript versions, a fraction were previously unresolvable. cdot helps recover nearly
 all of them. Invalid HGVS strings are circulating through labs, being copied out of reports,
 or typed by hand. Our private corpus of free-text HGVS strings from production searches
 provides real world examples, allowing the quantification of error types, and benchmark our
 cleaning function.
 
-HGVS libraries require sources of transcript alignments, and transcript and DNA sequences.
-Existing solutions require large, complicated local deployments, or slow internet retrieval
-which is often blocked by workplace firewalls. cdot reduces local deployment to a single
-transcript file and a genome FASTA most labs already have, or requires no setup at all using
-the high-throughput internet resource (cdot REST). cdot has proven useful to the
-community, demonstrated by adoption by {{ adoption.n_projects }} projects outside our lab
-(GitHub search November 2026). {{ adoption.n_python_projects | number_word | capitalize }} use
-Python data providers (including MaveDB [@Rubin2025]). There are
-{{ adoption.n_rust_projects }} Rust projects [@Hartmann2026; @HgvsRs; @FerroHgvs] that use the
-JSON data.
-The GTF/GFF files are large, highly redundant and difficult to parse, complicated by historical
-changes, and differences between RefSeq and Ensembl. cdot handles this complexity and makes the
-data available as quick, compact and easy to parse JSON for others to use.
-
-Other tools exist to repair invalid HGVS strings, such as the LOVD HGVS checker
-[@LovdHgvsChecker]. VariantValidator [@Freeman2018] and Mutalyzer [@Lefter2021] can also repair
+Other tools exist to repair invalid HGVS strings, such as the LOVD HGVS checker.
+VariantValidator and Mutalyzer can also repair
 some errors, though they are primarily validators which report, rather than fix errors.
 cdot's HGVS repair is a lightweight Python library where fixes can be pure string operations
 and do not require transcript data or a separate tool. Our cleaning tool is tuned on our own
@@ -38,8 +24,17 @@ to differ from the genome (users can set this to error, and fall back to other s
 `ChainedSeqFetcher`). Future work includes retrieving transcript sequences, flagging
 mismatches to the genome and raising errors on affected bases.
 
-cdot arose from solving our own problem of resolving as many HGVS strings as possible, including
-valid strings from legacy data using historical transcripts, and invalid strings from user
-searches. We have built an open source project at
-https://github.com/SACGF/cdot released under the MIT licence so that the community can build
-upon our efforts.
+HGVS libraries require sources of transcript alignments, and transcript and DNA sequences.
+Existing solutions require large, complicated local deployments, or slow internet retrieval
+which is often blocked by workplace firewalls. cdot reduces local deployment to a single
+transcript file and a genome FASTA most labs already have, or requires no setup at all using
+the high-throughput internet resource (cdot REST). cdot has proven useful to the
+community, demonstrated by adoption by {{ adoption.n_projects }} projects outside our lab
+(GitHub search November 2026). {{ adoption.n_python_projects | number_word | capitalize }} use
+Python data providers (including MaveDB). There are
+{{ adoption.n_rust_projects }} Rust projects [@Hartmann2026; @HgvsRs; @FerroHgvs] that use the
+JSON data.
+The GTF/GFF files are large, highly redundant and difficult to parse, complicated by historical
+changes, and differences between RefSeq and Ensembl. cdot handles this complexity and makes the
+data available as quick, compact and easy to parse JSON for others to use.
+

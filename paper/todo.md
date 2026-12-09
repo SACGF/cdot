@@ -3,24 +3,29 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`.
 
+## The author's feedback pass
+
+His comments from reading the paper on 2026-12-09 are in `feedback.md`. What is left for
+him to decide or write is in `edits_required.md`.
+
 ## The author's printed edit
 
 The main text is in the author's words (see `AGENTS.md`) and scored 100% human on Pangram
 on 2026-12-09. These were pointed out to him during the formality pass and left as he typed
 them, for his edit on paper:
 
-- Abstract: Motivation and Results are 152 words after the cuts of 2026-12-09. The author
+- Abstract: Motivation and Results are 153 words after the cuts of 2026-12-09. The author
   guidelines recommend a maximum of 150 (`bioinformatics_submission_guide.md`).
-- Introduction, first paragraph: the last sentence has "convert them" after "convert this" 3
-  sentences earlier; "this" is used twice running for 2 different things ("convert this to
-  genomic coordinates. To do this, ..."); the example string is a bare parenthesis, with
-  nothing saying it is CFTR or which part is the version.
+- Introduction, first paragraph: "this" is used twice running for 2 different things
+  ("convert this to genomic coordinates. To do this, ..."); the example string is a bare
+  parenthesis, with nothing saying it is CFTR or which part is the version.
 - Introduction: "One of the surprising things we've seen ..." and the search box paragraph
-  make overlapping observations. He has not decided whether to trim one.
+  make overlapping observations. They are now next to each other. He has not decided
+  whether to trim one.
 - Introduction: the REST sentence has 2 "which" clauses.
 - Methods, Evaluation: "with SeqRepo file descriptor cache enabled" has no "the".
-- Results: "ClinVar release a VCV XML" (plural verb); "averaged 741" in Throughput, where
-  741 is the median of the timed passes; "public UTA" then "remote UTA" in Throughput; in the
+- Results: "ClinVar release a VCV XML" (plural verb); "averaged 736" in Throughput, where
+  736 is the median of the timed passes; in the
   Shariant sentence 36,010 has no noun, and "so test conversion only"; in the last sentence
   of the version substitution section a comma splice ("749 failed to resolve, the rest
   produced") and "~11M".
@@ -50,8 +55,8 @@ them.
 - Optional clause for the limitations paragraph: transcripts aligned to patch scaffolds
   depend on which genome patch release the user's FASTA has (#295, and a comment on #283).
   Nothing is measured, so no number.
-- Optional for the version substitution section: the structure check flags 99.9% of
-  drifting RefSeq pairs and 100% of Ensembl
+- Optional for the version substitution section: the structure check flags 88.3% of
+  drifting RefSeq pairs and 99.5% of Ensembl
   (`version_stability.*_drift_struct_flagged_pct`). Only the supplement uses it.
 - Drift being concentrated in a few accessions (`version_stability.*_accessions_drift_pct`,
   `*_top5_drift_share_pct`) is no longer in Results. Decide whether that point comes back.
@@ -101,7 +106,8 @@ and open a PR to `main`.
   Tables S1 and S2 in `supplementary.md`.
 - The version-removal ablation of `get_best_transcript_version()` is not reported; if it
   should be, run `benchmark_resolution.py`'s degraded mode and add the counts as a fact.
-- HTSeq, Snakemake and PyHGVS have no citation; UTA, RefSeq and Ensembl are cited.
+- HTSeq and Snakemake have no citation; UTA, RefSeq and Ensembl are cited. PyHGVS has a
+  `references.bib` entry (`PyHGVS`) that is not cited yet.
 - `bioinformatics.csl` is author-date; the journal wants numbered citations in order of
   appearance (formatting is only required at revision). `rsvg-convert` must be installed for
   the docx to embed the SVG figures.

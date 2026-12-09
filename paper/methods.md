@@ -10,16 +10,14 @@ We also provide a cdot release which includes all of the historical releases Ref
 Ensembl have made for a particular genome build. The historical versions are loaded with
 UTA first and then chronologically, so the official releases will override any custom
 alignments performed by UTA, and older versions will be overwritten by newer ones which
-contain new information such as gaps. Updating a data release involves adding a new GTF/GFF
+contain new information such as alignment gaps. Updating a data release involves adding a new GTF/GFF
 to a YAML file then triggering a workflow on GitHub.
 
 ## JSON format
 
 The JSON format has one entry per transcript version with build-specific alignment data in
 a `genome_builds` dictionary keyed by build. The layout of the JSON data is the same
-whether `genome_builds` contains one or multiple genome builds. The exon data contains a
-`gap` field that records the indels found during alignment, and can be applied for
-handling gaps during conversion. We copy tags from the original GFF or GTF, such as MANE
+whether `genome_builds` contains one or multiple genome builds. We copy tags from the original GFF or GTF, such as MANE
 Select, MANE Plus Clinical, RefSeq Select, and Ensembl canonical. We include a top-level
 `schema_version`, which can be used to check what information it contains and whether it
 can be parsed by older clients (Supplementary Table S3).
@@ -62,7 +60,7 @@ the gzipped JSON into memory; `RESTDataProvider`, which makes network calls to c
 also has a prefetch, which batches them into more efficient calls); and
 `EnsemblTarkDataProvider`, which reads from Ensembl's official transcript archive, TARK. We
 also provide transcripts to PyHGVS. biocommons uses the `SeqFetcher` interface for sequence
-retrieval and provides a SeqRepo implementation [@Hart2020]. cdot implements a `SeqFetcher`
+retrieval and provides a SeqRepo implementation. cdot implements a `SeqFetcher`
 (`FastaSeqFetcher`) that can load a local FASTA file, which pulls out the exon sequences and
 pastes them together to make a transcript. This works perfectly for Ensembl transcripts, which
 exactly match the genome, but is not guaranteed to be safe for RefSeq, where the transcript
@@ -87,14 +85,14 @@ for performance reasons. The HGVS engine and sequence source were held consisten
 runs. Benchmarks were taken after an untimed run, with SeqRepo file descriptor cache enabled.
 The initial JSON load and HGVS resolution timings were recorded separately. We used 2 data
 sets to test cleaning functionality: our
-own production search bar collection, which is {{ cleaning_corpus.corpus_n | commas }} queries
+own production search corpus, which is {{ cleaning_corpus.corpus_n | commas }} queries
 and private data, and the {{ cleaning.inject_sample_size | commas }} clean public ClinVar
 strings with synthetically injected errors, {{ lovd_comparison.n_cases | commas }} cases in total. The synthetic data
-was also run on third-party cleaners LOVD [@LovdHgvsChecker], VariantValidator
-[@Freeman2018], and Mutalyzer [@Lefter2021]. We checked transcript version substitution
+was also run on third-party cleaners LOVD [@LovdHgvsChecker], VariantValidator, and
+Mutalyzer. We checked transcript version substitution
 safety by comparing consecutive versions of {{ version_stability.sample_n | commas }}
 transcripts each from both RefSeq and Ensembl GRCh38. The invalid HGVS from production
 searches, used as examples of real-world data cleaning, are private because they contain
-clinical information. The HGVS sent from clinical labs into Shariant [@Tudini2022] were
+clinical information. The HGVS sent from clinical labs into Shariant were
 also used as a benchmark. We cannot provide this as it is private clinical data. We have
-converted this to aggregate counts which are included in the repository.
+provided aggregate counts which are included in the repository.

@@ -5,7 +5,7 @@
 Subsequent counts are of alignments: a transcript version aligned against a particular
 genome build.
 cdot has {{ coverage.total_count | commas }} alignments compared to
-{{ coverage.uta_count | commas }} in the 2024 UTA release [@Hart2020],
+{{ coverage.uta_count | commas }} in the 2024 UTA release,
 {{ coverage.improvement_fold | dp(1) }} times as many. This gain comes from ingesting every
 archived RefSeq release, and also from bringing in Ensembl transcripts which UTA lacks.
 Of the {{ coverage.refseq_grch38_count | commas }} RefSeq GRCh38 transcript versions, just
@@ -49,7 +49,7 @@ versions used (UTA: {{ clinvar_submitted.not_current_in_uta_pct | pct(1) }}) and
 matched {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} of provided genomic coordinates
 (UTA: {{ clinvar_submitted.uta_resolved_pct | pct(1) }}, see Supplementary Results for submissions by
 date range). **[private data].** From our own
-Shariant [@Tudini2022] historical submissions from Australian clinical labs
+Shariant historical submissions from Australian clinical labs
 ({{ historical.n_lines | commas }} comprised of {{ historical.n_unique_tx | commas }} distinct
 transcripts, of which {{ historical.n_multi_version | commas }} had more than 1 version) cdot
 resolved
@@ -58,8 +58,8 @@ coordinate for these, so test conversion only).
 
 ## Throughput
 
-**Table 2. End-to-end HGVS resolution throughput by transcript backend**: median (IQR)
-HGVS/s over {{ benchmark.n_repeats | int }} timed passes of the identical
+**Table 2. End-to-end HGVS resolution throughput by transcript backend**: median
+(interquartile range, IQR) HGVS/s over {{ benchmark.n_repeats | int }} timed passes of the identical
 {{ benchmark.n_pairs | commas }}-pair ClinVar set, engine and sequence layer held
 constant (Methods). The public remote UTA row uses the first
 {{ benchmark.uta_remote_n | int }} pairs of the same set.
@@ -83,8 +83,7 @@ cdot REST ran at similar speeds to local JSON
 ({{ benchmark.cdot_rest_prefetch_tps | int }} HGVS/s),
 {{ benchmark.cdot_rest_prefetch_vs_uta_remote_ratio | int | commas }}x faster than public
 UTA. A local process resolved all {{ benchmark_fullscale.n_pairs | commas }} ClinVar pairs
-in {{ benchmark_fullscale.wall_min | int }} minutes. We estimate the same run would take
-{{ benchmark_fullscale.uta_remote_days | approx(per=365, noun='year') }} using remote UTA.
+in {{ benchmark_fullscale.wall_min | int }} minutes.
 
 ## String cleaning recovers malformed real-world HGVS
 
@@ -102,8 +101,11 @@ biocommons HGVS rose from {{ cleaning_corpus.as_submitted_pct | pct(1) }} to
 Supplementary Table S6 for details on what could not be fixed). All parseable strings remained so after cleaning.
 
 **Table 3. Fixes applied across the production corpus (N = {{ cleaning_corpus.corpus_n | commas }}).** Each row is a
-cleaning fix category, with the number of rescued queries in which it fired and its
-share of the {{ cleaning_corpus.rescued | commas }} rescued queries. Categories overlap
+cleaning fix category. "% of all searches" is the share of all queries in which the fix
+fired, whether or not the query then parsed (a fix fired in
+{{ cleaning_corpus.fix_fired_pct | pct(0) }} of queries). The last 2 columns are the
+number of rescued queries in which it fired and its share of the
+{{ cleaning_corpus.rescued | commas }} rescued queries. Categories overlap
 (a single query may need several fixes), so the counts sum to more than the total.
 *(Private data; frozen constants.)*
 
