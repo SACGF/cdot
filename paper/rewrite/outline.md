@@ -1406,6 +1406,10 @@ possible (D5).
   quantification of error types, and benchmark our cleaning function (Results R4).
   [Swapped in with "provide" → "provides". The "a large proportion" claim was removed from
   `discussion.claims.toml` with the wording.]
+- **2026-12-09, his decision:** the `R1:` to `R5:` prefixes on the Results headings are
+  dropped, and with them "(Results R2)" and "(Results R4)" in this paragraph and "(Results
+  R4)" in D3 (cuts only). The supplement points by heading name instead ("Results,
+  Throughput").
 
 ### D2. A general source of versioned alignments
 
@@ -1595,6 +1599,9 @@ possible (D5).
 - **Formality pass, second sentence (as typed, 2026-12-08):** "they are primarily
   validators" [Swapped in for "they are designed more as validators"; "which report, rather
   than fix errors" kept, with its comma.]
+- **2026-12-09, his decisions:** the last sentence ends at "general patterns" (", so
+  categorising and fixing them should prove useful for others" cut), and "(Results R4)" is
+  cut with the `R1:` to `R5:` prefixes of the Results headings (see D1).
 
 ### D4. Limitations
 

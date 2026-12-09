@@ -9,7 +9,7 @@ message = "Lefter 2021's figures, quoted: 'only half were correct'"
 [[claim]]
 quote = "is not supported, and many historical RefSeq transcripts are missing"
 assert = "clinvar.uta_ensembl_pct == 0"
-message = "'Ensembl is not supported' (UTA holds no Ensembl alignments; R2)"
+message = "'Ensembl is not supported' (UTA holds no Ensembl alignments; Results, ClinVar and clinical resolution accuracy)"
 
 [[claim]]
 quote = "allows us to collect all of the"

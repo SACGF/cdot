@@ -1,6 +1,6 @@
 # Results
 
-## R1: Transcript coverage
+## Transcript coverage
 
 Subsequent counts are of alignments: a transcript version aligned against a particular
 genome build.
@@ -27,7 +27,7 @@ versions. Adding T2T (previously unavailable to Python HGVS libraries) brings in
 | Total alignments | | {{ coverage.total_count | commas }} | |
 | Distinct transcript versions | | {{ coverage.distinct_count | commas }} | |
 
-## R2: ClinVar and clinical resolution accuracy
+## ClinVar and clinical resolution accuracy
 
 As a test of resolving c.HGVS to genomic coordinates, we used ClinVar
 ({{ clinvar_vcf._prov.tools.clinvar }}) variant summary [@Landrum2025]
@@ -56,7 +56,7 @@ resolved
 {{ historical.cdot_resolved_pct | pct(1) }} vs UTA {{ historical.uta_resolved_pct | pct(1) }} (we had no ground truth genomic
 coordinate for these, so test conversion only).
 
-## R3: Throughput
+## Throughput
 
 **Table 2. End-to-end HGVS resolution throughput by transcript backend**: median (IQR)
 HGVS/s over {{ benchmark.n_repeats | int }} timed passes of the identical
@@ -86,7 +86,7 @@ UTA. A local process resolved all {{ benchmark_fullscale.n_pairs | commas }} Cli
 in {{ benchmark_fullscale.wall_min | int }} minutes. We estimate the same run would take
 {{ benchmark_fullscale.uta_remote_days | approx(per=365, noun='year') }} using remote UTA.
 
-## R4: String cleaning recovers malformed real-world HGVS
+## String cleaning recovers malformed real-world HGVS
 
 **[private data].** We evaluated HGVS string cleaning against our private real-world
 corpus of {{ cleaning_corpus.corpus_n | commas }} HGVS-like strings entered into
@@ -120,7 +120,7 @@ set (which we tuned our own tool to fix), LOVD fixed
 {{ vv_mutalyzer_comparison.mut_weighted_pct | pct(0) }} using their public APIs in August
 2026 (see Supplementary Table S5). None altered a valid input.
 
-## R5: Transcript version substitution and coordinate safety
+## Transcript version substitution and coordinate safety
 
 Checking {{ version_stability.refseq_pairs | commas }} consecutive RefSeq transcript
 version pair substitutions,

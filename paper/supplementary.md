@@ -89,8 +89,8 @@ lower, closest, or latest). The candidate is then checked for coordinate safety
 detail" below). A substitution that passes is applied and reported as a warning-level
 `HGVSFix`. One that fails is refused by default, leaving the string unchanged with an
 `ERROR`-level fix, and the caller can choose instead to substitute anyway with a warning
-that the coordinate may have moved. Results R5 reports how often consecutive versions
-move a coordinate.
+that the coordinate may have moved. The Results section on transcript version substitution
+reports how often consecutive versions move a coordinate.
 
 ### Access and client libraries (detail)
 
@@ -102,7 +102,7 @@ trees and lookup dictionaries; retrieval is O(1).
 **REST API**: `cdot_rest` (https://github.com/SACGF/cdot_rest) serves the same JSON
 data at cdotlib.org. `RESTDataProvider` fetches one transcript version per request,
 suited to occasional lookups without downloading the full file, and can warm its cache
-with a single batched `prefetch()` request (Results R3).
+with a single batched `prefetch()` request (Results, Throughput).
 
 **Ensembl TARK**: `EnsemblTarkDataProvider` exposes the Ensembl Transcript Archive
 (TARK) REST service through the same interface.
@@ -178,7 +178,7 @@ safety is measured by `compute_version_stability.py` on GRCh38, over a seeded
 2 or more versions; the same run bins preserved coding bases by relative CDS position
 (Supplementary Figure S1).
 
-The submitted-string corpus (Results R2) is built by
+The submitted-string corpus (Results, ClinVar and clinical resolution accuracy) is built by
 `build_clinvar_submitted_pairs.py` from the per-submission HGVS attributes of a ClinVar
 VCV XML release (ClinVarVCVRelease_2026-10), as unique (AlleleID, string) pairs joined to
 the variant's VCF coordinate and tagged with the earliest SCV submission date
@@ -214,7 +214,8 @@ what defines "the" submitted string when an SCV carries several HGVS expressions
 Submitted HGVS is not deduplicated across SCVs in ClinVar, so the builder collapses SCV
 rows to unique (AlleleID, submitted string) pairs, retaining the collapsed submission
 count; distinct strings for the same variant (for example, 2 laboratories citing
-different transcript versions) are all kept. The cdot-versus-UTA comparison (Results R2)
+different transcript versions) are all kept. The cdot-versus-UTA comparison (Results, ClinVar and
+clinical resolution accuracy)
 is run over the whole corpus; a committed 500-pair random sample (seed 42) is for quick
 reproduction.
 
@@ -228,7 +229,7 @@ as a missing accession prefix), so both tools are eligible on every case.
 
 ### Shariant corpus resolution protocol
 
-The Shariant corpus (Results R2, private data) is resolved as pure coordinate projection with
+The Shariant corpus (Results, ClinVar and clinical resolution accuracy; private data) is resolved as pure coordinate projection with
 `replace_reference=False`, so the sequence layer never differs between the two
 backends.
 
@@ -361,7 +362,7 @@ Cleaning has little to rescue on these strings: `fix_hgvs()` repaired
 {{ clinvar_submitted.full_n | commas }}, with
 {{ clinvar_submitted.regressions | int }} regressions, against
 {{ cleaning_corpus.rescued | commas }} of the {{ cleaning_corpus.corpus_n | commas }}
-typed search-box queries (Results R4).
+typed search-box queries (Results, String cleaning).
 
 The residual {{ clinvar_submitted.residual_pct | pct(1) }} after cleaning and version
 substitution ({{ clinvar_submitted.residual_n | commas }} of
@@ -404,7 +405,7 @@ the cleaner recovers the canonical target with
 Because this benchmark injects the very errors it then repairs, cdot's recovery rate on
 it is reported in the supplement only. It is used as a regression check (cleaning a
 valid string must leave it parseable) and as the public case set on which the other
-tools are compared (Results R4).
+tools are compared (Results, String cleaning).
 
 ### How transcript versions drift
 
@@ -636,7 +637,7 @@ essentially flat (RefSeq {{ positional_drift.refseq_all_decile1_pct | pct(1) }} 
 {{ positional_drift.ensembl_all_decile1_pct | pct(1) }} to
 {{ positional_drift.ensembl_all_decile10_pct | pct(1) }}): most drift is a whole-CDS
 relocation, position independent and reliably flagged by the intrinsic-structure check
-(Results R5). Produced by `compute_version_stability.py` (facts) and
+(Results, Transcript version substitution). Produced by `compute_version_stability.py` (facts) and
 `make_positional_figure.py` (rendering).
 
 ### Table S7: `clean_hgvs()` operation catalogue
@@ -684,7 +685,7 @@ applying the fix only when exactly one candidate accession exists in the loaded 
 ### Table S8: Residual outcomes on the submitted-string corpus
 
 The {{ clinvar_submitted.residual_n | commas }} of
-{{ clinvar_submitted.full_n | commas }} submitted-string pairs (Results R2)
+{{ clinvar_submitted.full_n | commas }} submitted-string pairs (Results, ClinVar and clinical resolution accuracy)
 that remain unresolved after cleaning and version substitution, by cause.
 
 | Cause | n |

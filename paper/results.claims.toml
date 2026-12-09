@@ -78,4 +78,4 @@ message = "every accepted substitution that resolves gives the same coordinate"
 [[claim]]
 quote = "just over a third are in the latest release"
 assert = "33.3 < coverage.refseq_grch38_latest_pct < 37"
-message = "R1: 'just over a third' of RefSeq GRCh38 transcript versions are in the latest release"
+message = "Transcript coverage: 'just over a third' of RefSeq GRCh38 transcript versions are in the latest release"
