@@ -9,8 +9,8 @@ The main text is in the author's words (see `AGENTS.md`) and scored 100% human o
 on 2026-12-09. These were pointed out to him during the formality pass and left as he typed
 them, for his edit on paper:
 
-- Abstract: Motivation and Results are 193 words. The author guidelines recommend a maximum
-  of 150 (`bioinformatics_submission_guide.md`).
+- Abstract: Motivation and Results are 152 words after the cuts of 2026-12-09. The author
+  guidelines recommend a maximum of 150 (`bioinformatics_submission_guide.md`).
 - Introduction, first paragraph: the last sentence has "convert them" after "convert this" 3
   sentences earlier; "this" is used twice running for 2 different things ("convert this to
   genomic coordinates. To do this, ..."); the example string is a bare parenthesis, with

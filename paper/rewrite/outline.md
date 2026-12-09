@@ -1894,3 +1894,10 @@ strings, we were able to".
   strings, improve parsing from 91.7% to 97.3%. [As typed it has no subject. Swapped in as
   "After cleaning invalid strings, parsing improved from ...": his words reordered and
   "improve" put in the past tense. Pointed out to him.]
+- **Cuts for length (2026-12-09), proposed by Claude and accepted by him, cuts only:** from
+  the Motivation, "RefSeq/Ensembl create new transcript versions, leading to replacement
+  over time. For instance, 66% of RefSeq GRCh38 transcript versions are not present in the
+  latest release." and the second "often" ("We could often tell"); from the Results,
+  "existing" (HGVS libraries), "by performing c. HGVS to genomic coordinate conversion",
+  "HGVS" (ClinVar HGVS submissions), "that are" (no longer current), "single gzipped" and
+  "database". The two parts went from 193 words to 152.
