@@ -896,6 +896,9 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
   after an initial untimed run, with SeqRepo file descriptor cache enabled. The initial JSON
   load and hgvs resolution timings were recorded separately" [Swapped in: "hgvs" to "HGVS"
   and a full stop.]
+  Told "initial" was in both sentences, he retyped the first the same day: "Benchmarks were
+  taken after a untimed run, with SeqRepo file descriptor cache enabled." [Swapped in: "a"
+  to "an".]
 
 ---
 
