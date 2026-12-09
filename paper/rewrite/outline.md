@@ -121,6 +121,9 @@ three-part answer (I3) → what the paper provides and tests (I4).
   Put in as a bare parenthesis after "The c. form": (`NM_000492.4:c.1521_1523del`), CFTR
   F508del on the MANE Select version, in the recommended form without the deleted bases. No
   words were added, so the text does not say it is CFTR or which part is the version.
+- **Formality pass, third sentence (as typed, 2026-12-09):** "It is often necessary to
+  convert this to genomic coordinates." [Swapped in as typed, for "In genomics, we need to
+  convert them to genomic coordinates."]
 
 ### I1b. Human-entered HGVS is often broken
 
