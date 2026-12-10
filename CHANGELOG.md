@@ -1,5 +1,9 @@
 ## [unreleased]
 
+### Fixed
+
+- #314 - A `c.` position after unaligned transcript bases (partial alignments, eg `NM_006623.1`) failed with "coordinate is out of bounds"
+
 ## [0.2.40] - 2026-12-03
 
 ### Added

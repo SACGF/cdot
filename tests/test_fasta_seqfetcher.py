@@ -267,6 +267,17 @@ def test_unaligned_transcript_bases_map(padded_files, ac, n_pos, g_pos):
     assert (g_interval.start.base, g_interval.end.base) == (g_pos, g_pos)
 
 
+@pytest.mark.parametrize("ac, lengths", [
+    ("NM_000003.1", [23]), ("NM_000004.1", [23]),
+    ("NM_000005.1", [23, 20]), ("NM_000006.1", [23, 20]),
+])
+def test_unaligned_transcript_bases_in_identity_lengths(padded_files, ac, lengths):
+    """ The identity lengths cover the whole transcript, so a position after the unaligned
+        bases is not out of bounds """
+    _, json_filename = padded_files
+    assert _hdp(json_filename, StaticSeqFetcher()).get_tx_identity_info(ac)["lengths"] == lengths
+
+
 @pytest.mark.parametrize("ac, seq", [
     ("NM_000005.1", PADDED_GENOME[10:30] + "NNN" + PADDED_GENOME[40:60]),
     ("NM_000006.1", reverse_complement(PADDED_GENOME[40:60]) + "NNN" + reverse_complement(PADDED_GENOME[10:30])),

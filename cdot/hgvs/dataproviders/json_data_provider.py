@@ -365,8 +365,12 @@ class AbstractJSONDataProvider(Interface):
         build_coordinates = next(iter(transcript["genome_builds"].values()), None)
         exons = build_coordinates["exons"] if build_coordinates else []
 
-        stranded_order_exons = sorted(exons, key=lambda e: e[2])  # sort by exon_id
-        tx_info["lengths"] = [ex[4] + 1 - ex[3] for ex in stranded_order_exons]
+        # The lengths have to add up to the transcript's length, so unaligned transcript bases
+        # count towards the same exon get_tx_exons gives them to: each exon runs from the end of
+        # the one before it (0 for the first) to the base before the next one starts.
+        tx_ordered_exons = sorted(exons, key=lambda e: e[3])
+        ends = [ex[3] - 1 for ex in tx_ordered_exons[1:]] + [ex[4] for ex in tx_ordered_exons[-1:]]
+        tx_info["lengths"] = [end - start for start, end in zip([0] + ends, ends)]
         tx_info["tx_ac"] = tx_ac
         tx_info["alt_ac"] = tx_ac  # Same again
         tx_info["alt_aln_method"] = "transcript"
