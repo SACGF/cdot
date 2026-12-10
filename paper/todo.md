@@ -185,10 +185,18 @@ What the run showed that needs a decision or a look:
   check. #316 adds refusals, for a cited UTR position where the 2 versions differ in
   alignment gaps or unaligned bases in that UTR, so a rise is expected, and it should be
   all of that kind (the reasons "5'UTR alignment gap differs" and "3'UTR alignment gap
-  differs"). `validate_safe_versions.py` does not keep the refusal reason, so to attribute
-  a rise it has to count refusals by reason, or the 2 pass outputs have to be compared row
-  by row. Refusals of an exon that spans the CDS and a UTR are the ones most likely to be
-  unnecessary (one gap string for the whole exon).
+  differs"). `validate_safe_versions.py` writes the refusals counted by kind of reason
+  (`version_safety_refusals.csv` in the run directory). Refusals of an exon that spans the
+  CDS and a UTR are the ones most likely to be unnecessary (one gap string for the whole
+  exon).
+- A comparison was started on 2026-12-10 and its result is not written up here yet: the
+  full validation on the 2026-12-09 pass table and the data 0.2.40 draft, once with client
+  0.2.40 and once with a local build of `main` (#314, #316). Outputs are in
+  `/data/clinvar/2026-10/remeasure-2026-12-09/refusals-check/` (`facts-`, `refusals-`,
+  `unresolved-` and `log-` for `0.2.40` and `0.2.41-local`). Compare the 2 `refusals-`
+  tables: only the 2 UTR alignment gap reasons should be new, the other reasons should be
+  unchanged, `unresolved-0.2.41-local.csv` should be empty, and both logs should end with 0
+  coordinate changes. Then put the numbers here.
 
 ## Data release 0.2.40
 
