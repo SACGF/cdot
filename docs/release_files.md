@@ -31,27 +31,30 @@ coordinates (see [NG_ and LRG](examples_biocommons.md#refseqgene-ng_-and-lrg)), 
 
 Because the files above contain the most recent transcript, if you want the transcript versions /
 gene symbols to match exactly what was in a release, you need to use `.json.gz` files produced from a
-**single GTF/GFF release**. We publish some of these, eg the versions used in
-[VariantGrid](https://github.com/SACGF/variantgrid) to match the
+**single GTF/GFF release**. We publish the newest 2 annotation releases of each consortium and genome
+build, eg to match the
 [release version used in Ensembl VEP](https://asia.ensembl.org/info/docs/tools/vep/script/vep_cache.html#cache_content)
 annotation:
 
 | Annotation Consortium | Build | File |
 |------------------------|-------|------|
-| Ensembl | GRCh37 | `cdot-0.2.39.Homo_sapiens_GRCh37_Ensembl_87.gtf.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.39.Homo_sapiens_GRCh38_Ensembl_112.gtf.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.39.Homo_sapiens_GRCh38_Ensembl_113.gtf.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.39.Homo_sapiens_GRCh38_Ensembl_114.gtf.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.39.Homo_sapiens_GRCh38_Ensembl_115.gtf.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.39.Homo_sapiens_GRCh38_Ensembl_116.gtf.json.gz` |
-| RefSeq | GRCh37 | `cdot-0.2.39.Homo_sapiens_GRCh37_RefSeq_105.20201022.gff.json.gz` |
-| RefSeq | GRCh37 | `cdot-0.2.39.Homo_sapiens_GRCh37_RefSeq_105.20220307.gff.json.gz` |
-| RefSeq | GRCh38 | `cdot-0.2.39.Homo_sapiens_GRCh38_RefSeq_110.gff.json.gz` |
-| RefSeq | GRCh38 | `cdot-0.2.39.Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff.json.gz` |
+| Ensembl | GRCh37 | `cdot-0.2.40.Homo_sapiens_GRCh37_Ensembl_85.gtf.json.gz` |
+| Ensembl | GRCh37 | `cdot-0.2.40.Homo_sapiens_GRCh37_Ensembl_87.gtf.json.gz` |
+| Ensembl | GRCh38 | `cdot-0.2.40.Homo_sapiens_GRCh38_Ensembl_115.gtf.json.gz` |
+| Ensembl | GRCh38 | `cdot-0.2.40.Homo_sapiens_GRCh38_Ensembl_116.gtf.json.gz` |
+| Ensembl | T2T-CHM13v2.0 | `cdot-0.2.40.Homo_sapiens_T2T-CHM13v2.0_Ensembl_2022_06.gtf.json.gz` |
+| Ensembl | T2T-CHM13v2.0 | `cdot-0.2.40.Homo_sapiens_T2T-CHM13v2.0_Ensembl_2022_07.gtf.json.gz` |
+| RefSeq | GRCh37 | `cdot-0.2.40.Homo_sapiens_GRCh37_RefSeq_105.20220307.gff.json.gz` |
+| RefSeq | GRCh37 | `cdot-0.2.40.Homo_sapiens_GRCh37_RS_2024_09.json.gz` |
+| RefSeq | GRCh38 | `cdot-0.2.40.Homo_sapiens_GRCh38_RefSeq_RS_2025_08.gff.json.gz` |
+| RefSeq | GRCh38 | `cdot-0.2.40.Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff.json.gz` |
+| RefSeq | T2T-CHM13v2.0 | `cdot-0.2.40.Homo_sapiens_T2T-CHM13v2.0_RefSeq_RS_2025_08.gff.json.gz` |
+| RefSeq | T2T-CHM13v2.0 | `cdot-0.2.40.Homo_sapiens_T2T-CHM13v2.0_RefSeq_RS_2026_11.gff.json.gz` |
 
-The list of released files is set in
-[`.github/workflows/data_release.yml`](../.github/workflows/data_release.yml) (step "Assemble release
-assets and notes"). Older releases used different file names (eg data_v0.2.25 used lowercase builds such as
+The list of released files comes from
+[`cdot_transcripts.yaml`](../generate_transcript_data/cdot_transcripts.yaml), via
+[`release_assets.py`](../generate_transcript_data/release_assets.py). Older releases shipped other
+single release files (eg data_v0.2.39 has Ensembl 112 to 116 for GRCh38), and used different file names (eg data_v0.2.25 used lowercase builds such as
 `cdot-0.2.25.refseq.grch38.json.gz`).
 
 ## See also

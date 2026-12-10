@@ -76,12 +76,10 @@ earlier releases are a good template: `git log --oneline -- generate_transcript_
    are Ensembl minus 66 (116 is 50), but confirm it in the GENCODE release notes. Without this row the
    pipeline only prints a warning and that release's transcripts lose their HGNC IDs. The check
    script reports any Ensembl release in the yaml with no row.
-3. Release assets: add the per-source file to the `files` list in
-   [`.github/workflows/data_release.yml`](../.github/workflows/data_release.yml) (step "Assemble
-   release assets and notes") and in
-   [`github_release_upload.sh`](../generate_transcript_data/github_release_upload.sh). These two lists
-   must stay the same. They currently ship the last five Ensembl GRCh38 releases individually, so
-   drop the oldest when adding one.
+3. Release assets: nothing to edit. A data release ships the newest 2 annotation releases of each
+   consortium and genome build as files of their own, taken from the yaml by
+   [`release_assets.py`](../generate_transcript_data/release_assets.py). Update the table in
+   [release_files.md](release_files.md) to match.
 4. Update the example release number in [create_data_from_scratch.md](create_data_from_scratch.md).
 5. Parse check (below).
 6. `CHANGELOG-data.md`: an `### Added` entry under `[unreleased]`, eg "Ensembl 117 (GRCh38)".
@@ -90,9 +88,8 @@ earlier releases are a good template: `git log --oneline -- generate_transcript_
 
 1. `cdot_transcripts.yaml`: add `Homo_sapiens_<build>_RefSeq_RS_YYYY_MM.gff` with its URL at the end
    of `refseq: <build>`. The GRCh38 and T2T releases usually come out together, so check for both.
-2. Release assets: for GRCh38 the latest RS release is shipped individually. In both lists from the
-   Ensembl step 3, replace the old `RS_` file with the new one. GRCh37 and T2T per-source files
-   aren't shipped, only the merged files.
+2. Release assets: as Ensembl step 3, the newest 2 are shipped from the yaml. Update the table in
+   [release_files.md](release_files.md).
 3. Update the `RS_` example in [create_data_from_scratch.md](create_data_from_scratch.md).
 4. Parse check (below).
 5. `CHANGELOG-data.md`: an `### Added` entry.

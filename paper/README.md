@@ -119,7 +119,9 @@ The config file (not committed, its paths are the machine's):
 ```yaml
 python: /path/to/venv/bin/python   # venv with the cdot release from PyPI, hgvs and vibepaper
 expect_cdot: 0.2.40                # stop if that venv has another cdot version
-data_dir: /path/to/data_v0.2.39    # the data release's files, named as released
+data_dir: /path/to/data_v0.2.39    # the data release's files, named as released: the 6 merged
+                                   # files, the 2 all-builds files and the newest single release
+                                   # file of each consortium and build
 data_version: 0.2.39
 uta_uri: postgresql://user@host:5432/uta/uta_20241220   # a local UTA
 uta_dump_dir: /path/to/uta         # Homo_sapiens_GRCh38_UTA_20241220.csv
@@ -150,7 +152,7 @@ that directory.
 
 | Facts CSV | Rule | Script (`paper/scripts/`) | Time |
 |---|---|---|---|
-| `coverage.csv` | `coverage` | `compute_coverage.py` over the 6 release files and `uta_alignments.csv` | 1 min |
+| `coverage.csv` | `coverage` | `compute_coverage.py` over the 6 release files, the newest single release file of each, and `uta_alignments.csv` | 1 min |
 | `sources.csv` | `sources` | `compute_sources.py` over `cdot_transcripts.yaml` | seconds |
 | `versions.csv` | `versions` | `compute_versions.py` over the provenance sidecars of the ClinVar passes | seconds |
 | `version_stability.csv`, `positional_drift.csv` | `version_stability` | `compute_version_stability.py` | 2 min |
