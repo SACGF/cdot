@@ -101,9 +101,9 @@ What the run showed that needs a decision or a look:
     `github_release_upload.sh` both call it). Against the 0.2.39 list that adds 7 files
     (among them `Homo_sapiens_GRCh37_RS_2024_09`) and drops 5 (Ensembl GRCh38 112 to 114,
     RefSeq GRCh38 110, RefSeq GRCh37 105.20201022). The workflow edit has not been run.
-  - Still to do: rebuild the `data_v0.2.40` draft so it has the new files, put the 6 newest
-    single release files in the re-measure's `data_dir` beside the merged ones, and add the
-    `CHANGELOG-data.md` entry once there is an issue number for it.
+  - Still to do: rebuild the `data_v0.2.40` draft so it has the new files (#312, its
+    `CHANGELOG-data.md` entry is under `[unreleased]`), and put the 6 newest single release
+    files in the re-measure's `data_dir` beside the merged ones.
 - 2 submitted pairs on `NM_001012709.1` (KRTAP5-4) went from a wrong coordinate to no data.
   Its chromosome alignment, now the primary one, has a 180 base insertion (`I180`), and
   `FastaSeqFetcher` cannot supply bases the genome does not have (`GenomeMismatchError`).
