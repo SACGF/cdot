@@ -57,12 +57,15 @@ them.
 
 ## Re-measure
 
-The numbers are from a complete run on 2026-12-09: client 0.2.40 from PyPI, the
-`data_v0.2.40` draft and ClinVar 2026-10 (28 steps, 15 h 30, no failures, every claim check
-passed). The re-measure is `snakemake -s paper/Snakefile remeasure` (`README.md`). Its pass
-tables are in `/data/clinvar/2026-10/remeasure-2026-12-09/cdot-0.2.40_data-0.2.40/`, its
-config is `/data/clinvar/2026-10/remeasure-data-0.2.40.yaml`, and the release files it
-read are in `/data/cdot/data_v0.2.40/` with a `SHA256SUMS`. The draft was rebuilt on
+The numbers are from a complete run on 2026-12-10: a local install of `main` at `f32110d`
+labelled cdot 0.2.41 (it has #306, #314 and #316, which no release has), the `data_v0.2.40`
+draft and ClinVar 2026-10 (29 steps, 5 h 18 with `workers: 8`, no failures, every claim
+check passed). The re-measure is `snakemake -s paper/Snakefile remeasure` (`README.md`).
+Its pass tables are in `/data/clinvar/2026-10/remeasure-2026-12-09/cdot-0.2.41_data-0.2.40/`,
+its config is `/data/clinvar/2026-10/remeasure-data-0.2.40-client-0.2.41-local.yaml`, its
+driver and log are `run-remeasure-2026-12-10-client-0.2.41-local.sh` and
+`remeasure-2026-12-09/remeasure-2026-12-10-client-0.2.41-local.log`, and the release files
+it read are in `/data/cdot/data_v0.2.40/` with a `SHA256SUMS`. The draft was rebuilt on
 2026-12-10 from the same per-source files, to ship the newest 2 annotation releases of each
 build (#312). Its 8 merged files hold the same JSON as the ones the run read
 (`SHA256SUMS.uncompressed`), in different gzip bytes (`SHA256SUMS.draft-2026-12-10`), so
@@ -70,79 +73,74 @@ compare a published file with the run's by its uncompressed checksum. If the dra
 rebuilt again without reusing those per-source files, the JSON can differ, and the numbers
 would be from files nobody can download.
 
-The next complete run (decided 2026-12-10) does not wait for releases: it uses the
-`data_v0.2.40` draft files and a local `pip install` of current `main`, which has #306,
-#314 and #316. Its numbers are from unreleased code until a client release has those.
+- **The numbers are from unreleased client code.** Before submission they need a client
+  release with #306, #314 and #316, and either a complete run on it or a check that the
+  release is the code this run used.
+
+What the run confirmed (each against the 2026-12-09 run on client 0.2.40):
+
+- `n_unresolved_under_w` is 0 (was 749) and there are 0 coordinate changes, so "The
+  8,427,222 that passed the check produced identical genomic coordinates" holds over all of
+  ClinVar.
+- Refusals: 2,942,004 of 11,369,226 potential substitutions (25.9%), against 2,941,928 of
+  11,368,691. The rise of 76 is the 2 UTR alignment gap reasons of #316 (62 "5'UTR
+  alignment gap differs", 14 "3'UTR alignment gap differs" in
+  `version_safety_refusals.csv`), and the refusals for every other reason add up to the
+  earlier 2,941,928. #314 lets 290 more variants resolve under the cited version, which
+  adds 535 potential substitutions; the totals fit all 535 being accepted, but the earlier
+  run wrote no table by reason, so that was not checked substitution by substitution.
+- Table 1 "In latest release" for RefSeq is now counted from the latest release's own file:
+  90,553 on GRCh37 and 186,753 on GRCh38 (12 and 24 more), equal to the transcript counts
+  of `Homo_sapiens_GRCh37_RS_2024_09` and `Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff` and
+  to the `url_counts` in the draft's release notes. The percentages did not move.
+- Everything that moved in the 2 ClinVar passes is #314, checked row by row against the
+  2026-12-09 pass tables. VCF pass: 296 pairs left "error", 294 to a match (`NM_003890.3`
+  245, `NM_001401501.2` 45, `NM_001405666.3` 4), 1 to incorrect and 1 to no data (both
+  `NM_001405666.3`). Submitted pass: 267 pairs left "error", 245 to a match (`NM_003890.2`
+  221, `NM_003890.3` 23, `NM_001405666.3` 1), 20 to no data and 2 to incorrect. No
+  percentage in the main text moved by more than 0.01.
 
 What the run showed that needs a decision or a look:
 
 - **The cold REST throughput is not a stable number, and the abstract quotes its ratio.**
-  `benchmark.cdot_rest_tps` (one request per transcript against cdotlib.org) was 96 HGVS/s
-  (IQR 82 to 102) in this run, 39 (39 to 39) on 2026-12-07 and 16 in August. The public UTA
-  row was 0.13 both times, so `cdot_rest_vs_uta_remote_ratio` went from 299 to 709, and the
-  abstract now says "709x faster than the public UTA" where it said 299x. Nothing in cdot
-  or the data explains it: it depends on the network and the server that night. Find out
-  what changed on the server between the 2 runs (a deploy of cdot_rest, caching, load), and
-  decide what the abstract should quote: a number that holds across runs (an order of
-  magnitude, or the prefetched 5,417x, which moved 2%), or a measurement repeated over
-  several days.
-- **Table 1 "In latest release" for RefSeq is low by 12 (GRCh37, 90,541) and 24 (GRCh38,
-  186,729), and the count is to be fixed for the final run (decided 2026-12-10).**
-  `compute_coverage.py` counts a transcript as in the latest release when the `url` of its
-  primary alignment is the latest release. Since #303 a transcript that the latest release
-  has only on a patch or alt locus keeps the chromosome alignment of an earlier release as
-  its primary one, so it has the earlier `url` and is not counted. The percentages (45%,
-  34%) do not move. The merged file cannot give the right count: `alt_alignments` entries
-  have no `url`, and they are dropped when the CDS differs. The right count is membership of
-  the latest release's own cdot JSON. The data release ships that file for GRCh38
-  (`Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff`) but not for GRCh37, whose latest source is
-  `Homo_sapiens_GRCh37_RS_2024_09` (the shipped GRCh37 files are `105.20201022` and
-  `105.20220307`). Done on 2026-12-10, for the final run:
-  - `compute_coverage.py` takes `--<file>-latest` and the `coverage` rule passes the newest
-    release's file for all 6 merged files (tested on synthetic files only).
-  - A data release now ships the newest 2 annotation releases of each consortium and build,
-    listed from the yaml by `generate_transcript_data/release_assets.py` (the workflow and
-    `github_release_upload.sh` both call it). Against the 0.2.39 list that adds 7 files
-    (among them `Homo_sapiens_GRCh37_RS_2024_09`) and drops 5 (Ensembl GRCh38 112 to 114,
-    RefSeq GRCh38 110, RefSeq GRCh37 105.20201022). The workflow edit has not been run.
-  - Still to do: rebuild the `data_v0.2.40` draft so it has the new files (#312, its
-    `CHANGELOG-data.md` entry is under `[unreleased]`), and put the 6 newest single release
-    files in the re-measure's `data_dir` beside the merged ones.
+  `benchmark.cdot_rest_tps` (one request per transcript against cdotlib.org) was 107 HGVS/s
+  (IQR 106 to 108) in this run, 96 (82 to 102) on 2026-12-09, 39 (39 to 39) on 2026-12-07
+  and 16 in August. The public UTA row was 0.11 this time and 0.13 the 2 times before, so
+  `cdot_rest_vs_uta_remote_ratio` went from 299 to 709 to 983, and the abstract now says
+  "983x faster than the public UTA". The prefetched ratio went from 5,418 to 6,611, all of
+  it the public UTA row. Nothing in cdot or the data explains it: it depends on the network
+  and the servers that day. Find out what changed on the server (a deploy of cdot_rest,
+  caching, load), and decide what the abstract should quote: a number that holds across
+  runs (an order of magnitude), or a measurement repeated over several days.
+- **The 2 passes of `benchmark_clinvar_pairs` differ by 1.3%** (652.5 and 661.0 HGVS/s,
+  `runs_diff_pct`), against 0.09% on 2026-12-09, with nothing else running on the machine.
+  Results gives the time ("in 116 minutes", unchanged) and does not cite the difference:
+  the sentence is the author's to add, and the fact is under `unused_ok` in `paper.toml`
+  until the text cites it. If it is cited, expect it to move between runs.
+- 21 submitted pairs on `NM_001100631.1` (PRAMEF22) changed with #314: 20 went from an
+  error to no data and 1 (`c.1415T>C`) now resolves to a coordinate 218 kb from ClinVar's.
+  The chromosome alignment in the data covers only the last exon (40% of the transcript,
+  `genome_mismatch` is set), at `NC_000001.11:13005047-13005624`, and ClinVar places these
+  variants near 13,223,000 on the other strand. Positions before the aligned exon have no
+  genomic base (no data); the one inside it resolves there. Nothing to change in the
+  paper. Whether a transcript aligned over 40% of its length should resolve at all is a
+  data question.
 - 2 submitted pairs on `NM_001012709.1` (KRTAP5-4) went from a wrong coordinate to no data.
   Its chromosome alignment, now the primary one, has a 180 base insertion (`I180`), and
   `FastaSeqFetcher` cannot supply bases the genome does not have (`GenomeMismatchError`).
   On data 0.2.39 the same 2 pairs resolved through the patch alignment to an insertion of
   about 180 bases. Neither answer matches ClinVar. Nothing to change in the paper; a
   seqfetcher chained with SeqRepo would resolve them.
-- Everything else that moved between data 0.2.39 and 0.2.40 is #303, checked row by row
-  against the 0.2.39 pass tables: 171 VCF pairs and 305 submitted pairs went from no data
-  to a match (`NM_207414.2`, and 1 pair on `NM_003742.3`), 1 pair on each went from no data
-  to an error, and 5,269 version substitutions the safety check refused are now accepted
-  (still 0 coordinate changes, and the same 749 that do not resolve). No percentage in the
-  main text moved at the precision shown.
-
-- `version_stability.csv` was measured on 2026-12-09 with a local build of `main` labelled
-  cdot 0.2.41 (venv `/data/cdot/venv-cdot-0.2.41-local`, config
-  `/data/clinvar/2026-10/remeasure-0.2.41-local.yaml`), because
-  `compute_version_stability.py` calls the steps of the check added in #306 and no release
-  has them. Every other number is from client 0.2.40. The complete run before submission
-  needs a client release with #306.
 - The data release the numbers are from is a draft. Methods names it ("data release
   0.2.40"), so publish it before submission.
 - The per-entry numbers in `PROVENANCE.md` still describe the measurement before the
   2026-12-07 tables. Update them from this run.
-- The run took 15 h 30, half of it `benchmark_clinvar_pairs`, the throughput timing over
-  every ClinVar pair. #307 (config key `workers`), #309 and #308 make it shorter.
-- `benchmark_clinvar_pairs` times 2 passes (#308) and writes how far they differ as
-  `benchmark_clinvar_pairs.runs_diff_pct` (0.09% on the 2026-12-09 run). Results gives the
-  time ("in 116 minutes") and does not say that yet: the sentence is the author's to add.
-  The fact is under `unused_ok` in `paper.toml` until the text cites it.
 - The supplement says the `version_refused` class of the submitted-pairs residual cites "a
   version absent from the data" (Supplementary Results, and the matching row of the residual
   table). On data 0.2.39 about 17,800 of its 18,171 pairs cited a version that is in the data
   but aligned only to a patch or alt locus, so there is no chromosome coordinate to compare.
-  UTA has no data for these either. The class is 17,867 pairs on data 0.2.40 (#303 took 304
-  out of it); the split has not been counted again. Reword both places.
+  UTA has no data for these either. The class is 17,887 pairs on data 0.2.40 and the
+  2026-12-10 client; the split has not been counted again. Reword both places.
 - 2 claim checks were loosened on 2026-12-09 so the new numbers render. Decide whether the
   wording still holds at the new values: "drift is concentrated" in the supplement (the top
   5% of accessions must hold over 50% of drifting pairs, was over 90%) and "similar speeds"
@@ -153,51 +151,6 @@ What the run showed that needs a decision or a look:
   and version stability scripts do not record theirs. One run uses one client and one data
   release, so the Methods sentence is right for a complete run. Results still reads the
   ClinVar version from `clinvar_vcf._prov`.
-- The 749 safe version substitutions that do not resolve under the substitute version
-  (`version_safety_validation.n_unresolved_under_w`, listed in
-  `version_safety_unresolved.csv` in the run directory) were looked at on 2026-12-10. 745
-  are a client bug, #314: for a transcript version with unaligned bases cdot reports a short
-  transcript length, so a later `c.` position is "out of bounds". All 745 resolve to the
-  cited version's coordinate once the length is right. They are on 30 substitute versions,
-  all from the RS_2024_08 historical alignments. The other 4 are 3 UTR positions where the
-  genome base differs from the cited reference base and 1 `GenomeMismatchError`.
-  #314 is fixed on `main` (not released). The 749 were resolved again on 2026-12-10 with a
-  local build of `main`: 745 give the cited version's coordinate, the 4 still fail.
-- Results no longer says "749 failed to resolve": the sentence now reads "The 8,426,763
-  that passed the check produced identical genomic coordinates after substitution." The
-  committed fact is still 749 (client 0.2.40), so the text is ahead of the numbers until
-  the complete run with a client release that has #314. That run has to confirm it: look
-  at `n_unresolved_under_w` (now under `unused_ok` in `paper.toml`). The same bug can fail
-  a directly resolved pair on those versions, so the ClinVar pass counts may move a little
-  too.
-- The 4 that still failed were a hole in the safety check, #316, fixed on `main` (not
-  released): UTR positions (`NM_004397.4` `c.*1952` and `c.*1049`, `NM_015340.2` `c.-109`,
-  `NM_000191.1` `c.-13`) where the substitute version has an alignment gap or unaligned
-  bases in the UTR, so the position lands 1 base (6 for `NM_000191.1`) away. The check now
-  refuses them. Re-check of the 749 on 2026-12-10 with a local build of `main` (#314 and
-  #316): 745 are accepted and give the cited version's coordinate, 4 are refused, none is
-  accepted and unresolved. So the Results sentence holds for these 749. The complete run
-  on the client release has to confirm it over all of ClinVar: `n_unresolved_under_w`
-  should be 0, and #316 will refuse other UTR substitutions too, so the accepted and
-  flagged counts in that sentence will move.
-
-- **Refusals must not go up unexplained.** The check can also be wrong the other way, by
-  refusing a substitution that would have been fine. Baseline, the 2026-12-09 run (client
-  0.2.40, data 0.2.40 draft): 2,941,928 of 11,368,691 potential substitutions refused
-  (25.9%, `n_unsafe_substitutions`, `unsafe_substitutions_pct`), 8,426,763 accepted. After
-  the complete run on the client release, compare with these. #314 does not change the
-  check. #316 adds refusals, for a cited UTR position where the 2 versions differ in
-  alignment gaps or unaligned bases in that UTR, so a rise is expected, and it should be
-  all of that kind (the reasons "5'UTR alignment gap differs" and "3'UTR alignment gap
-  differs"). `validate_safe_versions.py` writes the refusals counted by kind of reason
-  (`version_safety_refusals.csv` in the run directory). Refusals of an exon that spans the
-  CDS and a UTR are the ones most likely to be unnecessary (one gap string for the whole
-  exon).
-  After the complete run: the refusals for the 2 UTR alignment gap reasons are the
-  expected rise, and the total minus those should be close to the baseline 2,941,928. The
-  data and ClinVar are the same, so any other difference is a code change to explain (#314
-  lets a few more pairs resolve under the cited version, which adds a few variants to the
-  validation and so a few substitutions to every count).
 
 ## Data release 0.2.40
 
@@ -229,21 +182,24 @@ What the run showed that needs a decision or a look:
 - Author list and corresponding author. Core: Dave Lawrence and the Shariant team who helped
   debug HGVS issues. Consider inviting a biocommons/hgvs maintainer and a clinical genomics
   collaborator. Acknowledge the NCBI RefSeq, Ensembl and biocommons teams.
-- **The cleaning sample is an even 1,000 (asked for 2026-12-10), and the VariantValidator
-  and Mutalyzer comparison still has to be run on it.**
+- **The cleaning sample is an even 1,000 (asked for 2026-12-10), and every comparison was
+  run again on it.**
   `tests/test_data/clinvar_hgvs/clinvar_hgvs_500.tsv` had 2 rows twice. On 2026-12-10 the 2
   duplicates were replaced with 2 other ClinVar pairs made the same way (random records of
   the ClinVar 2026-10 VCF through VEP 116 `--pick --refseq`, the notes at the end of
   `tests/benchmark_hgvs.py`), and `inject_and_clean.py --regenerate` rebuilt
   `clean_injection_sample.txt` (1,000 strings, 500 RefSeq and 500 Ensembl). The pool is
   reshuffled per category, so most of the injected cases changed. The re-measure started
-  that day reads the new file (`cleaning`, `lovd_comparison`, `clinvar`, `benchmark`). Left:
-  - Run `vv_mutalyzer_comparison` (config key `vv_mutalyzer: true`, about 1 h, public
-    services). Its committed facts are for the old 998 strings, and the cached responses in
-    `output/rest_cache/` no longer match. It measures the services as they are on that day,
-    so "using their public APIs in August 2026" in Results has to change with it.
-  - Transcribe the per-category rows of `injection_benchmark.csv` (Table S5) again from the
-    output of `inject_and_clean.py` and the 3 head-to-heads.
+  that day reads the new file (`cleaning`, `lovd_comparison`, `clinvar`, `benchmark`).
+  `vv_mutalyzer_comparison` was run again that day from an empty cache (4,419 strings to
+  each service, 4 h 15, every string answered; the cache is in `output/rest_cache/` of
+  `/data/cdot/paper-remeasure-worktree-2026-12-10`), and Table S5
+  (`injection_benchmark.csv`) was filled again from the per-category output of the 3
+  scripts. VariantValidator reported the same version as in August. `clean_hgvs()` is still
+  100%, LOVD 33.3% (was 33.6%), VariantValidator 38.3% (same), Mutalyzer 13.5% (was 13.1%).
+  The supplement reads the date from `vv_mutalyzer_comparison.service_date`. Left: read the
+  sentences in Results and the supplement that describe the comparison against the new
+  per-category numbers.
 - Fill the placeholders: `[Zenodo DOI]` and `[email]` in `abstract.md`, and the `...` rows of
   Tables S1 and S2 in `supplementary.md`.
 - The version-removal ablation of `get_best_transcript_version()` is not reported; if it

@@ -1,8 +1,8 @@
 field,value,type
 n_pairs,4583798,count
 resolved_pct,99.5,percent
-mean_tps,661,
+mean_tps,657,
 n_runs,2,count
 wall_min,116,
-runs_diff_pct,0.09082652134423595,percent
-uta_remote_days,408.1016737891738,
+runs_diff_pct,1.3026819923371646,percent
+uta_remote_days,482.30197811447806,

@@ -1,6 +1,6 @@
 field,value,type
-n_incorrect,2081,count
-unaligned_between_exons,232,count
+n_incorrect,2082,count
+unaligned_between_exons,233,count
 unaligned_between_exons_transcripts,5,count
 indel_mismatch,1247,count
 snv_diff_pos,418,count

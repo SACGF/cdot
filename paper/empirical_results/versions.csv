@@ -1,5 +1,5 @@
 field,value,type
-cdot_version,0.2.40,text
+cdot_version,0.2.41,text
 cdot_data_version,0.2.40,text
 clinvar_version,2026-10,text
 hgvs_version,1.5.7,text

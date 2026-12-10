@@ -559,17 +559,18 @@ Fully reproducible, no inputs needed.
 
 ### lovd_comparison.csv
 
-`paper/scripts/lovd_head_to_head.py`. Committed snapshot measured 2026-11-04 (PyPI cdot
-0.2.36), LOVD HGVS syntax checker v1.2.2 (commit 4cd074ba9cbd), PHP 8.5.
+`paper/scripts/lovd_head_to_head.py`. Committed snapshot measured 2026-12-10 (a local
+install of `main` at `f32110d`, labelled cdot 0.2.41) on the 1,000-string sample, LOVD HGVS
+syntax checker v1.2.2 (commit 4cd074ba9cbd), PHP 8.5.
 
 ### vv_mutalyzer_comparison.csv
 
 `paper/scripts/vv_mutalyzer_head_to_head.py` against the public VariantValidator and
-Mutalyzer services, with responses cached in `output/rest_cache/`. Most responses date
-from the 2026-08-18 run (`service_date`); the 218 VariantValidator and 21 Mutalyzer
-inputs that were new on 2026-11-02 (the redundant del/dup count cases, which now carry
-the true range length) were fetched then and report the same VariantValidator version.
-The cdot side was re-scored from that cache on PyPI cdot 0.2.36 (2026-11-04), identical.
+Mutalyzer services, with responses cached in `output/rest_cache/`. Measured 2026-12-10
+(`service_date`) on the 1,000-string sample from an empty cache: all 4,419 strings (3,419
+injected cases and the 1,000 originals) were sent to each service that day, and
+VariantValidator answered every one. The cdot side ran on a local install of `main` at
+`f32110d`, labelled cdot 0.2.41.
 
 ### sources.csv
 
