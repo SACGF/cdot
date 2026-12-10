@@ -192,20 +192,20 @@ citations, and 82.9% of the 287 distinct absent versions are cited by one submit
 alone (the self-alignment signature). Only the aggregate CSV is committed; the
 per-submitter table (`--top-out`, which names laboratories) is NOT checked in.
 
-## benchmark_fullscale.csv
+## benchmark_clinvar_pairs.csv
 
 R3 full-scale throughput of a single local-JSON process over the whole current ClinVar
 (g.HGVS, c.HGVS) pair set (`clinvar_pairs.GRCh38.tsv` from ClinVar 2026-10, cdot 0.2.37
 from PyPI, data_v0.2.36 RefSeq GRCh38, local SeqRepo with fd caching), measured
-2026-11-05 with `paper/scripts/measure_fullscale.py`: each pass runs in a fresh process,
+2026-11-05 with `paper/scripts/benchmark_clinvar_pairs.py`: each pass runs in a fresh process,
 a warm-up pass (reported as `cold_tps`) warms the OS sequence cache, then `--runs` timed
 passes give `hot_tps` (mean), `hot_tps_min`, `hot_tps_max` and `wall_min` (mean). Run
 alone on the machine with `UTA_DB_URL` unset (8 h 05 min wall for all four passes).
 
 ```bash
 HGVS_SEQREPO_DIR=... SEQREPO_FD_CACHE_MAXSIZE=128 \
-python paper/scripts/measure_fullscale.py clinvar_pairs.GRCh38.tsv \
-    --json cdot-0.2.36.refseq.GRCh38.json.gz --runs 3 --out benchmark_fullscale.csv
+python paper/scripts/benchmark_clinvar_pairs.py clinvar_pairs.GRCh38.tsv \
+    --json cdot-0.2.36.refseq.GRCh38.json.gz --runs 3 --out benchmark_clinvar_pairs.csv
 ```
 
 `n_pairs` 4,583,798; `resolved_pct` 99.5; `cold_tps` 632 HGVS/s; `hot_tps` 631 HGVS/s
@@ -222,8 +222,8 @@ The 0.2.37 range across three runs is under 1%. The controlled backend compariso
 Derived rows, which the R3 wording is generated from: `hot_vs_cold_diff_pct` (percent
 difference of `hot_tps` from `cold_tps`) and `uta_remote_days` (`n_pairs` divided by
 `benchmark.csv`'s `uta_remote_tps`, in days: the same pass against the public remote UTA).
-`measure_fullscale.py --derive-only --measured <measured rows> --out benchmark_fullscale.csv
---benchmark-csv benchmark.csv` adds them to the measured rows (rule `benchmark_fullscale`).
+`benchmark_clinvar_pairs.py --derive-only --measured <measured rows> --out benchmark_clinvar_pairs.csv
+--benchmark-csv benchmark.csv` adds them to the measured rows (rule `benchmark_clinvar_pairs_facts`).
 
 ## injection_benchmark.csv, residual_taxonomy.csv, cleaning_fix_categories.csv (table CSVs, not facts)
 

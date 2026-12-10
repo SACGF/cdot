@@ -1124,8 +1124,8 @@ placeholders until his dictation replaces them; the dictation briefs are in
   remotely; all of ClinVar takes 2 hours, where the public UTA would take over a year.
 - **Opens with:** Table 1, same 500 pairs, engine and sequence layer held constant.
 - **Lands on:** all of ClinVar: 4,583,798 pairs in about 121 minutes
-  (`benchmark_fullscale.wall_min`); public UTA extrapolates to over a year
-  (`benchmark_fullscale.uta_remote_days` = 408 days).
+  (`benchmark_clinvar_pairs.wall_min`); public UTA extrapolates to over a year
+  (`benchmark_clinvar_pairs.uta_remote_days` = 408 days).
 - **Beats:**
   1. Local: cdot JSON 741 HGVS/s vs UTA 187 (`benchmark.uta_local_tps`, about a quarter).
   2. Remote: cdot REST 108 vs public UTA 0.13, about 830× (`benchmark.cdot_rest_vs_uta_remote_ratio`).
@@ -1150,9 +1150,9 @@ placeholders until his dictation replaces them; the dictation briefs are in
   cdot REST ran at similar speeds to local JSON
   ({{ benchmark.cdot_rest_prefetch_tps | int }} HGVS/s),
   {{ benchmark.cdot_rest_prefetch_vs_uta_remote_ratio | int | commas }}x faster than public
-  UTA. A local process resolved all {{ benchmark_fullscale.n_pairs | commas }} ClinVar pairs in
-  {{ benchmark_fullscale.wall_min | int }} minutes. We estimate the same run would take
-  {{ benchmark_fullscale.uta_remote_days | approx(per=365, noun='year') }} using remote UTA.
+  UTA. A local process resolved all {{ benchmark_clinvar_pairs.n_pairs | commas }} ClinVar pairs in
+  {{ benchmark_clinvar_pairs.wall_min | int }} minutes. We estimate the same run would take
+  {{ benchmark_clinvar_pairs.uta_remote_days | approx(per=365, noun='year') }} using remote UTA.
 - **Added 2026-12-07 (review of past versions, item 1, JSON load time), as typed:** Using
   local resources, cdot JSON takes 5.2 seconds initially to load, averaging 741 HGVS/s
   ("takes" made "took" for the past tense of Results; the rest of his sentence, ", and

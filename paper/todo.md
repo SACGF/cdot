@@ -132,8 +132,8 @@ What the run showed that needs a decision or a look:
   0.2.40"), so publish it before submission.
 - The per-entry numbers in `PROVENANCE.md` still describe the measurement before the
   2026-12-07 tables. Update them from this run.
-- The run took 15 h 30, half of it the full-scale throughput timing. #307, #308 and #309
-  are about making it shorter.
+- The run took 15 h 30, half of it `benchmark_clinvar_pairs`, the throughput timing over
+  every ClinVar pair. #307, #308 and #309 are about making it shorter.
 - The supplement says the `version_refused` class of the submitted-pairs residual cites "a
   version absent from the data" (Supplementary Results, and the matching row of the residual
   table). On data 0.2.39 about 17,800 of its 18,171 pairs cited a version that is in the data

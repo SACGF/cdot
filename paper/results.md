@@ -82,8 +82,8 @@ HGVS/s against public UTA's {{ benchmark.uta_remote_tps | dp(2) }}
 cdot REST ran at similar speeds to local JSON
 ({{ benchmark.cdot_rest_prefetch_tps | int }} HGVS/s),
 {{ benchmark.cdot_rest_prefetch_vs_uta_remote_ratio | int | commas }}x faster than public
-UTA. A local process resolved all {{ benchmark_fullscale.n_pairs | commas }} ClinVar pairs
-in {{ benchmark_fullscale.wall_min | int }} minutes.
+UTA. A local process resolved all {{ benchmark_clinvar_pairs.n_pairs | commas }} ClinVar pairs
+in {{ benchmark_clinvar_pairs.wall_min | int }} minutes.
 
 ## String cleaning recovers malformed real-world HGVS
 

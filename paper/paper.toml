@@ -32,14 +32,14 @@ essentially_flat = { within = 1 }
 # Facts kept on purpose that `vibepaper lint --unused` should not list.
 unused_ok = [
     # hot/cold-cache repeats of the full-ClinVar run (the cache comparison was cut from Results)
-    "benchmark_fullscale.hot_*",
-    "benchmark_fullscale.cold_tps",
-    "benchmark_fullscale.n_runs",
+    "benchmark_clinvar_pairs.hot_*",
+    "benchmark_clinvar_pairs.cold_tps",
+    "benchmark_clinvar_pairs.n_runs",
     # the full-ClinVar run's pair count divided by the remote UTA rate: a cold-cache rate,
     # so it overstates a real run, where each transcript is fetched once
-    "benchmark_fullscale.uta_remote_days",
+    "benchmark_clinvar_pairs.uta_remote_days",
     # the full-ClinVar resolution rate is cited from clinvar_vcf (the same run)
-    "benchmark_fullscale.resolved_pct",
+    "benchmark_clinvar_pairs.resolved_pct",
     # per-decile and UTR breakdowns behind Figure S1 and Supplementary S4; the text
     # cites a few of them
     "positional_drift.*",

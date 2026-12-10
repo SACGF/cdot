@@ -133,7 +133,7 @@ COMPUTED_FACTS = ["coverage.csv", "sources.csv", "cleaning.csv",
                   "clinvar_vcf_residual.csv", "clinvar_residual_positions.csv",
                   "clinvar_submitted.csv", "clinvar_submitted_residual.csv",
                   "submitter_attribution.csv", "version_safety_validation.csv",
-                  "benchmark.csv", "benchmark_fullscale.csv", "versions.csv"]
+                  "benchmark.csv", "benchmark_clinvar_pairs.csv", "versions.csv"]
 
 # Measured or counted by hand, or transcribed from published papers: only copied in.
 # What produced each is in EMPIRICAL/PROVENANCE.md.
@@ -588,33 +588,33 @@ rule benchmark:
         " --refseq-grch38 {input.json} --uta-uri {params.uta} {params.remote} --out {output}"
 
 
-rule fullscale:
+rule benchmark_clinvar_pairs:
     """One warm-up and 3 timed passes over every ClinVar pair, each in a fresh process
     (about 8 hours)."""
     input:
         pairs = PAIRS,
         json  = REFSEQ_GRCH38,
-    output: f"{RUN}/benchmark_fullscale_measured.csv"
-    log: f"{RUN}/logs/fullscale.log"
+    output: f"{RUN}/benchmark_clinvar_pairs_measured.csv"
+    log: f"{RUN}/logs/benchmark_clinvar_pairs.log"
     threads: ALL_CORES
     shell:
-        "env -u UTA_DB_URL {SEQREPO_ENV} {PYTHON} {SCRIPTS}/measure_fullscale.py {input.pairs}"
+        "env -u UTA_DB_URL {SEQREPO_ENV} {PYTHON} {SCRIPTS}/benchmark_clinvar_pairs.py {input.pairs}"
         " --json {input.json} --runs 3 --out {output} > {log} 2>&1"
 
 
-rule benchmark_fullscale:
+rule benchmark_clinvar_pairs_facts:
     """Add the rows derived from Table 1 (days against the public remote UTA) to the
-    full-scale measurement."""
+    measured rows."""
     input:
-        measured  = f"{RUN}/benchmark_fullscale_measured.csv",
+        measured  = f"{RUN}/benchmark_clinvar_pairs_measured.csv",
         benchmark = f"{GEN_FACTS}/benchmark.csv",
-    output: f"{GEN_FACTS}/benchmark_fullscale.csv"
+    output: f"{GEN_FACTS}/benchmark_clinvar_pairs.csv"
     shell:
-        "{PYTHON} {SCRIPTS}/measure_fullscale.py --derive-only --measured {input.measured}"
+        "{PYTHON} {SCRIPTS}/benchmark_clinvar_pairs.py --derive-only --measured {input.measured}"
         " --out {output} --benchmark-csv {input.benchmark}"
 
 
-TIMING_RULES = {"benchmark", "fullscale"}
+TIMING_RULES = {"benchmark", "benchmark_clinvar_pairs"}
 for _rule in workflow.rules:
     if _rule.name not in TIMING_RULES:
         _rule.priority = 1

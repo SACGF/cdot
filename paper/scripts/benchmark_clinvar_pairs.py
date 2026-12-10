@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Full-scale local-JSON throughput (``benchmark_fullscale.csv``), averaged over runs.
+"""Local-JSON throughput over every ClinVar pair (``benchmark_clinvar_pairs.csv``), averaged over runs.
 
 Runs ``resolve_clinvar_pass.py`` over the whole ClinVar pair set ``--runs + 1`` times,
 each in a fresh process. The first pass warms the OS sequence cache and is reported as
@@ -12,12 +12,12 @@ hot and cold passes, and how many days the same pass would take against that ser
 passes take hours, so they are measured on their own and the derived rows added afterwards:
 
     HGVS_SEQREPO_DIR=... SEQREPO_FD_CACHE_MAXSIZE=128 \\
-    python paper/scripts/measure_fullscale.py clinvar_pairs.GRCh38.tsv \\
-        --json cdot-0.2.39.refseq.GRCh38.json.gz --runs 3 --out fullscale_measured.csv
+    python paper/scripts/benchmark_clinvar_pairs.py clinvar_pairs.GRCh38.tsv \\
+        --json cdot-0.2.39.refseq.GRCh38.json.gz --runs 3 --out benchmark_clinvar_pairs_measured.csv
 
     # add the derived rows (no resolution passes); run again after benchmark.csv changes
-    python paper/scripts/measure_fullscale.py --derive-only --measured fullscale_measured.csv \\
-        --out output/facts/benchmark_fullscale.csv --benchmark-csv output/facts/benchmark.csv
+    python paper/scripts/benchmark_clinvar_pairs.py --derive-only --measured benchmark_clinvar_pairs_measured.csv \\
+        --out output/facts/benchmark_clinvar_pairs.csv --benchmark-csv output/facts/benchmark.csv
 """
 import argparse
 import re
