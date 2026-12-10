@@ -507,19 +507,25 @@ def _cds_placement_safe(transcript, substitute_transcript, genome_build: Optiona
 
 def _utr_safe(transcript, substitute_transcript, genome_build: Optional[str] = None,
               cited_position: Optional[str] = None) -> tuple[bool, str]:
-    """For a cited UTR position, the two versions have the same length of that UTR.
+    """For a cited UTR position, the two versions have the same length of that UTR
+    and the same alignment gaps and unaligned transcript bases in it.
 
-    The CDS steps say nothing about where a c.-N / c.*N position falls.
+    The CDS steps say nothing about where a c.-N / c.*N position falls.  Equal
+    UTR lengths are not enough: a gap or unaligned bases inside the UTR shift the
+    genomic coordinate of UTR positions beyond them.
     """
-    regions = utr_regions_touched(cited_position)
-    if regions:
-        transcript_utr = utr_lengths(transcript, genome_build)
-        substitute_utr = utr_lengths(substitute_transcript, genome_build)
-        if transcript_utr is not None and substitute_utr is not None:
-            if "five_prime" in regions and transcript_utr[0] != substitute_utr[0]:
-                return False, "5'UTR length differs (UTR coordinate would shift)"
-            if "three_prime" in regions and transcript_utr[1] != substitute_utr[1]:
-                return False, "3'UTR length differs (UTR coordinate would shift)"
+    labels = {"five_prime": (0, "5'UTR"), "three_prime": (1, "3'UTR")}
+    transcript_utr = utr_lengths(transcript, genome_build)
+    substitute_utr = utr_lengths(substitute_transcript, genome_build)
+    if transcript_utr is None or substitute_utr is None:
+        return True, ""
+    for region in sorted(utr_regions_touched(cited_position)):
+        index, label = labels[region]
+        if transcript_utr[index] != substitute_utr[index]:
+            return False, f"{label} length differs (UTR coordinate would shift)"
+        if (_utr_alignment(transcript, genome_build, region)
+                != _utr_alignment(substitute_transcript, genome_build, region)):
+            return False, f"{label} alignment gap differs (UTR coordinate would shift)"
     return True, ""
 
 
@@ -554,7 +560,8 @@ def is_version_substitution_safe(transcript, substitute_transcript, genome_build
     *non-coding* cited position it is not enough: a 5'UTR (``c.-N``) or 3'UTR
     (``c.*N``) coordinate can still move if the relevant UTR length changes
     between versions (very common; UTR annotations churn nearly every version),
-    so when the position is in a UTR the matching UTR length must also be equal.
+    so when the position is in a UTR the matching UTR length must also be equal,
+    and that UTR must have the same alignment gaps and unaligned transcript bases.
     Coding / CDS-intronic positions (and the default ``cited_position=None``) are
     covered by the CDS-structure check alone.
 
@@ -736,6 +743,34 @@ def _exon_tx_coords(gb):
             return None
         out.append((tx_start, tx_end, exon[5] if len(exon) > 5 else None))
     return out
+
+
+def _utr_alignment(transcript, genome_build: Optional[str], region: str):
+    """Return the alignment gaps and unaligned transcript bases in one UTR.
+
+    ``region`` is ``"five_prime"`` or ``"three_prime"``.  The result is a tuple of
+    ``(index, unaligned_bases_before, gap)`` for each exon in that UTR that has a
+    gap or is preceded by unaligned transcript bases, with ``index`` counted from
+    the CDS outwards.  An exon spanning the UTR and the CDS counts.  Returns
+    ``None`` for a no-build / malformed record.
+    """
+    gb = _pick_build(transcript, genome_build)
+    exons = _exon_tx_coords(gb) if gb is not None else None
+    if exons is None:
+        return None
+    entries = []
+    previous_end = 0
+    for tx_start, tx_end, gap in sorted(exons, key=lambda e: e[0]):
+        if region == "five_prime":
+            in_utr = previous_end < transcript["start_codon"]
+        else:
+            in_utr = tx_end > transcript["stop_codon"]
+        if in_utr:
+            entries.append((tx_start - previous_end - 1, gap))
+        previous_end = tx_end
+    if region == "five_prime":
+        entries.reverse()
+    return tuple((i, unaligned, gap) for i, (unaligned, gap) in enumerate(entries) if unaligned or gap)
 
 
 def _pick_build(transcript, genome_build: Optional[str]):
