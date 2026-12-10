@@ -460,6 +460,10 @@ neither of two adjacent exons: more VCF-pass rows on them resolve and so enter t
 and substitutes onto them now resolve. The structural Tier-1 claim of
 `version_stability.csv` becomes an observed zero error rate.
 
+`n_potential_substitutions` is every (variant, other version) pair the check was asked
+about: the ones it accepted (`n_safe_substitutions`) plus the ones it refused
+(`n_unsafe_substitutions`). `unsafe_substitutions_pct` is the refused share of it.
+
 ## adoption.csv (frozen)
 
 Count of public GitHub projects outside SACGF whose own code imports the cdot Python

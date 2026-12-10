@@ -66,12 +66,25 @@ quote = "None altered a valid input."
 assert = "lovd_comparison.cdot_false_corrections == 0 and lovd_comparison.lovd_false_corrections == 0 and vv_mutalyzer_comparison.vv_false_corrections == 0 and vv_mutalyzer_comparison.mut_false_corrections == 0"
 message = "no tool altered a valid input"
 
+[[claim]]
+quote = "safety check (Methods) caught all that moved."
+assert = "version_stability.refseq_drift_flagged_pct == 100 and version_stability.ensembl_drift_flagged_pct == 100"
+message = "the whole check (structure, alignment gaps, placement) refuses every consecutive pair that moved, RefSeq and Ensembl"
+
+[[ok]]
+quote = "version pairs with no check"
+reason = "'no check' is the method: the neighbouring version is substituted without the safety check"
+
+[[check]]
+assert = "version_safety_validation.n_potential_substitutions == version_safety_validation.n_safe_substitutions + version_safety_validation.n_unsafe_substitutions and version_safety_validation.unsafe_substitutions_pct - 0.05 <= 100 * version_safety_validation.n_unsafe_substitutions / version_safety_validation.n_potential_substitutions <= version_safety_validation.unsafe_substitutions_pct + 0.05"
+message = "the potential ClinVar substitutions are the ones the check accepted plus the ones it refused, and the flagged share is the refused ones"
+
 [[ok]]
 quote = "was never aligned"
 reason = "'never aligned' describes the case the check handles"
 
 [[claim]]
-quote = "failed to resolve, the rest produced identical genomic coordinates after substitution"
+quote = "The rest produced identical genomic coordinates after substitution."
 assert = "version_safety_validation.n_coordinate_changes == 0 and version_safety_validation.n_resolved_under_w + version_safety_validation.n_unresolved_under_w == version_safety_validation.n_safe_substitutions"
 message = "every accepted substitution that resolves gives the same coordinate"
 

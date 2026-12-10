@@ -196,10 +196,13 @@ def main():
         for tx, v, w, v_coord, w_coord in changes:
             print(f"  CHANGE {tx} .{v}->.{w}: V={v_coord}  W={w_coord}")
 
+    n_potential = agg["safe_subs"] + agg["unsafe_subs"]
     facts = {
         "n_variants_with_alt_version": agg["variants_with_alt"],
+        "n_potential_substitutions":   n_potential,
         "n_safe_substitutions":        agg["safe_subs"],
         "n_unsafe_substitutions":      agg["unsafe_subs"],
+        "unsafe_substitutions_pct":    round(100 * agg["unsafe_subs"] / n_potential, 1) if n_potential else 0.0,
         "n_resolved_under_w":          agg["resolved_under_w"],
         "n_coordinate_changes":        agg["coordinate_changes"],
         "n_unresolved_under_w":        agg["unresolved_under_w"],

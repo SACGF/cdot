@@ -16,11 +16,7 @@ them, for his edit on paper:
 
 - Abstract: Motivation and Results are 153 words after the cuts of 2026-12-09. The author
   guidelines recommend a maximum of 150 (`bioinformatics_submission_guide.md`).
-- Results: "ClinVar release a VCV XML" (plural verb); "averaged 736" in Throughput, where
-  736 is the median of the timed passes; in the
-  Shariant sentence 36,010 has no noun, and "so test conversion only"; in the last sentence
-  of the version substitution section a comma splice ("749 failed to resolve, the rest
-  produced") and "~11M".
+- Results: in the Shariant sentence "so test conversion only".
 - Discussion: "allowing the quantification of error types, and benchmark our cleaning
   function" is not parallel; "HGVS repair" beside "cleaning tool"; the comma in "validators
   which report, rather than fix errors"; the note-form parenthesis in the limitations

@@ -19,34 +19,47 @@ Going through the paper one sentence at a time, in paper order, abstract last. W
 for each is in `rewrite/outline.md` under the paragraph's entry.
 
 Done: the Introduction (B3 to B7, and the REST sentence), Methods (B8 to B11, B14, and the
-"novel" claim in Version substitution), and the Transcript coverage paragraph and Table 1 of
-Results (B12, the T2T claim, a "Number of releases" column, the caption).
+"novel" claim in Version substitution) and Results (B12, B13, B15, Table 1, and the items of
+his printed edit except "so test conversion only" in the Shariant sentence, which is in
+`todo.md`).
 
-Next: B13 (Results, ClinVar: the variant summary's "preferred name"). It was presented and
-not answered.
+Done on 2026-12-10 in Results: "ClinVar regularly release new VCV XMLs"; the variant
+summary's "preferred name"; "36,010 unique HGVS strings, with 3,731 distinct transcripts";
+"ran at a median of 737 HGVS/s"; in Version substitution, "Substituting ... with no check",
+the new sentence "The version substitution safety check (Methods) caught all that moved.",
+"~11M" as the exact count (a fact, 11,368,691) and the last sentence split in 2 ("... that
+passed the check, 749 failed to resolve. The rest ..."). The check has a name, "version
+substitution safety check", in Methods, Results, the supplement and the Figure 1 caption.
+
+Next: Discussion, paragraph 1, last sentence, from his printed edit. It was presented and
+not answered: "Our private corpus of free-text HGVS strings from production searches
+provides real world examples, allowing the quantification of error types, and benchmark our
+cleaning function." Not parallel ("allowing the quantification ..., and benchmark"), "real
+world" wants its hyphen, and "benchmark" covers 2 things (the function scored on the
+corpus, and the corpus weighting the synthetic set other tools were compared on).
 
 Then, in this order:
 
-1. The rest of Results. The small items of his printed edit (`todo.md`): "ClinVar release",
-   "averaged 737" where it is a median, the Shariant sentence (36,010 has no noun, "so test
-   conversion only"). Then B15 (version substitution: say the check flags the pairs that
-   move). Methods still gives the check no name, and Results says "the check (Methods)"
-   twice. The numbers in B15 below are from before the 2026-12-09 run: use
-   `empirical_results/version_stability.csv` (19,787 RefSeq pairs, 4.5% moved, the structure
-   step flags 88.6% of them) and 8,426,763 for the substitutions attempted.
-2. Discussion: B16 (the liftover comparison), the items of his printed edit, the paragraph
-   on cdot outside HGVS and for LLM agents, the optional patch scaffold clause.
-3. Abstract: B1, B2, the cold REST ratio (709x is not a stable number), and the 150 words.
+1. The rest of the Discussion, in paper order: "HGVS repair" beside "cleaning tool" and the
+   comma in "validators which report, rather than fix errors" (paragraph 2), the note-form
+   parenthesis and B16, the liftover comparison (limitations paragraph), the optional patch
+   scaffold clause, then the paragraph on cdot outside HGVS and for LLM agents.
+2. Abstract: B1, B2, the cold REST ratio (709x is not a stable number), and the 150 words.
    The numbers in B1 and B2 below are also old: 5.8x UTA, not 7.5x. The Introduction now
    says UTA's Ensembl transcripts "are stored in UTA without versions", which B1 can reuse.
-4. What is not his prose, in `todo.md`: the supplement's `version_refused` wording and its
+3. What is not his prose, in `todo.md`: the supplement's `version_refused` wording and its
    repeats, the Table 3 caption, the 2 loosened claim checks, whether drift concentration
    comes back, citations for HTSeq and Snakemake, the author list and placeholders.
 
-Open from today: "Mutalyzer ... also report errors ... their ... they" keeps the plural; "41%
-could not be fixed" goes slightly past Lefter 2021, which says an error was identified;
-Methods no longer says a gene-only string needs a genome build; the search data is said to
-be private twice in Methods, Evaluation.
+Open from today: `validate_safe_versions.py` writes 2 new facts and has not been run (their
+rows in `empirical_results/` were added by hand, as sums); Methods says "the substituted
+transcript versions" (plural) where the check compares the requested version with the
+substitute; nothing counts how many of the variant summary's names are at the current
+transcript version, which B13's sentence states (a count for the final run); "Mutalyzer ...
+also report errors ... their ... they" keeps the plural; "41% could not be fixed" goes
+slightly past Lefter 2021, which says an error was identified; Methods no longer says a
+gene-only string needs a genome build; the search data is said to be private twice in
+Methods, Evaluation.
 
 ## Part A. Decisions
 
@@ -186,53 +199,6 @@ JSON file or via a REST API." (Availability says both).
 
 Your text:
 
-### B13. Results, ClinVar: the variant summary's HGVS
-
-Now reads:
-
-> This is not available in the ClinVar variant summary file which uses current transcript
-> versions.
-
-You want it to say this is ClinVar's own choice of representation. The c. HGVS comes from
-the variant summary's "Name" column. ClinVar's README for the tab-delimited files (last
-updated January 13, 2026) describes that column as "ClinVar's preferred name for the record
-with this AlleleID", so the term is "preferred name". The README does not say how the
-transcript for it is chosen, so the paper should not say that either.
-
-Your text:
-
-### B15. Results, Version substitution: does the check catch the pairs that moved?
-
-Your question was whether it can, since we saw them move. It can, because the two things
-were measured separately:
-
-1. The pairs experiment does not use the check. It takes consecutive versions and asks how
-   often a coordinate moves if you substitute blindly. That is the 4% and 2%.
-2. The check was then scored against those pairs. The structure part alone flags 88.3% of
-   the RefSeq pairs that move and 99.5% of the Ensembl ones. The rest are what the
-   alignment gap and genomic placement comparisons are for. That part has not been scored
-   on these pairs.
-3. On ClinVar the whole check was used as the gate: of 8,421,152 substitutions it passed,
-   749 failed to resolve and none of the others changed coordinate.
-
-Now reads:
-
-> Checking 19,784 consecutive RefSeq transcript version pair substitutions, 4% moved
-> genomic coordinates. In 12,377 Ensembl pairs, 2% moved. Details are in Supplementary
-> Results and Supplementary Figure S1. Transcript structures were compared across genome
-> builds: 99.5% of RefSeq and 99.7% of Ensembl transcript versions were identical across
-> GRCh37, GRCh38 and T2T, so the check (Methods) is robust even when the requested
-> transcript version was never aligned to the desired build. The check flagged 25.9% of the
-> ~11M potential ClinVar transcript version substitutions. Of the 8,421,152 that could be
-> attempted, 749 failed to resolve, the rest produced identical genomic coordinates after
-> substitution.
-
-What is missing is step 2: a sentence between "2% moved" and "Transcript structures were
-compared" saying the check flags the pairs that move. The 88.3% and 99.5% are only in the
-supplement. It would also help to say the first numbers are without the check.
-
-Your text:
-
 ### B16. Discussion, limitations: checking a substitution against a second representation
 
 Sits in the limitations paragraph, which now reads:
@@ -272,7 +238,7 @@ Your text:
   it means adding a per-category counter there.
 - [x] B5: add a PyHGVS entry to `references.bib`. Done, key `PyHGVS`, cited at the first
   mention in the Introduction.
-- [x] B13: confirm ClinVar's term. Done, "preferred name" (see B13).
+- [x] B13: confirm ClinVar's term. Done, "preferred name".
 
 ## Already done on 2026-12-09
 

@@ -39,11 +39,11 @@ ClinVar's provided genomic (VCF) coordinates. The {{ clinvar_vcf.incorrect_pct |
 that resolved to a different coordinate than ClinVar were mostly differences in indel
 representation, and paralog transcripts with multiple loci (Supplementary Table S4).
 
-ClinVar release a VCV XML which contains historical submissions, including the original
-c.HGVS and transcript provided by the lab at submission time (of which
+ClinVar regularly release new VCV XMLs which contain historical submissions, including the
+original c.HGVS and transcript provided by the lab at submission time (of which
 {{ clinvar_submitted.version_not_current_pct | pct(1) }} used non-current transcript
-versions). This is not available in the ClinVar variant summary file which uses current
-transcript versions. We
+versions). This is not available in the ClinVar variant summary file which provides a
+"preferred name" using current transcript versions. We
 used these {{ clinvar_submitted.full_n | commas }} unique pairs as a historical test. cdot
 had {{ clinvar_submitted.not_current_in_cdot_pct | pct(1) }} of the historical transcript
 versions used (UTA: {{ clinvar_submitted.not_current_in_uta_pct | pct(1) }}) and
@@ -51,8 +51,8 @@ matched {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} of provided genomic c
 (UTA: {{ clinvar_submitted.uta_resolved_pct | pct(1) }}, see Supplementary Results for submissions by
 date range). **[private data].** From our own
 Shariant historical submissions from Australian clinical labs
-({{ historical.n_lines | commas }} comprised of {{ historical.n_unique_tx | commas }} distinct
-transcripts, of which {{ historical.n_multi_version | commas }} had more than 1 version) cdot
+({{ historical.n_lines | commas }} unique HGVS strings, with
+{{ historical.n_unique_tx | commas }} distinct transcripts, of which {{ historical.n_multi_version | commas }} had more than 1 version) cdot
 resolved
 {{ historical.cdot_resolved_pct | pct(1) }} vs UTA {{ historical.uta_resolved_pct | pct(1) }} (we had no ground truth genomic
 coordinate for these, so test conversion only).
@@ -75,8 +75,9 @@ constant (Methods). The public remote UTA row uses the first
 
 
 A local cdot JSON file took {{ benchmark.grch38_load_time_s | dp(1) }} seconds to
-initially load. Once loaded, it averaged {{ benchmark.cdot_local_tps | int }} HGVS/s, and
-outperformed local UTA by a factor of {{ benchmark.cdot_local_vs_uta_local_ratio | dp(0) }}.
+initially load. Once loaded, it ran at a median of {{ benchmark.cdot_local_tps | int }}
+HGVS/s, and outperformed local UTA by a factor of
+{{ benchmark.cdot_local_vs_uta_local_ratio | dp(0) }}.
 The remote cdot REST server (without batch requests) ran at {{ benchmark.cdot_rest_tps | int }}
 HGVS/s against public UTA's {{ benchmark.uta_remote_tps | dp(2) }}
 ({{ benchmark.cdot_rest_vs_uta_remote_ratio | int }}x faster). Using batch pre-fetching,
@@ -125,21 +126,20 @@ set (which we tuned our own tool to fix), LOVD fixed
 
 ## Transcript version substitution and coordinate safety
 
-Checking {{ version_stability.refseq_pairs | commas }} consecutive RefSeq transcript
-version pair substitutions,
+Substituting {{ version_stability.refseq_pairs | commas }} consecutive RefSeq transcript
+version pairs with no check,
 {{ version_stability.refseq_moved_pct | pct(1) }} moved genomic coordinates. In
 {{ version_stability.ensembl_pairs | commas }} Ensembl pairs,
-{{ version_stability.ensembl_moved_pct | pct(1) }} moved. Details are in
+{{ version_stability.ensembl_moved_pct | pct(1) }} moved. The version substitution safety
+check (Methods) caught all that moved. Details are in
 Supplementary Results and Supplementary Figure S1. Transcript structures were compared
 across genome builds: {{ version_stability.refseq_struct_portable_pct | pct(1) }} of RefSeq
 and {{ version_stability.ensembl_struct_portable_pct | pct(1) }} of Ensembl transcript
-versions were identical across GRCh37, GRCh38 and T2T, so the check (Methods) is robust even
+versions were identical across GRCh37, GRCh38 and T2T, so the check is robust even
 when the requested transcript version was never aligned to the desired build. The check
-flagged
-{{ (100 * version_safety_validation.n_unsafe_substitutions / (version_safety_validation.n_safe_substitutions + version_safety_validation.n_unsafe_substitutions)) | dp(1) }}%
-of the
-~{{ ((version_safety_validation.n_safe_substitutions + version_safety_validation.n_unsafe_substitutions) / 1e6) | dp(0) }}M
-potential ClinVar transcript version substitutions. Of the
-{{ version_safety_validation.n_safe_substitutions | commas }} that could be attempted,
-{{ version_safety_validation.n_unresolved_under_w | commas }} failed to resolve, the rest produced identical
-genomic coordinates after substitution.
+flagged {{ version_safety_validation.unsafe_substitutions_pct | pct(1) }} of the
+{{ version_safety_validation.n_potential_substitutions | commas }} potential ClinVar
+transcript version substitutions. Of the
+{{ version_safety_validation.n_safe_substitutions | commas }} that passed the check,
+{{ version_safety_validation.n_unresolved_under_w | commas }} failed to resolve. The rest
+produced identical genomic coordinates after substitution.

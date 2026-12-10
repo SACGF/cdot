@@ -89,7 +89,7 @@ off unless the caller passes a strategy as `version_fallback` to `fix_hgvs()`, w
 calls `resolve_transcript_version()`. When the requested version is absent from the
 caller's data, the candidate versions are ranked by the strategy (higher versions then
 lower, closest, or latest). The candidate is then checked for coordinate safety
-(`is_version_substitution_safe()`, described in "Version-substitution safety gate
+(`is_version_substitution_safe()`, described in "Version substitution safety check
 detail" below). A substitution that passes is applied and reported as a warning-level
 `HGVSFix`. One that fails is refused by default, leaving the string unchanged with an
 `ERROR`-level fix, and the caller can choose instead to substitute anyway with a warning
@@ -261,7 +261,7 @@ FASTA file on every fetch, every configuration is bounded by sequence fetching a
 under 200 HGVS/s, and the differences between transcript backends are masked. All
 configurations therefore run with the cache enabled.
 
-### Version-substitution safety gate detail
+### Version substitution safety check detail
 
 To judge substituting an available version for a requested one in, say, GRCh38, cdot
 reads the requested version's intrinsic CDS structure from any build that carries it
@@ -271,9 +271,9 @@ Because the comparison is on the structure rather than on flanking genomic coord
 it also catches transient-revert versions (a coordinate that goes A→B→A) that a
 genomic-bracket check between neighbours cannot see.
 
-Identical transcript structure does not on its own guarantee safety, so the gate adds
+Identical transcript structure does not on its own guarantee safety, so the check adds
 2 refinements. An alignment gap (a transcript-vs-genome indel) present in one version
-and not the other shifts every coding base downstream of it, so the gate also requires
+and not the other shifts every coding base downstream of it, so the check also requires
 the two versions' CDS alignment gaps to match. And because the structure is
 build-independent it cannot see the variant's position relative to the UTRs: a 5' or 3'
 UTR variant can move when only the UTR length changes (UTR annotations change between

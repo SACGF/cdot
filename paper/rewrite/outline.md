@@ -870,6 +870,14 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
 - **(as typed, 2026-12-10):** This can be dangerous, which is why it is off by default. We
   believe... [In. "This is off by default because it can be wrong." is cut, as it is now
   said in the sentence before.]
+- **The check's name in Methods (as typed, 2026-12-10):** The version substitution check
+  ensures the substituted transcript versions have an identical CDS structure, alignment
+  gaps, UTR lengths (UTR variants) and contig/position on the same genome build
+  (Supplementary Methods). [In, for "Checks are made to ensure the substituted transcript
+  version has ...", with one name fix: "version substitution check" is "version substitution
+  safety check", the name he chose the same day and the one Results points here with. He
+  was told that "the substituted transcript versions" (plural) can be read as several
+  substitutes, where the check compares the requested version with the substitute.]
 
 ### M5. Data providers and client libraries
 
@@ -1278,12 +1286,49 @@ placeholders until his dictation replaces them; the dictation briefs are in
   Replaces "(36,010)". The two new numbers are `historical.n_unique_tx` and
   `historical.n_multi_version`.
 
+- **Printed edit, the noun for 36,010 (as typed, 2026-12-10):** 36,010 was unique alleles (ie
+  cross genome builds GRCh37/GRCh38) so "36,010 unique alleles, composed of"
+
+  He was told that `historical.n_lines` counts the lines of
+  `shariant_imported_alleles_uniq.txt`, which the supplement and `PROVENANCE.md` call
+  strings, and that the benchmark resolved them on GRCh38 only.
+  *Correction (as typed):* Actually I think they are unique HGVS strings, really
+
+  He was told that "composed of" says the strings are made of transcripts.
+  *Correction (as typed):* 36,010 unique HGVS strings, with 3,731 distinct transcripts
+
+  Swapped in: "(36,010 unique HGVS strings, with 3,731 distinct transcripts, of which 1,654
+  had more than 1 version)" replaces "(36,010 comprised of ...". "From our own ... from",
+  "vs UTA" and "so test conversion only" are as they were.
+
 - **Added 2026-12-07 (supplement-only list, the era split of the submitted strings), as
   typed:** (see Supp results for submissions by date range)
 
   Joined into the "(vs UTA at ...)" parenthesis with a comma, "Supp results" spelled out. He
   was told the era numbers are not monotonic for UTA (76.2%, 88.9%, 81.1%), so the text makes
   no claim about age.
+
+- **Feedback pass, B13, the variant summary sentence (as typed, 2026-12-10):** This is not
+  available in the ClinVar variant summary file which provides a "preferred name" which uses
+  current transcript versions.
+
+  *Correction (as typed):* or if you think better: "preferred name" using current transcript
+  versions
+
+  Swapped in with his second wording ("using" for the second "which uses", so the 2 "which"
+  clauses do not stack), replacing "This is not available in the ClinVar variant summary
+  file which uses current transcript versions." "preferred name" is ClinVar's term for the
+  `Name` column in its README for the tab-delimited files. He was told that "current
+  transcript versions" is assumed by the pipeline and not counted over the 4,583,798 names.
+
+- **Printed edit, "ClinVar release a VCV XML" (as typed, 2026-12-10):** they regularly
+  release new VCV XMLs
+
+  Read as the opening clause with "they" as ClinVar: "ClinVar regularly release new VCV XMLs
+  which contain historical submissions" replaces "ClinVar release a VCV XML which contains
+  historical submissions" ("contains" to "contain" to agree with "XMLs"). "regularly"
+  stops "ClinVar release" reading as a noun, and the plural verb is his. The rest of the
+  sentence is unchanged, "(of which 74.8% ...)" still follows "submission time".
 
 ### R3. cdot is faster than UTA
 
@@ -1332,6 +1377,8 @@ placeholders until his dictation replaces them; the dictation briefs are in
   outperformed UTA by a factor of 4. [Swapped in as typed. Noted to him and not changed:
   741 is the median of the timed passes (Table 2).]
   *Correction (as typed):* outperformed local UTA
+  *Printed edit, "averaged" (as typed, 2026-12-10):* ran at a median of 737 HGVS/s
+  [Replaces "averaged 737 HGVS/s".]
 - **Formality pass, second sentence after Table 2 (as typed, 2026-12-07):** The remote REST
   server (without batch requests), ran at 108 HGVS/s against public UTA's 0.13 (830x faster).
   [Swapped in with the comma after the parenthesis cut.]
@@ -1523,6 +1570,36 @@ other repair tools (D3) → limitations (D4) → cdot as a general source others
   produced identical genomic coordinates after substitution." [Swapped in as typed; 23.4%
   and 11M are computed in the template from `n_unsafe_substitutions` and
   `n_safe_substitutions`.]
+- **Feedback pass, B15 (as typed, 2026-12-10):** Pre: "Substituting 19,787 consecutive RefSeq
+  transcript version pairs with no check, 4.5% moved genomic coordinates. " then add new
+  sentence: The check catches all that move. (unless you think it's too informal?) and do we
+  need to mention structure vs whole? Does anyone care?
+
+  First sentence swapped in as typed, replacing "Checking 19,787 consecutive RefSeq
+  transcript version pair substitutions, 4.5% moved genomic coordinates." The new sentence
+  went in after the Ensembl sentence, so that "all" covers both, with the tense of Results:
+  "catches all that move" is "caught all that moved", which is also what was measured (every
+  pair that moved in this sample, `refseq_drift_flagged_pct` and `ensembl_drift_flagged_pct`
+  both 100.0, claim check in the sidecar). The split between the structure step and the
+  whole check stays in the supplement.
+  *Added (as typed):* Maybe we should consistently label it? How about "version substitution
+  safety check"
+
+  The name is in at the first mention in Results, and "(Methods)" moved there from the
+  second: "The version substitution safety check (Methods) caught all that moved." The 2
+  later mentions stay "the check". The supplement's "safety gate" and the Figure 1 caption's
+  "coordinate-safety check" (AI text) now use the name. Methods uses it too (M4).
+- **Printed edit, "~11M" (as typed, 2026-12-10):** turn it into a fact with exact count
+
+  "~11M" is `{{ version_safety_validation.n_potential_substitutions | commas }}`
+  (11,368,691), and the 25.9% beside it is `unsafe_substitutions_pct`. Both are new facts
+  written by `validate_safe_versions.py`; the 2 rows in `empirical_results/` were added by
+  hand from the accepted and refused counts already there, and a `[[check]]` in the sidecar
+  holds them to those counts. The words of the sentence are unchanged.
+- **Printed edit, the comma splice in the last sentence (as typed, 2026-12-10):** Of the
+  8,426,763 that passed the check, 749 failed to resolve. The rest produced identical genomic
+  coordinates after substitution. [Swapped in as typed, for "Of the 8,426,763 that could be
+  attempted, 749 failed to resolve, the rest produced ...".]
 
 ### D1. Two corpora, two failure modes
 
