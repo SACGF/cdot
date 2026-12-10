@@ -149,10 +149,17 @@ What the run showed that needs a decision or a look:
   and version stability scripts do not record theirs. One run uses one client and one data
   release, so the Methods sentence is right for a complete run. Results still reads the
   ClinVar version from `clinvar_vcf._prov`.
-- Look at the safe version substitutions that did not resolve under the substitute version
-  (`version_safety_validation.n_unresolved_under_w`). `validate_safe_versions.py` writes them
-  to `version_safety_unresolved.csv` in the run directory with the failure bucket. Work out
-  why they fail, and whether R5 should say so.
+- The 749 safe version substitutions that do not resolve under the substitute version
+  (`version_safety_validation.n_unresolved_under_w`, listed in
+  `version_safety_unresolved.csv` in the run directory) were looked at on 2026-12-10. 745
+  are a client bug, #314: for a transcript version with unaligned bases cdot reports a short
+  transcript length, so a later `c.` position is "out of bounds". All 745 resolve to the
+  cited version's coordinate once the length is right. They are on 30 substitute versions,
+  all from the RS_2024_08 historical alignments. The other 4 are 3 UTR positions where the
+  genome base differs from the cited reference base and 1 `GenomeMismatchError`.
+  After #314 is fixed and released, the count should be about 4, and the sentence in R5
+  ("749 failed to resolve") follows the fact. The same bug can fail a directly resolved
+  pair on those versions, so the ClinVar pass counts may move a little too.
 
 ## Data release 0.2.40
 
