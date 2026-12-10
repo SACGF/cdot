@@ -157,9 +157,17 @@ What the run showed that needs a decision or a look:
   cited version's coordinate once the length is right. They are on 30 substitute versions,
   all from the RS_2024_08 historical alignments. The other 4 are 3 UTR positions where the
   genome base differs from the cited reference base and 1 `GenomeMismatchError`.
-  After #314 is fixed and released, the count should be about 4, and the sentence in R5
-  ("749 failed to resolve") follows the fact. The same bug can fail a directly resolved
-  pair on those versions, so the ClinVar pass counts may move a little too.
+  #314 is fixed on `main` (not released). The 749 were resolved again on 2026-12-10 with a
+  local build of `main`: 745 give the cited version's coordinate, the 4 still fail.
+- Results no longer says "749 failed to resolve": the sentence now reads "The 8,426,763
+  that passed the check produced identical genomic coordinates after substitution." The
+  committed fact is still 749 (client 0.2.40), so the text is ahead of the numbers until
+  the complete run with a client release that has #314. That run has to confirm it: look
+  at `n_unresolved_under_w` (now under `unused_ok` in `paper.toml`). If the 4 are still
+  there, the sentence overstates by 4 and needs a decision: say so, or resolve the
+  validation with SeqRepo (the 4 fail on a sequence built from the genome, on transcripts
+  that differ from it). The same bug can fail a directly resolved pair on those versions,
+  so the ClinVar pass counts may move a little too.
 
 ## Data release 0.2.40
 

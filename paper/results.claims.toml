@@ -84,7 +84,7 @@ quote = "was never aligned"
 reason = "'never aligned' describes the case the check handles"
 
 [[claim]]
-quote = "The rest produced identical genomic coordinates after substitution."
+quote = "produced identical genomic coordinates after substitution."
 assert = "version_safety_validation.n_coordinate_changes == 0 and version_safety_validation.n_resolved_under_w + version_safety_validation.n_unresolved_under_w == version_safety_validation.n_safe_substitutions"
 message = "every accepted substitution that resolves gives the same coordinate"
 

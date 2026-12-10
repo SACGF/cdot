@@ -31,6 +31,8 @@ essentially_flat = { within = 1 }
 [lint]
 # Facts kept on purpose that `vibepaper lint --unused` should not list.
 unused_ok = [
+    # accepted substitutions that did not resolve: Results no longer gives the count (todo.md)
+    "version_safety_validation.n_unresolved_under_w",
     # the full-ClinVar run's throughput and number of passes (the text cites the wall time)
     "benchmark_clinvar_pairs.mean_tps",
     "benchmark_clinvar_pairs.n_runs",
