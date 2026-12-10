@@ -119,6 +119,7 @@ SUBMITTED_PAIRS = f"{WORK}/clinvar_submitted_pairs.{GENOME_BUILD}.tsv"
 VCF_PASS = f"{RUN}/vcf_pass_cdot.csv"
 SUBMITTED_PASS_CDOT = f"{RUN}/submitted_pass_cdot.csv"
 SUBMITTED_PASS_UTA = f"{WORK}/submitted_pass_uta.csv"
+SUBMITTER_CITATIONS = f"{WORK}/submitter_citations_PRIVATE.tsv"
 TEST_PAIRS = "tests/test_data/clinvar_hgvs"
 
 # The render always reads facts from GEN_FACTS (= paper.toml facts_dir). The default build
@@ -522,17 +523,27 @@ rule submitted_pass_uta:
         " {input} --uta --out {output.table} > {log} 2>&1"
 
 
+rule submitter_citations:
+    """(submitter, transcript accession, version) of each submission in the VCV XML (about
+    20 minutes). It does not depend on cdot, so it is kept outside the per-version
+    directory. It names laboratories and is not committed."""
+    input: cfg("clinvar_xml")
+    output: SUBMITTER_CITATIONS
+    shell:
+        "{PYTHON} {SCRIPTS}/submitter_attribution.py --xml {input} --citations-out {output}"
+
+
 rule submitter_attribution:
     """Which submitters cite transcript versions cdot does not hold. The per-submitter
     table names laboratories: it stays beside the pass tables and is not committed."""
     input:
-        xml  = cfg("clinvar_xml"),
+        citations = SUBMITTER_CITATIONS,
         json = REFSEQ_GRCH38,
     output:
         facts = f"{GEN_FACTS}/submitter_attribution.csv",
         top   = f"{RUN}/submitter_top_PRIVATE.csv",
     shell:
-        "{PYTHON} {SCRIPTS}/submitter_attribution.py --xml {input.xml}"
+        "{PYTHON} {SCRIPTS}/submitter_attribution.py --citations {input.citations}"
         " --refseq-grch38 {input.json} --out {output.facts} --top-out {output.top}"
 
 
