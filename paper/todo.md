@@ -66,9 +66,13 @@ The numbers are from a complete run on 2026-12-09: client 0.2.40 from PyPI, the
 passed). The re-measure is `snakemake -s paper/Snakefile remeasure` (`README.md`). Its pass
 tables are in `/data/clinvar/2026-10/remeasure-2026-12-09/cdot-0.2.40_data-0.2.40/`, its
 config is `/data/clinvar/2026-10/remeasure-data-0.2.40.yaml`, and the release files it
-read are in `/data/cdot/data_v0.2.40/` with a `SHA256SUMS`. If the draft is rebuilt before
-it is published, compare the published files with those checksums: if they differ, the
-numbers are from files nobody can download.
+read are in `/data/cdot/data_v0.2.40/` with a `SHA256SUMS`. The draft was rebuilt on
+2026-12-10 from the same per-source files, to ship the newest 2 annotation releases of each
+build (#312). Its 8 merged files hold the same JSON as the ones the run read
+(`SHA256SUMS.uncompressed`), in different gzip bytes (`SHA256SUMS.draft-2026-12-10`), so
+compare a published file with the run's by its uncompressed checksum. If the draft is
+rebuilt again without reusing those per-source files, the JSON can differ, and the numbers
+would be from files nobody can download.
 
 What the run showed that needs a decision or a look:
 
