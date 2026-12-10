@@ -1,6 +1,6 @@
 field,value,type
-n_versioned_citations,4082030,count
-n_absent_citations,300,count
+n_versioned_submissions,4082030,count
+n_absent_version_submissions,300,count
 absent_pct,0.007,percent
 n_submitters_total,3028,count
 n_submitters_with_absent,28,count

@@ -146,7 +146,7 @@ def main():
     n = counts["n"]
 
     facts = {
-        "n_scv_tx_strings": read_facts(args.submitter_attribution)["n_versioned_citations"],
+        "n_scv_tx_strings": read_facts(args.submitter_attribution)["n_versioned_submissions"],
         "n_unique_pairs": n,
         "ensembl_pct": pct(counts["ensembl"], n),
         "version_not_current_pct": pct(age["n_version_not_current"], age["n_versioned"]),

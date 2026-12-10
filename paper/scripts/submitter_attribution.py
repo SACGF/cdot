@@ -8,29 +8,29 @@ of submitted ClinVar strings cite a version absent from cdot's data
 versions never appeared in an official annotation release, because a small number of
 laboratories align transcripts to the genome themselves and cite the resulting
 idiosyncratic version. This script tests that by attributing each absent-version
-citation to its submitting laboratory.
+submission to its submitting laboratory.
 
 Method, in 2 steps so that the XML is read once per ClinVar release and not once per cdot
-release. Step 1 (--xml, --citations-out) streams the ClinVar VCV XML into a TSV of
-(submitter, accession, version); step 2 (--citations) checks it against cdot.
+release. Step 1 (--xml, --transcript-versions-out) streams the ClinVar VCV XML into a TSV
+of (submitter, accession, version); step 2 (--transcript-versions) checks it against cdot.
 
 Step 1: for each ClinicalAssertion (SCV) take its submitter
 (``ClinVarAccession@SubmitterName``, else ``ClinVarSubmissionID@submitter``) and its
 first RefSeq transcript c./n. expression. A cited ``base.version`` is *absent* if that
 exact version is not among the versions cdot holds for the accession (same test as
 compute_submitted_version_age.py, reusing ``scan_transcript_urls``). We then accumulate,
-per submitter, total versioned RefSeq citations and absent-version citations, and per
-absent version how many distinct submitters cite it.
+per submitter, total submissions with a versioned RefSeq transcript and those with an
+absent version, and per absent version how many distinct submitters cite it.
 
-Concentration is the question: if absent citations come from a few labs, and absent
-versions are each cited by a single submitter, that is the self-alignment signature; if
+Concentration is the question: if absent-version submissions come from a few labs, and
+absent versions are each cited by a single submitter, that is the self-alignment signature; if
 absent versions are widely cited, they are a genuine ingest gap.
 
 Usage:
     python paper/scripts/submitter_attribution.py \
-        --xml ClinVarVCVRelease_2026-06.xml.gz --citations-out submitter_citations.tsv [--limit N]
+        --xml ClinVarVCVRelease_2026-06.xml.gz --transcript-versions-out submitter_transcript_versions.tsv [--limit N]
     python paper/scripts/submitter_attribution.py \
-        --citations submitter_citations.tsv \
+        --transcript-versions submitter_transcript_versions.tsv \
         --refseq-grch38 cdot-0.2.34.refseq.GRCh38.json.gz \
         --out output/facts/submitter_attribution.csv [--top-out top.csv]
 """
@@ -88,7 +88,7 @@ def iter_scv_submitter_hgvs(xml_path, limit=0):
                 return
 
 
-def write_citations(xml_path, out_path, limit=0):
+def write_transcript_versions(xml_path, out_path, limit=0):
     with open(out_path, "w", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
         w.writerow(["submitter", "accession", "version"])
@@ -96,7 +96,7 @@ def write_citations(xml_path, out_path, limit=0):
     print(f"Written: {out_path}", file=sys.stderr)
 
 
-def read_citations(path):
+def read_transcript_versions(path):
     with open(path, newline="") as fh:
         rows = csv.reader(fh, delimiter="\t")
         next(rows)
@@ -108,20 +108,20 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--xml", help="step 1: ClinVar VCV XML release (.xml.gz)")
-    ap.add_argument("--citations-out", help="step 1: TSV of (submitter, accession, version) to write")
+    ap.add_argument("--transcript-versions-out", help="step 1: TSV of (submitter, accession, version) to write")
     ap.add_argument("--limit", type=int, default=0, help="step 1: stop after N VariationArchives (smoke test)")
-    ap.add_argument("--citations", help="step 2: the TSV step 1 wrote")
+    ap.add_argument("--transcript-versions", help="step 2: the TSV step 1 wrote")
     ap.add_argument("--refseq-grch38", help="step 2: cdot RefSeq GRCh38 JSON.gz")
     ap.add_argument("--out", default="output/facts/submitter_attribution.csv")
-    ap.add_argument("--top-out", help="optional: per-submitter table CSV (all submitters with absent citations)")
+    ap.add_argument("--top-out", help="optional: per-submitter table CSV (all submitters with an absent version)")
     args = ap.parse_args()
     if args.xml:
-        if not args.citations_out:
-            ap.error("--xml needs --citations-out")
-        write_citations(args.xml, args.citations_out, args.limit)
+        if not args.transcript_versions_out:
+            ap.error("--xml needs --transcript-versions-out")
+        write_transcript_versions(args.xml, args.transcript_versions_out, args.limit)
         return
-    if not (args.citations and args.refseq_grch38):
-        ap.error("--citations and --refseq-grch38 are required")
+    if not (args.transcript_versions and args.refseq_grch38):
+        ap.error("--transcript-versions and --refseq-grch38 are required")
 
     print(f"scanning {args.refseq_grch38} ...", file=sys.stderr)
     tx_url = scan_transcript_urls(args.refseq_grch38, keys_only=True)
@@ -131,11 +131,11 @@ def main():
         versions_of[base].add(int(ver))
     print(f"  {len(tx_url):,} versions across {len(versions_of):,} accessions", file=sys.stderr)
 
-    total = defaultdict(int)          # submitter -> versioned RefSeq citations
-    absent = defaultdict(int)         # submitter -> absent-version citations
+    total = defaultdict(int)          # submitter -> submissions with a versioned RefSeq transcript
+    absent = defaultdict(int)         # submitter -> submissions with an absent version
     ver_submitters = defaultdict(set)  # base.ver -> {submitters citing it}
     n_scv = 0
-    for sub, base, ver in read_citations(args.citations):
+    for sub, base, ver in read_transcript_versions(args.transcript_versions):
         n_scv += 1
         total[sub] += 1
         if ver not in versions_of.get(base, ()):
@@ -152,8 +152,8 @@ def main():
     n_single_versions = sum(1 for subs in ver_submitters.values() if len(subs) == 1)
 
     row = {
-        "n_versioned_citations": n_scv,
-        "n_absent_citations": n_absent,
+        "n_versioned_submissions": n_scv,
+        "n_absent_version_submissions": n_absent,
         "absent_pct": round(100 * n_absent / n_scv, 3) if n_scv else 0.0,
         "n_submitters_total": len(total),
         "n_submitters_with_absent": len(subs_with_absent),
@@ -177,7 +177,7 @@ def main():
     if args.top_out:
         with open(args.top_out, "w", newline="") as fh:
             w = csv.writer(fh, lineterminator="\n")
-            w.writerow(["submitter", "absent_citations", "total_citations", "absent_rate_pct"])
+            w.writerow(["submitter", "absent_version_submissions", "total_submissions", "absent_rate_pct"])
             for sub, a in subs_with_absent:
                 w.writerow([sub, a, total[sub], round(100 * a / total[sub], 1)])
         print(f"Written per-submitter table: {args.top_out}", file=sys.stderr)

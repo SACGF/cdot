@@ -345,11 +345,11 @@ cdot's GRCh38 data.
 
 Because cdot ingests every RefSeq and Ensembl annotation release, a version absent from
 its data should be one that never appeared in an official release, and the absent
-citations bear that out: of {{ submitter_attribution.n_submitters_total | commas }}
+versions bear that out: of {{ submitter_attribution.n_submitters_total | commas }}
 submitters only {{ submitter_attribution.n_submitters_with_absent | int }} ever cite a
 version cdot lacks, a single large laboratory accounts for
 {{ submitter_attribution.top1_absent_share_pct | pct(1) }} of all absent-version
-citations, and {{ submitter_attribution.single_submitter_version_pct | pct(1) }} of the
+submissions, and {{ submitter_attribution.single_submitter_version_pct | pct(1) }} of the
 {{ submitter_attribution.n_absent_versions | int }} distinct absent versions are cited by
 one submitter alone.
 These are the signature of transcripts a laboratory aligned to the
