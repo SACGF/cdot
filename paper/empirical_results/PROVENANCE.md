@@ -196,35 +196,32 @@ per-submitter table (`--top-out`, which names laboratories) is NOT checked in.
 ## benchmark_clinvar_pairs.csv
 
 R3 full-scale throughput of a single local-JSON process over the whole current ClinVar
-(g.HGVS, c.HGVS) pair set (`clinvar_pairs.GRCh38.tsv` from ClinVar 2026-10, cdot 0.2.37
-from PyPI, data_v0.2.36 RefSeq GRCh38, local SeqRepo with fd caching), measured
-2026-11-05 with `paper/scripts/benchmark_clinvar_pairs.py`: each pass runs in a fresh process,
-a warm-up pass (reported as `cold_tps`) warms the OS sequence cache, then `--runs` timed
-passes give `hot_tps` (mean), `hot_tps_min`, `hot_tps_max` and `wall_min` (mean). Run
-alone on the machine with `UTA_DB_URL` unset (8 h 05 min wall for all four passes).
+(g.HGVS, c.HGVS) pair set (`clinvar_pairs.GRCh38.tsv` from ClinVar 2026-10, cdot 0.2.40
+from PyPI, the data_v0.2.40 draft's RefSeq GRCh38, local SeqRepo with fd caching), with
+`paper/scripts/benchmark_clinvar_pairs.py`: 2 passes, each in a fresh process, give
+`mean_tps` and `wall_min` (both the mean of the passes) and `runs_diff_pct` (the percent
+difference between the fastest and the slowest). Run alone on the machine with
+`UTA_DB_URL` unset.
 
 ```bash
 HGVS_SEQREPO_DIR=... SEQREPO_FD_CACHE_MAXSIZE=128 \
 python paper/scripts/benchmark_clinvar_pairs.py clinvar_pairs.GRCh38.tsv \
-    --json cdot-0.2.36.refseq.GRCh38.json.gz --runs 3 --out benchmark_clinvar_pairs.csv
+    --json cdot-0.2.40.refseq.GRCh38.json.gz --out benchmark_clinvar_pairs.csv
 ```
 
-`n_pairs` 4,583,798; `resolved_pct` 99.5; `cold_tps` 632 HGVS/s; `hot_tps` 631 HGVS/s
-(629 to 633 over 3 runs, wall 121 min each), so full-scale local-JSON throughput is not
-sequence-cache-limited. This pass resolves 4,558,807 pairs with SeqRepo as the sequence
-source; the VCF pass, with `FastaSeqFetcher`, resolves 4,559,178. The previous snapshot (cdot
-0.2.36, 2026-11-04, one warm-up and one timed pass) gave 99.4% resolved, cold 606 / hot
-603 HGVS/s, 127 min; 0.2.35 on the same one-pass protocol gave 646 / 640. Those
-single-pass differences are run-to-run variation on this VM, not the client: 0.2.35 and
-0.2.36 run alternately over the first 100,000 pairs gave 793 / 790 and 795 / 782 HGVS/s.
-The 0.2.37 range across three runs is under 1%. The controlled backend comparison
-(local JSON vs prefetched REST) stays in Table 1 / `benchmark.csv`.
+Measured 2026-12-09. That run made 4 passes (661.2, 660.6, 661.7 and 657.2 HGVS/s; wall
+6,932, 6,938, 6,927 and 6,975 s), and the committed rows are its first 2, which is what the
+rule runs: `n_pairs` 4,583,798; `resolved_pct` 99.5; `mean_tps` 661 HGVS/s; `wall_min`
+116; `runs_diff_pct` 0.09. Over all 4 passes the difference is 0.7%. The pass resolves
+with SeqRepo as the sequence source; the VCF pass uses `FastaSeqFetcher`. A pass differs
+more between days on this VM than between passes of one run: the 2026-11-05 run (cdot
+0.2.37, data_v0.2.36) gave 629 to 633 HGVS/s. The controlled backend comparison (local
+JSON vs prefetched REST) stays in Table 1 / `benchmark.csv`.
 
-Derived rows, which the R3 wording is generated from: `hot_vs_cold_diff_pct` (percent
-difference of `hot_tps` from `cold_tps`) and `uta_remote_days` (`n_pairs` divided by
-`benchmark.csv`'s `uta_remote_tps`, in days: the same pass against the public remote UTA).
+Derived row: `uta_remote_days` (`n_pairs` divided by `benchmark.csv`'s `uta_remote_tps`,
+in days: the same pass against the public remote UTA).
 `benchmark_clinvar_pairs.py --derive-only --measured <measured rows> --out benchmark_clinvar_pairs.csv
---benchmark-csv benchmark.csv` adds them to the measured rows (rule `benchmark_clinvar_pairs_facts`).
+--benchmark-csv benchmark.csv` adds it to the measured rows (rule `benchmark_clinvar_pairs_facts`).
 
 ## injection_benchmark.csv, residual_taxonomy.csv, cleaning_fix_categories.csv (table CSVs, not facts)
 

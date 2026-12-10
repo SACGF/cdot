@@ -31,10 +31,11 @@ essentially_flat = { within = 1 }
 [lint]
 # Facts kept on purpose that `vibepaper lint --unused` should not list.
 unused_ok = [
-    # hot/cold-cache repeats of the full-ClinVar run (the cache comparison was cut from Results)
-    "benchmark_clinvar_pairs.hot_*",
-    "benchmark_clinvar_pairs.cold_tps",
+    # the full-ClinVar run's throughput and number of passes (the text cites the wall time)
+    "benchmark_clinvar_pairs.mean_tps",
     "benchmark_clinvar_pairs.n_runs",
+    # how far the 2 passes differ: the author's sentence for it is still to come (todo.md)
+    "benchmark_clinvar_pairs.runs_diff_pct",
     # the full-ClinVar run's pair count divided by the remote UTA rate: a cold-cache rate,
     # so it overstates a real run, where each transcript is fetched once
     "benchmark_clinvar_pairs.uta_remote_days",

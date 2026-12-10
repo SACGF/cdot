@@ -627,8 +627,7 @@ rule benchmark:
 
 
 rule benchmark_clinvar_pairs:
-    """One warm-up and 3 timed passes over every ClinVar pair, each in a fresh process
-    (about 8 hours)."""
+    """2 passes over every ClinVar pair, each in a fresh process (about 4 hours)."""
     input:
         pairs = PAIRS,
         json  = REFSEQ_GRCH38,
@@ -637,11 +636,11 @@ rule benchmark_clinvar_pairs:
     threads: ALL_CORES
     shell:
         "env -u UTA_DB_URL {SEQREPO_ENV} {PYTHON} {SCRIPTS}/benchmark_clinvar_pairs.py {input.pairs}"
-        " --json {input.json} --runs 3 --out {output} > {log} 2>&1"
+        " --json {input.json} --out {output} > {log} 2>&1"
 
 
 rule benchmark_clinvar_pairs_facts:
-    """Add the rows derived from Table 1 (days against the public remote UTA) to the
+    """Add the row derived from Table 1 (days against the public remote UTA) to the
     measured rows."""
     input:
         measured  = f"{RUN}/benchmark_clinvar_pairs_measured.csv",

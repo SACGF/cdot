@@ -109,7 +109,7 @@ missing input and stops the run; nothing falls back to the committed numbers. On
 file can be computed on its own
 (`snakemake -s paper/Snakefile --cores 1 --configfile remeasure.yaml output/facts/coverage.csv`).
 
-The whole run takes about 17 hours with ClinVar 2026-10 and needs about 4 GB of memory.
+The whole run takes about 12 hours with ClinVar 2026-10 and needs about 4 GB of memory.
 Use `--cores 1` on a machine with nothing else running: the 2 timing rules (`benchmark`,
 `benchmark_clinvar_pairs`) run after everything else and need it idle. Snakemake stops at
 the first failed rule and a second run carries on from there. Do not use `--keep-going`.
@@ -180,7 +180,7 @@ that directory.
 | `submitter_attribution.csv` | `submitter_attribution` | `submitter_attribution.py --transcript-versions` | seconds |
 | `clinvar_submitted.csv`, `clinvar_submitted_residual.csv` | `submitted_version_age`, `clinvar_submitted` | `compute_submitted_version_age.py`, `aggregate_clinvar_submitted.py` | 2 min |
 | `benchmark.csv` | `benchmark` | `compute_benchmark.py` | 1 min, plus 20 for the public UTA rows |
-| `benchmark_clinvar_pairs.csv` | `benchmark_clinvar_pairs`, `benchmark_clinvar_pairs_facts` | `benchmark_clinvar_pairs.py` | 7 h 45 |
+| `benchmark_clinvar_pairs.csv` | `benchmark_clinvar_pairs`, `benchmark_clinvar_pairs_facts` | `benchmark_clinvar_pairs.py` | 3 h 50 |
 
 The 4 `*.provenance.json` sidecars (the cdot, data, ClinVar and UTA versions the text
 cites) are written by the same rules: each pass records the versions it ran with beside its
