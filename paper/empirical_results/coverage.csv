@@ -11,9 +11,9 @@ ensembl_unique_count,872315,count
 t2t_unique_count,427035,count
 uta_count,391352,count
 improvement_fold,5.8,ratio
-refseq_grch37_latest_count,90553,count
+refseq_grch37_latest_count,90541,count
 refseq_grch37_latest_pct,44.8,percent
-refseq_grch38_latest_count,186753,count
+refseq_grch38_latest_count,186729,count
 refseq_grch38_latest_pct,34.4,percent
 t2t_latest_count,180828,count
 t2t_latest_pct,95.9,percent

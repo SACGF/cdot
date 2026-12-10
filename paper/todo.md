@@ -79,9 +79,48 @@ them.
 
 ## Re-measure
 
-The committed numbers are from client 0.2.40 and data 0.2.39, built from the 2026-12-07
-tables, with ClinVar 2026-10. The re-measure is `snakemake -s paper/Snakefile remeasure`
-(`README.md`).
+The numbers are from a complete run on 2026-12-09: client 0.2.40 from PyPI, the
+`data_v0.2.40` draft and ClinVar 2026-10 (28 steps, 15 h 30, no failures, every claim check
+passed). The re-measure is `snakemake -s paper/Snakefile remeasure` (`README.md`). Its pass
+tables are in `/data/clinvar/2026-10/remeasure-2026-12-09/cdot-0.2.40_data-0.2.40/`, its
+config is `/data/clinvar/2026-10/remeasure-data-0.2.40.yaml`, and the release files it
+read are in `/data/cdot/data_v0.2.40/` with a `SHA256SUMS`. If the draft is rebuilt before
+it is published, compare the published files with those checksums: if they differ, the
+numbers are from files nobody can download.
+
+What the run showed that needs a decision or a look:
+
+- **The cold REST throughput is not a stable number, and the abstract quotes its ratio.**
+  `benchmark.cdot_rest_tps` (one request per transcript against cdotlib.org) was 96 HGVS/s
+  (IQR 82 to 102) in this run, 39 (39 to 39) on 2026-12-07 and 16 in August. The public UTA
+  row was 0.13 both times, so `cdot_rest_vs_uta_remote_ratio` went from 299 to 709, and the
+  abstract now says "709x faster than the public UTA" where it said 299x. Nothing in cdot
+  or the data explains it: it depends on the network and the server that night. Find out
+  what changed on the server between the 2 runs (a deploy of cdot_rest, caching, load), and
+  decide what the abstract should quote: a number that holds across runs (an order of
+  magnitude, or the prefetched 5,417x, which moved 2%), or a measurement repeated over
+  several days.
+- **Table 1 "In latest release" for RefSeq is now low by 12 (GRCh37, 90,541) and 24
+  (GRCh38, 186,729).** `compute_coverage.py` counts a transcript as in the latest release
+  when the `url` of its primary alignment is the latest release. Since #303 a transcript
+  that the latest release has only on a patch or alt locus keeps the chromosome alignment
+  of an earlier release as its primary one, so it has the earlier `url` and is no longer
+  counted, though the latest release does hold it. The percentages (45%, 34%) do not move.
+  Either count a transcript when any of its alignments is from the latest release (the
+  `alt_alignments` entries have no `url` in the data), or say in the caption that the count
+  is of primary alignments.
+- 2 submitted pairs on `NM_001012709.1` (KRTAP5-4) went from a wrong coordinate to no data.
+  Its chromosome alignment, now the primary one, has a 180 base insertion (`I180`), and
+  `FastaSeqFetcher` cannot supply bases the genome does not have (`GenomeMismatchError`).
+  On data 0.2.39 the same 2 pairs resolved through the patch alignment to an insertion of
+  about 180 bases. Neither answer matches ClinVar. Nothing to change in the paper; a
+  seqfetcher chained with SeqRepo would resolve them.
+- Everything else that moved between data 0.2.39 and 0.2.40 is #303, checked row by row
+  against the 0.2.39 pass tables: 171 VCF pairs and 305 submitted pairs went from no data
+  to a match (`NM_207414.2`, and 1 pair on `NM_003742.3`), 1 pair on each went from no data
+  to an error, and 5,269 version substitutions the safety check refused are now accepted
+  (still 0 coordinate changes, and the same 749 that do not resolve). No percentage in the
+  main text moved at the precision shown.
 
 - `version_stability.csv` was measured on 2026-12-09 with a local build of `main` labelled
   cdot 0.2.41 (venv `/data/cdot/venv-cdot-0.2.41-local`, config
@@ -89,34 +128,24 @@ tables, with ClinVar 2026-10. The re-measure is `snakemake -s paper/Snakefile re
   `compute_version_stability.py` calls the steps of the check added in #306 and no release
   has them. Every other number is from client 0.2.40. The complete run before submission
   needs a client release with #306.
-- No complete run has finished. One on client 0.2.40 and data 0.2.39 was started on
-  2026-12-09 as a test of the pipeline and stopped after 10 of 27 steps, during
-  `version_safety_validation`. The 2 long cdot passes, the submitted-pairs aggregation,
-  `submitter_attribution`, `historical`, `coverage` and `sources` ran at full size without
-  errors. Every other rule ran on the 2026-12-07 tables or on small inputs, except 2 things
-  that have only run on small inputs: `benchmark` with the public remote UTA rows, and the 3
-  full-size passes of `fullscale`. Its pass tables are in
-  `/data/clinvar/2026-10/remeasure-2026-12-09/` (config `/data/clinvar/2026-10/remeasure.yaml`),
-  and can be compared with a run on data 0.2.40.
+- The data release the numbers are from is a draft. Methods names it ("data release
+  0.2.40"), so publish it before submission.
 - The per-entry numbers in `PROVENANCE.md` still describe the measurement before the
-  2026-12-07 tables. Update them after a complete run.
-- Data 0.2.40 (#303) keeps the chromosome alignment as the primary one for 79 RefSeq GRCh38
-  transcripts. It returns 306 submitted ClinVar pairs (3 transcripts) to cdot. Re-measure on
-  it once it is published. The percentages quoted in the main text should not move at the
-  precision shown.
-- After a complete run: read
-  `vibepaper diff --config paper/paper.toml --facts-dir paper/empirical_results --against main`,
-  fix any claim the new numbers break (ask the author for the words) and update
-  `PROVENANCE.md`.
+  2026-12-07 tables. Update them from this run.
+- The run took 15 h 30, half of it the full-scale throughput timing. #307, #308 and #309
+  are about making it shorter.
 - The supplement says the `version_refused` class of the submitted-pairs residual cites "a
   version absent from the data" (Supplementary Results, and the matching row of the residual
-  table). On data 0.2.39 about 17,800 of its 18,171 pairs cite a version that is in the data
+  table). On data 0.2.39 about 17,800 of its 18,171 pairs cited a version that is in the data
   but aligned only to a patch or alt locus, so there is no chromosome coordinate to compare.
-  UTA has no data for these either. Reword both places.
+  UTA has no data for these either. The class is 17,867 pairs on data 0.2.40 (#303 took 304
+  out of it); the split has not been counted again. Reword both places.
 - 2 claim checks were loosened on 2026-12-09 so the new numbers render. Decide whether the
   wording still holds at the new values: "drift is concentrated" in the supplement (the top
   5% of accessions must hold over 50% of drifting pairs, was over 90%) and "similar speeds"
-  in Results (prefetched REST within 5% of local JSON, was 2%; it measured 2.3% twice).
+  in Results (prefetched REST within 5% of local JSON, was 2%; it measured 2.3% twice, and
+  0.99% in the 2026-12-09 run, so 2% may be too tight a bound for a number that moves with
+  the network).
 - `versions.csv` holds the versions the 2 ClinVar passes ran with. The benchmark, cleaning
   and version stability scripts do not record theirs. One run uses one client and one data
   release, so the Methods sentence is right for a complete run. Results still reads the
@@ -125,15 +154,15 @@ tables, with ClinVar 2026-10. The re-measure is `snakemake -s paper/Snakefile re
   (`version_safety_validation.n_unresolved_under_w`). `validate_safe_versions.py` writes them
   to `version_safety_unresolved.csv` in the run directory with the failure bucket. Work out
   why they fail, and whether R5 should say so.
-- Check the per-source transcript counts in `coverage.csv` against the release notes'
-  `url_counts`.
 
 ## Data release 0.2.40
 
 - The `data_v0.2.40` draft on GitHub is built and unpublished. Its RefSeq and Ensembl
   per-build files were diffed against 0.2.39: only the #303 transcripts changed, plus HGNC
   IDs from a newer HGNC file. The gene records, the all-builds files and the RefSeqGene file
-  were not compared.
+  were not compared. The paper re-measure of 2026-12-09 ran on it without errors, and the
+  6 per-build totals and latest-release counts in `coverage.csv` equal the `url_counts` in
+  its release notes.
 - When it is published, change the example filenames and download URLs in `docs/` from
   0.2.39 to 0.2.40.
 

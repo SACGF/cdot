@@ -1,6 +1,6 @@
 field,value,type
 cdot_version,0.2.40,text
-cdot_data_version,0.2.39,text
+cdot_data_version,0.2.40,text
 clinvar_version,2026-10,text
 hgvs_version,1.5.7,text
 uta_version,uta_20241220,text

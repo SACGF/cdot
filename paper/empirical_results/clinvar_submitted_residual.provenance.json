@@ -1,9 +1,9 @@
 {
-  "command": "aggregate_clinvar_submitted.py /data/clinvar/2026-10/interim-2026-12-07/clinvar_submitted_pairs.GRCh38.tsv --cdot-pass /data/clinvar/2026-10/interim-2026-12-07/cdot-0.2.40_data-0.2.39/submitted_pass_cdot.csv --uta-pass /data/clinvar/2026-10/interim-2026-12-07/submitted_pass_uta.csv --version-age /data/clinvar/2026-10/interim-2026-12-07/cdot-0.2.40_data-0.2.39/clinvar_submitted_version_age.csv --submitter-attribution output/facts/submitter_attribution.csv --json /data/cdot/data_v0.2.39/cdot-0.2.39.refseq.GRCh38.json.gz --fasta /data/annotation/fasta/GCF_000001405.39_GRCh38.p13_genomic.fna.gz --clinvar 2026-10 --out output/facts/clinvar_submitted.csv --residual-out output/facts/clinvar_submitted_residual.csv",
-  "date": "2026-12-07",
+  "command": "aggregate_clinvar_submitted.py /data/clinvar/2026-10/remeasure-2026-12-09/clinvar_submitted_pairs.GRCh38.tsv --cdot-pass /data/clinvar/2026-10/remeasure-2026-12-09/cdot-0.2.40_data-0.2.40/submitted_pass_cdot.csv --uta-pass /data/clinvar/2026-10/remeasure-2026-12-09/submitted_pass_uta.csv --version-age /data/clinvar/2026-10/remeasure-2026-12-09/cdot-0.2.40_data-0.2.40/clinvar_submitted_version_age.csv --submitter-attribution output/facts/submitter_attribution.csv --json /data/cdot/data_v0.2.40/cdot-0.2.40.refseq.GRCh38.json.gz --fasta /data/annotation/fasta/GCF_000001405.39_GRCh38.p13_genomic.fna.gz --clinvar 2026-10 --out output/facts/clinvar_submitted.csv --residual-out output/facts/clinvar_submitted_residual.csv",
+  "date": "2026-12-09",
   "tools": {
     "cdot": "0.2.40",
-    "cdot_data": "0.2.39",
+    "cdot_data": "0.2.40",
     "clinvar": "2026-10",
     "hgvs": "1.5.7"
   }

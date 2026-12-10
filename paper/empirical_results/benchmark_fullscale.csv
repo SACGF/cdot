@@ -1,11 +1,11 @@
 field,value,type
 n_pairs,4583798,count
 resolved_pct,99.5,percent
-cold_tps,658,
-hot_tps,658,
-hot_tps_min,655,
-hot_tps_max,659,
+cold_tps,661,
+hot_tps,660,
+hot_tps_min,657,
+hot_tps_max,662,
 n_runs,3,count
 wall_min,116,
-hot_vs_cold_diff_pct,0.0,percent
+hot_vs_cold_diff_pct,0.15128593040847202,percent
 uta_remote_days,408.1016737891738,
