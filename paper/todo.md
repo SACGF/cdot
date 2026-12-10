@@ -166,17 +166,16 @@ What the run showed that needs a decision or a look:
   at `n_unresolved_under_w` (now under `unused_ok` in `paper.toml`). The same bug can fail
   a directly resolved pair on those versions, so the ClinVar pass counts may move a little
   too.
-- **The 4 that still fail are a hole in the safety check, #316, and the Results sentence
-  overstates by them.** They are UTR positions (`NM_004397.4` `c.*1952` and `c.*1049`,
-  `NM_015340.2` `c.-109`, `NM_000191.1` `c.-13`) where the substitute version has an
-  alignment gap or unaligned bases in the UTR. The check compares UTR lengths only, the
-  lengths match, and the position lands 1 base (6 for `NM_000191.1`) from the cited
-  version's coordinate. None returned a wrong coordinate: biocommons refused each because
-  the reference base in the string did not match at the shifted position. SeqRepo, or a
-  chain of the FASTA fetcher and SeqRepo, gives the same result. So "the N that passed
-  the check produced identical genomic coordinates" is not true of these 4 until #316 is
-  fixed (they should then be refused by the check). Either fix and release #316 before the
-  complete run, or put the count back in the sentence.
+- The 4 that still failed were a hole in the safety check, #316, fixed on `main` (not
+  released): UTR positions (`NM_004397.4` `c.*1952` and `c.*1049`, `NM_015340.2` `c.-109`,
+  `NM_000191.1` `c.-13`) where the substitute version has an alignment gap or unaligned
+  bases in the UTR, so the position lands 1 base (6 for `NM_000191.1`) away. The check now
+  refuses them. Re-check of the 749 on 2026-12-10 with a local build of `main` (#314 and
+  #316): 745 are accepted and give the cited version's coordinate, 4 are refused, none is
+  accepted and unresolved. So the Results sentence holds for these 749. The complete run
+  on the client release has to confirm it over all of ClinVar: `n_unresolved_under_w`
+  should be 0, and #316 will refuse other UTR substitutions too, so the accepted and
+  flagged counts in that sentence will move.
 
 ## Data release 0.2.40
 
