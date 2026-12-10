@@ -197,6 +197,9 @@ PAPER_SOURCES = [
     "paper/paper.toml",
 ]
 
+# Processes each ClinVar pass resolves with (the timing rules always use 1).
+WORKERS = config.get("workers", 1)
+
 # Environment of the rules that resolve through SeqRepo (the UTA passes and the timing runs).
 SEQREPO_ENV = f"HGVS_SEQREPO_DIR={cfg('seqrepo_dir')} SEQREPO_FD_CACHE_MAXSIZE=128"
 
@@ -435,7 +438,7 @@ rule vcf_pass:
     log: f"{RUN}/logs/vcf_pass.log"
     shell:
         "{PYTHON} {SCRIPTS}/resolve_clinvar_pass.py {input.pairs} --json {input.json}"
-        " --fasta {input.fasta} --out {output.table} > {log} 2>&1"
+        " --fasta {input.fasta} --workers {WORKERS} --out {output.table} > {log} 2>&1"
 
 
 rule clinvar_vcf:
@@ -495,7 +498,7 @@ rule version_safety_validation:
     shell:
         "{PYTHON} {SCRIPTS}/validate_safe_versions.py {input.table} --json {input.json}"
         " --fasta {input.fasta} --out {output.facts} --unresolved-out {output.unresolved}"
-        " --show-changes > {log} 2>&1"
+        " --show-changes --workers {WORKERS} > {log} 2>&1"
 
 # ---------------------------------------------------------------------------
 # ClinVar: strings as submitted (cdot against UTA)
@@ -528,7 +531,7 @@ rule submitted_pass_cdot:
     log: f"{RUN}/logs/submitted_pass_cdot.log"
     shell:
         "{PYTHON} {SCRIPTS}/resolve_clinvar_pass.py {input.pairs} --json {input.json}"
-        " --fasta {input.fasta} --with-fixes --out {output.table} > {log} 2>&1"
+        " --fasta {input.fasta} --with-fixes --workers {WORKERS} --out {output.table} > {log} 2>&1"
 
 
 rule submitted_pass_uta:
@@ -543,7 +546,7 @@ rule submitted_pass_uta:
     log: f"{WORK}/logs/submitted_pass_uta.log"
     shell:
         "UTA_DB_URL={params.uta} {SEQREPO_ENV} {PYTHON} {SCRIPTS}/resolve_clinvar_pass.py"
-        " {input} --uta --out {output.table} > {log} 2>&1"
+        " {input} --uta --workers {WORKERS} --out {output.table} > {log} 2>&1"
 
 
 rule submitter_attribution:

@@ -40,11 +40,13 @@ Usage:
 """
 import argparse
 import csv
+import gc
+import itertools
 import logging
+import multiprocessing
 import sys
 from pathlib import Path
 
-import pandas as pd
 import hgvs.parser
 from hgvs.assemblymapper import AssemblyMapper
 from hgvs.extras.babelfish import Babelfish
@@ -60,6 +62,89 @@ def under_version(c_hgvs, tx, w):
     """Rewrite c_hgvs to cite version w of tx (keeps the c./n. body unchanged)."""
     rest = c_hgvs.split(":", 1)[1]
     return f"{tx}.{w}:{rest}"
+
+
+AGG_KEYS = ("variants_with_alt", "safe_subs", "unsafe_subs",
+            "resolved_under_w", "coordinate_changes", "unresolved_under_w")
+
+
+def build_validator(args, vcf_table):
+    """Return (validate, label). validate(rows) takes (tx, version, converted_g, c_hgvs)
+    rows of the pass table and returns (counts, coordinate changes, unresolved)."""
+    provider, label = build_provider(args)
+    if not hasattr(provider, "get_tx_versions"):
+        sys.exit(f"provider {label} cannot enumerate transcript versions")
+    am = AssemblyMapper(provider, assembly_name=args.build, alt_aln_method="splign",
+                        replace_reference=False)
+    hp = hgvs.parser.Parser()
+    bf = Babelfish(provider, args.build) if vcf_table else None
+
+    versions_cache = {}
+
+    def tx_versions(tx):
+        if tx not in versions_cache:
+            try:
+                versions_cache[tx] = provider.get_tx_versions(tx, args.build)
+            except Exception as e:  # noqa: BLE001
+                logging.debug("get_tx_versions(%s): %s", tx, e)
+                versions_cache[tx] = []
+        return versions_cache[tx]
+
+    def validate(rows):
+        agg = dict.fromkeys(AGG_KEYS, 0)
+        changes = []
+        unresolved = []
+        for tx, version, v_coord, c_hgvs in rows:
+            v = int(version)
+            others = [w for w in tx_versions(tx) if w != v]
+            if not others:
+                continue
+            agg["variants_with_alt"] += 1
+            cited_position = _cited_position(c_hgvs)
+            for w in others:
+                safe, _reason = is_version_substitution_safe_by_accession(
+                    provider, f"{tx}.{v}", f"{tx}.{w}", args.build, cited_position=cited_position)
+                if not safe:
+                    agg["unsafe_subs"] += 1
+                    continue
+                agg["safe_subs"] += 1
+                # V side reused from the table; resolve only the W side and compare.
+                c_w = under_version(c_hgvs, tx, w)
+                if bf:
+                    bucket, w_coord = classify_vcf(am, hp, bf, v_coord.split("-", 3), c_w)
+                else:
+                    bucket, w_coord = classify(am, hp, v_coord, c_w)
+                if w_coord is None:
+                    agg["unresolved_under_w"] += 1
+                    unresolved.append((tx, v, w, c_w, v_coord, bucket))
+                    continue
+                agg["resolved_under_w"] += 1
+                if bucket != "correct":  # classify scores against v_coord, so != correct means moved
+                    agg["coordinate_changes"] += 1
+                    changes.append((tx, v, w, v_coord, w_coord))
+        return agg, changes, unresolved
+
+    return validate, label
+
+
+# Pass table rows per task of a worker pool. Results come back in input order.
+CHUNK_SIZE = 2000
+_worker_validate = None
+
+
+def _validate_chunk(rows):
+    return _worker_validate(rows)
+
+
+def iter_resolved(path):
+    """(tx, version, converted_g, c_hgvs) of the pass table rows cdot resolved under the
+    cited version V (converted_g is the V coordinate), with a version to substitute around.
+    Streamed, so the table is never held in memory."""
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f):
+            if (row["bucket"] in ("correct", "incorrect") and row["converted_g"]
+                    and row["version"] and row["tx"]):
+                yield row["tx"], row["version"], row["converted_g"], row["c_hgvs"]
 
 
 def main():
@@ -78,74 +163,38 @@ def main():
                     help="safe substitutions that did not resolve under the substitute version")
     ap.add_argument("--show-changes", action="store_true",
                     help="print every coordinate change (each is a safety-check bug)")
+    ap.add_argument("--workers", type=int, default=1,
+                    help="processes to resolve with")
     ap.add_argument("--debug", action="store_true")
     args = ap.parse_args()
     logging.basicConfig(level=logging.DEBUG if args.debug else logging.WARNING)
     args.replace_reference = False  # build_provider reads this
 
-    df = pd.read_csv(args.results, dtype=str).fillna("")
-    # Only rows cdot resolved under the cited version V (converted_g is the V coord),
-    # with a parseable integer version to substitute around.
-    rows = df[df["bucket"].isin(["correct", "incorrect"])
-              & (df["converted_g"] != "") & (df["version"] != "") & (df["tx"] != "")]
-    print(f"== Validating safe substitutions over {len(rows)} resolved variants "
-          f"(of {len(df)}) ==")
+    first = next(iter_resolved(args.results), None)
+    vcf_table = first is not None and not first[2].startswith("NC_")
+    records = iter_resolved(args.results)
+    validate, label = build_validator(args, vcf_table)
+    if args.workers > 1:
+        # The workers are forked, so they share the memory of the provider.
+        global _worker_validate
+        _worker_validate = validate
+        gc.freeze()  # keeps the collector from writing to the shared pages
+        pool = multiprocessing.get_context("fork").Pool(args.workers)
+        results = pool.imap(_validate_chunk, itertools.batched(records, CHUNK_SIZE))
+    else:
+        results = [validate(records)]
 
-    provider, label = build_provider(args)
-    if not hasattr(provider, "get_tx_versions"):
-        sys.exit(f"provider {label} cannot enumerate transcript versions")
-    am = AssemblyMapper(provider, assembly_name=args.build, alt_aln_method="splign",
-                        replace_reference=False)
-    hp = hgvs.parser.Parser()
-    vcf_table = not rows.empty and not rows["converted_g"].iloc[0].startswith("NC_")
-    bf = Babelfish(provider, args.build) if vcf_table else None
-
-    versions_cache = {}
-
-    def tx_versions(tx):
-        if tx not in versions_cache:
-            try:
-                versions_cache[tx] = provider.get_tx_versions(tx, args.build)
-            except Exception as e:  # noqa: BLE001
-                logging.debug("get_tx_versions(%s): %s", tx, e)
-                versions_cache[tx] = []
-        return versions_cache[tx]
-
-    agg = {"variants_with_alt": 0, "safe_subs": 0, "unsafe_subs": 0,
-           "resolved_under_w": 0, "coordinate_changes": 0, "unresolved_under_w": 0}
+    agg = dict.fromkeys(AGG_KEYS, 0)
     changes = []
     unresolved = []
-    for _, row in rows.iterrows():
-        tx, v = row["tx"], int(row["version"])
-        v_coord = row["converted_g"]
-        others = [w for w in tx_versions(tx) if w != v]
-        if not others:
-            continue
-        agg["variants_with_alt"] += 1
-        cited_position = _cited_position(row["c_hgvs"])
-        for w in others:
-            safe, _reason = is_version_substitution_safe_by_accession(
-                provider, f"{tx}.{v}", f"{tx}.{w}", args.build, cited_position=cited_position)
-            if not safe:
-                agg["unsafe_subs"] += 1
-                continue
-            agg["safe_subs"] += 1
-            # V side reused from the table; resolve only the W side and compare.
-            c_w = under_version(row["c_hgvs"], tx, w)
-            if bf:
-                bucket, w_coord = classify_vcf(am, hp, bf, v_coord.split("-", 3), c_w)
-            else:
-                bucket, w_coord = classify(am, hp, v_coord, c_w)
-            if w_coord is None:
-                agg["unresolved_under_w"] += 1
-                unresolved.append((tx, v, w, c_w, v_coord, bucket))
-                continue
-            agg["resolved_under_w"] += 1
-            if bucket != "correct":  # classify scores against v_coord, so != correct means moved
-                agg["coordinate_changes"] += 1
-                changes.append((tx, v, w, v_coord, w_coord))
-                if args.show_changes:
-                    print(f"  CHANGE {tx} .{v}->.{w}: V={v_coord}  W={w_coord}")
+    for chunk_agg, chunk_changes, chunk_unresolved in results:
+        for key, n in chunk_agg.items():
+            agg[key] += n
+        changes += chunk_changes
+        unresolved += chunk_unresolved
+    if args.show_changes:
+        for tx, v, w, v_coord, w_coord in changes:
+            print(f"  CHANGE {tx} .{v}->.{w}: V={v_coord}  W={w_coord}")
 
     facts = {
         "n_variants_with_alt_version": agg["variants_with_alt"],

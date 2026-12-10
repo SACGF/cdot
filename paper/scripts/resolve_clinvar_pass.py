@@ -54,7 +54,10 @@ Input file: TSV with two columns  g.HGVS <TAB> c.HGVS  (one variant per line).
 """
 import argparse
 import csv
+import gc
+import itertools
 import logging
+import multiprocessing
 import os
 import re
 import sys
@@ -155,6 +158,52 @@ def gen_rows_vcf(am, hp, bf, provider, build, vcf_pairs, with_fixes, version_fal
         yield _row(g_hgvs, c_hgvs, bucket, converted, fix_codes, fixed_bucket)
 
 
+def build_resolver(args, vcf_mode):
+    """Return (resolve, provider, label). resolve(pairs) yields one result row per pair."""
+    provider, label = build_provider(args)
+    am = AssemblyMapper(provider, assembly_name=args.build, alt_aln_method="splign",
+                        replace_reference=args.replace_reference)
+    hp = hgvs.parser.Parser()
+    strategy = VersionStrategy.UP_THEN_DOWN
+    if vcf_mode:
+        from hgvs.extras.babelfish import Babelfish
+        bf = Babelfish(provider, args.build)
+
+        def resolve(pairs):
+            return gen_rows_vcf(am, hp, bf, provider, args.build, pairs, args.with_fixes, strategy)
+    else:
+        def resolve(pairs):
+            return gen_rows(am, hp, provider, args.build, pairs, args.with_fixes, strategy)
+    return resolve, provider, label
+
+
+# Pairs per task of a worker pool. Rows come back in input order, one chunk at a time.
+CHUNK_SIZE = 2000
+_worker_resolve = None
+
+
+def _init_worker(args, vcf_mode):
+    """A UTA connection cannot be shared across a fork, so each worker opens its own."""
+    global _worker_resolve
+    if args.uta:
+        _worker_resolve = build_resolver(args, vcf_mode)[0]
+
+
+def _resolve_chunk(pairs):
+    return list(_worker_resolve(pairs))
+
+
+def gen_rows_parallel(args, vcf_mode, resolve, pairs):
+    """The rows of `pairs` in input order, resolved by args.workers processes. The
+    workers are forked, so they share the memory of the provider `resolve` has loaded."""
+    global _worker_resolve
+    _worker_resolve = resolve
+    gc.freeze()  # keeps the collector from writing to the shared pages
+    with multiprocessing.get_context("fork").Pool(args.workers, _init_worker, (args, vcf_mode)) as pool:
+        for rows in pool.imap(_resolve_chunk, itertools.batched(pairs, CHUNK_SIZE)):
+            yield from rows
+
+
 def stream_to_csv(rows, out_path):
     """Write rows (an iterable of dicts) to CSV one at a time; return (counts, total,
     wall_seconds). Holds only one row in memory, so a full-ClinVar pass peaks at the
@@ -196,6 +245,9 @@ def main():
                     help="also run fix_hgvs() per variant and record its codes (off by "
                          "default: it doubles the resolution work and fires nothing on "
                          "already-clean ClinVar input)")
+    ap.add_argument("--workers", type=int, default=1,
+                    help="processes to resolve with. The table is the same for any "
+                         "number (a timing run uses 1)")
     ap.add_argument("--out", required=True, help="per-variant results table (.csv; streamed row by row)")
     ap.add_argument("--debug", action="store_true")
     args = ap.parse_args()
@@ -207,25 +259,14 @@ def main():
     vcf_mode = is_vcf_pairs(args.pairs_file)
 
     t0 = time.perf_counter()
-    provider, label = build_provider(args)
+    resolve, provider, label = build_resolver(args, vcf_mode)
     load_time = time.perf_counter() - t0
-
-    am = AssemblyMapper(provider, assembly_name=args.build, alt_aln_method="splign",
-                        replace_reference=args.replace_reference)
-    hp = hgvs.parser.Parser()
 
     compare = "VCF coordinate" if vcf_mode else "g.HGVS string"
     print(f"== ClinVar pass: {label}  |  {args.build}  |  compare={compare}  "
           f"|  with_fixes={args.with_fixes} ==")
-    strategy = VersionStrategy.UP_THEN_DOWN
-    if vcf_mode:
-        from hgvs.extras.babelfish import Babelfish
-        bf = Babelfish(provider, args.build)
-        rows = gen_rows_vcf(am, hp, bf, provider, args.build,
-                            iter_vcf_pairs(args.pairs_file), args.with_fixes, strategy)
-    else:
-        rows = gen_rows(am, hp, provider, args.build,
-                        iter_pairs(args.pairs_file), args.with_fixes, strategy)
+    pairs = iter_vcf_pairs(args.pairs_file) if vcf_mode else iter_pairs(args.pairs_file)
+    rows = gen_rows_parallel(args, vcf_mode, resolve, pairs) if args.workers > 1 else resolve(pairs)
     counts, total, wall = stream_to_csv(rows, args.out)
     if args.out != "/dev/null":
         write_provenance(args.out, tools=pass_tools(args, provider))
