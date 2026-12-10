@@ -70,6 +70,10 @@ compare a published file with the run's by its uncompressed checksum. If the dra
 rebuilt again without reusing those per-source files, the JSON can differ, and the numbers
 would be from files nobody can download.
 
+The next complete run (decided 2026-12-10) does not wait for releases: it uses the
+`data_v0.2.40` draft files and a local `pip install` of current `main`, which has #306,
+#314 and #316. Its numbers are from unreleased code until a client release has those.
+
 What the run showed that needs a decision or a look:
 
 - **The cold REST throughput is not a stable number, and the abstract quotes its ratio.**
