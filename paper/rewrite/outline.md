@@ -140,6 +140,33 @@ three-part answer (I3) → what the paper provides and tests (I4).
 - **Formality pass, third sentence (as typed, 2026-12-09):** "It is often necessary to
   convert this to genomic coordinates." [Swapped in as typed, for "In genomics, we need to
   convert them to genomic coordinates."]
+- **Feedback pass, second and third sentences (as typed, 2026-12-10, B3):** The c. form
+  (NM_000492.4(CFTR):c.1521_1523del) uses a transcript version as the reference sequence. It
+  is typically the preferred form in clinical genetics as it provides context such as whether
+  it is coding, intronic or in a UTR, and is genome build independent. High throughput
+  sequencing is typically mapped to a genome, so conversion between c. and g. coordinates for
+  a particular build is necessary. [Swapped in for "The c. form (...) is typically preferred
+  in clinical genetics because medical scientists find it easier to reason about. It is often
+  necessary to convert this to genomic coordinates." "High throughput" hyphenated to match
+  the Discussion. An earlier draft listed "intergenic", cut because a c. position cannot say
+  that.]
+- **Feedback pass (as typed, 2026-12-10, B4):** I feel cut. Then insert inbetween 2
+  sentences: "as the reference sequence. It is typically the preferred" to "as the reference
+  sequence. A new transcript version indicates a sequence or CDS position change, so may
+  affect where the exons align in the genome, or coding position calculations. The c. form
+  is typically the preferred" [Done as typed. "To do this, we require the reference
+  transcript to be at a specific version." is cut.]
+- **Retyped after a fact check (as typed, 2026-12-10):** "as the reference sequence. A new
+  transcript version indicates a sequence change, which may affect CDS position or where the
+  exons align to a genome. The c. form is typically the preferred" [Swapped in. A CDS
+  position change is not a reason for a new version at RefSeq or Ensembl, it follows from a
+  sequence change (NLM KA-03434, Ensembl Stable IDs page).]
+- **Last sentence replaced and moved up (as typed, 2026-12-10):** How about: ....version as
+  the reference sequence. Transcript accessions and sequences are maintained by RefSeq and
+  Ensembl, who align them to genomes and provide releases as GTF/GFF files. A new transcript
+  version [Put in as the third sentence. "These transcript versions are aligned to the genome
+  by RefSeq and Ensembl." is cut, so the paragraph ends on "... for a particular build is
+  necessary."]
 
 ### I1b. Human-entered HGVS is often broken
 
@@ -164,6 +191,29 @@ three-part answer (I3) → what the paper provides and tests (I4).
   descriptions submitted over five years and found only half were correct,
   {{ literature.mutalyzer_error_pct | pct(0) }} had errors, and it could only fix
   {{ literature.mutalyzer_autocorrect_pct | pct(0) }} [@Lefter2021].
+- **Feedback pass, search box and broken strings as one paragraph (as typed, 2026-12-10,
+  B7):** "Users of our systems can enter HGVS strings into a search box to find variants or
+  classifications. We found these were often invalid in ways suggesting they were typed by
+  hand or had been copy-pasted incorrectly. Mutalyzer, a HGVS validation web application,
+  report similar results: from their 26 million descriptions submitted over 5 years, only
+  half were correct, 41% had errors, and it could only fix 7%." [In, replacing the paragraphs
+  "We also found people entering HGVS strings in the search box ..." and "One of the
+  surprising things we've seen ...". "a HGVS" is "an HGVS", the 2 percentages are facts and
+  `[@Lefter2021]` is kept. Dropped with the old text: "we tried to resolve these to what the
+  users actually intended".]
+- **Mutalyzer sentence retyped (as typed, 2026-12-10):** "also report errors: from their 26
+  million descriptions submitted over 5 years, only half were correct, 7% had errors they
+  could fix, and 41% could not be fixed" [In, for "report similar results: ... only half were
+  correct, 41% had errors, and it could only fix 7%". "Similar" overstated it: 8.3% of our
+  searches fail to parse. An earlier try, "41% contain errors, of which it could only fix
+  7%", was not used because the 7% is not part of the 41%. Lefter 2021's abstract: "a correct
+  input in ~50% of cases. In 41% of the cases either a syntactic or semantic error was
+  identified and for ~7% of cases, Mutalyzer was able to automatically correct the
+  description." It does not say the 41% "could not be fixed", that is read from the 3 shares
+  summing to 98.7%.]
+- **(as typed, 2026-12-10):** add "unique" to my sentence. I feel "what the user intended"
+  is implied whenever you fix something. ["26 million unique descriptions". Nothing about
+  intent is added to the Introduction.]
 
 ### I2a. The Python HGVS libraries and their data backends
 
@@ -189,6 +239,18 @@ three-part answer (I3) → what the paper provides and tests (I4).
   *Informality pass (as dictated, 2026-11-24):* Biocommons abstracts transcript data retrieval
   inside the data provider interface, which has become a standard being adopted by a number of
   other tools, including Variant Validator and MaveDB.
+- **Feedback pass, first sentence (as typed, 2026-12-10, B5):** "The 2 most popular Python
+  HGVS libraries are biocommons HGVS and PyHGVS. Biocommons is actively maintained while
+  PyHGVS was last updated over 6 years ago...." or "The 2 most popular Python HGVS libraries
+  are biocommons HGVS (actively maintained) and PyHGVS (last updated over 6 years ago)" [The
+  second is in, with `[@PyHGVS]` added at this first mention. The first would have put 2
+  sentences starting "Biocommons" next to each other. Checked 2026-12-10: the last commit to
+  `counsyl/hgvs` is 2020-03-19, to `biocommons/hgvs` 2026-12-09; GitHub stars 176 and 295.
+  A survey the same day backs "most popular": they are first and second by GitHub stars
+  (TransVar is next with 127) and by PyPI downloads last month among packages that parse and
+  map HGVS (`hgvs` 103,151, `pyhgvs` 5,638, `hgvs-weaver` 4,234).]
+- **(as typed, 2026-12-10):** Say "last updated in 2020". [Swapped in for "last updated over
+  6 years ago".]
 
 ### I2b. UTA's limits: access and coverage
 
@@ -303,6 +365,18 @@ three-part answer (I3) → what the paper provides and tests (I4).
   *Informality pass, I4 last paragraph (as dictated):* We validate and benchmark CDOT by
   comparing it against UTA on ClinVar VCV XML, which records the original transcript version
   that was submitted by the lab at the time, giving a historical test record.
+
+- **Feedback pass, UTA and Ensembl (as typed, 2026-12-10, B6):** Ensembl transcripts (widely
+  used in Europe) are un-versioned, so cannot be safely used for HGVS resolution. The total
+  number of transcript alignments usable for HGVS resolution is 391,352 [In, with
+  "un-versioned" as "unversioned" and the number as `coverage.uta_count`. His existing words
+  were cut and joined around it: "Performing its own alignments means that the process is
+  lengthy and complex, and many historical RefSeq transcripts are missing." keeps its place
+  before the 2 new sentences, without "Ensembl (widely used in Europe) is not supported". The
+  claim check now quotes "are unversioned, so cannot be safely used for HGVS resolution".]
+- **(as typed, 2026-12-10):** "Ensembl transcripts (widely used in Europe) are stored in UTA
+  without versions... " [Swapped in for "are unversioned", which could be read as a statement
+  about Ensembl itself. The claim check quotes the new wording.]
 
 ### I3. Shariant, and cdot's three-part approach
 
@@ -424,6 +498,15 @@ three-part answer (I3) → what the paper provides and tests (I4).
   ClinVar data and then synthetically modify it to match the problems we found in the invalid
   HGVSs from our own private search data, and we compare our fixes to other tools, including
   LOVD, VariantValidator and Mutalyzer.
+- **Feedback pass, REST sentence (as typed, 2026-12-10):** JSON is also the standard format
+  for transferring data across the internet via a REST server, which we provide at
+  cdotlib.org, allowing access through most workplace firewalls which typically permit web
+  traffic. ["typically" added.]
+- **(as typed, 2026-12-10):** Or better? JSON is also the standard format for transferring
+  data across the internet via a REST server, which we provide at cdotlib.org. This allows
+  access through most workplace firewalls which typically permit web traffic. [In: the
+  sentence is split in 2, one "which" clause in each. A comma was added after "firewalls" on
+  his yes.]
 
 ---
 - **Added 2026-12-02 (cdot extends the existing libraries):** joined from three versions he
@@ -532,6 +615,24 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
 - **Added 2026-12-03** (typed, appended to the end of M1 in `methods.md` as given): Updating a
   data release involves adding a new GTF/GFF to a YAML file then triggering a workflow on
   GitHub.
+- **Feedback pass, what overwrites what (as typed, 2026-12-10, B8):** The historical versions
+  are loaded with UTA first and then chronologically, so the official releases will override
+  any custom alignments performed by UTA, and older data for a transcript version will be
+  overwritten by a newer copy, which contain new information such as alignment gaps. [In,
+  with "contain" as "contains" to agree with "a newer copy". The exception (#303, a
+  chromosome alignment from an earlier release stays the primary one when the later release
+  has the transcript only on a patch or alt scaffold) went into Supplementary Methods.]
+- **(as typed, 2026-12-10):** the same sentence ending "... by a newer copy, which contain
+  corrections or new information such as alignment gaps." ["corrections or" added, "contain"
+  again as "contains".]
+- **(as typed, 2026-12-10):** "We also provide a cdot download which" ... "The cdot JSON
+  files for a release are loaded" [Both in. "a cdot release" is "a cdot download", so
+  "release" is no longer used for the merged file, and "The historical versions are loaded" is
+  "The cdot JSON files for a release are loaded": the pipeline converts each annotation
+  release to its own cdot JSON, and `merge_historical` loads those.]
+- **(as typed, 2026-12-10):** How about "The individual cdot files are loaded with UTA first
+  and then chronologically" [In, for "The cdot JSON files for a release are loaded", which
+  could be read as the files of one cdot data release.]
 
 ### M2. JSON format
 
@@ -665,6 +766,13 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
   [Cut from M4 at his request, as it repeats M3's "Every change is recorded as an `HGVSFix`".]
   [Then, at his request, M3's sentence was replaced by joining the two: his newer wording plus
   M3's "which has severity, code, and before/after".]
+- **Feedback pass, data provider and gene strings (as typed, 2026-12-10, B9):** Passing a
+  data provider to fix_hgvs() provides transcripts and can fix additional errors, such as a
+  dropped accession prefix (000059.4:c.68del → NM_000059.4:c.68del). It only does this when
+  exactly one candidate is possible. Another conversion that requires transcripts is
+  converting a gene HGVS string, such as BRCA2:c.68_69del, to a transcript versions, by
+  substituting the MANE transcript. [In, with "a transcript versions" as "a transcript
+  version". The text no longer says a gene string also needs a genome build.]
 
 ### M4. Version substitution
 
@@ -737,6 +845,31 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
   substitute another version" in the first sentence). Claude flagged that "novel" is wider
   than what is known: biocommons HGVS has no version substitution with any data provider, but
   other tools were not checked.
+- **Feedback pass, what the check is (as typed, 2026-12-10, B10):** Checks are made to ensure
+  the substituted transcript version has an identical CDS structure, alignment gaps, UTR
+  lengths (UTR variants) and contig if on the same genome build. [In, for "Checks are made to
+  ensure the substituted transcript version has an identical CDS structure: the CDS length
+  plus the length of coding exons." Cut as now said twice: "The alignment gaps must also
+  match, and for a UTR variant, the UTR lengths must be the same", with its "(Supplementary
+  Methods)" moved to the end of the new sentence. Open: "This is the same on every genome
+  build" now follows a list, and only the CDS structure is the same on every build.]
+- **(as typed, 2026-12-10):** "and contig/position on the same genome build" and "The CDS
+  structure is the same on every build" [Both in: "contig if on the same genome build" is
+  "contig/position on the same genome build", and "This is the same on every genome build"
+  is "The CDS structure is the same on every build".]
+- **Novelty claim (as typed, 2026-12-10):** fix_hgvs() offers the ability to substitute
+  another version. This can be dangerous, and we believe we are the first to investigate the
+  safety of this and propose checks to reduce the risk of doing so [In, for "offers the novel
+  ability to substitute another version". A search the same day found substitution without a
+  check in TransVar, PyHGVS, ferro-hgvs before 0.7.0, Ensembl VEP and Shariant, and no tool
+  that compares the versions first (see `todo.md`). ferro-hgvs measured the danger in its
+  issue #714, opened 2026-06-15; cdot's check was first committed 2026-06-18.]
+- **(as typed, 2026-12-10):** first to quantify the safety of this at scale, and propose
+  checks [In, for "first to investigate the safety of this and propose checks". "First to
+  report?" was not used: ferro-hgvs reported it first, in a GitHub issue.]
+- **(as typed, 2026-12-10):** This can be dangerous, which is why it is off by default. We
+  believe... [In. "This is off by default because it can be wrong." is cut, as it is now
+  said in the sentence before.]
 
 ### M5. Data providers and client libraries
 
@@ -915,6 +1048,23 @@ Facts and claims checks travel with their text (`sources.*`, `benchmark.n_*`,
   Told "initial" was in both sentences, he retyped the first the same day: "Benchmarks were
   taken after a untimed run, with SeqRepo file descriptor cache enabled." [Swapped in: "a"
   to "an".]
+- **Feedback pass, where 998 comes from (as typed, 2026-12-10, B11):** I feel that we should
+  add a TODO then switch to using facts, so eg "and the {} unique public ClinVar strings ({}
+  from RefSeq, {} from Ensembl)" then we'll have automatically deal with it when we fix it
+  [In: "the 998 clean public ClinVar strings" is "the 998 unique public ClinVar strings (498
+  from RefSeq, 500 from Ensembl)", all 3 numbers facts. `inject_and_clean.py` now writes
+  `inject_sample_refseq_n` and `inject_sample_ensembl_n`. The 2 missing strings are
+  duplicate rows in `clinvar_hgvs_500.tsv`; replacing them is on `todo.md`.]
+- **Feedback pass, how the cache was handled (as typed, 2026-12-10, B14):** Benchmarks were
+  taken after an untimed run to warm the cache, with the SeqRepo file descriptor cache
+  enabled. Biocommons HGVS internally caches transcripts, so this measures retrieving each
+  transcript once each. [In, with the second "each" cut. Open: the text does not say the
+  HGVS library's cache is cleared before every timed pass, which is why each pass fetches
+  every transcript again.]
+- **(as typed, 2026-12-10):** Benchmarks were taken after an untimed run to warm the OS cache
+  and file systems, with the SeqRepo file descriptor cache enabled. Biocommons HGVS
+  internally caches transcripts, so this measures retrieving each transcript once each.
+  ["to warm the OS cache and file systems" is in, the second "each" cut again.]
 
 ---
 
@@ -980,6 +1130,23 @@ in `results.md`, which the supplement cross-references ("Results R2").
   transcript version aligned against a particular genome build." [replaces the first
   sentence] and "... brings in 425,133 additional alignments" [end of the last sentence].
   Swapped in as typed.
+- **Feedback pass, where the gain comes from (as typed, 2026-12-10, B12):** This gain comes
+  from ingesting every archived RefSeq release, and also from bringing in Ensembl transcript
+  versions (UTA only has un-versioned Ensembl transcripts) [In, with "un-versioned" as
+  "unversioned", for "... bringing in Ensembl transcripts which UTA lacks."]
+- **T2T (as typed, 2026-12-10):** T2T brings in 427,035 additional alignments. [In, for
+  "Adding T2T (previously unavailable to Python HGVS libraries) brings in 427,035 additional
+  alignments." UTA `uta_20241220` has 89,126 RefSeq transcripts aligned to T2T.]
+- **Churn and the releases column (as typed, 2026-12-10, B12):** I like the idea of bringing
+  in the column but do we need to say ingested if we brought in them all? Just say Number of
+  Releases. Then if we can use "churn" - GRCh38 has had many releases, so transcript versions
+  have churned. Of the 542,381 RefSeq GRCh38 transcript versions, just over a third are in
+  the latest release (Table 1). ["GRCh38 has had many releases, so transcript versions have
+  churned." is in before the existing sentence. Table 1 has a "Number of releases" column
+  from `sources.*_releases`, in sentence case like the other headers.]
+- **Table 1 caption (as typed, 2026-12-10):** "Table 1. cdot transcript versions by
+  source/build" is enough? No need to restate all columns? [In, ", and number in latest
+  release" cut.]
 
 ### R1b. Alignment gaps
 

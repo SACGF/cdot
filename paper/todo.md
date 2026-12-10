@@ -16,14 +16,6 @@ them, for his edit on paper:
 
 - Abstract: Motivation and Results are 153 words after the cuts of 2026-12-09. The author
   guidelines recommend a maximum of 150 (`bioinformatics_submission_guide.md`).
-- Introduction, first paragraph: "this" is used twice running for 2 different things
-  ("convert this to genomic coordinates. To do this, ..."); the example string is a bare
-  parenthesis, with nothing saying it is CFTR or which part is the version.
-- Introduction: "One of the surprising things we've seen ..." and the search box paragraph
-  make overlapping observations. They are now next to each other. He has not decided
-  whether to trim one.
-- Introduction: the REST sentence has 2 "which" clauses.
-- Methods, Evaluation: "with SeqRepo file descriptor cache enabled" has no "the".
 - Results: "ClinVar release a VCV XML" (plural verb); "averaged 736" in Throughput, where
   736 is the median of the timed passes; in the
   Shariant sentence 36,010 has no noun, and "so test conversion only"; in the last sentence
@@ -39,16 +31,6 @@ them.
 
 ## Open decisions for the author
 
-- **The UTA count is now every versioned transcript UTA aligns (SACGF/cdot_private#3), and one sentence no
-  longer matches it.** `coverage.uta_count` is 391,352 (was 301,271) and `improvement_fold`
-  5.8 (was 7.5): every alignment method and contig on GRCh37, GRCh38 and T2T
-  (`uta_alignments.csv`, and its entry in `PROVENANCE.md`). UTA's 164,601 unversioned
-  Ensembl alignments stay out, as chosen in A2 of `edits_required.md`. The numbers render,
-  and no claim check covers this sentence, so it is his to retype:
-  - Results, Transcript coverage: "Adding T2T (previously unavailable to Python HGVS
-    libraries)". UTA `uta_20241220` has 89,126 RefSeq transcripts aligned to T2T-CHM13v2.0
-    and biocommons HGVS resolves on them (checked with `NM_000059.4`). What cdot adds on
-    T2T is Ensembl and more RefSeq versions (427,035 alignments against 89,126).
 - **Add to the Discussion (asked for 2026-12-03, not written):** cdot as a general source of
   gene and transcript annotation and coordinates outside HGVS, and as a resource LLM agents
   can use. Nothing in the main text says either. The second Discussion paragraph (deployment
@@ -100,15 +82,28 @@ What the run showed that needs a decision or a look:
   decide what the abstract should quote: a number that holds across runs (an order of
   magnitude, or the prefetched 5,417x, which moved 2%), or a measurement repeated over
   several days.
-- **Table 1 "In latest release" for RefSeq is now low by 12 (GRCh37, 90,541) and 24
-  (GRCh38, 186,729).** `compute_coverage.py` counts a transcript as in the latest release
-  when the `url` of its primary alignment is the latest release. Since #303 a transcript
-  that the latest release has only on a patch or alt locus keeps the chromosome alignment
-  of an earlier release as its primary one, so it has the earlier `url` and is no longer
-  counted, though the latest release does hold it. The percentages (45%, 34%) do not move.
-  Either count a transcript when any of its alignments is from the latest release (the
-  `alt_alignments` entries have no `url` in the data), or say in the caption that the count
-  is of primary alignments.
+- **Table 1 "In latest release" for RefSeq is low by 12 (GRCh37, 90,541) and 24 (GRCh38,
+  186,729), and the count is to be fixed for the final run (decided 2026-12-10).**
+  `compute_coverage.py` counts a transcript as in the latest release when the `url` of its
+  primary alignment is the latest release. Since #303 a transcript that the latest release
+  has only on a patch or alt locus keeps the chromosome alignment of an earlier release as
+  its primary one, so it has the earlier `url` and is not counted. The percentages (45%,
+  34%) do not move. The merged file cannot give the right count: `alt_alignments` entries
+  have no `url`, and they are dropped when the CDS differs. The right count is membership of
+  the latest release's own cdot JSON. The data release ships that file for GRCh38
+  (`Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff`) but not for GRCh37, whose latest source is
+  `Homo_sapiens_GRCh37_RS_2024_09` (the shipped GRCh37 files are `105.20201022` and
+  `105.20220307`). Done on 2026-12-10, for the final run:
+  - `compute_coverage.py` takes `--<file>-latest` and the `coverage` rule passes the newest
+    release's file for all 6 merged files (tested on synthetic files only).
+  - A data release now ships the newest 2 annotation releases of each consortium and build,
+    listed from the yaml by `generate_transcript_data/release_assets.py` (the workflow and
+    `github_release_upload.sh` both call it). Against the 0.2.39 list that adds 7 files
+    (among them `Homo_sapiens_GRCh37_RS_2024_09`) and drops 5 (Ensembl GRCh38 112 to 114,
+    RefSeq GRCh38 110, RefSeq GRCh37 105.20201022). The workflow edit has not been run.
+  - Still to do: rebuild the `data_v0.2.40` draft so it has the new files, put the 6 newest
+    single release files in the re-measure's `data_dir` beside the merged ones, and add the
+    `CHANGELOG-data.md` entry once there is an issue number for it.
 - 2 submitted pairs on `NM_001012709.1` (KRTAP5-4) went from a wrong coordinate to no data.
   Its chromosome alignment, now the primary one, has a 180 base insertion (`I180`), and
   `FastaSeqFetcher` cannot supply bases the genome does not have (`GenomeMismatchError`).
@@ -164,27 +159,44 @@ What the run showed that needs a decision or a look:
   6 per-build totals and latest-release counts in `coverage.csv` equal the `url_counts` in
   its release notes.
 - When it is published, change the example filenames and download URLs in `docs/` from
-  0.2.39 to 0.2.40.
+  0.2.39 to 0.2.40. The single release table in `docs/release_files.md` already names
+  0.2.40 files, as its list is new in that release.
 
 ## Before submission
 
-- **Check the novelty claims.** Methods says `fix_hgvs()` "offers the novel ability to
-  substitute another version", and R1 says T2T was "previously unavailable to Python HGVS
-  libraries". Search for other tools that substitute a transcript version when the requested
-  one is missing (VariantValidator, Mutalyzer, LOVD, hgvs-rs, ferro-hgvs, Ensembl VEP,
-  TransVar) and for T2T transcript data usable from biocommons HGVS or PyHGVS. If one is
-  found, scope or drop the claim. The T2T claim is already known to be wrong: UTA has T2T
-  alignments (see the UTA count item above).
+- **The novelty claims were checked on 2026-12-10 and both need rewording by the author.**
+  - Methods: `fix_hgvs()` "offers the novel ability to substitute another version".
+    Substituting is not new. TransVar ignores the version unless `--strictversion` is given,
+    PyHGVS `parse_hgvs_name(lazy=True)` discards it, ferro-hgvs fell back to the highest
+    version in cdot until 0.7.0 (fulcrumgenomics/ferro-hgvs#714, #785, removed as unsafe),
+    Ensembl VEP strips the version from `ENS*` references, and Shariant's documentation says
+    the latest version is used with a warning. None compares the two versions before
+    substituting. VariantValidator and Mutalyzer report an error and list the other versions.
+    What is new is the check, so the claim has to move to it. Not confirmed: ClinGen Allele
+    Registry, NCBI Variation Services, Franklin, Alamut.
+  - R1: T2T "previously unavailable to Python HGVS libraries" was wrong (UTA has 89,126
+    RefSeq alignments on T2T) and is cut: "T2T brings in 427,035 additional alignments."
 
 - Author list and corresponding author. Core: Dave Lawrence and the Shariant team who helped
   debug HGVS issues. Consider inviting a biocommons/hgvs maintainer and a clinical genomics
   collaborator. Acknowledge the NCBI RefSeq, Ensembl and biocommons teams.
+- **Make the cleaning sample an even 1,000 (asked for 2026-12-10).**
+  `tests/test_data/clinvar_hgvs/clinvar_hgvs_500.tsv` has 2 rows twice (lines 489 and 490,
+  491 and 492), so the injection sample is 998 unique strings (498 RefSeq, 500 Ensembl) and
+  the "500-pair ClinVar set" of Table 2 has 498 different pairs. Replace the 2 duplicate
+  rows with 2 other ClinVar pairs made the same way (the notes at the end of
+  `tests/benchmark_hgvs.py`), run `inject_and_clean.py --regenerate`, then the LOVD,
+  VariantValidator and Mutalyzer comparisons. This is a complete re-run of those 3, not 2
+  strings: the pool is reshuffled per category, so most of the injected cases change and
+  the cached responses in `output/rest_cache/` no longer match. It measures the services
+  as they are on that day, so "using their public APIs in August 2026" in Results has to
+  change with it. Methods cites the counts as facts (`cleaning.inject_sample_size`,
+  `inject_sample_refseq_n`, `inject_sample_ensembl_n`), so the sentence follows.
 - Fill the placeholders: `[Zenodo DOI]` and `[email]` in `abstract.md`, and the `...` rows of
   Tables S1 and S2 in `supplementary.md`.
 - The version-removal ablation of `get_best_transcript_version()` is not reported; if it
   should be, run `benchmark_resolution.py`'s degraded mode and add the counts as a fact.
-- HTSeq and Snakemake have no citation; UTA, RefSeq and Ensembl are cited. PyHGVS has a
-  `references.bib` entry (`PyHGVS`) that is not cited yet.
+- HTSeq and Snakemake have no citation; UTA, RefSeq, Ensembl and PyHGVS are cited.
 - `bioinformatics.csl` is author-date; the journal wants numbered citations in order of
   appearance (formatting is only required at revision). `rsvg-convert` must be installed for
   the docx to embed the SVG figures.

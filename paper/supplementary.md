@@ -27,7 +27,11 @@ Ensembl FTP sites:
 
 Releases are merged chronologically, newer entries overwriting older ones for the same
 transcript version; this also backfills fields missing from early files, such as the
-alignment-gap CIGAR strings absent from early RefSeq GFF3. A Snakemake pipeline parses
+alignment-gap CIGAR strings absent from early RefSeq GFF3. One case keeps the earlier
+alignment: when a later release aligns a transcript version only to a patch or alt scaffold
+and an earlier release aligned it to a chromosome, the chromosome alignment stays the
+primary one and the later release's alignments are stored as alternative alignments. A
+Snakemake pipeline parses
 each source with HTSeq, normalises contig names via bioutils [@bioutils], extracts
 coding-sequence (CDS) boundaries from start/stop codon features, attaches gene metadata
 (symbols, HGNC IDs, biotypes) from HGNC and NCBI gene-info files, and serialises to
@@ -248,7 +252,10 @@ FASTA fallback to maximise the fraction of transcripts served.
 The timed portion is steady-state resolution throughput (HGVS parse plus coordinate
 projection per string); provider setup (JSON load, database connection), the REST
 cache-warming `prefetch()`, and one untimed warm-up pass per configuration are
-excluded. The absolute numbers are sensitive to the shared sequence layer: with
+excluded. biocommons HGVS keeps its own cache of the data provider's answers (the last 100
+calls of each method). It is cleared before every timed pass, so each pass fetches every
+transcript from the provider again, and the rates are for transcripts the client has not
+already cached. The absolute numbers are sensitive to the shared sequence layer: with
 SeqRepo's file-descriptor cache disabled (its default), SeqRepo re-opens a compressed
 FASTA file on every fetch, every configuration is bounded by sequence fetching at well
 under 200 HGVS/s, and the differences between transcript backends are masked. All

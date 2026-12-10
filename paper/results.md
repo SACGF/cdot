@@ -7,30 +7,31 @@ genome build.
 cdot has {{ coverage.total_count | commas }} alignments compared to
 {{ coverage.uta_count | commas }} in the 2024 UTA release,
 {{ coverage.improvement_fold | dp(1) }} times as many. This gain comes from ingesting every
-archived RefSeq release, and also from bringing in Ensembl transcripts which UTA lacks.
+archived RefSeq release, and also from bringing in Ensembl transcript versions (UTA only has
+unversioned Ensembl transcripts).
+GRCh38 has had many releases, so transcript versions have churned.
 Of the {{ coverage.refseq_grch38_count | commas }} RefSeq GRCh38 transcript versions, just
 over a third are in the latest release (Table 1).
 Ensembl GRCh38 alone accounts for {{ coverage.ensembl_unique_count | commas }} transcript
-versions. Adding T2T (previously unavailable to Python HGVS libraries) brings in
-{{ coverage.t2t_unique_count | commas }} additional alignments.
+versions. T2T brings in {{ coverage.t2t_unique_count | commas }} additional alignments.
 
-**Table 1. cdot transcript versions by source/build, and number in latest release.**
+**Table 1. cdot transcript versions by source/build.**
 
-| Source | Genome build | Transcript versions | In latest release |
-|---|---|---|---|
-| RefSeq | GRCh37 | {{ coverage.refseq_grch37_count | commas }} | {{ coverage.refseq_grch37_latest_count | commas }} ({{ coverage.refseq_grch37_latest_pct | pct(0) }}) |
-| RefSeq | GRCh38 | {{ coverage.refseq_grch38_count | commas }} | {{ coverage.refseq_grch38_latest_count | commas }} ({{ coverage.refseq_grch38_latest_pct | pct(0) }}) |
-| RefSeq | T2T-CHM13v2.0 | {{ coverage.t2t_count | commas }} | {{ coverage.t2t_latest_count | commas }} ({{ coverage.t2t_latest_pct | pct(0) }}) |
-| Ensembl | GRCh37 | {{ coverage.ensembl_grch37_count | commas }} | {{ coverage.ensembl_grch37_latest_count | commas }} ({{ coverage.ensembl_grch37_latest_pct | pct(0) }}) |
-| Ensembl | GRCh38 | {{ coverage.ensembl_grch38_count | commas }} | {{ coverage.ensembl_grch38_latest_count | commas }} ({{ coverage.ensembl_grch38_latest_pct | pct(0) }}) |
-| Ensembl | T2T-CHM13v2.0 | {{ coverage.ensembl_t2t_count | commas }} | {{ coverage.ensembl_t2t_latest_count | commas }} ({{ coverage.ensembl_t2t_latest_pct | pct(0) }}) |
-| Total alignments | | {{ coverage.total_count | commas }} | |
-| Distinct transcript versions | | {{ coverage.distinct_count | commas }} | |
+| Source | Genome build | Number of releases | Transcript versions | In latest release |
+|---|---|---|---|---|
+| RefSeq | GRCh37 | {{ sources.refseq_grch37_releases | int }} | {{ coverage.refseq_grch37_count | commas }} | {{ coverage.refseq_grch37_latest_count | commas }} ({{ coverage.refseq_grch37_latest_pct | pct(0) }}) |
+| RefSeq | GRCh38 | {{ sources.refseq_grch38_releases | int }} | {{ coverage.refseq_grch38_count | commas }} | {{ coverage.refseq_grch38_latest_count | commas }} ({{ coverage.refseq_grch38_latest_pct | pct(0) }}) |
+| RefSeq | T2T-CHM13v2.0 | {{ sources.refseq_t2t_releases | int }} | {{ coverage.t2t_count | commas }} | {{ coverage.t2t_latest_count | commas }} ({{ coverage.t2t_latest_pct | pct(0) }}) |
+| Ensembl | GRCh37 | {{ sources.ensembl_grch37_releases | int }} | {{ coverage.ensembl_grch37_count | commas }} | {{ coverage.ensembl_grch37_latest_count | commas }} ({{ coverage.ensembl_grch37_latest_pct | pct(0) }}) |
+| Ensembl | GRCh38 | {{ sources.ensembl_grch38_releases | int }} | {{ coverage.ensembl_grch38_count | commas }} | {{ coverage.ensembl_grch38_latest_count | commas }} ({{ coverage.ensembl_grch38_latest_pct | pct(0) }}) |
+| Ensembl | T2T-CHM13v2.0 | {{ sources.ensembl_t2t_releases | int }} | {{ coverage.ensembl_t2t_count | commas }} | {{ coverage.ensembl_t2t_latest_count | commas }} ({{ coverage.ensembl_t2t_latest_pct | pct(0) }}) |
+| Total alignments | | | {{ coverage.total_count | commas }} | |
+| Distinct transcript versions | | | {{ coverage.distinct_count | commas }} | |
 
 ## ClinVar and clinical resolution accuracy
 
 As a test of resolving c.HGVS to genomic coordinates, we used ClinVar
-({{ clinvar_vcf._prov.tools.clinvar }}) variant summary [@Landrum2025]
+({{ clinvar_vcf._prov.tools.clinvar }}) variant summary
 ({{ clinvar_vcf.n_pairs | commas }} pairs, almost all RefSeq). cdot was able to resolve
 {{ clinvar_vcf.resolved_pct | pct(1) }}, and
 {{ clinvar_vcf.matched_of_resolved_pct | pct(2) }} of those that resolved matched
