@@ -162,7 +162,7 @@ for UTA when its `bucket` is `correct`; `rescued_by_fix` is cdot `bucket != corr
 with `fixed_bucket == correct`, `regressions` the reverse. Eras use the earliest SCV
 submission year (2008-2015, 2016-2020, 2021-2026). The version-age columns come from
 `compute_submitted_version_age.py` and `n_scv_tx_strings` from
-`submitter_attribution.py` (`n_versioned_citations`). Every percentage is rounded once,
+`submitter_attribution.py` (`n_versioned_submissions`). Every percentage is rounded once,
 from the counts.
 
 `clinvar_submitted_residual.csv` is derived from the full cdot pass rows with
@@ -176,7 +176,7 @@ re-resolved to recover the exception class (`HGVSInvalidVariantError` reference_
 
 R2 submitter attribution of absent-from-cdot transcript versions (why version
 substitution is needed at all). `paper/scripts/submitter_attribution.py` streams the
-VCV XML, attributes each SCV's first RefSeq transcript citation to its submitting
+VCV XML, attributes each SCV's first RefSeq transcript version to its submitting
 laboratory, and flags versions cdot does not hold (same test as
 `compute_submitted_version_age.py`). Measured 2026-11-02 (ClinVarVCVRelease_2026-10,
 data_v0.2.36 RefSeq GRCh38):
@@ -186,9 +186,10 @@ python paper/scripts/submitter_attribution.py --xml ClinVarVCVRelease_2026-10.xm
     --refseq-grch38 cdot-0.2.36.refseq.GRCh38.json.gz --out submitter_attribution.csv
 ```
 
-18,155 of 4,082,030 versioned RefSeq citations (0.445%) cite a version absent from cdot.
-Of 3,028 submitters only 88 ever do; a single laboratory contributes 94.8% of absent
-citations, and 82.9% of the 287 distinct absent versions are cited by one submitter
+18,155 of 4,082,030 submissions with a versioned RefSeq transcript (0.445%) cite a version
+absent from cdot.
+Of 3,028 submitters only 88 ever do; a single laboratory contributes 94.8% of absent-version
+submissions, and 82.9% of the 287 distinct absent versions are cited by one submitter
 alone (the self-alignment signature). Only the aggregate CSV is committed; the
 per-submitter table (`--top-out`, which names laboratories) is NOT checked in.
 

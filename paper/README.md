@@ -152,9 +152,9 @@ provider, and each then adds to it as it runs: with 8, on 8 cores, `vcf_pass` to
 minutes and about 8 GB, and `version_safety_validation` 26 minutes and about 12 GB. The 2
 timing rules always resolve in 1 process, and the times in the table below are for 1.
 
-Under `work_dir`, the pairs TSVs and the UTA pass table depend only on the ClinVar and UTA
-releases and sit at the top. Everything that depends on cdot is in
-`cdot-<client>_data-<data release>/`, so a pass table is never reused for another version.
+Under `work_dir`, the pairs TSVs, the submitter transcript versions TSV and the UTA pass table depend
+only on the ClinVar and UTA releases and sit at the top. Everything that depends on cdot is
+in `cdot-<client>_data-<data release>/`, so a pass table is never reused for another version.
 The pass tables that are there are reused: to resolve again with the same versions, delete
 that directory.
 
@@ -176,7 +176,8 @@ that directory.
 | `clinvar_residual_positions.csv` | `clinvar_residual_positions` | `bin_residual_positions.py` | seconds |
 | `version_safety_validation.csv` | `version_safety_validation` | `validate_safe_versions.py` | 3 h 40 |
 | (submitted pass tables) | `submitted_pass_cdot`, `submitted_pass_uta` | `resolve_clinvar_pass.py --with-fixes`, `--uta` | 1 h 30, 3 h 30 |
-| `submitter_attribution.csv` | `submitter_attribution` | `submitter_attribution.py` | 22 min |
+| (submitter transcript versions TSV) | `submitter_transcript_versions` | `submitter_attribution.py --xml` | 21 min |
+| `submitter_attribution.csv` | `submitter_attribution` | `submitter_attribution.py --transcript-versions` | seconds |
 | `clinvar_submitted.csv`, `clinvar_submitted_residual.csv` | `submitted_version_age`, `clinvar_submitted` | `compute_submitted_version_age.py`, `aggregate_clinvar_submitted.py` | 2 min |
 | `benchmark.csv` | `benchmark` | `compute_benchmark.py` | 1 min, plus 20 for the public UTA rows |
 | `benchmark_clinvar_pairs.csv` | `benchmark_clinvar_pairs`, `benchmark_clinvar_pairs_facts` | `benchmark_clinvar_pairs.py` | 7 h 45 |
