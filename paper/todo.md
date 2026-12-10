@@ -190,8 +190,10 @@ What the run showed that needs a decision or a look:
   CDS and a UTR are the ones most likely to be unnecessary (one gap string for the whole
   exon).
   After the complete run: the refusals for the 2 UTR alignment gap reasons are the
-  expected rise, and the total minus those should equal the baseline 2,941,928 (same pass
-  inputs and data, so any other difference is a code change to explain).
+  expected rise, and the total minus those should be close to the baseline 2,941,928. The
+  data and ClinVar are the same, so any other difference is a code change to explain (#314
+  lets a few more pairs resolve under the cited version, which adds a few variants to the
+  validation and so a few substitutions to every count).
 
 ## Data release 0.2.40
 
