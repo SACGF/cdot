@@ -24,6 +24,8 @@ import json
 import subprocess
 from pathlib import Path
 
+import yaml
+
 from snakemake.exceptions import WorkflowError
 
 # ---------------------------------------------------------------------------
@@ -98,6 +100,26 @@ RELEASE = {
     "ensembl_grch37": release_file("ensembl.GRCh37"),
     "ensembl_grch38": release_file("ensembl.GRCh38"),
     "ensembl_t2t":    release_file("ensembl.T2T-CHM13v2.0"),
+}
+
+
+def latest_release_file(consortium, genome_build):
+    """The data release's file of one annotation release: the newest for the consortium and
+    build, which is the last source cdot_transcripts.yaml lists (the merge order)."""
+    sources = yaml.safe_load(Path("generate_transcript_data/cdot_transcripts.yaml").read_text())
+    names = [name for name, source in sources["config"][consortium][genome_build].items() if "url" in source]
+    return release_file(names[-1])
+
+
+# The newest annotation release of each merged file, which the data release ships as a file
+# of its own
+LATEST_RELEASE = {
+    "refseq_grch37_latest":  latest_release_file("refseq", "GRCh37"),
+    "refseq_grch38_latest":  latest_release_file("refseq", "GRCh38"),
+    "refseq_t2t_latest":     latest_release_file("refseq", "T2T-CHM13v2.0"),
+    "ensembl_grch37_latest": latest_release_file("ensembl", "GRCh37"),
+    "ensembl_grch38_latest": latest_release_file("ensembl", "GRCh38"),
+    "ensembl_t2t_latest":    latest_release_file("ensembl", "T2T-CHM13v2.0"),
 }
 REFSEQ_GRCH38  = RELEASE["refseq_grch38"]
 ENSEMBL_GRCH38 = RELEASE["ensembl_grch38"]
@@ -176,6 +198,9 @@ PAPER_SOURCES = [
     "paper/paper.toml",
 ]
 
+# Processes each ClinVar pass resolves with (the timing rules always use 1).
+WORKERS = config.get("workers", 1)
+
 # Environment of the rules that resolve through SeqRepo (the UTA passes and the timing runs).
 SEQREPO_ENV = f"HGVS_SEQREPO_DIR={cfg('seqrepo_dir')} SEQREPO_FD_CACHE_MAXSIZE=128"
 
@@ -244,9 +269,11 @@ rule frozen_fact:
 # ---------------------------------------------------------------------------
 
 rule coverage:
-    """Transcript counts of the 6 release files, against the committed UTA alignment count."""
+    """Transcript counts of the 6 release files, against the committed UTA alignment count.
+    The share in the newest annotation release is counted from that release's own file."""
     input:
         **RELEASE,
+        **LATEST_RELEASE,
         uta_facts = f"{EMPIRICAL}/uta_alignments.csv",
     output: f"{GEN_FACTS}/coverage.csv"
     params:
@@ -412,7 +439,7 @@ rule vcf_pass:
     log: f"{RUN}/logs/vcf_pass.log"
     shell:
         "{PYTHON} {SCRIPTS}/resolve_clinvar_pass.py {input.pairs} --json {input.json}"
-        " --fasta {input.fasta} --out {output.table} > {log} 2>&1"
+        " --fasta {input.fasta} --workers {WORKERS} --out {output.table} > {log} 2>&1"
 
 
 rule clinvar_vcf:
@@ -472,7 +499,7 @@ rule version_safety_validation:
     shell:
         "{PYTHON} {SCRIPTS}/validate_safe_versions.py {input.table} --json {input.json}"
         " --fasta {input.fasta} --out {output.facts} --unresolved-out {output.unresolved}"
-        " --show-changes > {log} 2>&1"
+        " --show-changes --workers {WORKERS} > {log} 2>&1"
 
 # ---------------------------------------------------------------------------
 # ClinVar: strings as submitted (cdot against UTA)
@@ -505,7 +532,7 @@ rule submitted_pass_cdot:
     log: f"{RUN}/logs/submitted_pass_cdot.log"
     shell:
         "{PYTHON} {SCRIPTS}/resolve_clinvar_pass.py {input.pairs} --json {input.json}"
-        " --fasta {input.fasta} --with-fixes --out {output.table} > {log} 2>&1"
+        " --fasta {input.fasta} --with-fixes --workers {WORKERS} --out {output.table} > {log} 2>&1"
 
 
 rule submitted_pass_uta:
@@ -520,7 +547,7 @@ rule submitted_pass_uta:
     log: f"{WORK}/logs/submitted_pass_uta.log"
     shell:
         "UTA_DB_URL={params.uta} {SEQREPO_ENV} {PYTHON} {SCRIPTS}/resolve_clinvar_pass.py"
-        " {input} --uta --out {output.table} > {log} 2>&1"
+        " {input} --uta --workers {WORKERS} --out {output.table} > {log} 2>&1"
 
 
 rule submitter_citations:

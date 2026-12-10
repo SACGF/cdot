@@ -13,6 +13,41 @@ Word budget: the main text is 3,202 words against a limit of 5,000, so there is 
 everywhere except the abstract, where Motivation and Results are 153 words against a
 recommended 150.
 
+## Where we are (2026-12-10)
+
+Going through the paper one sentence at a time, in paper order, abstract last. What he typed
+for each is in `rewrite/outline.md` under the paragraph's entry.
+
+Done: the Introduction (B3 to B7, and the REST sentence), Methods (B8 to B11, B14, and the
+"novel" claim in Version substitution), and the Transcript coverage paragraph and Table 1 of
+Results (B12, the T2T claim, a "Number of releases" column, the caption).
+
+Next: B13 (Results, ClinVar: the variant summary's "preferred name"). It was presented and
+not answered.
+
+Then, in this order:
+
+1. The rest of Results. The small items of his printed edit (`todo.md`): "ClinVar release",
+   "averaged 737" where it is a median, the Shariant sentence (36,010 has no noun, "so test
+   conversion only"). Then B15 (version substitution: say the check flags the pairs that
+   move). Methods still gives the check no name, and Results says "the check (Methods)"
+   twice. The numbers in B15 below are from before the 2026-12-09 run: use
+   `empirical_results/version_stability.csv` (19,787 RefSeq pairs, 4.5% moved, the structure
+   step flags 88.6% of them) and 8,426,763 for the substitutions attempted.
+2. Discussion: B16 (the liftover comparison), the items of his printed edit, the paragraph
+   on cdot outside HGVS and for LLM agents, the optional patch scaffold clause.
+3. Abstract: B1, B2, the cold REST ratio (709x is not a stable number), and the 150 words.
+   The numbers in B1 and B2 below are also old: 5.8x UTA, not 7.5x. The Introduction now
+   says UTA's Ensembl transcripts "are stored in UTA without versions", which B1 can reuse.
+4. What is not his prose, in `todo.md`: the supplement's `version_refused` wording and its
+   repeats, the Table 3 caption, the 2 loosened claim checks, whether drift concentration
+   comes back, citations for HTSeq and Snakemake, the author list and placeholders.
+
+Open from today: "Mutalyzer ... also report errors ... their ... they" keeps the plural; "41%
+could not be fixed" goes slightly past Lefter 2021, which says an error was identified;
+Methods no longer says a gene-only string needs a genome build; the search data is said to
+be private twice in Methods, Evaluation.
+
 ## Part A. Decisions
 
 ### A1. Title
@@ -47,6 +82,10 @@ Mutalyzer and MaveDB in the Discussion). The submission guide has no rule on thi
 - [ ] Fine as applied
 - [x] Strictly first mention only (also cuts VariantValidator and Mutalyzer in Methods
   Evaluation, and the second use of the UTA and SeqRepo paper in Methods)
+
+Also moved to the first mention on 2026-12-10: ClinVar and LOVD (now cited in the last
+paragraph of the Introduction, were in Results and Methods) and MANE (now in Methods, JSON
+format, was in String cleaning).
 
 ### A4. One word for the search data
 
@@ -147,206 +186,6 @@ JSON file or via a REST API." (Availability says both).
 
 Your text:
 
-### B3. Introduction, paragraph 1: why c. is preferred
-
-Now reads:
-
-> The c. form (`NM_000492.4:c.1521_1523del`) is typically preferred in clinical genetics
-> because medical scientists find it easier to reason about.
-
-What it should say instead of "easier to reason about": what the c. position tells you. For
-example, it counts from the start codon, so it gives the codon and amino acid, an intronic
-offset (`c.123+1`) gives the distance from the splice site, and it is the same on every
-genome build.
-
-Still open from `todo.md`: nothing says the example is CFTR or which part is the version.
-
-Your text:
-
-### B4. Introduction, paragraph 1: what a transcript version changes
-
-Now reads:
-
-> It is often necessary to convert this to genomic coordinates. To do this, we require the
-> reference transcript to be at a specific version. These transcript versions are aligned
-> to the genome by RefSeq and Ensembl.
-
-You want this to say what changes between versions and how the same c. can resolve to a
-different g. It replaces "To do this, we require the reference transcript to be at a
-specific version." The sentence after it is already tidied.
-
-Facts you can use:
-
-- A new version can change the UTR lengths, the coding sequence, or where the transcript is
-  aligned.
-- Of 19,784 consecutive RefSeq version pairs, 4% move a genomic coordinate. Of 12,377
-  Ensembl pairs, 2%.
-- When it moves, it is usually the whole coding region (3.8% of RefSeq pairs) and rarely
-  part of it (0.7%).
-- These numbers are in Results (Transcript version substitution), so the Introduction can
-  say it in words and leave the numbers there.
-
-Your text:
-
-### B5. Introduction, paragraph 2: PyHGVS
-
-Now reads:
-
-> The 2 main Python HGVS libraries are biocommons HGVS [@Wang2018] and PyHGVS.
-
-and, at the end of the paragraph:
-
-> PyHGVS provides its own simple data structures.
-
-You want a little more on PyHGVS, saying gently that it is no longer maintained.
-
-Facts: it was written at Counsyl. The last commit to `counsyl/hgvs` is 19 March 2020
-(checked 2026-12-09, no branch is newer). The repository is not archived. It now has a
-citation, `[@PyHGVS]`, which I will put at the first mention.
-"The 2 main" sits awkwardly beside "no longer maintained", so one of them may need to give.
-
-Your text:
-
-### B6. Introduction, paragraph 4: UTA and Ensembl
-
-Now reads:
-
-> Performing its own alignments means that the process is lengthy and complex, Ensembl
-> (widely used in Europe) is not supported, and many historical RefSeq transcripts are
-> missing. The total number of transcript alignments is 301,271.
-
-"Ensembl ... is not supported" needs tightening. True statements: UTA's Ensembl transcripts
-have no version, are aligned to GRCh37 only, and need a non-default alignment method
-(`genebuild`). It has none on GRCh38 or T2T. An HGVS written against a versioned Ensembl
-transcript cannot be resolved. If A2 is "RefSeq-only", this is also where the 301,271 is
-said to exclude them.
-
-Your text:
-
-### B7. Introduction, paragraphs 6 and 7: search box and broken strings
-
-These two are now next to each other, after the Shariant paragraph and before "Valid HGVS
-strings can fail to resolve". They overlap, which `todo.md` already noted.
-
-> We also found people entering HGVS strings in the search box, looking for existing
-> classifications. People were searching using HGVS strings with many subtle and different
-> problems, and we tried to resolve these to what the users actually intended.
->
-> One of the surprising things we've seen is that HGVS strings are often broken in a way
-> that suggests that humans have either just typed them out by hand or copy-pasted them
-> incorrectly. Mutalyzer looked at 26 million descriptions submitted over 5 years and found
-> only half were correct, 41% had errors, and it could only fix 7% [@Lefter2021].
-
-Options: tell me which sentence to cut, or which to join, and I will do it. The Mutalyzer
-sentence is the only outside evidence, so I would keep that one.
-
-Your instruction or text:
-
-### B8. Methods, Data sources: what overwrites what
-
-Now reads:
-
-> The historical versions are loaded with UTA first and then chronologically, so the
-> official releases will override any custom alignments performed by UTA, and older
-> versions will be overwritten by newer ones which contain new information such as
-> alignment gaps.
-
-"older versions will be overwritten by newer ones" reads as version 3 being replaced by
-version 4, which is the opposite of what cdot does. What it means: when the same transcript
-version is in several releases, the record from the newest release is kept. You also wanted
-to mention updated information or corrections. MANE tags are an example, they are only in
-recent releases.
-
-Your text:
-
-### B9. Methods, String cleaning: data provider and genome build
-
-Now reads:
-
-> Passing a data provider to `fix_hgvs()` can also fix some transcript errors, such as a
-> dropped accession prefix (`000059.4:c.68del` → `NM_000059.4:c.68del`). It only does this
-> when exactly one candidate is possible. Passing a genome build also resolves a gene-only
-> string, such as `BRCA2:c.68_69del`, by looking up the MANE transcript
-> [@Morales2022; @Wright2023].
-
-You are right that this is one idea told as two. What the code does:
-
-- No data provider: string cleaning only.
-- With a data provider: fixes that need transcript data (the dropped prefix, and version
-  substitution in the next section).
-- A gene-only string needs the data provider and a genome build. With a provider and no
-  build it is left alone with a warning.
-- "the MANE transcript" is a priority order: MANE Select, MANE Plus Clinical, RefSeq
-  Select, Ensembl canonical.
-
-Your text:
-
-### B10. Methods, Version substitution: say what the check is, and name it
-
-Now reads:
-
-> Checks are made to ensure the substituted transcript version has an identical CDS
-> structure: the CDS length plus the length of coding exons.
-
-So the check is described. Two problems:
-
-- "the CDS length plus the length of coding exons" is hard to parse. It means the CDS
-  length and the length of each coding exon.
-- It has no name. Results calls it "the check" twice, and you did not recognise it. If
-  Methods names it once (for example "the structure check"), Results can use the name.
-
-Your text:
-
-### B11. Methods, Evaluation: where 998 comes from
-
-Now reads:
-
-> and the 998 clean public ClinVar strings with synthetically injected errors, 3,419 cases
-> in total.
-
-Facts: the strings are every unique c. HGVS that parses in the 2 ClinVar sets committed to
-the repository, 500 RefSeq pairs and 500 Ensembl pairs. That gives 998. Errors from 18 fix
-categories are injected to make the 3,419 cases.
-
-Optional, same paragraph: it says the search data is private twice ("and private data",
-then "are private because they contain clinical information").
-
-Your text:
-
-### B12. Results, Transcript coverage: what "In latest release" shows
-
-You are keeping the column. It needs a sentence, in the paragraph or the Table 1 caption
-(the caption is your text too).
-
-Now reads:
-
-> This gain comes from ingesting every archived RefSeq release, and also from bringing in
-> Ensembl transcripts which UTA lacks. Of the 542,381 RefSeq GRCh38 transcript versions,
-> just over a third are in the latest release (Table 1).
-
-Caption: "Table 1. cdot transcript versions by source/build, and number in latest release."
-
-What the column shows: the share you would have if you only loaded the newest annotation
-file. The rest exist only in older releases. The table:
-
-| Source | Build | In latest release | Releases ingested |
-|---|---|---|---|
-| RefSeq | GRCh37 | 45% | 8 |
-| RefSeq | GRCh38 | 34% | 21 |
-| RefSeq | T2T | 96% | 6 |
-| Ensembl | GRCh37 | 100% | 3 |
-| Ensembl | GRCh38 | 74% | 36 |
-| Ensembl | T2T | 99% | 2 |
-
-Why they differ: Ensembl GRCh37 is 3 releases (82, 85, 87) of a frozen gene set, so
-nothing has been dropped. T2T is new on both. Ensembl GRCh38 is not low churn: a quarter
-of its versions are only in older releases.
-
-Also in this paragraph: "Ensembl transcripts which UTA lacks" needs the same tightening as
-B1 and B6.
-
-Your text:
-
 ### B13. Results, ClinVar: the variant summary's HGVS
 
 Now reads:
@@ -359,25 +198,6 @@ the variant summary's "Name" column. ClinVar's README for the tab-delimited file
 updated January 13, 2026) describes that column as "ClinVar's preferred name for the record
 with this AlleleID", so the term is "preferred name". The README does not say how the
 transcript for it is chosen, so the paper should not say that either.
-
-Your text:
-
-### B14. Methods, Evaluation: the timings are cold-cache
-
-"We estimate the same run would take over a year using remote UTA" is cut. You were right:
-it was 4,583,798 pairs divided by 0.13 per second (408 days), and 0.13 is the rate when
-every transcript has to be fetched. In a real run each transcript is fetched once.
-
-What is left to fix: Methods does not say how the cache was handled.
-
-Now reads:
-
-> Benchmarks were taken after an untimed run, with SeqRepo file descriptor cache enabled.
-
-What actually happens: the HGVS library's own cache of data provider answers is cleared
-before every timed pass, so each pass measures the provider. The 0.13 HGVS/s for public
-UTA, and the 299x in the abstract, are rates for transcripts not seen before. That is a
-fair comparison (cdot REST is measured the same way) but the text should say so.
 
 Your text:
 
@@ -450,8 +270,8 @@ Your text:
   exactly. The counts and the caveat about the 81 non-HGVS rows are in `PROVENANCE.md`.
   Not done: `cdot_private/analyze_cleaning.py` does not print this count, so re-measuring
   it means adding a per-category counter there.
-- [x] B5: add a PyHGVS entry to `references.bib`. Done, key `PyHGVS`. Not cited until B5
-  is applied.
+- [x] B5: add a PyHGVS entry to `references.bib`. Done, key `PyHGVS`, cited at the first
+  mention in the Introduction.
 - [x] B13: confirm ClinVar's term. Done, "preferred name" (see B13).
 
 ## Already done on 2026-12-09

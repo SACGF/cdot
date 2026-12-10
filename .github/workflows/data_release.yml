@@ -210,27 +210,9 @@ jobs:
         run: |
           V=${DATA_VERSION}
           cd data
-          files=(
-            "ensembl/cdot-${V}.all-builds-ensembl-grch37_grch38_t2t-chm13v2.0.json.gz"
-            "ensembl/cdot-${V}.ensembl.GRCh37.json.gz"
-            "ensembl/GRCh37/cdot-${V}.Homo_sapiens_GRCh37_Ensembl_87.gtf.json.gz"
-            "ensembl/cdot-${V}.ensembl.GRCh38.json.gz"
-            "ensembl/GRCh38/cdot-${V}.Homo_sapiens_GRCh38_Ensembl_112.gtf.json.gz"
-            "ensembl/GRCh38/cdot-${V}.Homo_sapiens_GRCh38_Ensembl_113.gtf.json.gz"
-            "ensembl/GRCh38/cdot-${V}.Homo_sapiens_GRCh38_Ensembl_114.gtf.json.gz"
-            "ensembl/GRCh38/cdot-${V}.Homo_sapiens_GRCh38_Ensembl_115.gtf.json.gz"
-            "ensembl/GRCh38/cdot-${V}.Homo_sapiens_GRCh38_Ensembl_116.gtf.json.gz"
-            "ensembl/cdot-${V}.ensembl.T2T-CHM13v2.0.json.gz"
-            "refseq/cdot-${V}.all-builds-refseq-grch37_grch38_t2t-chm13v2.0.json.gz"
-            "refseq/cdot-${V}.refseq.GRCh37.json.gz"
-            "refseq/GRCh37/cdot-${V}.Homo_sapiens_GRCh37_RefSeq_105.20201022.gff.json.gz"
-            "refseq/GRCh37/cdot-${V}.Homo_sapiens_GRCh37_RefSeq_105.20220307.gff.json.gz"
-            "refseq/cdot-${V}.refseq.GRCh38.json.gz"
-            "refseq/GRCh38/cdot-${V}.Homo_sapiens_GRCh38_RefSeq_110.gff.json.gz"
-            "refseq/GRCh38/cdot-${V}.Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff.json.gz"
-            "refseq/cdot-${V}.refseq.T2T-CHM13v2.0.json.gz"
-            "refseq/cdot-${V}.refseqgene.json.gz"
-          )
+          # The files a release ships, from cdot_transcripts.yaml
+          PYTHONPATH=.. ../generate_transcript_data/release_assets.py > ../release_asset_paths.txt
+          mapfile -t files < ../release_asset_paths.txt
           mkdir -p ../release_assets
           echo "Data release ${V}, built by the data-release workflow (run ${GITHUB_RUN_ID})." > ../release_assets/notes.md
           echo >> ../release_assets/notes.md

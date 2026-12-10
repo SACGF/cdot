@@ -317,6 +317,11 @@ def build_sample(parser):
     return pool
 
 
+def is_ensembl(c_hgvs):
+    """Whether a c.HGVS string is on an Ensembl transcript (the rest of the sample is RefSeq)."""
+    return c_hgvs.startswith("ENST")
+
+
 def load_sample(parser, regenerate):
     if SAMPLE_FILE.exists() and not regenerate:
         return [ln.strip() for ln in SAMPLE_FILE.read_text().splitlines()
@@ -434,6 +439,7 @@ def run(parser, pool):
             "cdot_private/output/cleaning_analysis_20260617.txt, N=32752)."
         ),
         "sample_size": len(pool),
+        "sample_ensembl_n": sum(1 for c in pool if is_ensembl(c)),
         "seed": SEED,
         "target_per_class": TARGET_PER_CLASS,
         "n_categories": len(INJECTORS),
@@ -468,6 +474,8 @@ def write_facts(facts):
         "inject_regressions": facts["regressions"],
         "inject_n_categories": facts["n_categories"],
         "inject_sample_size": facts["sample_size"],
+        "inject_sample_refseq_n": facts["sample_size"] - facts["sample_ensembl_n"],
+        "inject_sample_ensembl_n": facts["sample_ensembl_n"],
     }
     FACTS.write(csv_path, row)
     return json_path, csv_path

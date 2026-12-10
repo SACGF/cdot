@@ -6,19 +6,20 @@ cdot data collection works via a Snakemake pipeline downloading all of the offic
 GFF3 [@OLeary2016] and Ensembl GTF [@Martin2023] releases for GRCh37, GRCh38, and T2T
 (Figure 1A; Supplementary Tables S1 and S2). We also download UTA, which, as it computes
 its own alignments, has a few accessions that were never in any of the official releases.
-We also provide a cdot release which includes all of the historical releases RefSeq or
-Ensembl have made for a particular genome build. The historical versions are loaded with
+We also provide a cdot download which includes all of the historical releases RefSeq or
+Ensembl have made for a particular genome build. The individual cdot files are loaded with
 UTA first and then chronologically, so the official releases will override any custom
-alignments performed by UTA, and older versions will be overwritten by newer ones which
-contain new information such as alignment gaps. Updating a data release involves adding a new GTF/GFF
-to a YAML file then triggering a workflow on GitHub.
+alignments performed by UTA, and older data for a transcript version will be overwritten by
+a newer copy, which contains corrections or new information such as alignment gaps. Updating
+a data release involves adding a new GTF/GFF to a YAML file then triggering a workflow on
+GitHub.
 
 ## JSON format
 
 The JSON format has one entry per transcript version with build-specific alignment data in
 a `genome_builds` dictionary keyed by build. The layout of the JSON data is the same
 whether `genome_builds` contains one or multiple genome builds. We copy tags from the original GFF or GTF, such as MANE
-Select, MANE Plus Clinical, RefSeq Select, and Ensembl canonical. We include a top-level
+Select, MANE Plus Clinical [@Morales2022; @Wright2023], RefSeq Select, and Ensembl canonical. We include a top-level
 `schema_version`, which can be used to check what information it contains and whether it
 can be parsed by older clients (Supplementary Table S3).
 
@@ -28,29 +29,30 @@ For cleaning HGVS strings, we provide a function `fix_hgvs()`. Calling the funct
 HGVS string returns the repaired string plus a list of fixes applied. Some examples include
 whitespace, quoting, double dots (`NM_000059..4`), uppercase, lowercase (`c.123delg`), and
 the swapped gene and transcript (`BRCA2(NM_000059.4)` → `NM_000059.4(BRCA2)`) (Supplementary
-Table S7). Passing a data provider to `fix_hgvs()` can also fix some transcript errors, such
-as a dropped accession prefix (`000059.4:c.68del` → `NM_000059.4:c.68del`). It only does
-this when exactly one candidate is possible. Passing a genome build also resolves a
-gene-only string, such as `BRCA2:c.68_69del`, by looking up the MANE transcript
-[@Morales2022; @Wright2023]. All string modifications return an accompanying `HGVSFix`,
-which has severity, code, and before/after, so the user has visibility on what operations
-were performed. What cannot be fixed is flagged as an error. The pure string conversion
-function is exposed as `clean_hgvs()`, which does not load any data. It is called by
-`fix_hgvs()`.
+Table S7). Passing a data provider to `fix_hgvs()` provides transcripts and can fix
+additional errors, such as a dropped accession prefix (`000059.4:c.68del` →
+`NM_000059.4:c.68del`). It only does this when exactly one candidate is possible. Another
+conversion that requires transcripts is converting a gene HGVS string, such as
+`BRCA2:c.68_69del`, to a transcript version, by substituting the MANE transcript. All string
+modifications return an accompanying `HGVSFix`, which has severity, code, and before/after,
+so the user has visibility on what operations were performed. What cannot be fixed is flagged
+as an error. The pure string conversion function is exposed as `clean_hgvs()`, which does not
+load any data. It is called by `fix_hgvs()`.
 
 ## Version substitution
 
-When the requested transcript version is not available, `fix_hgvs()` offers the novel
-ability to substitute another version. This is off by default because it can be wrong. The function accepts a parameter
-`version_fallback`, where the caller sets the resolution strategy, such as trying higher
-versions then lower, closest or the latest. Checks are made to ensure the substituted
-transcript version has an identical CDS structure: the CDS length plus the length of coding
-exons. This is the same on every genome build, so the two versions can be compared even when
-one of them is not aligned or not available for the requested genome build. The alignment
-gaps must also match, and for a UTR variant, the UTR lengths must be the same
-(Supplementary Methods). The string is left unchanged if the version substitution is
-unsafe, and a `HGVSFix` error is returned. It is possible to override this to return a
-changed string and a warning that the coordinates may have moved.
+When the requested transcript version is not available, `fix_hgvs()` offers the ability to
+substitute another version. This can be dangerous, which is why it is off by default. We
+believe we are the first to quantify the safety of this at scale, and propose checks to
+reduce the risk of doing so. The function accepts a parameter `version_fallback`, where the
+caller sets the resolution strategy, such as trying higher versions then lower, closest or
+the latest. Checks are made to ensure the substituted transcript version has an identical CDS structure, alignment gaps,
+UTR lengths (UTR variants) and contig/position on the same genome build (Supplementary
+Methods). The CDS structure is the same on every build, so the two versions can be compared
+even when one of them is not aligned or not available for the requested genome build. The
+string is left unchanged if the version substitution is unsafe, and a `HGVSFix` error is
+returned. It is possible to override this to return a changed string and a warning that the
+coordinates may have moved.
 
 ## Access and client libraries
 
@@ -82,13 +84,17 @@ genomic coordinate (CHROM/POS/REF/ALT). For a performance benchmark, we ran
 {{ benchmark.n_pairs | int }} ClinVar pairs through the cdot local JSON, REST and the UTA
 local. We ran only {{ benchmark.uta_remote_n | int }} pairs on the public UTA instance
 for performance reasons. The HGVS engine and sequence source were held consistent between
-runs. Benchmarks were taken after an untimed run, with SeqRepo file descriptor cache enabled.
+runs. Benchmarks were taken after an untimed run to warm the OS cache and file systems, with the
+SeqRepo file descriptor cache enabled. Biocommons HGVS internally caches transcripts, so this
+measures retrieving each transcript once.
 The initial JSON load and HGVS resolution timings were recorded separately. We used 2 data
-sets to test cleaning functionality: our
-own production search corpus, which is {{ cleaning_corpus.corpus_n | commas }} queries
-and private data, and the {{ cleaning.inject_sample_size | commas }} clean public ClinVar
-strings with synthetically injected errors, {{ lovd_comparison.n_cases | commas }} cases in total. The synthetic data
-was also run on third-party cleaners LOVD [@LovdHgvsChecker], VariantValidator, and
+sets to test cleaning functionality: our own production search corpus, which is
+{{ cleaning_corpus.corpus_n | commas }} queries and private data, and the
+{{ cleaning.inject_sample_size | commas }} unique public ClinVar strings
+({{ cleaning.inject_sample_refseq_n | commas }} from RefSeq,
+{{ cleaning.inject_sample_ensembl_n | commas }} from Ensembl) with synthetically injected
+errors, {{ lovd_comparison.n_cases | commas }} cases in total. The synthetic data
+was also run on third-party cleaners LOVD, VariantValidator, and
 Mutalyzer. We checked transcript version substitution
 safety by comparing consecutive versions of {{ version_stability.sample_n | commas }}
 transcripts each from both RefSeq and Ensembl GRCh38. The invalid HGVS from production

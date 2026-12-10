@@ -13,10 +13,17 @@ Usage:
         --ensembl-grch37 cdot.ensembl.grch37.json.gz \
         --ensembl-grch38 cdot.ensembl.grch38.json.gz \
         --ensembl-t2t    cdot.ensembl.t2t.json.gz \
+        --refseq-grch38-latest cdot.Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff.json.gz \
         --uta-facts      paper/empirical_results/uta_alignments.csv
 
 The UTA count is the committed total of count_uta_alignments.py: every versioned transcript
 UTA has aligned to the same 3 genome builds, in the same unit as cdot's total.
+
+Each file's "in latest release" count is the transcripts of its newest annotation release.
+With --<file>-latest (that release's own cdot JSON) it is the transcripts in that file.
+Without it, it is the transcripts whose primary alignment is from that release, which
+leaves out a transcript the release has only on a patch or alt locus when an earlier
+release had it on a chromosome (the merge keeps the chromosome alignment as the primary one).
 """
 
 import argparse
@@ -41,28 +48,56 @@ def release_key(url: str) -> tuple:
     return tuple(int(g) for g in m.groups(default="0")) if m else ()
 
 
-def count_transcript_build_pairs(json_gz_path: str) -> tuple[int, set, int, str]:
-    """Return (alignment_count, accessions, latest_release_count, latest_release_url) from a
-    cdot JSON.gz file.
-
-    Each transcript × genome_build pair is one alignment. latest_release_count is how many
-    of them come from the file's newest annotation release.
-    """
-    if not json_gz_path:
-        return 0, set(), 0, ""
+def load_transcripts(json_gz_path: str) -> dict:
     path = Path(json_gz_path)
     if not path.exists():
         raise FileNotFoundError(path)
     with gzip.open(path, "rt") as fh:
-        data = json.load(fh)
-    transcripts = data.get("transcripts", {})
+        return json.load(fh).get("transcripts", {})
+
+
+def count_in_release(transcripts: dict, latest_json_gz_path: str, latest_url: str) -> int:
+    """How many alignments of a merged file's ``transcripts`` are in its newest annotation
+    release, given that release's own cdot JSON.gz file."""
+    latest_transcripts = load_transcripts(latest_json_gz_path)
+    urls = {build_data["url"]
+            for tx in latest_transcripts.values() for build_data in tx.get("genome_builds", {}).values()}
+    if urls != {latest_url}:
+        raise ValueError(f"{latest_json_gz_path} is from {sorted(urls)}, but the newest release "
+                         f"in the merged file is {latest_url}")
+    if missing := set(latest_transcripts) - set(transcripts):
+        raise ValueError(f"{len(missing)} transcripts of {latest_json_gz_path} are not in the "
+                         f"merged file, eg {sorted(missing)[:5]}")
+    return sum(len(tx.get("genome_builds", {})) for tx in latest_transcripts.values())
+
+
+def count_transcript_build_pairs(json_gz_path: str, latest_json_gz_path: str = "") -> tuple[int, set, int, str]:
+    """Return (alignment_count, accessions, latest_release_count, latest_release_url) from a
+    cdot JSON.gz file.
+
+    Each transcript × genome_build pair is one alignment. latest_release_count is how many
+    of them are in the file's newest annotation release: the transcripts of
+    ``latest_json_gz_path`` (that release's own cdot file) when it is given, otherwise those
+    whose primary alignment is from that release.
+    """
+    if not json_gz_path:
+        return 0, set(), 0, ""
+    transcripts = load_transcripts(json_gz_path)
     url_counts = Counter(
         build_data["url"]
         for tx in transcripts.values() for build_data in tx.get("genome_builds", {}).values()
     )
     latest_url = max(url_counts, key=release_key)
-    print(f"  {path.name}: latest release {latest_url}")
-    return sum(url_counts.values()), set(transcripts), url_counts[latest_url], latest_url
+    latest_count = url_counts[latest_url]
+    name = Path(json_gz_path).name
+    if latest_json_gz_path:
+        in_release = count_in_release(transcripts, latest_json_gz_path, latest_url)
+        print(f"  {name}: latest release {latest_url}: {in_release:,} transcripts, "
+              f"{latest_count:,} of them as the primary alignment")
+        latest_count = in_release
+    else:
+        print(f"  {name}: latest release {latest_url}")
+    return sum(url_counts.values()), set(transcripts), latest_count, latest_url
 
 
 def main():
@@ -73,15 +108,23 @@ def main():
     parser.add_argument("--ensembl-grch37", default="")
     parser.add_argument("--ensembl-grch38", default="")
     parser.add_argument("--ensembl-t2t",    default="")
+    for name in ("refseq-grch37", "refseq-grch38", "refseq-t2t", "ensembl-grch37", "ensembl-grch38", "ensembl-t2t"):
+        parser.add_argument(f"--{name}-latest", default="",
+                            help=f"cdot JSON.gz of the newest annotation release in --{name}")
     parser.add_argument("--uta-facts",      required=True)
     args = parser.parse_args()
 
-    refseq_grch37_count, refseq_grch37_ids, refseq_grch37_latest, _ = count_transcript_build_pairs(args.refseq_grch37)
-    refseq_grch38_count, refseq_grch38_ids, refseq_grch38_latest, _ = count_transcript_build_pairs(args.refseq_grch38)
-    t2t_count, t2t_ids, t2t_latest, _ = count_transcript_build_pairs(args.refseq_t2t)
-    ensembl_grch37_count, ensembl_grch37_ids, ensembl_grch37_latest, _ = count_transcript_build_pairs(args.ensembl_grch37)
-    ensembl_grch38_count, ensembl_grch38_ids, ensembl_grch38_latest, _ = count_transcript_build_pairs(args.ensembl_grch38)
-    ensembl_t2t_count, ensembl_t2t_ids, ensembl_t2t_latest, _ = count_transcript_build_pairs(args.ensembl_t2t)
+    refseq_grch37_count, refseq_grch37_ids, refseq_grch37_latest, _ = count_transcript_build_pairs(
+        args.refseq_grch37, args.refseq_grch37_latest)
+    refseq_grch38_count, refseq_grch38_ids, refseq_grch38_latest, _ = count_transcript_build_pairs(
+        args.refseq_grch38, args.refseq_grch38_latest)
+    t2t_count, t2t_ids, t2t_latest, _ = count_transcript_build_pairs(args.refseq_t2t, args.refseq_t2t_latest)
+    ensembl_grch37_count, ensembl_grch37_ids, ensembl_grch37_latest, _ = count_transcript_build_pairs(
+        args.ensembl_grch37, args.ensembl_grch37_latest)
+    ensembl_grch38_count, ensembl_grch38_ids, ensembl_grch38_latest, _ = count_transcript_build_pairs(
+        args.ensembl_grch38, args.ensembl_grch38_latest)
+    ensembl_t2t_count, ensembl_t2t_ids, ensembl_t2t_latest, _ = count_transcript_build_pairs(
+        args.ensembl_t2t, args.ensembl_t2t_latest)
     ensembl_unique_count = len(ensembl_grch38_ids)
     # A transcript version aligned to several builds is one alignment per build, counted once here
     distinct_count = len(refseq_grch37_ids | refseq_grch38_ids | t2t_ids

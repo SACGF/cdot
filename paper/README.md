@@ -119,7 +119,9 @@ The config file (not committed, its paths are the machine's):
 ```yaml
 python: /path/to/venv/bin/python   # venv with the cdot release from PyPI, hgvs and vibepaper
 expect_cdot: 0.2.40                # stop if that venv has another cdot version
-data_dir: /path/to/data_v0.2.39    # the data release's files, named as released
+data_dir: /path/to/data_v0.2.39    # the data release's files, named as released: the 6 merged
+                                   # files, the 2 all-builds files and the newest single release
+                                   # file of each consortium and build
 data_version: 0.2.39
 uta_uri: postgresql://user@host:5432/uta/uta_20241220   # a local UTA
 uta_dump_dir: /path/to/uta         # Homo_sapiens_GRCh38_UTA_20241220.csv
@@ -135,12 +137,20 @@ lovd_checker: /path/to/lovd-hgvs-checker/HGVS.php   # LOVD checker v1.2.2, needs
 private_dir: /path/to/cdot_private                  # the private Shariant corpus
 vv_mutalyzer: true                 # the public VariantValidator and Mutalyzer services
 skip_uta_remote: true              # keep the committed public UTA rows of Table 1 (saves 20 min)
+workers: 8                         # processes per ClinVar pass (default 1), see below
 ```
 
 `python` is the interpreter the measuring scripts run with. The numbers come from a cdot
 release installed from PyPI, so `remeasure` stops if that interpreter imports cdot from this
 checkout. The scripts also need `vibepaper` in that venv (`facts_io.py` imports it);
 Snakemake and the render use the development `.venv`.
+
+`workers` is how many processes each of the 4 ClinVar passes (`vcf_pass`,
+`version_safety_validation`, `submitted_pass_cdot`, `submitted_pass_uta`) resolves with.
+The tables are the same for any number. The workers share the memory of one loaded
+provider, and each then adds to it as it runs: with 8, on 8 cores, `vcf_pass` took 16
+minutes and about 8 GB, and `version_safety_validation` 26 minutes and about 12 GB. The 2
+timing rules always resolve in 1 process, and the times in the table below are for 1.
 
 Under `work_dir`, the pairs TSVs, the submitter citations TSV and the UTA pass table depend
 only on the ClinVar and UTA releases and sit at the top. Everything that depends on cdot is
@@ -150,7 +160,7 @@ that directory.
 
 | Facts CSV | Rule | Script (`paper/scripts/`) | Time |
 |---|---|---|---|
-| `coverage.csv` | `coverage` | `compute_coverage.py` over the 6 release files and `uta_alignments.csv` | 1 min |
+| `coverage.csv` | `coverage` | `compute_coverage.py` over the 6 release files, the newest single release file of each, and `uta_alignments.csv` | 1 min |
 | `sources.csv` | `sources` | `compute_sources.py` over `cdot_transcripts.yaml` | seconds |
 | `versions.csv` | `versions` | `compute_versions.py` over the provenance sidecars of the ClinVar passes | seconds |
 | `version_stability.csv`, `positional_drift.csv` | `version_stability` | `compute_version_stability.py` | 2 min |

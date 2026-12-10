@@ -86,7 +86,9 @@ Individual jobs fail occasionally (source download hiccups, UTA server outages).
   truncated CSV, and retries twice for transient outages.
 - The merge/combine steps peak around 4-6 GB RAM, well within the 16 GB on hosted runners.
 - Assets attached to the release are the two all-builds files, the six per-build merged files, and
-  a small set of individual per-source files, the same list as
+  the newest 2 annotation releases of each consortium and build as individual per-source files.
+  [`release_assets.py`](../generate_transcript_data/release_assets.py) lists them from
+  `cdot_transcripts.yaml`, for the workflow and for
   [`github_release_upload.sh`](../generate_transcript_data/github_release_upload.sh) (the pre-CI
   manual upload script). The merge log and generated release notes are kept in the run's
   `release-files` artifact.
