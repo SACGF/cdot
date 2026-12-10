@@ -177,6 +177,19 @@ What the run showed that needs a decision or a look:
   should be 0, and #316 will refuse other UTR substitutions too, so the accepted and
   flagged counts in that sentence will move.
 
+- **Refusals must not go up unexplained.** The check can also be wrong the other way, by
+  refusing a substitution that would have been fine. Baseline, the 2026-12-09 run (client
+  0.2.40, data 0.2.40 draft): 2,941,928 of 11,368,691 potential substitutions refused
+  (25.9%, `n_unsafe_substitutions`, `unsafe_substitutions_pct`), 8,426,763 accepted. After
+  the complete run on the client release, compare with these. #314 does not change the
+  check. #316 adds refusals, for a cited UTR position where the 2 versions differ in
+  alignment gaps or unaligned bases in that UTR, so a rise is expected, and it should be
+  all of that kind (the reasons "5'UTR alignment gap differs" and "3'UTR alignment gap
+  differs"). `validate_safe_versions.py` does not keep the refusal reason, so to attribute
+  a rise it has to count refusals by reason, or the 2 pass outputs have to be compared row
+  by row. Refusals of an exon that spans the CDS and a UTR are the ones most likely to be
+  unnecessary (one gap string for the whole exon).
+
 ## Data release 0.2.40
 
 - The `data_v0.2.40` draft on GitHub is built and unpublished. Its RefSeq and Ensembl
