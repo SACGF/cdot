@@ -200,6 +200,43 @@ def test_uncertain_five_prime_range_checks_utr_length():
     assert "5'UTR" in reason
 
 
+# 5'UTR transcript 1..5, CDS 6..25, 3'UTR 26..30 (the third exon). The CDS has the
+# same genomic placement in all three. EXONS_UTR_GAP has a 1-base deletion in the
+# 3'UTR exon, and EXONS_UNALIGNED_START leaves the first 3 transcript bases unaligned.
+EXONS_UTR = [[100, 110, 0, 1, 10, None], [200, 215, 1, 11, 25, None], [300, 305, 2, 26, 30, None]]
+EXONS_UTR_GAP = [[100, 110, 0, 1, 10, None], [200, 215, 1, 11, 25, None], [300, 306, 2, 26, 30, "M3 D1 M2"]]
+EXONS_UNALIGNED_START = [[103, 110, 0, 4, 10, None], [200, 215, 1, 11, 25, None], [300, 305, 2, 26, 30, None]]
+
+
+@pytest.mark.parametrize("substitute_exons, cited, label", [
+    (EXONS_UTR_GAP, "*3A>G", "3'UTR"),
+    (EXONS_UNALIGNED_START, "-2A>G", "5'UTR"),
+])
+def test_utr_alignment_differs_unsafe(substitute_exons, cited, label):
+    transcript = _tx("NM_000059.4", 5, 25, {"GRCh38": EXONS_UTR})
+    substitute_transcript = _tx("NM_000059.3", 5, 25, {"GRCh38": substitute_exons})
+    safe, reason = is_version_substitution_safe(transcript, substitute_transcript, "GRCh38",
+                                                cited_position=cited)
+    assert not safe
+    assert f"{label} alignment gap differs" in reason
+    # A coding position is unaffected by the UTR difference
+    safe, reason = is_version_substitution_safe(transcript, substitute_transcript, "GRCh38",
+                                                cited_position="10A>G")
+    assert safe, reason
+
+
+@pytest.mark.parametrize("exons, cited", [
+    (EXONS_UTR_GAP, "*3A>G"),
+    (EXONS_UNALIGNED_START, "-2A>G"),
+])
+def test_utr_alignment_same_on_both_safe(exons, cited):
+    transcript = _tx("NM_000059.4", 5, 25, {"GRCh38": exons})
+    substitute_transcript = _tx("NM_000059.3", 5, 25, {"GRCh38": exons})
+    safe, reason = is_version_substitution_safe(transcript, substitute_transcript, "GRCh38",
+                                                cited_position=cited)
+    assert safe, reason
+
+
 def test_describe_structure_change_strand():
     a = ("+", 30, (10, 20))
     b = ("-", 30, (10, 20))
