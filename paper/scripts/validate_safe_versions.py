@@ -44,7 +44,9 @@ import gc
 import itertools
 import logging
 import multiprocessing
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import hgvs.parser
@@ -68,9 +70,16 @@ AGG_KEYS = ("variants_with_alt", "safe_subs", "unsafe_subs",
             "resolved_under_w", "coordinate_changes", "unresolved_under_w")
 
 
+def refusal_kind(reason):
+    """The check's reason for a refusal with its numbers replaced by N, so that reasons
+    which differ only in a version or a length count together ("5'UTR" keeps its 5)."""
+    return re.sub(r"\d+(?!')", "N", reason)
+
+
 def build_validator(args, vcf_table):
     """Return (validate, label). validate(rows) takes (tx, version, converted_g, c_hgvs)
-    rows of the pass table and returns (counts, coordinate changes, unresolved)."""
+    rows of the pass table and returns (counts, coordinate changes, unresolved, refusals
+    by kind of reason)."""
     provider, label = build_provider(args)
     if not hasattr(provider, "get_tx_versions"):
         sys.exit(f"provider {label} cannot enumerate transcript versions")
@@ -94,6 +103,7 @@ def build_validator(args, vcf_table):
         agg = dict.fromkeys(AGG_KEYS, 0)
         changes = []
         unresolved = []
+        refusals = Counter()
         for tx, version, v_coord, c_hgvs in rows:
             v = int(version)
             others = [w for w in tx_versions(tx) if w != v]
@@ -102,10 +112,11 @@ def build_validator(args, vcf_table):
             agg["variants_with_alt"] += 1
             cited_position = _cited_position(c_hgvs)
             for w in others:
-                safe, _reason = is_version_substitution_safe_by_accession(
+                safe, reason = is_version_substitution_safe_by_accession(
                     provider, f"{tx}.{v}", f"{tx}.{w}", args.build, cited_position=cited_position)
                 if not safe:
                     agg["unsafe_subs"] += 1
+                    refusals[refusal_kind(reason)] += 1
                     continue
                 agg["safe_subs"] += 1
                 # V side reused from the table; resolve only the W side and compare.
@@ -122,7 +133,7 @@ def build_validator(args, vcf_table):
                 if bucket != "correct":  # classify scores against v_coord, so != correct means moved
                     agg["coordinate_changes"] += 1
                     changes.append((tx, v, w, v_coord, w_coord))
-        return agg, changes, unresolved
+        return agg, changes, unresolved, refusals
 
     return validate, label
 
@@ -161,6 +172,8 @@ def main():
     ap.add_argument("--out", default="output/facts/version_safety_validation.csv")
     ap.add_argument("--unresolved-out", default="output/version_safety_unresolved.csv",
                     help="safe substitutions that did not resolve under the substitute version")
+    ap.add_argument("--refusals-out", default="output/version_safety_refusals.csv",
+                    help="how many substitutions the check refused, by kind of reason")
     ap.add_argument("--show-changes", action="store_true",
                     help="print every coordinate change (each is a safety-check bug)")
     ap.add_argument("--workers", type=int, default=1,
@@ -187,11 +200,13 @@ def main():
     agg = dict.fromkeys(AGG_KEYS, 0)
     changes = []
     unresolved = []
-    for chunk_agg, chunk_changes, chunk_unresolved in results:
+    refusals = Counter()
+    for chunk_agg, chunk_changes, chunk_unresolved, chunk_refusals in results:
         for key, n in chunk_agg.items():
             agg[key] += n
         changes += chunk_changes
         unresolved += chunk_unresolved
+        refusals += chunk_refusals
     if args.show_changes:
         for tx, v, w, v_coord, w_coord in changes:
             print(f"  CHANGE {tx} .{v}->.{w}: V={v_coord}  W={w_coord}")
@@ -215,11 +230,17 @@ def main():
         writer.writerow(["tx", "version", "substitute_version", "c_hgvs_substituted",
                          "coord_cited_version", "bucket"])
         writer.writerows(unresolved)
+    with open(args.refusals_out, "w", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["reason", "n_substitutions"])
+        writer.writerows(sorted(refusals.items(), key=lambda kv: (-kv[1], kv[0])))
 
     print(f"  provider              : {label}")
     print(f"  variants w/ alt version: {agg['variants_with_alt']}")
     print(f"  safe substitutions     : {agg['safe_subs']}  (tested)")
     print(f"  unsafe (skipped)       : {agg['unsafe_subs']}")
+    for reason, n in refusals.most_common():
+        print(f"      {n:>9}  {reason}")
     print(f"  resolved under W       : {agg['resolved_under_w']}")
     print(f"  unresolved under W     : {agg['unresolved_under_w']}  (not a coord change)")
     print(f"  COORDINATE CHANGES (K) : {agg['coordinate_changes']}  (expect 0)")
@@ -227,7 +248,7 @@ def main():
         print("  !! safe substitutions that moved the coordinate (safety-check bugs):")
         for tx, v, w, vc, wc in changes[:20]:
             print(f"     {tx} .{v}->.{w}: {vc} -> {wc}")
-    print(f"  Written: {out}, {args.unresolved_out}")
+    print(f"  Written: {out}, {args.unresolved_out}, {args.refusals_out}")
 
 
 if __name__ == "__main__":

@@ -487,7 +487,8 @@ rule clinvar_residual_positions:
 rule version_safety_validation:
     """Resolve every VCF pass variant under each other version of its transcript that the
     safety check accepts, and compare coordinates (about 3.5 hours). The substitutions
-    that do not resolve are listed beside the pass table."""
+    that do not resolve, and the refusals counted by reason, are written beside the pass
+    table."""
     input:
         table = VCF_PASS,
         json  = REFSEQ_GRCH38,
@@ -495,10 +496,12 @@ rule version_safety_validation:
     output:
         facts      = f"{GEN_FACTS}/version_safety_validation.csv",
         unresolved = f"{RUN}/version_safety_unresolved.csv",
+        refusals   = f"{RUN}/version_safety_refusals.csv",
     log: f"{RUN}/logs/version_safety_validation.log"
     shell:
         "{PYTHON} {SCRIPTS}/validate_safe_versions.py {input.table} --json {input.json}"
         " --fasta {input.fasta} --out {output.facts} --unresolved-out {output.unresolved}"
+        " --refusals-out {output.refusals}"
         " --show-changes --workers {WORKERS} > {log} 2>&1"
 
 # ---------------------------------------------------------------------------
