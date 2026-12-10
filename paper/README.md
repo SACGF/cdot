@@ -135,12 +135,20 @@ lovd_checker: /path/to/lovd-hgvs-checker/HGVS.php   # LOVD checker v1.2.2, needs
 private_dir: /path/to/cdot_private                  # the private Shariant corpus
 vv_mutalyzer: true                 # the public VariantValidator and Mutalyzer services
 skip_uta_remote: true              # keep the committed public UTA rows of Table 1 (saves 20 min)
+workers: 8                         # processes per ClinVar pass (default 1), see below
 ```
 
 `python` is the interpreter the measuring scripts run with. The numbers come from a cdot
 release installed from PyPI, so `remeasure` stops if that interpreter imports cdot from this
 checkout. The scripts also need `vibepaper` in that venv (`facts_io.py` imports it);
 Snakemake and the render use the development `.venv`.
+
+`workers` is how many processes each of the 4 ClinVar passes (`vcf_pass`,
+`version_safety_validation`, `submitted_pass_cdot`, `submitted_pass_uta`) resolves with.
+The tables are the same for any number. The workers share the memory of one loaded
+provider, and each then adds to it as it runs: with 8, on 8 cores, `vcf_pass` took 16
+minutes and about 8 GB, and `version_safety_validation` 26 minutes and about 12 GB. The 2
+timing rules always resolve in 1 process, and the times in the table below are for 1.
 
 Under `work_dir`, the pairs TSVs and the UTA pass table depend only on the ClinVar and UTA
 releases and sit at the top. Everything that depends on cdot is in
