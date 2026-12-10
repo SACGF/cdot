@@ -58,9 +58,9 @@ them.
 ## Re-measure
 
 The numbers are from a complete run on 2026-12-10: a local install of `main` at `f32110d`
-labelled cdot 0.2.41 (it has #306, #314 and #316, which no release has), the `data_v0.2.40`
-draft and ClinVar 2026-10 (29 steps, 5 h 18 with `workers: 8`, no failures, every claim
-check passed). The re-measure is `snakemake -s paper/Snakefile remeasure` (`README.md`).
+labelled cdot 0.2.41 (it has #306, #314 and #316), the `data_v0.2.40` draft (published
+that day) and ClinVar 2026-10 (29 steps, 5 h 18 with `workers: 8`, no failures, every
+claim check passed). The re-measure is `snakemake -s paper/Snakefile remeasure` (`README.md`).
 Its pass tables are in `/data/clinvar/2026-10/remeasure-2026-12-09/cdot-0.2.41_data-0.2.40/`,
 its config is `/data/clinvar/2026-10/remeasure-data-0.2.40-client-0.2.41-local.yaml`, its
 driver and log are `run-remeasure-2026-12-10-client-0.2.41-local.sh` and
@@ -73,9 +73,10 @@ compare a published file with the run's by its uncompressed checksum. If the dra
 rebuilt again without reusing those per-source files, the JSON can differ, and the numbers
 would be from files nobody can download.
 
-- **The numbers are from unreleased client code.** Before submission they need a client
-  release with #306, #314 and #316, and either a complete run on it or a check that the
-  release is the code this run used.
+- **The numbers are from client code not yet on PyPI.** `main` is tagged `v0.2.41`
+  (2026-12-10, with #306, #314 and #316) for the author to release. The run used `main` at
+  `f32110d` labelled 0.2.41, and `cdot/` has no change between that commit and the tag
+  except `__version__`, so once the release is out the numbers are from released code.
 
 What the run confirmed (each against the 2026-12-09 run on client 0.2.40):
 
@@ -108,31 +109,46 @@ What the run showed that needs a decision or a look:
   and 16 in August. The public UTA row was 0.11 this time and 0.13 the 2 times before, so
   `cdot_rest_vs_uta_remote_ratio` went from 299 to 709 to 983, and the abstract now says
   "983x faster than the public UTA". The prefetched ratio went from 5,418 to 6,611, all of
-  it the public UTA row. Nothing in cdot or the data explains it: it depends on the network
-  and the servers that day. Find out what changed on the server (a deploy of cdot_rest,
-  caching, load), and decide what the abstract should quote: a number that holds across
-  runs (an order of magnitude), or a measurement repeated over several days.
-- **The 2 passes of `benchmark_clinvar_pairs` differ by 1.3%** (652.5 and 661.0 HGVS/s,
-  `runs_diff_pct`), against 0.09% on 2026-12-09, with nothing else running on the machine.
-  Results gives the time ("in 116 minutes", unchanged) and does not cite the difference:
-  the sentence is the author's to add, and the fact is under `unused_ok` in `paper.toml`
-  until the text cites it. If it is cited, expect it to move between runs.
+  it the public UTA row.
+  - What N is: each REST row is 5 timed passes over the same 500 pairs (383 transcripts, so
+    383 requests a pass) after 1 untimed pass, each pass on a new provider. A pass takes
+    under 5 seconds, so the 5 passes are within about half a minute of each other and the
+    IQR says nothing about another hour or day. The public UTA row is 5 passes over the
+    first 25 pairs, about 19 minutes in all. Across days there are 4 measurements.
+  - Part of the rise since August is the client, not the network: `RESTDataProvider` has
+    reused one connection since #154 (2026-11-02), and the August run opened a connection
+    per request. On 2026-12-10 a request on a new connection to cdotlib.org took about
+    31 ms from this machine (32 a second) and the run averaged 12 ms a request.
+  - 39 on 2026-12-07 against 96 and 107 on the next 2 runs is not explained: the same
+    client (0.2.40), and no cdot_rest commit after 2026-12-03.
+  - To decide: what the abstract quotes. Either a number that holds across runs (an order
+    of magnitude), or the REST rows measured at several times over several days (a few
+    seconds each, so cheap to schedule) and reported as a range.
 - 21 submitted pairs on `NM_001100631.1` (PRAMEF22) changed with #314: 20 went from an
   error to no data and 1 (`c.1415T>C`) now resolves to a coordinate 218 kb from ClinVar's.
-  The chromosome alignment in the data covers only the last exon (40% of the transcript,
-  `genome_mismatch` is set), at `NC_000001.11:13005047-13005624`, and ClinVar places these
-  variants near 13,223,000 on the other strand. Positions before the aligned exon have no
-  genomic base (no data); the one inside it resolves there. Nothing to change in the
-  paper. Whether a transcript aligned over 40% of its length should resolve at all is a
-  data question.
+  cdot follows its data here and ClinVar's coordinate is on another gene. PRAMEF22 is in
+  the PRAMEF segmental duplication on chr1 and GRCh38 has the whole gene only on a patch
+  (`NW_012132914.1`, where the MANE Select `NM_001100631.2` is) and an alt scaffold
+  (`NT_187517.1`). The chromosome alignment of `.1` in the data covers only the last exon
+  (40% of the transcript, `genome_mismatch` is set) at `NC_000001.11:13005047-13005624`,
+  so positions before it have no genomic base and `c.1415` resolves inside it. ClinVar
+  has these variants on GRCh37 near `NC_000001.10` 13,036,000 (where UTA aligns `.1`)
+  and on GRCh38 near 13,223,000 on the other strand, which is the paralogue PRAMEF18,
+  and names them on `NM_001099850.2(PRAMEF18)` with the position 6 lower (`c.647A>G` is
+  its `c.641A>G`). Some of them are `=` there (the submitted
+  alternate base is the PRAMEF18 reference). This is the pattern of
+  BRL-BCM/Allele-Registry#9 (RPS17), and the Allele Registry does it here too:
+  `NM_001100631.1:c.647A>G` is CA416061493, placed on `NT_187517.1` in GRCh38 and at
+  `NC_000001.10:g.13141482` in GRCh37, while the GRCh37 position ClinVar has
+  (`NC_000001.10:g.13036575A>G`) is CA608458, paired with `NC_000001.11:g.13225080T>C`
+  and the PRAMEF18 transcript. Nothing to change in the paper. Whether a transcript
+  aligned over 40% of its length should resolve at all is a data question.
 - 2 submitted pairs on `NM_001012709.1` (KRTAP5-4) went from a wrong coordinate to no data.
   Its chromosome alignment, now the primary one, has a 180 base insertion (`I180`), and
   `FastaSeqFetcher` cannot supply bases the genome does not have (`GenomeMismatchError`).
   On data 0.2.39 the same 2 pairs resolved through the patch alignment to an insertion of
   about 180 bases. Neither answer matches ClinVar. Nothing to change in the paper; a
   seqfetcher chained with SeqRepo would resolve them.
-- The data release the numbers are from is a draft. Methods names it ("data release
-  0.2.40"), so publish it before submission.
 - The per-entry numbers in `PROVENANCE.md` still describe the measurement before the
   2026-12-07 tables. Update them from this run.
 - The supplement says the `version_refused` class of the submitted-pairs residual cites "a
@@ -154,15 +170,9 @@ What the run showed that needs a decision or a look:
 
 ## Data release 0.2.40
 
-- The `data_v0.2.40` draft on GitHub is built and unpublished. Its RefSeq and Ensembl
-  per-build files were diffed against 0.2.39: only the #303 transcripts changed, plus HGNC
-  IDs from a newer HGNC file. The gene records, the all-builds files and the RefSeqGene file
-  were not compared. The paper re-measure of 2026-12-09 ran on it without errors, and the
-  6 per-build totals and latest-release counts in `coverage.csv` equal the `url_counts` in
-  its release notes.
-- When it is published, change the example filenames and download URLs in `docs/` from
-  0.2.39 to 0.2.40. The single release table in `docs/release_files.md` already names
-  0.2.40 files, as its list is new in that release.
+- `data_v0.2.40` was published on 2026-12-10 (21 files). Its 8 merged files hold the JSON
+  the re-measure read (see Re-measure for the checksums). The RefSeqGene file was not
+  compared with 0.2.39.
 
 ## Before submission
 
@@ -192,14 +202,34 @@ What the run showed that needs a decision or a look:
   reshuffled per category, so most of the injected cases changed. The re-measure started
   that day reads the new file (`cleaning`, `lovd_comparison`, `clinvar`, `benchmark`).
   `vv_mutalyzer_comparison` was run again that day from an empty cache (4,419 strings to
-  each service, 4 h 15, every string answered; the cache is in `output/rest_cache/` of
+  each service, 4 h 15, every string scored; the cache is in `output/rest_cache/` of
   `/data/cdot/paper-remeasure-worktree-2026-12-10`), and Table S5
   (`injection_benchmark.csv`) was filled again from the per-category output of the 3
   scripts. VariantValidator reported the same version as in August. `clean_hgvs()` is still
   100%, LOVD 33.3% (was 33.6%), VariantValidator 38.3% (same), Mutalyzer 13.5% (was 13.1%).
-  The supplement reads the date from `vv_mutalyzer_comparison.service_date`. Left: read the
-  sentences in Results and the supplement that describe the comparison against the new
-  per-category numbers.
+  The supplement reads the date from `vv_mutalyzer_comparison.service_date`. The sentences
+  that describe the comparison were read against the new numbers on 2026-12-10:
+  - **Results, for the author to retype:** "LOVD fixed 69%, and VariantValidator 54% and
+    Mutalyzer 34% using their public APIs in August 2026 (see Supplementary Table S5). None
+    altered a valid input." The 3 percentages are the same as before at this rounding
+    (69.0, 54.2, 34.2) and no tool altered a valid input (0 of 1,000 each). 2 things are
+    wrong. "in August 2026" is typed, and the services were measured on 2026-12-10
+    (`vv_mutalyzer_comparison.service_date`, which the supplement reads). And "using their
+    public APIs" reads as covering LOVD, which was run locally (the pinned PHP checker
+    `lovd_comparison.lovd_version`), as the supplement says.
+  - The supplement needs no change. Checked against the service answers of this run:
+    VariantValidator rejects 37 of the 1,000 originals, all Ensembl and all "not in our
+    database", and its `hello` endpoint still reports `vvta_2025_02`; Mutalyzer rejects 112,
+    all `EINTRONIC` on RefSeq, and resolves all 154 intronic Ensembl originals; the LOVD
+    partial rates are 48.5% and 48.0% on an even 500 and 500 split; LOVD misses 18 of 200
+    protein suffixes; LOVD suggestions were embedded in 1,510 of 3,419 cases.
+  - 60 of the 200 separator typo strings (`c,68del`) got HTTP 500 or 503 from
+    VariantValidator, 130 got 404 and 10 were answered without a repair. All 200 are scored
+    as not repaired, which is the right score for the 140, and the 60 server errors would
+    be fetched again by a later run (the cache drops them on load). The category has a
+    weight of 359 of 1,850 in the weighted total, so if VariantValidator repaired those 60
+    its weighted rate would rise by up to 5.8 points. Nothing suggests it would: none of
+    the 140 it did answer was repaired.
 - Fill the placeholders: `[Zenodo DOI]` and `[email]` in `abstract.md`, and the `...` rows of
   Tables S1 and S2 in `supplementary.md`.
 - The version-removal ablation of `get_best_transcript_version()` is not reported; if it

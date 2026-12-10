@@ -11,11 +11,11 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ## [unreleased]
 
+## [0.2.40] - 2026-12-10
+
 ### Changed
 
 - #312 - A release ships the newest 2 annotation releases of each consortium and genome build as single release files. This adds RefSeq GRCh37 `RS_2024_09`, RefSeq GRCh38 `RS_2025_08`, RefSeq T2T `RS_2025_08` and `RS_2026_11`, Ensembl T2T `2022_06` and `2022_07` and Ensembl GRCh37 `85`. Ensembl GRCh38 `112` to `114`, RefSeq GRCh38 `110` and RefSeq GRCh37 `105.20201022` are no longer shipped (earlier releases still have them). The merged and all-builds files are unchanged
-
-## [0.2.40] - 2026-12-09
 
 ### Fixed
 

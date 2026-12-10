@@ -12,20 +12,20 @@ use the gene/transcript version from the **most recent** GTF.
 
 | Annotation Consortium | Build | File |
 |------------------------|-------|------|
-| Ensembl | GRCh37 | `cdot-0.2.39.ensembl.GRCh37.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.39.ensembl.GRCh38.json.gz` |
-| Ensembl | T2T-CHM13v2.0 | `cdot-0.2.39.ensembl.T2T-CHM13v2.0.json.gz` |
-| Ensembl | All builds | `cdot-0.2.39.all-builds-ensembl-grch37_grch38_t2t-chm13v2.0.json.gz` |
-| RefSeq | GRCh37 | `cdot-0.2.39.refseq.GRCh37.json.gz` |
-| RefSeq | GRCh38 | `cdot-0.2.39.refseq.GRCh38.json.gz` |
-| RefSeq | T2T-CHM13v2.0 | `cdot-0.2.39.refseq.T2T-CHM13v2.0.json.gz` |
-| RefSeq | All builds | `cdot-0.2.39.all-builds-refseq-grch37_grch38_t2t-chm13v2.0.json.gz` |
+| Ensembl | GRCh37 | `cdot-0.2.40.ensembl.GRCh37.json.gz` |
+| Ensembl | GRCh38 | `cdot-0.2.40.ensembl.GRCh38.json.gz` |
+| Ensembl | T2T-CHM13v2.0 | `cdot-0.2.40.ensembl.T2T-CHM13v2.0.json.gz` |
+| Ensembl | All builds | `cdot-0.2.40.all-builds-ensembl-grch37_grch38_t2t-chm13v2.0.json.gz` |
+| RefSeq | GRCh37 | `cdot-0.2.40.refseq.GRCh37.json.gz` |
+| RefSeq | GRCh38 | `cdot-0.2.40.refseq.GRCh38.json.gz` |
+| RefSeq | T2T-CHM13v2.0 | `cdot-0.2.40.refseq.T2T-CHM13v2.0.json.gz` |
+| RefSeq | All builds | `cdot-0.2.40.all-builds-refseq-grch37_grch38_t2t-chm13v2.0.json.gz` |
 
 The all-builds file holds GRCh37, GRCh38 and T2T-CHM13v2.0 coordinates in one file, so you only need
 it or the per-build files, not both.
 
 RefSeq transcript alignments on RefSeqGenes (`NG_`), and the LRG and genome placements of each `NG_`, are
-in a separate file, `cdot-0.2.39.refseqgene.json.gz`. You only need it to map to `NG_` or LRG genomic
+in a separate file, `cdot-0.2.40.refseqgene.json.gz`. You only need it to map to `NG_` or LRG genomic
 coordinates (see [NG_ and LRG](examples_biocommons.md#refseqgene-ng_-and-lrg)), with a RefSeq file above. To find these files for the latest release in code, see
 [Finding the latest data programmatically](local_json_files.md#finding-the-latest-data-programmatically).
 
