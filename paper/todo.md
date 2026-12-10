@@ -229,18 +229,21 @@ What the run showed that needs a decision or a look:
 - Author list and corresponding author. Core: Dave Lawrence and the Shariant team who helped
   debug HGVS issues. Consider inviting a biocommons/hgvs maintainer and a clinical genomics
   collaborator. Acknowledge the NCBI RefSeq, Ensembl and biocommons teams.
-- **Make the cleaning sample an even 1,000 (asked for 2026-12-10).**
-  `tests/test_data/clinvar_hgvs/clinvar_hgvs_500.tsv` has 2 rows twice (lines 489 and 490,
-  491 and 492), so the injection sample is 998 unique strings (498 RefSeq, 500 Ensembl) and
-  the "500-pair ClinVar set" of Table 2 has 498 different pairs. Replace the 2 duplicate
-  rows with 2 other ClinVar pairs made the same way (the notes at the end of
-  `tests/benchmark_hgvs.py`), run `inject_and_clean.py --regenerate`, then the LOVD,
-  VariantValidator and Mutalyzer comparisons. This is a complete re-run of those 3, not 2
-  strings: the pool is reshuffled per category, so most of the injected cases change and
-  the cached responses in `output/rest_cache/` no longer match. It measures the services
-  as they are on that day, so "using their public APIs in August 2026" in Results has to
-  change with it. Methods cites the counts as facts (`cleaning.inject_sample_size`,
-  `inject_sample_refseq_n`, `inject_sample_ensembl_n`), so the sentence follows.
+- **The cleaning sample is an even 1,000 (asked for 2026-12-10), and the VariantValidator
+  and Mutalyzer comparison still has to be run on it.**
+  `tests/test_data/clinvar_hgvs/clinvar_hgvs_500.tsv` had 2 rows twice. On 2026-12-10 the 2
+  duplicates were replaced with 2 other ClinVar pairs made the same way (random records of
+  the ClinVar 2026-10 VCF through VEP 116 `--pick --refseq`, the notes at the end of
+  `tests/benchmark_hgvs.py`), and `inject_and_clean.py --regenerate` rebuilt
+  `clean_injection_sample.txt` (1,000 strings, 500 RefSeq and 500 Ensembl). The pool is
+  reshuffled per category, so most of the injected cases changed. The re-measure started
+  that day reads the new file (`cleaning`, `lovd_comparison`, `clinvar`, `benchmark`). Left:
+  - Run `vv_mutalyzer_comparison` (config key `vv_mutalyzer: true`, about 1 h, public
+    services). Its committed facts are for the old 998 strings, and the cached responses in
+    `output/rest_cache/` no longer match. It measures the services as they are on that day,
+    so "using their public APIs in August 2026" in Results has to change with it.
+  - Transcribe the per-category rows of `injection_benchmark.csv` (Table S5) again from the
+    output of `inject_and_clean.py` and the 3 head-to-heads.
 - Fill the placeholders: `[Zenodo DOI]` and `[email]` in `abstract.md`, and the `...` rows of
   Tables S1 and S2 in `supplementary.md`.
 - The version-removal ablation of `get_best_transcript_version()` is not reported; if it
