@@ -18,7 +18,7 @@ This script does exactly one resolution pass and emits a per-variant table with:
     converted_g   cdot's c_to_g output, or empty if it could not convert
     fix_codes     ';'-joined HGVSFix codes fix_hgvs() would apply (empty on clean
                   input); only populated with --with-fixes (off by default)
-    fixed_bucket  bucket of the fix_hgvs()-repaired string, scored the same way
+    fixed_bucket  bucket of the fix_hgvs()-cleaned string, scored the same way
                   (equals bucket when fix_hgvs changes nothing); only populated
                   with --with-fixes
 

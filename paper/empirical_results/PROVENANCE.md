@@ -134,10 +134,11 @@ python paper/scripts/resolve_clinvar_pass.py clinvar_submitted_pairs.GRCh38.tsv 
     --uta --out submitted_full_uta.csv
 ```
 
-Full head-to-head over 3,245,277 pairs: cdot 99.3% vs UTA 81.9% matched; 562,173 resolve
-through cdot alone, 87 through UTA alone, and 0 pairs that resolve as written fail
-after `fix_hgvs`. Per-era: 2008-2015 cdot 98.9% / UTA 76.2%; 2016-2020 99.4% / 88.9%;
-2021-2026 99.3% / 81.1%.
+Full head-to-head over 3,245,277 pairs, both sides on the string as submitted (2026-12-10
+pass tables, aggregated 2026-12-11): cdot 99.2% vs UTA 81.9% matched; 560,930 resolve
+through cdot alone, 64 through UTA alone. `fix_hgvs` rescues a further 1,468, and 0 pairs
+that resolve as written fail after it. Per-era: 2008-2015 cdot 98.6% / UTA 76.2%;
+2016-2020 99.3% / 88.9%; 2021-2026 99.2% / 81.1%.
 
 Against the cdot 0.2.36 pass, 2,240 pairs change, all citing (or substituted to) one of
 the transcript versions with bases that align to neither of two adjacent exons (#235):
@@ -157,16 +158,16 @@ same release). 10 further pairs, all on minus-strand gapped transcripts, change 
 non-correct buckets or leave `correct` (1).
 
 The facts CSV is aggregated from the two pass tables by
-`paper/scripts/aggregate_clinvar_submitted.py`, joined row by row on the pairs file. A pair counts for cdot when its `fixed_bucket` (after `fix_hgvs`) is `correct` and
-for UTA when its `bucket` is `correct`; `rescued_by_fix` is cdot `bucket != correct`
-with `fixed_bucket == correct`, `regressions` the reverse. Eras use the earliest SCV
+`paper/scripts/aggregate_clinvar_submitted.py`, joined row by row on the pairs file. A pair counts for cdot and for UTA when its `bucket` (the string as submitted) is
+`correct`; `rescued_by_fix` is cdot `bucket != correct` with `fixed_bucket == correct`
+(after `fix_hgvs`), `regressions` the reverse. Eras use the earliest SCV
 submission year (2008-2015, 2016-2020, 2021-2026). The version-age columns come from
 `compute_submitted_version_age.py` and `n_scv_tx_strings` from
 `submitter_attribution.py` (`n_versioned_submissions`). Every percentage is rounded once,
 from the counts.
 
 `clinvar_submitted_residual.csv` is derived from the full cdot pass rows with
-`fixed_bucket != correct` (23,687 of 3,245,277); the `no_data` bucket is split into
+`fixed_bucket != correct` (23,439 of 3,245,277); the `no_data` bucket is split into
 `version_refused` (accession holds other versions, via `get_tx_versions`) vs
 `unknown_accession`, `incorrect` maps to `coordinate_drift`, and the `error` bucket is
 re-resolved to recover the exception class (`HGVSInvalidVariantError` reference_mismatch,
@@ -236,7 +237,7 @@ facts; edit the CSV to change the table.
   `inject_and_clean.py` + the LOVD / VV / Mutalyzer head-to-heads; the **Total** row is
   the frozen aggregate (matches `lovd_comparison.csv` / `vv_mutalyzer_comparison.csv`).
   Refresh by re-running those scripts and re-transcribing.
-* `residual_taxonomy.csv` (Table S6): the seven repair-relevant residual classes of the
+* `residual_taxonomy.csv` (Table S6): the seven cleaning-relevant residual classes of the
   private cleaning corpus (frozen LLM classification; see `cleaning_corpus.csv`). Percentages
   are of the 887 genuine-HGVS residual queries.
 
@@ -249,7 +250,7 @@ corpus is private); these are the literal constants R4 / Table 3 / Table S6 rend
 
 `corpus_n` (32,671) is the loosely-HGVS search-box corpus after removing a small residue
 of non-HGVS input (81 queries: pasted URLs, report templates, prose) that slipped the
-collection regex and is a data-collection artifact, not something cleaning could repair
+collection regex and is a data-collection artifact, not something cleaning could fix
 (issue #112 feedback). Removing it from the denominator: as-submitted parseable
 `as_submitted_pct` 91.7%, after-cleaning `after_pct` 97.3% (`gain_pct` +5.6%, `rescued`
 1,832 = `rescued_share_pct` ~67% of the `failed_pp` 8.3 points that failed

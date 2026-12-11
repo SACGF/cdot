@@ -92,7 +92,7 @@ PANEL B - variant resolution (client)                                   | downlo
        | rewrites input            |   sequence          +--------------------------------+
        v                           +-------------------> |                                |
  (HGVS string) ---> [clean_hgvs()] --------------------> [biocommons/hgvs] ---> (genomic (g.) coordinates)
-  possibly           repair +                             parse, validate,
+  possibly           clean +                              parse, validate,
   malformed          HGVSFix audit                        map c. <-> g.
 
  footnote row: also JSONPyHGVSTranscriptFactory -> PyHGVS (legacy)

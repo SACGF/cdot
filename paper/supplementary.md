@@ -58,11 +58,11 @@ repository (`docs/cdot-json-schema.json`).
 ### HGVS string cleaning
 
 `clean_hgvs()` works on the string alone. It takes an HGVS string and returns the
-repaired string with a list of `HGVSFix` records, one for each change. It needs no genome
+cleaned string with a list of `HGVSFix` records, one for each change. It needs no genome
 build, sequence, parser or data provider, so it can run before any HGVS library.
 
 Cleaning is a fixed sequence of single-purpose operations. They strip extra characters,
-repair structural punctuation, normalise casing and prefixes, and rebuild the canonical
+fix structural punctuation, normalise casing and prefixes, and rebuild the canonical
 `transcript(GENE):c.` shape. Supplementary Table S7 lists the operations with examples.
 Each `HGVSFix` has a severity, a stable code, a message and the before and after values,
 so a caller can audit what changed. What cleaning cannot fix (no colon at all, a variant
@@ -75,13 +75,13 @@ A caller can restrict cleaning to some of the operations with the `ops` argument
 not wanted. The selected operations still run in the fixed order, and selecting an
 operation without one it relies on gives a warning.
 
-One repair needs transcript data, so it is outside `clean_hgvs()`: restoring a RefSeq
+One fix needs transcript data, so it is outside `clean_hgvs()`: restoring a RefSeq
 accession prefix that was dropped completely (`000059.4:c.68del` →
 `NM_000059.4:c.68del`). `fix_hgvs()` applies it, through
 `resolve_missing_accession_prefix()`, when a data provider is supplied. It builds the
 candidates the kind letter allows (`c.` gives `NM_` and `XM_`, `n.` gives `NR_` and
 `XR_`, and a field of 7 or 8 digits is zero-padded to the 9-digit form), and applies the
-fix only when exactly one candidate accession is in the loaded data. The repair is
+fix only when exactly one candidate accession is in the loaded data. The fix is
 reported as an `HGVSFix` like the others.
 
 ### Canonical transcript selection
@@ -229,8 +229,8 @@ two backends.
 that can be reproduced, with `inject_and_clean.py`. It injects each fix category into a
 seeded sample (seed 112) of {{ cleaning.inject_sample_size | commas }} clean, parseable
 public ClinVar c.HGVS strings committed to the repository, with at most 200 cases per
-category. Every injected category can be repaired from the string alone
-(`inject_and_clean.py` does not inject errors whose repair needs transcript data, such as
+category. Every injected category can be cleaned from the string alone
+(`inject_and_clean.py` does not inject errors whose fix needs transcript data, such as
 a missing accession prefix), so every tool is eligible on every case.
 
 `lovd_head_to_head.py` runs the injected cases through `clean_hgvs()` and the LOVD HGVS
@@ -285,7 +285,7 @@ backends cannot be seen. All configurations therefore ran with that cache enable
 ## Supplementary Results
 
 These results support the main Results. They cover what the ClinVar and Shariant corpora
-show about how laboratories cite transcripts, what string repair cannot fix, and how
+show about how laboratories cite transcripts, what string cleaning cannot fix, and how
 transcript versions drift.
 
 ### Current-version ClinVar check
@@ -349,7 +349,7 @@ submissions, {{ clinvar_submitted.era_mid_cdot_pct | pct(1) }} of 2016-2020 and
 {{ clinvar_submitted.era_recent_uta_pct | pct(1) }}: lowest on the oldest submissions,
 which cite the most superseded versions, and lower on the newest than on 2016-2020.
 
-Cleaning had little to rescue on these strings. `fix_hgvs()` repaired
+Cleaning had little to rescue on these strings. `fix_hgvs()` fixed
 {{ clinvar_submitted.rescued_by_fix | commas }} of the
 {{ clinvar_submitted.full_n | commas }}, with
 {{ clinvar_submitted.regressions | int }} regressions, against
@@ -382,10 +382,10 @@ search corpus were not HGVS (pasted URLs, report templates, prose). They passed 
 regular expression that collected the corpus, and are excluded from the counts above.
 The remaining {{ cleaning_corpus.residual_pct | pct(1) }}
 ({{ cleaning_corpus.residual_n | commas }} queries) looked like HGVS and still failed to
-parse after cleaning. This is the limit of repairing the string alone.
+parse after cleaning. This is the limit of cleaning the string alone.
 Classified under a fixed decision-tree taxonomy
 (Supplementary Table S6), well over half is incomplete or reference-less input that no
-string-level repair can invent, about a quarter is in principle fixable by new cleaning
+string-level cleaning can invent, about a quarter is in principle fixable by new cleaning
 rules, and the remaining
 ~{{ cleaning_corpus.residual_grammar_gap_pct | pct(0) }} is valid HGVS the biocommons
 grammar rejects.
@@ -395,7 +395,7 @@ grammar rejects.
 `inject_and_clean.py` (Supplementary Methods, Evaluation) confirmed that `clean_hgvs()`
 recovered the canonical target for the injected errors, with
 {{ cleaning.inject_regressions | int }} regressions (Supplementary Table S5). The
-benchmark injects the errors that `clean_hgvs()` was written to repair, so cdot's
+benchmark injects the errors that `clean_hgvs()` was written to fix, so cdot's
 recovery rate on it is given in the supplement alone. We use it as a regression check
 (cleaning a valid string must leave it parseable) and as the public set of cases on
 which the other tools are compared (Results, String cleaning).
@@ -573,13 +573,13 @@ corrects any input ({{ lovd_comparison.cdot_false_corrections | int }} for `clea
 a transcript reference) as requiring a genomic reference while leaving the string
 unchanged.
 
-LOVD's partial rates come from repairs it makes for one accession family and not the
-other. It repairs the gene/transcript swap for RefSeq but not Ensembl accessions, and
+LOVD's partial rates come from fixes it makes for one accession family and not the
+other. It fixes the gene/transcript swap for RefSeq but not Ensembl accessions, and
 accession casing for Ensembl but not RefSeq, and the two rates follow the sample's even
 split between RefSeq and Ensembl. Its misses on the protein suffix take the stray `p`
 into the edit (`c.68del p.` becomes `c.68delP`).
 
-The services' sub-100% ceilings in the categories they otherwise repair are
+The services' sub-100% ceilings in the categories they otherwise fix are
 service-level rejections independent of the injected error, measured on the same
 uncorrupted originals: VariantValidator rejects
 {{ vv_mutalyzer_comparison.vv_rejected_valid | int }} of the
@@ -652,7 +652,7 @@ at most one kind of change and records an `HGVSFix` if it changed the string.
   (balanced parentheses are preserved, since they are valid in uncertain-range and
   gene-symbol notation).
 - **Structural punctuation**: collapsing a doubled colon, dot, or underscore
-  (`NM_000059..4` → `NM_000059.4`); repairing a misplaced colon in the accession prefix;
+  (`NM_000059..4` → `NM_000059.4`); fixing a misplaced colon in the accession prefix;
   normalising a gene symbol wedged between extra colons or stray parentheses so that
   `NM_000059.4:(BRCA2):c.…` and `BRCA1(NM_000059.4)c.…` become the canonical
   `transcript(GENE):c.…`; collapsing a doubled kind token (`c.c.` → `c.`); fixing a
@@ -667,10 +667,10 @@ at most one kind of change and records an `HGVSFix` if it changed the string.
   never corrupted to `insR`), restoring a missing `N` prefix
   (`M_000059.4` → `NM_000059.4`) or transcript underscore,
   and adding a missing `c.`/`g.` kind where the accession type makes it unambiguous.
-- **Reconstruction and gene/transcript repair**: a lenient pattern that rebuilds the
+- **Reconstruction and gene/transcript cleaning**: a lenient pattern that rebuilds the
   canonical `transcript(gene):kind.variant` shape from a mangled one (inserting a
   missing `:` or `.`, uppercasing the accession prefix and lowercasing the kind letter),
-  and a final step that detects and repairs the common clinical mistake of swapping the
+  and a final step that detects and fixes the common clinical mistake of swapping the
   gene symbol and transcript accession (`BRCA2(NM_000059.4):c.…` →
   `NM_000059.4(BRCA2):c.…`).
 

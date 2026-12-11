@@ -39,9 +39,9 @@ False-correction check on the uncorrupted originals: a tool "falsely corrects"
 a valid input if its output differs from the input (same insensitive
 comparison). For LOVD this also counts inputs it flags invalid.
 
-Stratification note: the fairness plan called for splitting string-repairable
+Stratification note: the fairness plan called for splitting string-cleanable
 vs data-requiring categories, but the injection corpus contains *only*
-string-repairable categories by construction (``inject_and_clean.py`` already
+string-cleanable categories by construction (``inject_and_clean.py`` already
 excludes ops that need a data provider, eg accession-prefix restoration), so
 both tools are eligible on every case and no split is needed. Per-category
 results are still emitted so scope disputes stay visible.

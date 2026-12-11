@@ -20,7 +20,7 @@ each rescue to a failure mode by reading the HGVSFix codes it returns. Two passe
                an absent transcript version), then fix_hgvs() -> resolve and score
                against ground truth, with a false-rescue count. Exercises the rescue
                path on the (already-clean) committed test data.
-Note: the "more transcripts" (coverage) mode is NOT a string repair - it needs a
+Note: the "more transcripts" (coverage) mode is NOT string cleaning - it needs a
 provider swap (run with --uta vs cdot and compare no_data), not fix_hgvs().
 
 Provider is pluggable so we isolate the data-layer contribution (the biocommons engine
@@ -260,7 +260,7 @@ def _source_summary(by_source):
 # ---- unified recovery via fix_hgvs ------------------------------------------
 #
 # fix_hgvs() is the single combined entry point: clean_hgvs -> resolve_gene_hgvs
-# -> resolve_transcript_version (version bump). It returns the repaired string
+# -> resolve_transcript_version (version bump). It returns the cleaned string
 # plus the list of HGVSFix applied, so we attribute each rescue to a failure
 # mode just by reading the fix codes returned — no separate per-mode pipeline.
 
@@ -321,7 +321,7 @@ def run_asis(am, hp, provider, build, pairs, version_fallback):
 
 def _degrade(c_hgvs):
     """Yield (mode, category, degraded_string) — only degradations that keep the
-    SAME transcript, so the ground-truth g.HGVS still applies after repair."""
+    SAME transcript, so the ground-truth g.HGVS still applies after cleaning."""
     m = re.match(r"([A-Za-z]+_?\d+)\.(\d+):(c\..+)", c_hgvs)
     if not m:
         return
@@ -339,7 +339,7 @@ def _degrade(c_hgvs):
 
 def run_degraded(am, hp, provider, build, pairs, version_fallback):
     """Exercise the fix_hgvs() rescue path on (clean) test data by degrading each
-    pair per mode, then scoring the repaired string against the ground-truth g."""
+    pair per mode, then scoring the cleaned string against the ground-truth g."""
     cats = {}
     for g_hgvs, c_hgvs in pairs:
         for mode, cat, broken in _degrade(c_hgvs):

@@ -1,7 +1,7 @@
-Fix category,Example (→ repaired),% of all searches,Rescued queries,% of rescued
-Structural-punctuation repair,`NM_000059.4;c.1A>G` → `NM_000059.4:c.1A>G`,2.3%,691,37.7%
+Fix category,Example (→ cleaned),% of all searches,Rescued queries,% of rescued
+Structural-punctuation cleaning,`NM_000059.4;c.1A>G` → `NM_000059.4:c.1A>G`,2.3%,691,37.7%
 Whitespace / non-printable removal,`NM_000059.4: c.1A>G` → `NM_000059.4:c.1A>G`,2.3%,663,36.2%
-Gene/transcript-wrapper repair,`BRCA2(NM_000059.4):c.1A>G` → `NM_000059.4(BRCA2):c.1A>G`,1.2%,288,15.7%
+Gene/transcript-wrapper cleaning,`BRCA2(NM_000059.4):c.1A>G` → `NM_000059.4(BRCA2):c.1A>G`,1.2%,288,15.7%
 Structure reconstruction,`NM_000059.4c.1A>G` → `NM_000059.4:c.1A>G`,1.0%,243,13.3%
 Protein-suffix stripping,`NM_000059.4:c.1A>G p.(Met1?)` → `NM_000059.4:c.1A>G`,0.5%,143,7.8%
 Genomic-ref-in-parens removal,`NM_000059.4(NC_000013.11):c.68del` → `NM_000059.4:c.68del`,0.2%,57,3.1%

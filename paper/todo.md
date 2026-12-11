@@ -6,7 +6,8 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
 ## For the author
 
 - Abstract: Motivation and Results are 156 words. The author guidelines recommend a maximum
-  of 150 (`bioinformatics_submission_guide.md`).
+  of 150 (`bioinformatics_submission_guide.md`). Deferred on 2026-12-11: trim after the
+  abstract edits of review items 1 and 10, which change the count.
 - Score the main text on Pangram again. It scored 100% human on 2026-12-09, and every
   section has gained sentences he typed since.
 - Read the reworked supplement.
@@ -14,7 +15,87 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
   them.
 - Author list and corresponding author. Core: Dave Lawrence and the Shariant team who helped
   debug HGVS issues. Consider inviting a biocommons/hgvs maintainer and a clinical genomics
-  collaborator. Acknowledge the NCBI RefSeq, Ensembl and biocommons teams.
+  collaborator. Acknowledge the NCBI RefSeq, Ensembl and biocommons teams. Deferred on
+  2026-12-11. Still to answer: which Shariant people and their order, whether to invite a
+  biocommons/hgvs maintainer and a clinical collaborator, and the corresponding author.
+
+## Review of 2026-12-11
+
+Scope agreed with the author after a read-through. He applies these in his own words.
+Going through them one at a time with him: item 1 has been presented and is waiting for
+his answers, items 2 to 10 have not been presented.
+
+1. ClinVar submitted-string comparison (abstract, Results). The facts now score cdot on the
+   string as submitted, the same as UTA (99.2% vs 81.9%, was 99.3% after `fix_hgvs()`).
+   Still to write:
+   - say the test is of transcript versions, with no cleaning or substitution on either side;
+   - cdot used the genome FASTA for sequence and UTA used SeqRepo;
+   - where the unmatched pairs come from (mostly versions aligned only to a patch or alt
+     scaffold);
+   - UTA is the latest release (December 2024) against October 2026 ClinVar, and say why it
+     is lower on 2021-2026 than on 2016-2020. Cause checked on 2026-12-11 from the pass
+     tables: it is not UTA's age. No UTA miss in any year is a version newer than UTA's
+     newest for that transcript, every miss is an older version UTA never had. The drop is
+     in pairs first submitted in 2024 (77.0% of 1,140,887) and 2025 (81.3% of 1,209,370),
+     against 86.4%, 94.0% and 94.7% for 2021 to 2023 and 87.3% for 2026. The 2024-2025
+     misses are old versions of common clinical genes (eg `NM_000251.1`, `NM_000548.3`)
+     over 5,517 transcript versions. Which submitters they come from was not checked;
+   - the supplement's "residual 0.7% after cleaning and version substitution" and Table S8
+     now sit beside an as-submitted 99.2%, so 99.2 + 0.7 does not make 100. Say that the
+     residual is what is left after `fix_hgvs()` rescued 1,468 more. The supplement is AI
+     text, so an agent can make this edit once he says to.
+   - Suggested placement, not yet agreed: the first 2 points in Methods (Evaluation), the
+     unmatched pairs and the by-year explanation in the supplement with a pointer, the UTA
+     release date as a clause in Results.
+2. Coverage. 5.8x stays. Add one sentence with the RefSeq-only comparison (about 933k vs
+   391k, 2.4x). Needs a fact for the cdot RefSeq total.
+3. Throughput.
+   - "2 orders of magnitude" stays in the abstract.
+   - The Introduction keeps 0.11 HGVS/s and loses the "(Table 2)" reference.
+   - Say in the main text that the prefetch row leaves out the prefetch call (or give its
+     time), which only the supplement says now.
+   - Say where the client was relative to cdotlib.org and the public UTA.
+4. Version substitution. Not in the abstract (a minor feature).
+   - Results: how many moved pairs the check caught (n and %), and how many pairs that did
+     not move it refused (n and %). The second needs a new fact from
+     `compute_version_stability.py`.
+   - Move "we believe we are the first to quantify" from Methods to the Discussion, with a
+     sentence on what was found.
+   - Mention the analysis in the last paragraph of the Introduction.
+5. VVTA and TARK. 2 sentences on VVTA (Introduction or Discussion): a rough alignment
+   count from the local `vvta_2025_02`, and why it is not benchmarked (a Postgres dump to
+   install like UTA, no public database, the VariantValidator web API is rate limited).
+   One clause introducing TARK where `EnsemblTarkDataProvider` is listed.
+6. Methods, Evaluation. Split the paragraph to follow the 4 Results subsections. Describe
+   the variant summary set. Give the Shariant corpus its size where it is introduced. Say
+   the search corpus is private once. "ClinVar GRCh38 version 2026-10" reads oddly.
+7. Cleaning.
+   - One sentence: the private corpus has no source of truth, so parsing is the measure.
+   - Give cdot's score on the synthetic set beside the other tools (100%, by construction).
+   - Reword "In the unfair comparison to benchmark other tools".
+   - `fix_hgvs()` or `clean_hgvs()`: the text, Table 3 (its last row needs a provider) and
+     the Figure 1 caption should agree.
+   - The Introduction says the strings were "often" invalid; 91.7% parsed as entered.
+8. Figure 2: cdot vs UTA by submission year, with 2008-2015 as one bucket (the single
+   early years are small) and n under each bar. Needs a per-year count from the existing
+   pass tables (`aggregate_clinvar_submitted.py`) and a figure script.
+9. Discussion.
+   - Reorder the last paragraph (adoption, general use, llms.txt, GTF parsing).
+   - Cut or shorten the Claude prompt anecdote (one prompt).
+   - "It is best to do this when you have something to check against": which "this".
+   - The warning when a RefSeq transcript differs from the genome is first mentioned here.
+     Introduce it in Methods.
+   - Limitations to add: human only, the private corpora cannot be reproduced, file size
+     and memory of the local JSON.
+10. Consistency.
+    - Table 1's column is "Transcript versions", the text says the counts are alignments,
+      and the total row is "Total alignments".
+    - One name for T2T / T2T-CHM13v2.0, and one for legacy / historical / non-current /
+      superseded.
+    - Abstract: "35 RefSeq GFF3, 41 Ensembl GTFs" needs an "and" and leaves out UTA as a
+      source. Motivation changes to the past tense about "users" with no context.
+    - Introduction: "We found 10" (10 what). "Converting between different genome builds"
+      is listed as a problem cdot solves, and the Discussion says Shariant does the liftover.
 
 ## Supplement
 

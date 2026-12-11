@@ -6,9 +6,10 @@ Joins, row by row, the submitted pairs TSV (``build_clinvar_submitted_pairs.py``
 cdot pass table (``resolve_clinvar_pass.py --json ... --with-fixes``) and the UTA pass table
 (``resolve_clinvar_pass.py --uta``) over it:
 
-    cdot counts a pair when its ``fixed_bucket`` (after ``fix_hgvs``) is ``correct``,
-    UTA when its ``bucket`` is ``correct``
-    rescued_by_fix   cdot ``bucket`` not ``correct`` but ``fixed_bucket`` ``correct``
+    cdot and UTA each count a pair when its ``bucket`` (the string as submitted) is
+    ``correct``, so the head-to-head has no cleaning or version substitution on either side
+    rescued_by_fix   cdot ``bucket`` not ``correct`` but ``fixed_bucket`` (after
+                     ``fix_hgvs``) ``correct``
     regressions      the reverse
     era_old/mid/recent  earliest SCV submission year 2008-2015 / 2016-2020 / 2021 on
 
@@ -16,7 +17,7 @@ The version-age facts come from ``compute_submitted_version_age.py`` and
 ``n_scv_tx_strings`` from ``submitter_attribution.py``. Every percentage is rounded once,
 from the counts.
 
-The residual is the cdot rows whose ``fixed_bucket`` is not ``correct``. ``incorrect`` is
+The residual is the cdot rows whose ``fixed_bucket`` is still not ``correct``. ``incorrect`` is
 ``coordinate_drift``. ``no_data`` is ``version_refused`` when cdot holds another version of
 the accession and ``unknown_accession`` when it holds none. An ``error`` row is resolved
 again to get its exception: ``HGVSInvalidIntervalError`` is ``position_out_of_bounds``,
@@ -65,7 +66,7 @@ def pct(n, d):
 
 def join_passes(pairs_tsv, cdot_csv, uta_csv):
     """Return (counts, residual): the head-to-head counts, and (c_hgvs, fixed_bucket) for
-    each pair cdot does not match."""
+    each pair cdot does not match after ``fix_hgvs``."""
     counts = Counter()
     residual = []
     with open(pairs_tsv) as fp, open(cdot_csv) as fc, open(uta_csv) as fu:
@@ -75,21 +76,22 @@ def join_passes(pairs_tsv, cdot_csv, uta_csv):
         for pair, cdot_row, uta_row in zip(pairs, cdot_rows, uta_rows, strict=True):
             if not pair["c_hgvs"] == cdot_row["c_hgvs"] == uta_row["c_hgvs"]:
                 raise SystemExit(f"pass tables are not row-aligned with {pairs_tsv} at {pair['c_hgvs']}")
-            cdot_ok = cdot_row["fixed_bucket"] == "correct"
+            cdot_ok = cdot_row["bucket"] == "correct"
+            fixed_ok = cdot_row["fixed_bucket"] == "correct"
             uta_ok = uta_row["bucket"] == "correct"
             era = era_of(pair["submit_date"])
             counts["n"] += 1
             counts["ensembl"] += pair["c_hgvs"].startswith("ENST")
-            counts[f"cdot_{cdot_row['fixed_bucket']}"] += 1
+            counts[f"cdot_{cdot_row['bucket']}"] += 1
             counts[f"uta_{uta_row['bucket']}"] += 1
             counts["cdot_only"] += cdot_ok and not uta_ok
             counts["uta_only"] += uta_ok and not cdot_ok
-            counts["rescued_by_fix"] += cdot_ok and cdot_row["bucket"] != "correct"
-            counts["regressions"] += not cdot_ok and cdot_row["bucket"] == "correct"
+            counts["rescued_by_fix"] += fixed_ok and not cdot_ok
+            counts["regressions"] += cdot_ok and not fixed_ok
             counts[f"era_{era}_n"] += 1
             counts[f"era_{era}_cdot"] += cdot_ok
             counts[f"era_{era}_uta"] += uta_ok
-            if not cdot_ok:
+            if not fixed_ok:
                 residual.append((pair["c_hgvs"], cdot_row["fixed_bucket"]))
     return counts, residual
 
