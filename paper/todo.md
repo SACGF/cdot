@@ -214,6 +214,9 @@ What the run showed that needs a decision or a look:
     weight of 359 of 1,850 in the weighted total, so if VariantValidator repaired those 60
     its weighted rate would rise by up to 5.8 points. Nothing suggests it would: none of
     the 140 it did answer was repaired.
+- Delete `rewrite/outline.md` once the paper is submitted (and the line in `AGENTS.md` that
+  points to it). The briefs it mentions (`results_briefs.md`, `discussion_briefs.md`) were
+  deleted on 2026-12-11 and are in the git history.
 - Fill the placeholders: `[Zenodo DOI]` and `[email]` in `abstract.md`, and the `...` rows of
   Tables S1 and S2 in `supplementary.md`.
 - The version-removal ablation of `get_best_transcript_version()` is not reported; if it
