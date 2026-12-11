@@ -13,69 +13,49 @@ Word budget: the main text is 3,202 words against a limit of 5,000, so there is 
 everywhere except the abstract, where Motivation and Results are 153 words against a
 recommended 150.
 
-## Where we are (2026-12-10)
+## Where we are (2026-12-11)
 
 Going through the paper one sentence at a time, in paper order, abstract last. What he typed
-for each is in `rewrite/outline.md` under the paragraph's entry.
+for each is in `rewrite/outline.md` under the paragraph's entry. He wants 1 item per
+message: where it sits (the sentence before and after), the sentence quoted from the built
+text, and specifically what is wrong. Hyphens and an agreed term can be changed mechanically
+in existing text; a sentence he has just typed goes in as typed.
 
-Done: the Introduction (B3 to B7, and the REST sentence), Methods (B8 to B11, B14, and the
-"novel" claim in Version substitution) and Results (B12, B13, B15, Table 1, and the items of
-his printed edit except "so test conversion only" in the Shariant sentence, which is in
-`todo.md`).
+Done:
 
-Done on 2026-12-10 in Results: "ClinVar regularly release new VCV XMLs"; the variant
-summary's "preferred name"; "36,010 unique HGVS strings, with 3,731 distinct transcripts";
-"ran at a median of 737 HGVS/s"; in Version substitution, "Substituting ... with no check",
-the new sentence "The version substitution safety check (Methods) caught all that moved.",
-"~11M" as the exact count (a fact, 11,368,691) and the last sentence split in 2 ("... that
-passed the check, 749 failed to resolve. The rest ..."). The check has a name, "version
-substitution safety check", in Methods, Results, the supplement and the Figure 1 caption.
+- The Introduction (B3 to B7, and the REST sentence), Methods (B8 to B11, B14, and the
+  "novel" claim in Version substitution) and Results (B12, B13, B15, Table 1, and his
+  printed edit except the 2 leftovers below).
+- The Discussion, on 2026-12-11 (committed as `de24d61`). Paragraph 1: "benchmarking".
+  Paragraph 2: the comma in "which report rather than fix errors", and "cdot's HGVS cleaning
+  can be used as a lightweight Python library". Limitations: the first sentence and its
+  parenthesis retyped, and B16, the liftover check ("It is best to do this ... flagging
+  potential substitution problems for manual review."). The patch scaffold clause is not
+  added (it is RefSeq's and Ensembl's limitation). Last paragraph: 3 sentences on use
+  outside HGVS and by AI agents, with the prompt "Using cdotlib.org, please provide the
+  coordinates of GATA2 in GRCh38?" and "(December 2026)".
+- Over the whole main text: hyphens (listed in the outline under D1), and "HGVS string
+  cleaning" as the one name where the terms differed ("cleaning function", "cleaning
+  library" and "cleaning pre-processor" stay, they name the code).
 
-Done on 2026-12-11: Discussion, paragraph 1, last sentence ("benchmarking"), and hyphens
-over the whole main text (listed in `rewrite/outline.md` under D1).
+Next, in this order:
 
-Also done that day: the comma in "validators which report, rather than fix errors" is removed.
-
-The name is "HGVS string cleaning" (his decision, 2026-12-11, to apply mechanically where
-the terms differ). Applied: "cdot's HGVS repair" and "Our cleaning tool" (Discussion,
-paragraph 2) and "the HGVS cleaning and fixes" (Introduction). "cleaning function",
-"cleaning library" and "cleaning pre-processor" stay, they name the code.
-
-Discussion, paragraph 2 is done: "cdot's HGVS cleaning can be used as a lightweight
-Python library" (as he typed it, "string" left out on purpose).
-
-The note-form parenthesis is retyped: "(RefSeq transcripts can differ from the genome)".
-
-The limitations paragraph's first sentence is retyped: "the potentially unsafe substitutions
-of transcript versions, and genome sequence in place of missing transcript sequence".
-
-B16 is in (3 sentences before "Future work includes", as typed and reordered, see the
-outline under D4). A leading sentence was added ("It is best to do this when you have
-something to check against.") and the last one retyped: "We can then check if the coding
-position or reference base has changed, flagging potential substitution problems for manual
-review."
-
-The patch scaffold clause is not added (his decision, 2026-12-11: it is RefSeq's and
-Ensembl's limitation, not cdot's).
-
-The sentences on cdot outside HGVS and for AI agents are in the last Discussion paragraph
-(as typed, the trial is recorded in the outline; the prompt is "Using cdotlib.org, please
-provide the coordinates of GATA2 in GRCh38?", run after SACGF/cdot_rest#41 was deployed).
-The Discussion is done.
-
-Next: the 2 Results leftovers ("so test conversion only", and "in August 2026" / "using
-their public APIs" in the tool comparison sentence), then the abstract.
-
-Then, in this order:
-
-2. Abstract: B1, B2, the cold REST ratio (709x is not a stable number), and the 150 words.
-   The numbers in B1 and B2 below are also old: 5.8x UTA, not 7.5x. The Introduction now
-   says UTA's Ensembl transcripts "are stored in UTA without versions", which B1 can reuse.
-3. What is not his prose, in `todo.md`: the supplement's `version_refused` wording and its
+1. Results, the Shariant sentence: "(we had no ground truth genomic coordinate for these, so
+   test conversion only)". Presented on 2026-12-11 and not answered: "so test conversion
+   only" has no subject and is not past tense like "we had", and "conversion" is "resolved"
+   in the main clause.
+2. Results, the tool comparison sentence: "in August 2026" (the services were measured on
+   2026-12-10) and "using their public APIs" reads as covering LOVD, which was run locally.
+   The detail is in `todo.md`, Before submission.
+3. Abstract: B1, B2, the cold REST ratio (983x is not a stable number, `todo.md`,
+   Re-measure), and the 150 words. The numbers quoted in B1 and B2 below are old: the
+   abstract now says 5.8x UTA, not 7.5x. The Introduction says UTA's Ensembl transcripts
+   "are stored in UTA without versions", which B1 can reuse.
+4. What is not his prose, in `todo.md`: the supplement's `version_refused` wording and its
    repeats, the Table 3 caption, the 2 loosened claim checks, whether drift concentration
    comes back, citations for HTSeq and Snakemake, the author list and placeholders.
 
-Open from today: `validate_safe_versions.py` writes 2 new facts and has not been run (their
+Open from 2026-12-10: `validate_safe_versions.py` writes 2 new facts and has not been run (their
 rows in `empirical_results/` were added by hand, as sums); Methods says "the substituted
 transcript versions" (plural) where the check compares the requested version with the
 substitute; nothing counts how many of the variant summary's names are at the current
@@ -224,6 +204,8 @@ JSON file or via a REST API." (Availability says both).
 Your text:
 
 ### B16. Discussion, limitations: checking a substitution against a second representation
+
+Done on 2026-12-11, see the outline under D4.
 
 Sits in the limitations paragraph, which now reads:
 

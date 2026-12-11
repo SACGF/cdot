@@ -18,6 +18,8 @@ them, for his edit on paper:
   guidelines recommend a maximum of 150 (`bioinformatics_submission_guide.md`).
 - Results: in the Shariant sentence "so test conversion only".
 
+The Discussion gained sentences he typed on 2026-12-11, after the Pangram score above.
+
 He does not mind "x" ("7.3x", "830x") and "vs" and will let the journal's editor change
 them.
 
@@ -153,9 +155,9 @@ What the run showed that needs a decision or a look:
 - `data_v0.2.40` was published on 2026-12-10 (21 files). Its 8 merged files hold the JSON
   the re-measure read (see Re-measure for the checksums). The RefSeqGene file was not
   compared with 0.2.39.
-- cdotlib.org still served data 0.2.39 on 2026-12-11 (`/capabilities`), 2 hours after the
-  release. Its daily timer should load 0.2.40. Check it has before the REST rows of Table 1
-  are measured again, so they and the local JSON row use the same data.
+- cdotlib.org has served data 0.2.40 since 2026-12-11 (`/capabilities`), with the cdot_rest
+  changes of that day (SACGF/cdot_rest#40 to #44). The REST rows of Table 2 were measured
+  on 2026-12-10 against data 0.2.39, and the local JSON row on 0.2.40.
 - Archive `data_v0.2.40` and the `v0.2.41` code on Zenodo, for the `[Zenodo DOI]`
   placeholder in the abstract.
 
