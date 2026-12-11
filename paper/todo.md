@@ -60,7 +60,8 @@ them.
 The numbers are from a complete run on 2026-12-10: a local install of `main` at `f32110d`
 labelled cdot 0.2.41 (it has #306, #314 and #316), the `data_v0.2.40` draft (published
 that day) and ClinVar 2026-10 (29 steps, 5 h 18 with `workers: 8`, no failures, every
-claim check passed). The re-measure is `snakemake -s paper/Snakefile remeasure` (`README.md`).
+claim check passed). The re-measure is `snakemake -s paper/Snakefile remeasure`
+(`README.md`).
 Its pass tables are in `/data/clinvar/2026-10/remeasure-2026-12-09/cdot-0.2.41_data-0.2.40/`,
 its config is `/data/clinvar/2026-10/remeasure-data-0.2.40-client-0.2.41-local.yaml`, its
 driver and log are `run-remeasure-2026-12-10-client-0.2.41-local.sh` and
@@ -69,14 +70,12 @@ it read are in `/data/cdot/data_v0.2.40/` with a `SHA256SUMS`. The draft was reb
 2026-12-10 from the same per-source files, to ship the newest 2 annotation releases of each
 build (#312). Its 8 merged files hold the same JSON as the ones the run read
 (`SHA256SUMS.uncompressed`), in different gzip bytes (`SHA256SUMS.draft-2026-12-10`), so
-compare a published file with the run's by its uncompressed checksum. If the draft is
-rebuilt again without reusing those per-source files, the JSON can differ, and the numbers
-would be from files nobody can download.
+compare a published file with the run's by its uncompressed checksum.
 
-- **The numbers are from client code not yet on PyPI.** `main` is tagged `v0.2.41`
-  (2026-12-10, with #306, #314 and #316) for the author to release. The run used `main` at
-  `f32110d` labelled 0.2.41, and `cdot/` has no change between that commit and the tag
-  except `__version__`, so once the release is out the numbers are from released code.
+cdot 0.2.41 was released to PyPI on 2026-12-10 from the tag `v0.2.41`. The installed
+package (`/data/cdot/venv-cdot-0.2.41`) is the same files as the install the run used, so
+the numbers are from released code and data. The config for the next run on it is
+`/data/clinvar/2026-10/remeasure-data-0.2.40-client-0.2.41.yaml`.
 
 What the run confirmed (each against the 2026-12-09 run on client 0.2.40):
 
@@ -141,8 +140,9 @@ What the run showed that needs a decision or a look:
   `NM_001100631.1:c.647A>G` is CA416061493, placed on `NT_187517.1` in GRCh38 and at
   `NC_000001.10:g.13141482` in GRCh37, while the GRCh37 position ClinVar has
   (`NC_000001.10:g.13036575A>G`) is CA608458, paired with `NC_000001.11:g.13225080T>C`
-  and the PRAMEF18 transcript. Nothing to change in the paper. Whether a transcript
-  aligned over 40% of its length should resolve at all is a data question.
+  and the PRAMEF18 transcript. It could be added to that issue as a second example.
+  Nothing to change in the paper. Whether a transcript aligned over 40% of its length
+  should resolve at all is a data question, and has no issue yet.
 - 2 submitted pairs on `NM_001012709.1` (KRTAP5-4) went from a wrong coordinate to no data.
   Its chromosome alignment, now the primary one, has a 180 base insertion (`I180`), and
   `FastaSeqFetcher` cannot supply bases the genome does not have (`GenomeMismatchError`).
@@ -173,6 +173,11 @@ What the run showed that needs a decision or a look:
 - `data_v0.2.40` was published on 2026-12-10 (21 files). Its 8 merged files hold the JSON
   the re-measure read (see Re-measure for the checksums). The RefSeqGene file was not
   compared with 0.2.39.
+- cdotlib.org still served data 0.2.39 on 2026-12-11 (`/capabilities`), 2 hours after the
+  release. Its daily timer should load 0.2.40. Check it has before the REST rows of Table 1
+  are measured again, so they and the local JSON row use the same data.
+- Archive `data_v0.2.40` and the `v0.2.41` code on Zenodo, for the `[Zenodo DOI]`
+  placeholder in the abstract.
 
 ## Before submission
 

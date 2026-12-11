@@ -165,7 +165,7 @@ on 500 variants). Reproduce with `paper/scripts/benchmark_resolution.py`.
 
 ## Q. Where can I download the JSON.gz files?
 
-[Download from GitHub releases](https://github.com/SACGF/cdot/releases) - RefSeq (all builds) 96M, Ensembl (all builds) 132M, or one file per genome build (eg `cdot-0.2.40.refseq.GRCh38.json.gz`, 61M)
+[Download from GitHub releases](https://github.com/SACGF/cdot/releases) - RefSeq (all builds) 115M, Ensembl (all builds) 151M, or one file per genome build (eg `cdot-0.2.40.refseq.GRCh38.json.gz`, 74M)
 
 Details on what the files contain [here](https://github.com/SACGF/cdot/blob/main/docs/release_files.md)
 
