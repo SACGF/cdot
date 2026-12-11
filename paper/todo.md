@@ -14,10 +14,10 @@ The main text is in the author's words (see `AGENTS.md`) and scored 100% human o
 on 2026-12-09. These were pointed out to him during the formality pass and left as he typed
 them, for his edit on paper:
 
-- Abstract: Motivation and Results are 153 words after the cuts of 2026-12-09. The author
-  guidelines recommend a maximum of 150 (`bioinformatics_submission_guide.md`).
+- Abstract: Motivation and Results are 156 words after his edits and cuts of 2026-12-11. The
+  author guidelines recommend a maximum of 150 (`bioinformatics_submission_guide.md`).
 
-The Discussion gained sentences he typed on 2026-12-11, after the Pangram score above.
+The Discussion, Results and abstract gained sentences he typed on 2026-12-11, after the Pangram score above.
 
 He does not mind "x" ("7.3x", "830x") and "vs" and will let the journal's editor change
 them.
@@ -101,9 +101,9 @@ What the run showed that needs a decision or a look:
     31 ms from this machine (32 a second) and the run averaged 12 ms a request.
   - 39 on 2026-12-07 against 96 and 107 on the next 2 runs is not explained: the same
     client (0.2.40), and no cdot_rest commit after 2026-12-03.
-  - To decide: what the abstract quotes. Either a number that holds across runs (an order
-    of magnitude), or the REST rows measured at several times over several days (a few
-    seconds each, so cheap to schedule) and reported as a range.
+  - Decided 2026-12-11: the abstract says "2 orders of magnitude faster than the public
+    UTA", which every run so far supports (123x in August at the lowest), and its claims
+    check needs 100x or more. Results still quotes the exact ratio.
 - 21 submitted pairs on `NM_001100631.1` (PRAMEF22) changed with #314: 20 went from an
   error to no data and 1 (`c.1415T>C`) now resolves to a coordinate 218 kb from ClinVar's.
   cdot follows its data here and ClinVar's coordinate is on another gene. PRAMEF22 is in

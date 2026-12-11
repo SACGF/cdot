@@ -41,13 +41,18 @@ Done:
   cleaning" as the one name where the terms differed ("cleaning function", "cleaning
   library" and "cleaning pre-processor" stay, they name the code).
 
+- The abstract, on 2026-12-11. B1 as typed: "are incomplete, and Ensembl Transcripts lack
+  versions and only support GRCh37" ("transcripts" lowercased). The last Motivation
+  paragraph stays past tense: what is still true is present, his own story is past. B2 as
+  typed: "alignments from 35 RefSeq GFF3, 41 Ensembl GTFs, which is 5.8x the size of UTA"
+  (the counts are sums of the `sources.*_releases` facts; he dropped the Gb). "983x" is
+  "2 orders of magnitude" (the claims check needs 100x or more). Cut: "an open-source
+  project that" (now "which") and "Data can be loaded from a JSON file or via a REST API."
+  Motivation and Results are 156 words.
+
 Next, in this order:
 
-1. Abstract: B1, B2, the cold REST ratio (983x is not a stable number, `todo.md`,
-   Re-measure), and the 150 words. The numbers quoted in B1 and B2 below are old: the
-   abstract now says 5.8x UTA, not 7.5x. The Introduction says UTA's Ensembl transcripts
-   "are stored in UTA without versions", which B1 can reuse.
-2. What is not his prose, in `todo.md`: the supplement's `version_refused` wording and its
+1. What is not his prose, in `todo.md`: the supplement's `version_refused` wording and its
    repeats, the Table 3 caption, the 2 loosened claim checks, whether drift concentration
    comes back, citations for HTSeq and Snakemake, the author list and placeholders.
 

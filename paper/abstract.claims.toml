@@ -8,8 +8,8 @@ message = "abstract: cdot X% 'vs' UTA Y% on submitted descriptions"
 
 [[claim]]
 quote = "cdot REST was … faster than the public UTA"
-assert = "benchmark.cdot_rest_vs_uta_remote_ratio > 1"
-message = "abstract: cdot REST 'faster than the public UTA'"
+assert = "benchmark.cdot_rest_vs_uta_remote_ratio >= 100"
+message = "abstract: cdot REST '2 orders of magnitude faster than the public UTA'"
 
 [[claim]]
 quote = "parsing improved from … to …"

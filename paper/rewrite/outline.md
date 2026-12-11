@@ -2254,3 +2254,18 @@ strings, we were able to".
   "existing" (HGVS libraries), "by performing c. HGVS to genomic coordinate conversion",
   "HGVS" (ClinVar HGVS submissions), "that are" (no longer current), "single gzipped" and
   "database". The two parts went from 193 words to 152.
+
+**Abstract edits, 2026-12-11 (as typed).**
+
+- UTA sentence: "are incomplete, and Ensembl Transcripts lack versions and only support
+  GRCh37" ["Transcripts" lowercased.]
+- Last Motivation paragraph, on tense: "But the motivation was in the past, now it's solved.
+  Eg now we do direct them to correct results" [Left as it was: what is still true of the
+  world is present, his own story is past.]
+- Alignments sentence: "We provide 2.3M transcript/genome alignm35 RefSeq GFF3, 41 Ensembl
+  GTFs (X Gb total), which is 5.8x the size of UTA", then "just leave out the gb I guess"
+  ["alignm35" read as "alignments from 35". The 2 counts are sums of the
+  `sources.*_releases` facts.]
+- REST sentence: "2 orders of magnitude?" [Swapped in for "983x".]
+- "make the first 2 cuts" ["an open-source project that" is now "which", and "Data can be
+  loaded from a JSON file or via a REST API." is cut.]
