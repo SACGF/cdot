@@ -25,6 +25,61 @@ Scope agreed with the author after a read-through. He applies these in his own w
 Going through them one at a time with him: item 1 has been presented and is waiting for
 his answers, items 2 to 10 have not been presented.
 
+Answers so far (2026-12-12). He answers every item first, and the edits and runs are done
+after the last one.
+
+- Item 1: placement agreed as suggested. The sequence source is made the same on both
+  sides instead of explained: both submitted passes run with
+  `ChainedSeqFetcher(SeqRepo, FastaSeqFetcher)` (needs a script change so the UTA provider
+  takes the chain, a check that it does not repeat the 85% `no_data` artifact noted in
+  `benchmark_resolution.py`, then both passes and the aggregate facts re-run). The Methods
+  point about FASTA vs SeqRepo is dropped, and "held consistent" then covers this test.
+
+- Item 2: the RefSeq-only comparison is GRCh37 + GRCh38 without T2T: 744,570 vs UTA's
+  391,352, 1.9x. As typed on 2026-12-12, replacing the first sentence of Results,
+  Transcript coverage and adding the second (numbers to become facts): "cdot has
+  2,258,107 total alignments compared to 391,352 in the 2024 UTA release, 5.8 times as
+  many. Only counting RefSeq GRCh37 and GRCh38, cdot provides 744,570 compared to UTA with
+  391,352, 1.9x as many." Record it in `rewrite/outline.md` when applied. Check what
+  UTA's 391,352 counts (if it holds Ensembl or other-build alignments, tell him, since
+  the second sentence uses it as a RefSeq GRCh37 + GRCh38 number). To do: a fact for the cdot RefSeq GRCh37 + GRCh38 total and its
+  ratio in the coverage script, and confirm from the UTA dump that it has no T2T
+  alignments.
+
+- Item 3, prefetch row: the `prefetch()` call is timed as part of the row (end-to-end),
+  replacing the 723 HGVS/s that left it out ("it was a mistake to separate them", it only
+  tested HGVS maximum throughput). To do: benchmark script change, REST rows re-run on
+  data 0.2.40, the 6,611x ratio and `rest_prefetch_vs_local_diff_pct` recomputed, Table 2
+  row label, the supplement's "what is timed" paragraph. His sentence "Using batch
+  prefetching, cdot REST ran at similar speeds to local JSON" will need retyping once the
+  new number is known.
+
+- Item 3, JSON row: stays as is, load time reported separately. His reason: prefetch is a
+  bulk pass done in a loop, again and again, in more efficient batches, and the JSON load
+  is always a one-off.
+
+- Item 3, client location (facts from him, 2026-12-12): the benchmark client and the
+  cdotlib.org server were both in the ARDC Nectar Research Cloud in Adelaide, Australia.
+  cdotlib.org is behind Cloudflare, so he is not sure whether requests leave Nectar and
+  come back. Decided: disclose and measure. Methods says where the client and both
+  servers were (his sentence). The benchmark records the round-trip time to cdotlib.org
+  and to public UTA and the number of round trips per conversion for each, as facts.
+  Run this on the agent VM during the full run, not on his laptop. No second client
+  location. Re-check "2 orders of magnitude" in the abstract against the new numbers.
+  Prefetch pays distance once per batch, which the paper could say.
+
+- Item 4: no choice open. Compute the refused-but-unmoved fact in the run, then bring him
+  the sentences to type (Results n and %, the Discussion move, the Introduction mention).
+- Item 5, VVTA: his 2 sentences go in the Introduction, after the UTA drawbacks paragraph
+  and before "cdot was split out of". The number is a `count()` of alignments in VVTA:
+  the agent VM downloads and restores the dump and counts. He thinks hooking VVTA up to
+  biocommons is not trivial and it is not offered as that, but it is worth a look and a
+  discussion. The agent VM's work (the re-runs, the round-trip measurements, the VVTA
+  restore and count, the new facts) is SACGF/cdot_private#4, raised 2026-12-12. Add to it
+  when a later answer needs a run.
+- Item 5, TARK: already done, Methods has "which reads from Ensembl's official transcript
+  archive, TARK".
+
 1. ClinVar submitted-string comparison (abstract, Results). The facts now score cdot on the
    string as submitted, the same as UTA (99.2% vs 81.9%, was 99.3% after `fix_hgvs()`).
    Still to write:
