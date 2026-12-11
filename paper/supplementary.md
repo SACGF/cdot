@@ -32,7 +32,7 @@ alignment: when a later release aligns a transcript version only to a patch or a
 and an earlier release aligned it to a chromosome, the chromosome alignment stays the
 primary one and the later release's alignments are stored as alternative alignments. A
 Snakemake pipeline parses
-each source with HTSeq, normalises contig names via bioutils [@bioutils], extracts
+each source, normalises contig names via bioutils [@bioutils], extracts
 coding-sequence (CDS) boundaries from start/stop codon features, attaches gene metadata
 (symbols, HGNC IDs, biotypes) from HGNC and NCBI gene-info files, and serialises to
 gzip-compressed JSON.
@@ -381,8 +381,9 @@ typed search-box queries (Results, String cleaning).
 The residual {{ clinvar_submitted.residual_pct | pct(1) }} after cleaning and version
 substitution ({{ clinvar_submitted.residual_n | commas }} of
 {{ clinvar_submitted.full_n | commas }}) is dominated by historical-version effects:
-{{ clinvar_submitted_residual.version_refused | commas }} cite a version absent from the
-data where substitution declines to act because coordinate safety cannot be verified,
+{{ clinvar_submitted_residual.version_refused | commas }} cite a version with no chromosome
+alignment in the data (absent, or aligned only to a patch or alt locus), so there is no
+coordinate to compare,
 and {{ clinvar_submitted_residual.coordinate_drift | commas }} resolve through the cited
 version to a coordinate that differs from ClinVar's current interpretation; the remainder
 cite a position or base that does not exist on the cited version, notation the
@@ -704,7 +705,7 @@ that remain unresolved after cleaning and version substitution, by cause.
 
 | Cause | n |
 |---|---|
-| Cited version absent from the data; substitution declines to act because coordinate safety cannot be verified (no false rescues, by design) | {{ clinvar_submitted_residual.version_refused | commas }} |
+| Cited version has no chromosome alignment in the data (absent, or aligned only to a patch or alt locus), so there is no coordinate to compare | {{ clinvar_submitted_residual.version_refused | commas }} |
 | Resolves through the cited historical version to a coordinate that differs from ClinVar's current interpretation | {{ clinvar_submitted_residual.coordinate_drift | commas }} |
 | Cited position does not exist on the cited version | {{ clinvar_submitted_residual.position_out_of_bounds | commas }} |
 | Cited reference base does not exist on the cited version | {{ clinvar_submitted_residual.reference_mismatch | commas }} |

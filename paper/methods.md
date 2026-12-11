@@ -2,7 +2,7 @@
 
 ## Data sources and generation
 
-cdot data collection works via a Snakemake pipeline downloading all of the official RefSeq
+cdot data collection works via a Snakemake [@Molder2021] pipeline downloading all of the official RefSeq
 GFF3 [@OLeary2016] and Ensembl GTF [@Martin2023] releases for GRCh37, GRCh38, and T2T
 (Figure 1A; Supplementary Tables S1 and S2). We also download UTA, which, as it computes
 its own alignments, has a few accessions that were never in any of the official releases.

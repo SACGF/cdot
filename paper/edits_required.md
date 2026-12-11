@@ -54,7 +54,8 @@ Next, in this order:
 
 1. What is not his prose, in `todo.md`: the supplement's `version_refused` wording and its
    repeats, the Table 3 caption, the 2 loosened claim checks, whether drift concentration
-   comes back, citations for HTSeq and Snakemake, the author list and placeholders.
+   comes back (all decided 2026-12-11, see `todo.md`), Snakemake cited and HTSeq removed
+   (the build stopped using it in #289). Left: the author list and placeholders.
 
 Open from 2026-12-10: `validate_safe_versions.py` writes 2 new facts and has not been run (their
 rows in `empirical_results/` were added by hand, as sums); Methods says "the substituted

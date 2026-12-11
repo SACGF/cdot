@@ -118,7 +118,7 @@ message = "'preservation falls from the 5'-most decile to the 3'-most'"
 
 [[claim]]
 quote = "Drift is also concentrated: only … so the risky transcripts form a short, identifiable list"
-assert = "version_stability.refseq_accessions_drift_pct < 10 and version_stability.ensembl_accessions_drift_pct < 10 and version_stability.refseq_top5_drift_share_pct > 50 and version_stability.ensembl_top5_drift_share_pct > 50"
+assert = "version_stability.refseq_accessions_drift_pct < 10 and version_stability.ensembl_accessions_drift_pct < 10 and version_stability.refseq_top5_drift_share_pct > 70 and version_stability.ensembl_top5_drift_share_pct > 50"
 message = "'only X% of RefSeq accessions (Y% of Ensembl) ever drift', the top 5% hold most of the drifting pairs: 'a short, identifiable list'"
 
 [[claim]]

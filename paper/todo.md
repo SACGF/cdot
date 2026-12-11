@@ -27,10 +27,6 @@ them.
 - Scaffold-to-chromosome version bumps count as drift (decided 2026-12-09). On data 0.2.39
   that leaves `refseq_top5_drift_share_pct` at 78.3 (was 92.7) and the RefSeq share that
   moved in Results at 4.5% of pairs (was 4.0%).
-- Drift being concentrated in a few accessions (`version_stability.*_accessions_drift_pct`,
-  `*_top5_drift_share_pct`) is no longer in Results. Decide whether that point comes back.
-- The Table 3 caption could say the provider-verified prefix fix (1 rescue) needs the
-  transcript data, which the text leaves out.
 - The supplement, the figure caption and the table captions other than Table 1 are AI text.
   Supplementary Methods repeats itself (`FastaSeqFetcher` and RefSeq, accession prefix
   repair, the substitution check, the submitted-string corpus, LOVD scoring and throughput
@@ -132,18 +128,15 @@ What the run showed that needs a decision or a look:
   seqfetcher chained with SeqRepo would resolve them.
 - The per-entry numbers in `PROVENANCE.md` still describe the measurement before the
   2026-12-07 tables. Update them from this run.
-- The supplement says the `version_refused` class of the submitted-pairs residual cites "a
-  version absent from the data" (Supplementary Results, and the matching row of the residual
-  table). On data 0.2.39 about 17,800 of its 18,171 pairs cited a version that is in the data
-  but aligned only to a patch or alt locus, so there is no chromosome coordinate to compare.
-  UTA has no data for these either. The class is 17,887 pairs on data 0.2.40 and the
-  2026-12-10 client; the split has not been counted again. Reword both places.
-- 2 claim checks were loosened on 2026-12-09 so the new numbers render. Decide whether the
-  wording still holds at the new values: "drift is concentrated" in the supplement (the top
-  5% of accessions must hold over 50% of drifting pairs, was over 90%) and "similar speeds"
-  in Results (prefetched REST within 5% of local JSON, was 2%; it measured 2.3% twice, and
-  0.99% in the 2026-12-09 run, so 2% may be too tight a bound for a number that moves with
-  the network).
+- The supplement's `version_refused` class (Supplementary Results and the residual table) now
+  says the cited version has no chromosome alignment in the data (absent, or aligned only
+  to a patch or alt locus). The split between the 2 was about 17,800 of 18,171 patch or alt
+  only on data 0.2.39 and has not been counted on 0.2.40 (17,887 pairs), so no number is
+  given.
+- Decided 2026-12-11: "similar speeds" in Results keeps its 5% bound. "Drift is
+  concentrated" in the supplement stays, with the check at over 70% for RefSeq (78.4
+  measured), and the point does not come back into Results. The Table 3 caption is left as
+  it is.
 - `versions.csv` holds the versions the 2 ClinVar passes ran with. The benchmark, cleaning
   and version stability scripts do not record theirs. One run uses one client and one data
   release, so the Methods sentence is right for a complete run. Results still reads the
@@ -216,7 +209,8 @@ What the run showed that needs a decision or a look:
   Tables S1 and S2 in `supplementary.md`.
 - The version-removal ablation of `get_best_transcript_version()` is not reported; if it
   should be, run `benchmark_resolution.py`'s degraded mode and add the counts as a fact.
-- HTSeq and Snakemake have no citation; UTA, RefSeq, Ensembl and PyHGVS are cited.
+- `slides/make_deck.py` still says "Parse with HTSeq"; the build has not used HTSeq since
+  #289 (2026-12-02).
 - `bioinformatics.csl` is author-date; the journal wants numbered citations in order of
   appearance (formatting is only required at revision). `rsvg-convert` must be installed for
   the docx to embed the SVG figures.
