@@ -80,7 +80,7 @@ HGVS/s, and outperformed local UTA by a factor of
 {{ benchmark.cdot_local_vs_uta_local_ratio | dp(0) }}.
 The remote cdot REST server (without batch requests) ran at {{ benchmark.cdot_rest_tps | int }}
 HGVS/s against public UTA's {{ benchmark.uta_remote_tps | dp(2) }}
-({{ benchmark.cdot_rest_vs_uta_remote_ratio | int }}x faster). Using batch pre-fetching,
+({{ benchmark.cdot_rest_vs_uta_remote_ratio | int }}x faster). Using batch prefetching,
 cdot REST ran at similar speeds to local JSON
 ({{ benchmark.cdot_rest_prefetch_tps | int }} HGVS/s),
 {{ benchmark.cdot_rest_prefetch_vs_uta_remote_ratio | int | commas }}x faster than public
@@ -93,9 +93,9 @@ in {{ benchmark_clinvar_pairs.wall_min | int }} minutes.
 corpus of {{ cleaning_corpus.corpus_n | commas }} HGVS-like strings entered into
 production search boxes on VariantGrid [@VariantGrid] based platforms (Shariant,
 variantgrid.com, RUNX1db [@Homan2021], SA Pathology Clinical intranet server) by users
-searching for variants. Errors were typically white-space
+searching for variants. Errors were typically whitespace
 and non-printable characters from copy-pasting from Word and PDFs, lost casing,
-re-arranged syntax and genes and protein pasted before or after (Table 3). Those parseable by
+rearranged syntax and genes and protein pasted before or after (Table 3). Those parseable by
 biocommons HGVS rose from {{ cleaning_corpus.as_submitted_pct | pct(1) }} to
 {{ cleaning_corpus.after_pct | pct(1) }} after cleaning (rescuing
 {{ cleaning_corpus.rescued | commas }} strings, or

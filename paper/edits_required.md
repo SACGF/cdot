@@ -31,19 +31,43 @@ the new sentence "The version substitution safety check (Methods) caught all tha
 passed the check, 749 failed to resolve. The rest ..."). The check has a name, "version
 substitution safety check", in Methods, Results, the supplement and the Figure 1 caption.
 
-Next: Discussion, paragraph 1, last sentence, from his printed edit. It was presented and
-not answered: "Our private corpus of free-text HGVS strings from production searches
-provides real world examples, allowing the quantification of error types, and benchmark our
-cleaning function." Not parallel ("allowing the quantification ..., and benchmark"), "real
-world" wants its hyphen, and "benchmark" covers 2 things (the function scored on the
-corpus, and the corpus weighting the synthetic set other tools were compared on).
+Done on 2026-12-11: Discussion, paragraph 1, last sentence ("benchmarking"), and hyphens
+over the whole main text (listed in `rewrite/outline.md` under D1).
+
+Also done that day: the comma in "validators which report, rather than fix errors" is removed.
+
+The name is "HGVS string cleaning" (his decision, 2026-12-11, to apply mechanically where
+the terms differ). Applied: "cdot's HGVS repair" and "Our cleaning tool" (Discussion,
+paragraph 2) and "the HGVS cleaning and fixes" (Introduction). "cleaning function",
+"cleaning library" and "cleaning pre-processor" stay, they name the code.
+
+Discussion, paragraph 2 is done: "cdot's HGVS cleaning can be used as a lightweight
+Python library" (as he typed it, "string" left out on purpose).
+
+The note-form parenthesis is retyped: "(RefSeq transcripts can differ from the genome)".
+
+The limitations paragraph's first sentence is retyped: "the potentially unsafe substitutions
+of transcript versions, and genome sequence in place of missing transcript sequence".
+
+B16 is in (3 sentences before "Future work includes", as typed and reordered, see the
+outline under D4). A leading sentence was added ("It is best to do this when you have
+something to check against.") and the last one retyped: "We can then check if the coding
+position or reference base has changed, flagging potential substitution problems for manual
+review."
+
+The patch scaffold clause is not added (his decision, 2026-12-11: it is RefSeq's and
+Ensembl's limitation, not cdot's).
+
+The sentences on cdot outside HGVS and for AI agents are in the last Discussion paragraph
+(as typed, the trial is recorded in the outline; the prompt is "Using cdotlib.org, please
+provide the coordinates of GATA2 in GRCh38?", run after SACGF/cdot_rest#41 was deployed).
+The Discussion is done.
+
+Next: the 2 Results leftovers ("so test conversion only", and "in August 2026" / "using
+their public APIs" in the tool comparison sentence), then the abstract.
 
 Then, in this order:
 
-1. The rest of the Discussion, in paper order: "HGVS repair" beside "cleaning tool" and the
-   comma in "validators which report, rather than fix errors" (paragraph 2), the note-form
-   parenthesis and B16, the liftover comparison (limitations paragraph), the optional patch
-   scaffold clause, then the paragraph on cdot outside HGVS and for LLM agents.
 2. Abstract: B1, B2, the cold REST ratio (709x is not a stable number), and the 150 words.
    The numbers in B1 and B2 below are also old: 5.8x UTA, not 7.5x. The Introduction now
    says UTA's Ensembl transcripts "are stored in UTA without versions", which B1 can reuse.

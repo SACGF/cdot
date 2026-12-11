@@ -19,7 +19,7 @@ GitHub repositories, so this is a lower bound. PyHGVS provides its own simple da
 structures.
 
 The default implementation of the biocommons HGVS data provider is UTA, the Universal
-Transcript Archive [@Hart2020]. This works by performing its own transcript to genome
+Transcript Archive [@Hart2020]. This works by performing its own transcript-to-genome
 alignments and storing them in a Postgres database.
 
 UTA's popularity demonstrates it is an excellent resource, though the implementation has a
@@ -72,7 +72,7 @@ record of what fixes were made.
 We validate and benchmark cdot by comparing it against UTA on ClinVar [@Landrum2025] VCV XML, which records
 the original transcript version that was submitted by the lab at the time, giving a
 historical test record. We measure performance in HGVS resolved per second and the
-number resolved. To test the HGVS cleaning and fixes, we take public ClinVar data and then
+number resolved. To test the HGVS string cleaning and fixes, we take public ClinVar data and then
 synthetically modify it to match the problems we found in the invalid HGVS strings from our own
 private search corpus, and we compare our fixes to other tools, including LOVD [@LovdHgvsChecker],
 VariantValidator and Mutalyzer.

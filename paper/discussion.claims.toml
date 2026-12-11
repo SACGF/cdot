@@ -14,3 +14,7 @@ message = "the Python and Rust projects make up the total, and 3 Rust projects a
 [[ok]]
 quote = "a genome FASTA most labs already have, or requires no setup at all"
 reason = "describes deployment, not the adoption count: the sentences run together for lint because 'cdot' starts them in lower case"
+
+[[ok]]
+quote = "We gave Claude Opus 5.5 (December 2026) the prompt"
+reason = "5.5 is the model's name and 2026 the date of the run, not measurements"

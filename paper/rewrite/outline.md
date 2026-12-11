@@ -1670,6 +1670,12 @@ other repair tools (D3) → limitations (D4) → cdot as a general source others
   dropped, and with them "(Results R2)" and "(Results R4)" in this paragraph and "(Results
   R4)" in D3 (cuts only). The supplement points by heading name instead ("Results,
   Throughput").
+- **Last sentence (2026-12-11, his words):** "benchmark" is "benchmarking". He also allowed
+  hyphens to be fixed mechanically over the whole paper. Applied that day: "real-world
+  examples" here, "open-source project" (abstract), "transcript-to-genome alignments"
+  (Introduction), "whitespace", "rearranged" and "prefetching" (Results, to match Methods)
+  and "easy-to-parse JSON" (last Discussion paragraph). Left as typed: "genome build
+  independent" (Introduction).
 
 ### D2. A general source of versioned alignments
 
@@ -1862,6 +1868,16 @@ other repair tools (D3) → limitations (D4) → cdot as a general source others
 - **2026-12-09, his decisions:** the last sentence ends at "general patterns" (", so
   categorising and fixing them should prove useful for others" cut), and "(Results R4)" is
   cut with the `R1:` to `R5:` prefixes of the Results headings (see D1).
+- **2026-12-11, his decision:** the comma in "which report, rather than fix errors" is
+  removed.
+- **2026-12-11, his decision:** the name is "HGVS string cleaning", applied mechanically
+  where the terms differ: "cdot's HGVS repair" and "Our cleaning tool" here, and "the HGVS
+  cleaning and fixes" in I4.
+- **Third sentence (as typed, 2026-12-11):** cdot's HGVS cleaning can be used as a lightweight
+  Python library where fixes can be pure string operation [Swapped in for "cdot's HGVS string
+  cleaning is a lightweight Python library where fixes can be pure string operations", with
+  "operations" kept plural. "HGVS cleaning" without "string" is deliberate, "string" comes
+  later in the sentence. The rest of the sentence is unchanged.]
 
 ### D4. Limitations
 
@@ -1923,6 +1939,41 @@ other repair tools (D3) → limitations (D4) → cdot as a general source others
 - **Formality pass, last sentence (as typed, 2026-12-08):** Future work includes retrieving
   transcript sequences, flagging mismatches to the genome and raising errors on affected
   bases [Swapped in as typed, full stop added.]
+- **First sentence, the parenthesis (as typed, 2026-12-11):** RefSeq transcripts can differ
+  from the genome [Swapped in for "RefSeq transcript can differ from genome".]
+- **First sentence (as typed, 2026-12-11):** "potentially unsafe substitutions of transcript
+  versions, and genome sequence in place of missing transcript sequence" [Swapped in for
+  "potentially unsafe operations of version substitution and genome sequence in place of
+  missing transcript sequence".]
+- **B16, the liftover comparison (as typed, 2026-12-11):** In Shariant, we only use version
+  substititon where we have something to check against, and manually review. Variants are
+  lifted over between builds in genomic coordinates, then we re-generate the c.HGVS in the
+  destination build, substiting the transcript build if it is not available. We can then
+  check whether the coding position has changed.
+  [Put in before "Future work includes", with the 2 typos fixed, "transcript build" →
+  "transcript version" (his correction) and reordered at his request so the liftover comes
+  first: "In Shariant," now opens the liftover sentence and "We only use version
+  substitution ..." is last. No words added. "manually review" had no object; he answered "we review whether the
+  coding position has changed", so "manually review" moved from the end of the last
+  sentence to replace "check" in "We can then check whether ...". Pointed out and not
+  answered: "coding position" is narrower than the c. position, reference and alt he
+  described on 2026-12-09, and "re-generate" keeps its hyphen as typed.]
+- **B16, last 2 sentences (as typed, 2026-12-11):** We can then check if the coding position
+  has changed, and flag it for manual review [Swapped in for "We can then manually review
+  whether the coding position has changed. We only use version substitution where we have
+  something to check against." "coding position" stays, he was told it is narrower than c.
+  position, reference and alt.]
+- **B16, a leading sentence (as typed, 2026-12-11):** It is best to do this when you have
+  something to check against. [Put in before "In Shariant, variants are lifted over". Told
+  him "this" follows a sentence that ends on the genome mismatch warning and
+  `ChainedSeqFetcher`, so it does not clearly point at version substitution.]
+- **B16, the check sentence (as typed, 2026-12-11):** We can then check if the coding position
+  or reference base has changed, flagging potential substition problems for manual review
+  [Swapped in for "We can then check if the coding position has changed, and flag it for
+  manual review", typo fixed. He said "do this" in the leading sentence means both
+  substitutions of the paragraph's first sentence: re-generating the c.HGVS checks both, a
+  version substitution moves the coding position and a sequence difference changes the
+  reference base.]
 
 ### D5. Closing: what cdot makes possible
 
@@ -1971,6 +2022,38 @@ subheadings (one had a Discussion section, 3 had none). 2 of the 4 had Results s
 numbered by the journal (2.1, 3.1). The D1 to D5 labels remain in this outline only.
 
 ---
+- **Outside HGVS and AI agents (as typed, 2026-12-11):** While initially intended for HGVS,
+  the JSON format is also suitable for general use in gene/transcript coordinates. Our REST
+  server hosts API documentation and llms.txt, to make it more accessible for AI agents. We
+  gave Claude Opus 5.5 the prompt "Using cdotlib.org, please provide the coordinates for
+  GATA2 (MANE transcript) in GRCh37 and GRCh38" and it produced the correct answer, checked
+  against RefSeq's site. [Put in the last Discussion paragraph after "There are 3 Rust
+  projects that use the JSON data." The trial was run on 2026-12-11: a new Claude Opus 5.5
+  agent in Claude Code (shell access, no other context) was given exactly that prompt, with
+  cdotlib.org on data 0.2.39. It answered in 28 seconds and 7 tool calls: `NM_032638.5`,
+  `NC_000003.11` 128,198,270 to 128,212,044 on GRCh37 and `NC_000003.12` 128,479,427 to
+  128,493,201 on GRCh38, minus strand, with the 6 exons and the genomic CDS range. All of
+  these equal the NCBI Datasets API (gene 2624 product report, GRCh38) and the UCSC
+  `ncbiRefSeq` track (hg19 and hg38). One detail it added was wrong by 1: it gave the CDS
+  start as transcript position 348 (cdot's 0-based `start_codon`; NCBI has 349 to 1791).
+  The MANE endpoint returns nothing for GRCh37 (the tag is on GRCh38), so it had to take
+  the accession from GRCh38 and look it up. One run, not a measurement.]
+- **The prompt (as typed, 2026-12-11):** "Using cdotlib.org, please provide the coordinates of
+  GATA2 in GRCh38?" [Swapped in for the MANE transcript prompt, so the NCBI gene page's
+  location line is the check: `NC_000003.12 (128479422..128493201, complement)`, which he
+  looked up. Runs of this prompt on a new Claude Opus 5.5 agent in Claude Code, 2026-12-11:
+  (1) before cdot_rest#41, on data 0.2.39, it gave cdot's 0-based start 128,479,421 as the
+  answer and only guessed at the 1-based range, because the server's docs did not give the
+  convention; (2) after #41 was deployed with data 0.2.40, it gave the stored values, said
+  they are 0-based half-open and gave "chr3:128,479,422-128,493,201" as the 1-based form
+  NCBI writes, in 11 seconds and 3 tool calls. Run 2 is the one the sentence describes.]
+- **The date (as typed, 2026-12-11):** "We gave Claude Opus 5.5 (December 2026)" [Put in.
+  The sentence stays "We gave Claude Opus 5.5 ... the prompt": he entered the prompt in the
+  chat interface on 2026-12-11, first with Fable and then with Opus 5.5 (the model the
+  sentence names). Opus 5.5 gave the stored start 128,479,421 and stop 128,493,201 on
+  `NC_000003.12`, minus strand, said the API is 0-based with an exclusive end and gave
+  chr3:128,479,422-128,493,201 as the 1-based form, from `/gene/GATA2`. So it does not
+  depend on Claude Code.]
 
 # Abstract (do last)
 

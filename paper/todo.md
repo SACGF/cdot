@@ -17,32 +17,12 @@ them, for his edit on paper:
 - Abstract: Motivation and Results are 153 words after the cuts of 2026-12-09. The author
   guidelines recommend a maximum of 150 (`bioinformatics_submission_guide.md`).
 - Results: in the Shariant sentence "so test conversion only".
-- Discussion: "allowing the quantification of error types, and benchmark our cleaning
-  function" is not parallel; "HGVS repair" beside "cleaning tool"; the comma in "validators
-  which report, rather than fix errors"; the note-form parenthesis in the limitations
-  paragraph.
 
 He does not mind "x" ("7.3x", "830x") and "vs" and will let the journal's editor change
 them.
 
 ## Open decisions for the author
 
-- **Add to the Discussion (asked for 2026-12-03, not written):** cdot as a general source of
-  gene and transcript annotation and coordinates outside HGVS, and as a resource LLM agents
-  can use. Nothing in the main text says either. The second Discussion paragraph (deployment
-  and adoption) is the likely place, written by him from a brief. What backs it: cdotlib.org
-  serves `llms.txt` (linked from the home page), an OpenAPI spec and an agent skill
-  (SACGF/cdot_rest#15, #16). There is no MCP server. In one trial on 2026-12-03 an agent
-  starting from the home page found where GATA2 is on GRCh38 with curl alone. That is one
-  lookup, not a measurement, so the text can say the API is documented for agents but not
-  how well they do with it. Before the paper points agents at the server, check that
-  `/gene/<symbol>` returns every genome build (it only had the build of the last file
-  loaded) and that a region query on an unknown contig does not return a 500. A claim about
-  use outside HGVS would also want an adopter that uses the JSON for gene or transcript
-  lookups.
-- Optional clause for the limitations paragraph: transcripts aligned to patch scaffolds
-  depend on which genome patch release the user's FASTA has (#295, and a comment on #283).
-  Nothing is measured, so no number.
 - Scaffold-to-chromosome version bumps count as drift (decided 2026-12-09). On data 0.2.39
   that leaves `refseq_top5_drift_share_pct` at 78.3 (was 92.7) and the RefSeq share that
   moved in Results at 4.5% of pairs (was 4.0%).
