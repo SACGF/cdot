@@ -41,6 +41,7 @@ Input file: TSV with two columns  g.HGVS <TAB> c.HGVS  (one variant per line).
 import argparse
 import json
 import logging
+import os
 import re
 import time
 from pathlib import Path
@@ -48,36 +49,47 @@ from pathlib import Path
 import hgvs.dataproviders.uta
 import hgvs.parser
 from hgvs.assemblymapper import AssemblyMapper
+from hgvs.dataproviders.seqfetcher import SeqFetcher
 from hgvs.exceptions import HGVSDataNotAvailableError, HGVSInvalidVariantError
 
-from cdot.hgvs.dataproviders import JSONDataProvider, RESTDataProvider, FastaSeqFetcher
+from cdot.hgvs.dataproviders import ChainedSeqFetcher, FastaSeqFetcher, JSONDataProvider, RESTDataProvider
 from cdot.hgvs.clean import HGVSFixCode, HGVSFixSeverity, VersionStrategy
 from cdot.hgvs.gene_hgvs import fix_hgvs
 
 
+def build_seqfetcher(args):
+    """Return (seqfetcher, label) for the flags. --fasta alone reads everything from the
+    genome FASTA (transcripts spliced from their exons). --uta, or --seqrepo, reads from
+    biocommons SeqFetcher (SeqRepo when HGVS_SEQREPO_DIR is set, otherwise NCBI over the
+    network), and with --fasta as well falls back to the FASTA for what that lacks. With
+    none of them the seqfetcher is None and the provider uses its default."""
+    fasta = FastaSeqFetcher(*args.fasta) if args.fasta else None
+    if not (args.uta or getattr(args, "seqrepo", False)):
+        return fasta, "fasta" if fasta else "ncbi"
+    seqrepo = SeqFetcher()
+    label = "seqrepo" if os.environ.get("HGVS_SEQREPO_DIR") else "ncbi"
+    if fasta:
+        return ChainedSeqFetcher(seqrepo, fasta), f"{label}+fasta"
+    return seqrepo, label
+
+
+def set_seqfetcher(provider, seqfetcher):
+    """Make provider read sequence from seqfetcher. A seqfetcher that splices transcripts
+    from the genome reads their exons from the provider, so it is given the provider."""
+    if hasattr(seqfetcher, "set_data_provider"):
+        seqfetcher.set_data_provider(provider)
+    provider.seqfetcher = seqfetcher
+
+
 def build_provider(args):
     """Return (provider, label). replace_reference is handled by the caller."""
-    # Local FASTA seqfetcher avoids remote NCBI sequence fetching (the real speed bottleneck).
-    seqfetcher = FastaSeqFetcher(*args.fasta) if args.fasta else None
-    seq_label = "fasta" if args.fasta else "ncbi"
+    seqfetcher, seq_label = build_seqfetcher(args)
     if args.uta:
-        # NOTE: do NOT attach cdot's --fasta FastaSeqFetcher to UTA. That fetcher
-        # reconstructs transcript (NM_) sequence from the genome using *cdot's*
-        # exon data; bare UTA has none, so every transcript-sequence request
-        # raises HGVSDataNotAvailableError and is mis-counted as no_data (it made
-        # a clean UTA run look like 85% no_data — a pure artifact). Stock UTA must
-        # use its own SeqRepo/remote seqfetcher. Set HGVS_SEQREPO_DIR for a fast,
-        # offline, transcript-capable baseline; otherwise it falls back to the
-        # (slow) remote bioutils seqfetcher.
-        if args.fasta:
-            print("  (--fasta ignored for --uta: cdot's genome fetcher can't serve "
-                  "transcript sequence; UTA uses SeqRepo/remote)")
         provider = hgvs.dataproviders.uta.connect()
-        import os
-        seq_src = "seqrepo" if os.environ.get("HGVS_SEQREPO_DIR") else "remote"
+        set_seqfetcher(provider, seqfetcher)
         uta_url = os.environ.get("UTA_DB_URL", "")
         loc = "local" if ("localhost" in uta_url or "127.0.0.1" in uta_url) else "remote"
-        return provider, f"uta_{loc}/{seq_src}"
+        return provider, f"uta_{loc}/{seq_label}"
     if args.json:
         return JSONDataProvider([args.json], seqfetcher=seqfetcher), f"cdot_json({Path(args.json).name})/{seq_label}"
     # default: REST
@@ -371,6 +383,9 @@ def main():
     g.add_argument("--uta", action="store_true")
     ap.add_argument("--build", default="GRCh38")
     ap.add_argument("--fasta", nargs="+", help="genome FASTA(s) for local sequence fetching (avoids remote NCBI)")
+    ap.add_argument("--seqrepo", action="store_true",
+                    help="read sequence from SeqRepo (HGVS_SEQREPO_DIR) first, and from --fasta "
+                         "only what it lacks. --uta always does")
     ap.add_argument("--replace-reference", action="store_true",
                     help="validate ref base (needs a seqfetcher); off = pure coordinate projection")
     ap.add_argument("--prefetch", action="store_true", help="(REST) warm the transcript cache concurrently before resolving")

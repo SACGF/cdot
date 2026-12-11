@@ -211,6 +211,7 @@ def drift_stats(transcripts, build, sample, seed):
 
     stats = {
         "pairs": pairs,
+        "moved_pairs": full_drift + partial_drift,
         "moved_pct": pct(full_drift + partial_drift),
         "full_drift_pct": pct(full_drift),
         "partial_drift_pct": pct(partial_drift),
@@ -251,12 +252,14 @@ def positional_facts(label, deciles):
 
 
 def crossbuild_stats(transcripts, build, other, sample, seed):
-    """Structure portability (X2), and the share of drift each step of the shipped check refuses (X4)."""
+    """Structure portability (X2), the share of drift each step of the shipped check refuses
+    (X4), and how many of the pairs that did not move the check refuses."""
     by_acc = _by_acc(transcripts)
     accs = _sample([a for a, v in by_acc.items() if len(v) > 1], sample, seed)
 
     x2_same = x2_total = 0
     drift = drift_struct_flagged = drift_flagged = 0
+    unmoved = unmoved_flagged = 0
     same_struct = same_struct_preserved = 0
     for acc in accs:
         vmap = by_acc[acc]
@@ -285,6 +288,9 @@ def crossbuild_stats(transcripts, build, other, sample, seed):
                 drift += 1
                 drift_struct_flagged += not struct_safe
                 drift_flagged += not safe
+            else:
+                unmoved += 1
+                unmoved_flagged += not safe
             if struct_safe:
                 same_struct += 1
                 if frac == 1.0:
@@ -294,6 +300,11 @@ def crossbuild_stats(transcripts, build, other, sample, seed):
         "struct_portable_pct": round(100 * x2_same / x2_total, 1) if x2_total else 0.0,
         "drift_struct_flagged_pct": round(100 * drift_struct_flagged / drift, 1) if drift else 0.0,
         "drift_flagged_pct": round(100 * drift_flagged / drift, 1) if drift else 0.0,
+        "check_moved_pairs": drift,
+        "check_moved_refused_pairs": drift_flagged,
+        "check_unmoved_pairs": unmoved,
+        "check_unmoved_refused_pairs": unmoved_flagged,
+        "unmoved_refused_pct": round(100 * unmoved_flagged / unmoved, 1) if unmoved else 0.0,
         "struct_unchanged_preserved_pct": (
             round(100 * same_struct_preserved / same_struct, 1) if same_struct else 0.0),
     }

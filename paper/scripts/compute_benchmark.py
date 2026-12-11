@@ -9,14 +9,18 @@ the only thing that varies between configurations is the transcript-data layer.
 
 Methodology (Results R3 / Methods):
   * N_REPEATS timed passes per configuration over the identical pair set.
-  * Timed: the resolution loop only (parse + c_to_g per string, fresh AssemblyMapper
-    per pass). Untimed: provider construction/load, REST prefetch(), and one warm-up
-    pass per configuration (OS page cache, SeqRepo file handles).
+  * Timed: the resolution loop (parse + c_to_g per string, fresh AssemblyMapper per
+    pass) and, for the REST prefetch row, the prefetch() call before it. Untimed:
+    provider construction/load, and one warm-up pass per configuration (OS page cache,
+    SeqRepo file handles).
   * The engine-side memo (the 100-entry LRU biocommons hgvs wraps around provider
     methods) is cleared before every timed pass - see clear_engine_caches().
   * Reported: median and IQR (Q1-Q3) of per-pass throughput.
   * Public remote UTA is ~0.1 HGVS/s, so a full-size pass is impractical; it is
     measured on the first UTA_REMOTE_N pairs of the same set (documented in Methods).
+  * For the network rows: round trips per HGVS (HTTP requests for REST, SQL queries for
+    UTA, counted over every pass of the row), and the time of one round trip from this
+    client to cdotlib.org and to the public UTA (see round_trip_facts()).
 
 Writes output/facts/benchmark.csv (or --out), including the ratios and percent difference that the
 R3 wording is generated from (see derived()).
@@ -35,10 +39,12 @@ Requires: hgvs, cdot, a local SeqRepo (HGVS_SEQREPO_DIR).
 
 import argparse
 import os
+import socket
 import statistics
 import sys
 import time
 from pathlib import Path
+from urllib.parse import urlparse
 
 # The sequence layer must be identical (and fast) for every configuration: enable
 # SeqRepo file-descriptor caching before biocommons.seqrepo is imported. Without it
@@ -54,7 +60,10 @@ DEFAULT_PAIRS = REPO_ROOT / "tests/test_data/clinvar_hgvs/clinvar_hgvs_500.tsv"
 
 N_REPEATS = 5
 UTA_REMOTE_N = 25   # public remote UTA is ~0.1 HGVS/s; a 500-pair pass is impractical
-UTA_REMOTE_FACTS = ["uta_remote_tps", "uta_remote_tps_q1", "uta_remote_tps_q3", "uta_remote_n"]
+UTA_REMOTE_FACTS = ["uta_remote_tps", "uta_remote_tps_q1", "uta_remote_tps_q3", "uta_remote_n",
+                    "uta_remote_queries_per_hgvs", "uta_remote_round_trip_ms",
+                    "uta_remote_tcp_connect_ms"]
+N_ROUND_TRIPS = 20
 
 
 def derived(tps):
@@ -101,9 +110,56 @@ def clear_engine_caches(hdp):
             cache_clear()
 
 
-def resolve_pass(hdp, hp, pairs, build="GRCh38"):
-    """One timed pass: parse + project every pair; fresh AssemblyMapper per pass.
-    Returns (throughput_hgvs_per_s, counts)."""
+def count_calls(obj, method_names, calls):
+    """Wrap these methods of obj so that each call adds 1 to calls[0]."""
+    for name in method_names:
+        def counted(*args, _method=getattr(obj, name), **kwargs):
+            calls[0] += 1
+            return _method(*args, **kwargs)
+        setattr(obj, name, counted)
+
+
+def median_ms(fn, n=N_ROUND_TRIPS):
+    """Median time of fn() in milliseconds over n calls, after one call that is not timed."""
+    fn()
+    times = []
+    for _ in range(n):
+        t0 = time.perf_counter()
+        fn()
+        times.append(1000 * (time.perf_counter() - t0))
+    return round(statistics.median(times), 1)
+
+
+def tcp_connect_ms(host, port):
+    return median_ms(lambda: socket.create_connection((host, port), timeout=30).close())
+
+
+def rest_round_trip_facts(url):
+    """One round trip to the cdot REST server: the smallest request it answers, on an open
+    connection. The server is behind Cloudflare, so the TCP connect time is to the
+    Cloudflare edge (named by the cf-ray header), and only the request reaches the origin."""
+    import requests
+    session = requests.Session()
+    response = session.get(url + "/capabilities", timeout=30)
+    parsed = urlparse(url)
+    return {
+        "cdot_rest_round_trip_ms": median_ms(lambda: session.get(url + "/capabilities", timeout=30)),
+        "cdot_rest_tcp_connect_ms": tcp_connect_ms(parsed.hostname, parsed.port or 443),
+        "cdot_rest_cloudflare_edge": response.headers.get("cf-ray", "-none").rsplit("-", 1)[-1],
+    }
+
+
+def uta_round_trip_facts(hdp):
+    """One round trip to the public UTA: `select 1` on the provider's open connection."""
+    return {
+        "uta_remote_round_trip_ms": median_ms(lambda: hdp._fetchone("select 1")),
+        "uta_remote_tcp_connect_ms": tcp_connect_ms(hdp.url.hostname, hdp.url.port or 5432),
+    }
+
+
+def resolve_pass(hdp, hp, pairs, build="GRCh38", setup=None):
+    """One timed pass: setup(hdp) if given, then parse + project every pair; fresh
+    AssemblyMapper per pass. Returns (throughput_hgvs_per_s, counts, setup_seconds)."""
     from hgvs.assemblymapper import AssemblyMapper
     from benchmark_resolution import classify
 
@@ -111,37 +167,54 @@ def resolve_pass(hdp, hp, pairs, build="GRCh38"):
                         replace_reference=False)
     counts = {}
     t0 = time.perf_counter()
+    if setup:
+        setup(hdp)
+    setup_s = time.perf_counter() - t0
     for g_hgvs, c_hgvs in pairs:
         bucket, _ = classify(am, hp, g_hgvs, c_hgvs)
         counts[bucket] = counts.get(bucket, 0) + 1
     elapsed = time.perf_counter() - t0
-    return len(pairs) / elapsed, counts
+    return len(pairs) / elapsed, counts, setup_s
 
 
 def run_config(name, make_provider, hp, pairs, repeats=N_REPEATS,
-               fresh_provider_per_repeat=False, warmup=True):
+               fresh_provider_per_repeat=False, warmup=True, setup=None, calls=None):
     """Run one configuration: optional untimed warm-up pass, then `repeats` timed
     passes. `make_provider` is called once for persistent-provider configs, or once
-    per repeat when the configuration is defined by a cold provider cache (REST)."""
+    per repeat when the configuration is defined by a cold provider cache (REST).
+    `setup(hdp)` runs inside each pass's timing. `calls` is the counter the provider's
+    network methods add to (count_calls): the result's `round_trips_per_hgvs` is its
+    total over every pass, the warm-up included, divided by the pairs resolved."""
     print(f"== {name} ==")
     provider = None
     if not fresh_provider_per_repeat:
         provider = make_provider()
+    n_passes = repeats
     if warmup:
+        n_passes += 1
         warm_provider = provider if provider is not None else make_provider()
-        tps, counts = resolve_pass(warm_provider, hp, pairs)
+        clear_engine_caches(warm_provider)
+        tps, counts, _setup_s = resolve_pass(warm_provider, hp, pairs, setup=setup)
         print(f"  warm-up (untimed): {tps:7.1f} HGVS/s  {counts}")
     tps_values = []
+    setup_values = []
     for i in range(repeats):
         hdp = provider if provider is not None else make_provider()
         clear_engine_caches(hdp)
-        tps, counts = resolve_pass(hdp, hp, pairs)
+        tps, counts, setup_s = resolve_pass(hdp, hp, pairs, setup=setup)
         tps_values.append(tps)
-        print(f"  repeat {i + 1}/{repeats}: {tps:7.1f} HGVS/s  {counts}")
+        setup_values.append(setup_s)
+        print(f"  repeat {i + 1}/{repeats}: {tps:7.1f} HGVS/s  {counts}"
+              + (f"  setup {setup_s:.2f}s" if setup else ""))
     med = statistics.median(tps_values)
     q1, _q2, q3 = statistics.quantiles(tps_values, n=4, method="inclusive")
     print(f"  median {med:.1f}  IQR {q1:.1f}-{q3:.1f}")
-    return {"median": med, "q1": q1, "q3": q3, "repeats": tps_values}
+    result = {"median": med, "q1": q1, "q3": q3, "repeats": tps_values,
+              "setup_s": statistics.median(setup_values)}
+    if calls is not None:
+        result["round_trips_per_hgvs"] = round(calls[0] / (n_passes * len(pairs)), 3)
+        print(f"  round trips per HGVS: {result['round_trips_per_hgvs']}")
+    return result
 
 
 def main():
@@ -199,61 +272,72 @@ def main():
 
     # --- cdot REST -------------------------------------------------------------
     if not args.skip_rest:
-        def make_rest():
-            return RESTDataProvider(seqfetcher=shared_seqfetcher)
-
-        r = run_config("cdot REST (cold cache, one request per transcript)", make_rest,
-                       hp, pairs, args.repeats, fresh_provider_per_repeat=True)
-        medians["cdot_rest_tps"] = r["median"]
-        facts.update(cdot_rest_tps=round(r["median"]), cdot_rest_tps_q1=round(r["q1"]),
-                     cdot_rest_tps_q3=round(r["q3"]))
-
-        tx_acs = sorted({c.split(":", 1)[0] for _g, c in pairs if ":" in c})
-
-        def make_rest_prefetched():
+        def make_rest(calls):
             hdp = RESTDataProvider(seqfetcher=shared_seqfetcher)
-            t0 = time.perf_counter()
-            n = hdp.prefetch(tx_acs)
-            print(f"  prefetched {n}/{len(tx_acs)} transcripts in {time.perf_counter() - t0:.2f}s (untimed)")
+            count_calls(hdp.session, ["request"], calls)
             return hdp
 
-        r = run_config("cdot REST (after one batch prefetch())", make_rest_prefetched,
-                       hp, pairs, args.repeats, fresh_provider_per_repeat=True)
+        facts.update(rest_round_trip_facts(make_rest([0]).url))
+
+        calls = [0]
+        r = run_config("cdot REST (cold cache, one request per transcript)", lambda: make_rest(calls),
+                       hp, pairs, args.repeats, fresh_provider_per_repeat=True, calls=calls)
+        medians["cdot_rest_tps"] = r["median"]
+        facts.update(cdot_rest_tps=round(r["median"]), cdot_rest_tps_q1=round(r["q1"]),
+                     cdot_rest_tps_q3=round(r["q3"]),
+                     cdot_rest_requests_per_hgvs=r["round_trips_per_hgvs"])
+
+        tx_acs = sorted({c.split(":", 1)[0] for _g, c in pairs if ":" in c})
+        calls = [0]
+        r = run_config("cdot REST (one batch prefetch(), timed, then the pairs)", lambda: make_rest(calls),
+                       hp, pairs, args.repeats, fresh_provider_per_repeat=True, calls=calls,
+                       setup=lambda hdp: hdp.prefetch(tx_acs))
         medians["cdot_rest_prefetch_tps"] = r["median"]
         facts.update(cdot_rest_prefetch_tps=round(r["median"]),
                      cdot_rest_prefetch_tps_q1=round(r["q1"]),
-                     cdot_rest_prefetch_tps_q3=round(r["q3"]))
+                     cdot_rest_prefetch_tps_q3=round(r["q3"]),
+                     cdot_rest_prefetch_call_s=round(r["setup_s"], 2),
+                     cdot_rest_prefetch_requests_per_hgvs=r["round_trips_per_hgvs"])
 
     # --- UTA local -------------------------------------------------------------
     import hgvs.dataproviders.uta as uta
     if args.uta_uri:
+        calls = [0]
+
         def make_uta_local():
             hdp = uta.connect(db_url=args.uta_uri)
             hdp.seqfetcher = shared_seqfetcher  # identical sequence layer
+            count_calls(hdp, ["_fetchone", "_fetchall"], calls)
             return hdp
 
-        r = run_config("UTA local PostgreSQL", make_uta_local, hp, pairs, args.repeats)
+        r = run_config("UTA local PostgreSQL", make_uta_local, hp, pairs, args.repeats, calls=calls)
         medians["uta_local_tps"] = r["median"]
         facts.update(uta_local_tps=round(r["median"]), uta_local_tps_q1=round(r["q1"]),
-                     uta_local_tps_q3=round(r["q3"]))
+                     uta_local_tps_q3=round(r["q3"]),
+                     uta_local_queries_per_hgvs=r["round_trips_per_hgvs"])
 
     # --- UTA public remote (subset: ~0.1 HGVS/s) -------------------------------
     if not args.skip_uta_remote:
         remote_pairs = pairs[:UTA_REMOTE_N]
 
+        calls = [0]
+
         def make_uta_remote():
             hdp = uta.connect()  # default public uta.biocommons.org
             hdp.seqfetcher = shared_seqfetcher
+            facts.update(uta_round_trip_facts(hdp))
+            count_calls(hdp, ["_fetchone", "_fetchall"], calls)
             return hdp
 
         print(f"(public remote UTA measured on the first {len(remote_pairs)} pairs of the same set)")
         r = run_config("UTA public remote", make_uta_remote, hp, remote_pairs,
-                       args.repeats, warmup=False)
+                       args.repeats, warmup=False, calls=calls)
         medians["uta_remote_tps"] = r["median"]
         facts.update(uta_remote_tps=round(r["median"], 2),
                      uta_remote_tps_q1=round(r["q1"], 2),
                      uta_remote_tps_q3=round(r["q3"], 2),
-                     uta_remote_n=len(remote_pairs))
+                     uta_remote_n=len(remote_pairs),
+                     uta_remote_queries_per_hgvs=r["round_trips_per_hgvs"])
 
     elif args.uta_remote_from:
         carry_over(facts, args.uta_remote_from, UTA_REMOTE_FACTS)

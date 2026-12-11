@@ -137,8 +137,12 @@ def main():
         refseq_grch37_count + refseq_grch38_count + t2t_count
         + ensembl_grch37_count + ensembl_grch38_count + ensembl_t2t_count
     )
-    uta_count = read_facts(args.uta_facts)["total_count"]
+    uta_facts = read_facts(args.uta_facts)
+    uta_count = uta_facts["total_count"]
     improvement_fold = round(total_count / uta_count, 1) if uta_count else 0
+    # RefSeq on GRCh37 and GRCh38 only, against UTA's alignments to the same 2 builds
+    refseq_grch37_grch38_count = refseq_grch37_count + refseq_grch38_count
+    uta_grch37_grch38_count = uta_facts["grch37_count"] + uta_facts["grch38_count"]
 
     facts = {
         "total_count":          total_count,
@@ -153,6 +157,9 @@ def main():
         "t2t_unique_count":     t2t_unique_count,
         "uta_count":            uta_count,
         "improvement_fold":     improvement_fold,
+        "refseq_grch37_grch38_count": refseq_grch37_grch38_count,
+        "uta_grch37_grch38_count":    uta_grch37_grch38_count,
+        "refseq_grch37_grch38_fold":  round(refseq_grch37_grch38_count / uta_grch37_grch38_count, 1),
     }
 
     # How much of each file is in its newest annotation release

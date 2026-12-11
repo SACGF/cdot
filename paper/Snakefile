@@ -201,7 +201,7 @@ PAPER_SOURCES = [
 # Processes each ClinVar pass resolves with (the timing rules always use 1).
 WORKERS = config.get("workers", 1)
 
-# Environment of the rules that resolve through SeqRepo (the UTA passes and the timing runs).
+# Environment of the rules that resolve through SeqRepo (the submitted passes and the timing runs).
 SEQREPO_ENV = f"HGVS_SEQREPO_DIR={cfg('seqrepo_dir')} SEQREPO_FD_CACHE_MAXSIZE=128"
 
 # ---------------------------------------------------------------------------
@@ -524,7 +524,8 @@ rule submitted_version_age:
 
 rule submitted_pass_cdot:
     """Resolve every submitted pair through cdot, as written and after fix_hgvs (about
-    1.5 hours)."""
+    1.5 hours). Sequence is read as the UTA pass reads it: from SeqRepo, and from the
+    genome FASTA for what SeqRepo lacks."""
     input:
         pairs = SUBMITTED_PAIRS,
         json  = REFSEQ_GRCH38,
@@ -534,14 +535,17 @@ rule submitted_pass_cdot:
         prov  = f"{RUN}/submitted_pass_cdot.provenance.json",
     log: f"{RUN}/logs/submitted_pass_cdot.log"
     shell:
-        "{PYTHON} {SCRIPTS}/resolve_clinvar_pass.py {input.pairs} --json {input.json}"
-        " --fasta {input.fasta} --with-fixes --workers {WORKERS} --out {output.table} > {log} 2>&1"
+        "{SEQREPO_ENV} {PYTHON} {SCRIPTS}/resolve_clinvar_pass.py {input.pairs} --json {input.json}"
+        " --seqrepo --fasta {input.fasta} --with-fixes --workers {WORKERS} --out {output.table} > {log} 2>&1"
 
 
 rule submitted_pass_uta:
-    """Resolve every submitted pair through the local UTA (about 3.5 hours). It does not
-    depend on cdot, so it is kept outside the per-version directory."""
-    input: SUBMITTED_PAIRS
+    """Resolve every submitted pair through the local UTA (about 3.5 hours), reading
+    sequence from SeqRepo, and from the genome FASTA for what SeqRepo lacks. The table does
+    not depend on the cdot data release, so it is kept outside the per-version directory."""
+    input:
+        pairs = SUBMITTED_PAIRS,
+        fasta = FASTA,
     output:
         table = SUBMITTED_PASS_UTA,
         prov  = f"{WORK}/submitted_pass_uta.provenance.json",
@@ -550,7 +554,7 @@ rule submitted_pass_uta:
     log: f"{WORK}/logs/submitted_pass_uta.log"
     shell:
         "UTA_DB_URL={params.uta} {SEQREPO_ENV} {PYTHON} {SCRIPTS}/resolve_clinvar_pass.py"
-        " {input} --uta --workers {WORKERS} --out {output.table} > {log} 2>&1"
+        " {input.pairs} --uta --fasta {input.fasta} --workers {WORKERS} --out {output.table} > {log} 2>&1"
 
 
 rule submitter_transcript_versions:

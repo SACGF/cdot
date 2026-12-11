@@ -72,7 +72,7 @@ from vibepaper.provenance import write_provenance
 # benchmark script so the two stay in lock-step (same buckets, same provider flags).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from benchmark_resolution import (  # noqa: E402
-    build_provider, classify, classify_vcf,
+    build_provider, build_seqfetcher, classify, classify_vcf, set_seqfetcher,
     is_vcf_pairs, iter_pairs, iter_vcf_pairs,
 )
 
@@ -180,24 +180,29 @@ def build_resolver(args, vcf_mode):
 # Pairs per task of a worker pool. Rows come back in input order, one chunk at a time.
 CHUNK_SIZE = 2000
 _worker_resolve = None
+_worker_provider = None
 
 
 def _init_worker(args, vcf_mode):
-    """A UTA connection cannot be shared across a fork, so each worker opens its own."""
+    """A UTA connection and an open SeqRepo cannot be shared across a fork, so each worker
+    opens its own."""
     global _worker_resolve
     if args.uta:
         _worker_resolve = build_resolver(args, vcf_mode)[0]
+    elif args.seqrepo:
+        set_seqfetcher(_worker_provider, build_seqfetcher(args)[0])
 
 
 def _resolve_chunk(pairs):
     return list(_worker_resolve(pairs))
 
 
-def gen_rows_parallel(args, vcf_mode, resolve, pairs):
+def gen_rows_parallel(args, vcf_mode, resolve, provider, pairs):
     """The rows of `pairs` in input order, resolved by args.workers processes. The
     workers are forked, so they share the memory of the provider `resolve` has loaded."""
-    global _worker_resolve
+    global _worker_resolve, _worker_provider
     _worker_resolve = resolve
+    _worker_provider = provider
     gc.freeze()  # keeps the collector from writing to the shared pages
     with multiprocessing.get_context("fork").Pool(args.workers, _init_worker, (args, vcf_mode)) as pool:
         for rows in pool.imap(_resolve_chunk, itertools.batched(pairs, CHUNK_SIZE)):
@@ -239,6 +244,9 @@ def main():
     g.add_argument("--uta", action="store_true")
     ap.add_argument("--build", default="GRCh38")
     ap.add_argument("--fasta", nargs="+", help="genome FASTA(s) for local sequence fetching")
+    ap.add_argument("--seqrepo", action="store_true",
+                    help="read sequence from SeqRepo (HGVS_SEQREPO_DIR) first, and from --fasta "
+                         "only what it lacks. --uta always does")
     ap.add_argument("--replace-reference", action="store_true",
                     help="validate ref base (needs a seqfetcher); off = pure coordinate projection")
     ap.add_argument("--with-fixes", dest="with_fixes", action="store_true", default=False,
@@ -266,7 +274,7 @@ def main():
     print(f"== ClinVar pass: {label}  |  {args.build}  |  compare={compare}  "
           f"|  with_fixes={args.with_fixes} ==")
     pairs = iter_vcf_pairs(args.pairs_file) if vcf_mode else iter_pairs(args.pairs_file)
-    rows = gen_rows_parallel(args, vcf_mode, resolve, pairs) if args.workers > 1 else resolve(pairs)
+    rows = gen_rows_parallel(args, vcf_mode, resolve, provider, pairs) if args.workers > 1 else resolve(pairs)
     counts, total, wall = stream_to_csv(rows, args.out)
     if args.out != "/dev/null":
         write_provenance(args.out, tools=pass_tools(args, provider))
