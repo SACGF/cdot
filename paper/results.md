@@ -9,7 +9,8 @@ cdot has {{ coverage.total_count | commas }} alignments compared to
 {{ coverage.improvement_fold | dp(1) }} times as many. This gain comes from ingesting every
 archived RefSeq release, and also from bringing in Ensembl transcript versions (UTA only has
 unversioned Ensembl transcripts).
-GRCh38 has had many releases, so transcript versions have churned.
+GRCh38 has had many releases since {{ sources.grch38_first_release_year }}, so transcript
+versions have churned.
 Of the {{ coverage.refseq_grch38_count | commas }} RefSeq GRCh38 transcript versions, just
 over a third are in the latest release (Table 1).
 Ensembl GRCh38 alone accounts for {{ coverage.ensembl_unique_count | commas }} transcript
@@ -49,7 +50,7 @@ had {{ clinvar_submitted.not_current_in_cdot_pct | pct(1) }} of the historical t
 versions used (UTA: {{ clinvar_submitted.not_current_in_uta_pct | pct(1) }}) and
 matched {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} of provided genomic coordinates
 (UTA: {{ clinvar_submitted.uta_resolved_pct | pct(1) }}, see Supplementary Results for submissions by
-date range). **[private data].** From our own
+date range). From our own
 Shariant historical submissions from Australian clinical labs
 ({{ historical.n_lines | commas }} unique HGVS strings, with
 {{ historical.n_unique_tx | commas }} distinct transcripts, of which {{ historical.n_multi_version | commas }} had more than 1 version) cdot
@@ -89,7 +90,7 @@ in {{ benchmark_clinvar_pairs.wall_min | int }} minutes.
 
 ## String cleaning recovers malformed real-world HGVS
 
-**[private data].** We evaluated HGVS string cleaning against our private real-world
+We evaluated HGVS string cleaning against our private real-world
 corpus of {{ cleaning_corpus.corpus_n | commas }} HGVS-like strings entered into
 production search boxes on VariantGrid [@VariantGrid] based platforms (Shariant,
 variantgrid.com, RUNX1db [@Homan2021], SA Pathology Clinical intranet server) by users
@@ -109,7 +110,6 @@ fired, whether or not the query then parsed (a fix fired in
 number of rescued queries in which it fired and its share of the
 {{ cleaning_corpus.rescued | commas }} rescued queries. Categories overlap
 (a single query may need several fixes), so the counts sum to more than the total.
-*(Private data; frozen constants.)*
 
 <!-- include-csv: empirical_results/cleaning_fix_categories.csv
   {align: left, na_rep: ""}

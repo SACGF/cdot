@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Count the annotation releases ingested per consortium/build, and name the newest RefSeq
-one, in output/facts/sources.csv (the `sources.*` facts used in Supplementary Methods).
+Count the annotation releases ingested per consortium/build, name the newest RefSeq
+one and give the year of the first GRCh38 one, in output/facts/sources.csv (the `sources.*` facts used in Supplementary Methods).
 
 Source of truth is generate_transcript_data/cdot_transcripts.yaml — the committed
 list of every RefSeq GFF3 / Ensembl GTF release cdot merges, per genome build.
@@ -29,6 +29,10 @@ BUILDS = {
     "ensembl_t2t":    ("ensembl", "T2T-CHM13v2.0"),
 }
 
+# The oldest GRCh38 annotation cdot holds is RefSeq Annotation Release 106, whose GFF3
+# header says "#!annotation-date 3 February 2014". The yaml has no dates.
+GRCH38_FIRST_RELEASE_YEAR = "2014"
+
 
 def main():
     cfg = yaml.safe_load(YAML.read_text())["config"]
@@ -40,6 +44,7 @@ def main():
         row[f"{key}_releases"] = sum(1 for v in entries.values() if "url" in v)
     refseq_urls = [v["url"] for entries in cfg["refseq"].values() for v in entries.values() if "url" in v]
     row["refseq_latest_release"] = max(tag for url in refseq_urls for tag in re.findall(r"RS_\d{4}_\d{2}", url))
+    row["grch38_first_release_year"] = GRCH38_FIRST_RELEASE_YEAR
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     FACTS.write(OUT, row)

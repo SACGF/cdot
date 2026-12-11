@@ -2270,6 +2270,56 @@ strings, we were able to".
 - "make the first 2 cuts" ["an open-source project that" is now "which", and "Data can be
   loaded from a JSON file or via a REST API." is cut.]
 
+**Abstract, notes from the printed copy, 2026-12-11 (as typed or dictated).**
+
+- First sentence: "HGVS c. strings" to "c.HGVS strings" [Swapped.]
+- UTA sentence: end at "incomplete" [Cut ", and Ensembl transcripts lack versions and only
+  support GRCh37". He was told the clause read as a statement about Ensembl, which is true
+  only of Ensembl transcripts as stored in UTA, as the Introduction says.]
+- First Results sentence: "which complements existing HGVS libraries by providing them with
+  more transcript versions, and cleaning invalid HGVS strings" [In for "which complements
+  HGVS libraries with the goal of resolving as many HGVS strings as possible", which
+  repeated the title.]
+- Cleaning sentence: "After cleaning free text HGVS entered by users in a search box,
+  parsing improved from 91.7% to 97.3%." [In, the 2 numbers as facts. On "often" in the
+  Motivation against 8.3% failing: "Often is a lot when they search tens of thousands of
+  times". Left.]
+
+**Introduction, notes from the printed copy, 2026-12-11 (as dictated).**
+
+- "(lack of data)" to "transcript versions unavailable" [Swapped.]
+- Shariant sentence: "just say different labs" [Cut "across Australia" and the "the" before
+  "different labs".]
+
+**Results, notes from the printed copy, 2026-12-11 (as typed).**
+
+- Churn sentence: "many releases since 2014" [In, the year as
+  `sources.grch38_first_release_year`. He recalled 13 years, which is the age of the
+  assembly (December 2013). The first GRCh38 annotation cdot holds is RefSeq Annotation
+  Release 106 of 3 February 2014, and Ensembl's oldest here is release 81 of 2015.]
+
+- Results: the 2 "[private data]" markers and the "(Private data; frozen constants.)" line
+  under Table 3 are cut at his request. The supplement keeps its marker.
+
+**Discussion, notes from the printed copy, 2026-12-11 (as typed).**
+
+- D1: "a substantial fraction could not easily be resolved" [In for "a fraction were
+  previously unresolvable". "significant" was not used: it reads as a statistical claim.]
+
+- Limitations, future work: "errors on affected bases, rather than the whole transcript as
+  we do now." [In. He was told the data records that a RefSeq transcript differs from the
+  genome and by how much, not where (#283), so the seqfetcher warns or raises for the whole
+  transcript, and that the default is a warning.]
+
+- The agent prompt: the question mark is dropped at his request ("Using cdotlib.org, please
+  provide the coordinates of GATA2 in GRCh38"). Run again without it on 2026-12-11, on a new
+  Claude Opus 5.5 agent in Claude Code with no other context, cdotlib.org on data 0.2.40:
+  `NC_000003.12`, start 128,479,421, stop 128,493,201, minus strand, said the start is
+  0-based and gave chr3:128,479,422-128,493,201 as the 1-based form, from `/gene/GATA2`, in
+  11 seconds and 2 tool calls. That is NCBI's `NC_000003.12 (128479422..128493201,
+  complement)`. He then entered it in the chat interface without the question mark: "I had
+  the chatbot do it, it worked fine."
+
 **Leftovers, 2026-12-11 (as typed).**
 
 - Methods, the substitution check: "original and substituted" [In: "ensures the original

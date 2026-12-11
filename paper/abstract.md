@@ -4,20 +4,20 @@
 
 **Motivation:**
 
-Clinical labs typically report variants using HGVS c. strings, which use a transcript
+Clinical labs typically report variants using c.HGVS strings, which use a transcript
 version as the reference sequence. A large proportion of historical clinical data is
 recorded against legacy transcripts.
 
 Existing transcript resources such as the Universal Transcript Archive (UTA) are
-incomplete, and Ensembl transcripts lack versions and only support GRCh37.
+incomplete.
 
 Users searching for variants often entered invalid HGVS strings. We could tell what they
 intended, and wanted to redirect them to the correct results.
 
 **Results:**
 
-We introduce cdot, which complements HGVS libraries with the goal of
-resolving as many HGVS strings as possible.
+We introduce cdot, which complements existing HGVS libraries by providing them with more
+transcript versions, and cleaning invalid HGVS strings.
 
 We provide {{ (coverage.total_count / 1e6) | dp(1) }}M transcript/genome alignments
 from {{ sources.refseq_grch37_releases + sources.refseq_grch38_releases + sources.refseq_t2t_releases }}
@@ -32,7 +32,7 @@ cdot matched ClinVar for
 
 cdot REST was 2 orders of magnitude faster than the public UTA.
 
-After cleaning invalid strings, parsing improved from
+After cleaning free text HGVS entered by users in a search box, parsing improved from
 {{ cleaning_corpus.as_submitted_pct | pct(1) }} to {{ cleaning_corpus.after_pct | pct(1) }}.
 
 **Availability and Implementation:**

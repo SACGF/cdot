@@ -35,7 +35,7 @@ several round trips to perform the conversion, which means the performance is
 {{ benchmark.uta_remote_tps | dp(2) }} HGVS/s (Table 2).
 
 cdot was split out of the Australian Genomics Shariant project [@Tudini2022]. The goal of
-Shariant is to collect variant classifications from the different labs across Australia. We
+Shariant is to collect variant classifications from different labs. We
 found the most common form that these variants were stored in was HGVS, but they came from
 dozens of different systems. There were multiple commercial systems and spreadsheets.
 These records were up to
@@ -50,8 +50,7 @@ reports errors: from its 26 million unique descriptions submitted over 5 years, 
 were correct, {{ literature.mutalyzer_autocorrect_pct | pct(0) }} had errors that could be fixed,
 and {{ literature.mutalyzer_error_pct | pct(0) }} had errors that could not be [@Lefter2021].
 
-Valid HGVS strings can fail to resolve (lack of
-data) and many real-world strings are invalid. We aim to fix both. We had to solve a number
+Valid HGVS strings can fail to resolve (transcript versions unavailable) and many real-world strings are invalid. We aim to fix both. We had to solve a number
 of problems including cleaning invalid HGVS strings, collecting as many historical
 transcript versions as possible, and converting between different genome builds. As not all
 transcript versions were available in all builds, we attempted to find the nearest

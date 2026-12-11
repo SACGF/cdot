@@ -3,8 +3,8 @@
 Clinical high-throughput sequencing is in its second decade, and many labs have large
 historical data sets, with coordinates stored as HGVS. It is important for auditing and data
 sharing to be able to resolve these years later. These HGVS strings are almost all valid, but
-due to legacy transcript versions, a fraction were previously unresolvable. cdot helps recover nearly
-all of them. Invalid HGVS strings are circulating through labs, being copied out of reports,
+due to legacy transcript versions, a substantial fraction could not easily be resolved. cdot
+helps recover nearly all of them. Invalid HGVS strings are circulating through labs, being copied out of reports,
 or typed by hand. Our private corpus of free-text HGVS strings from production searches
 provides real-world examples, allowing the quantification of error types, and benchmarking our
 cleaning function.
@@ -26,7 +26,8 @@ Shariant, variants are lifted over between builds in genomic coordinates, then w
 re-generate the c.HGVS in the destination build, substituting the transcript version if it
 is not available. We can then check if the coding position or reference base has changed,
 flagging potential substitution problems for manual review. Future work includes retrieving transcript sequences, flagging
-mismatches to the genome and raising errors on affected bases.
+mismatches to the genome and raising errors on affected bases, rather than the whole
+transcript as we do now.
 
 HGVS libraries require sources of transcript alignments, and transcript and DNA sequences.
 Existing solutions require large, complicated local deployments, or slow internet retrieval
@@ -41,7 +42,7 @@ JSON data.
 While initially intended for HGVS, the JSON format is also suitable for general use in
 gene/transcript coordinates. Our REST server hosts API documentation and llms.txt, to make
 it more accessible for AI agents. We gave Claude Opus 5.5 (December 2026) the prompt "Using cdotlib.org,
-please provide the coordinates of GATA2 in GRCh38?" and it
+please provide the coordinates of GATA2 in GRCh38" and it
 produced the correct answer, checked against RefSeq's site.
 The GTF/GFF files are large, highly redundant and difficult to parse, complicated by historical
 changes, and differences between RefSeq and Ensembl. cdot handles this complexity and makes the

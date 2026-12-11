@@ -6,3 +6,4 @@ ensembl_grch37_releases,3,count
 ensembl_grch38_releases,36,count
 ensembl_t2t_releases,2,count
 refseq_latest_release,RS_2026_11,
+grch38_first_release_year,2014,

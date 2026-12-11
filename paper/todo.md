@@ -9,8 +9,9 @@ The main text is in the author's words (see `AGENTS.md`) and scored 100% human o
 on 2026-12-09. These were pointed out to him during the formality pass and left as he typed
 them, for his edit on paper:
 
-- Abstract: Motivation and Results are 156 words after his edits and cuts of 2026-12-11. The
-  author guidelines recommend a maximum of 150 (`bioinformatics_submission_guide.md`).
+- Abstract: Motivation and Results are 156 words after his edits from the printed copy on
+  2026-12-11. The author guidelines recommend a maximum of 150
+  (`bioinformatics_submission_guide.md`).
 
 Every section gained sentences he typed on 2026-12-10 and 2026-12-11, after the Pangram
 score above.
