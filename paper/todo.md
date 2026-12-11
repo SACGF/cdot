@@ -27,10 +27,13 @@ them.
 - Scaffold-to-chromosome version bumps count as drift (decided 2026-12-09). On data 0.2.39
   that leaves `refseq_top5_drift_share_pct` at 78.3 (was 92.7) and the RefSeq share that
   moved in Results at 4.5% of pairs (was 4.0%).
-- The supplement, the figure caption and the table captions other than Table 1 are AI text.
-  Supplementary Methods repeats itself (`FastaSeqFetcher` and RefSeq, accession prefix
-  repair, the substitution check, the submitted-string corpus, LOVD scoring and throughput
-  each appear twice).
+- The supplement was reworked on 2026-12-11 for the author to read (repeats merged, the
+  substitution check as 4 steps, statements checked against the code). Not checked against
+  sources: "the live database gave the same rates" (UTA), the vvta_2025_02 and
+  VariantValidator 4.0.0 statements, the Table S6 model names and dates, "tens of
+  gigabytes" for the VCV XML, the pair sets holding a higher share of Ensembl than ClinVar.
+  `validate_safe_versions.py`, which gives the potential substitution numbers in Results, is
+  not described in the supplement.
 
 ## Re-measure
 

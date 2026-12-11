@@ -46,7 +46,7 @@ substitute another version. This can be dangerous, which is why it is off by def
 believe we are the first to quantify the safety of this at scale, and propose checks to
 reduce the risk of doing so. The function accepts a parameter `version_fallback`, where the
 caller sets the resolution strategy, such as trying higher versions then lower, closest or
-the latest. The version substitution safety check ensures the substituted transcript versions
+the latest. The version substitution safety check ensures the original and substituted transcript versions
 have an identical CDS structure, alignment gaps, UTR lengths (UTR variants) and
 contig/position on the same genome build (Supplementary Methods). The CDS structure is the
 same on every build, so the two versions can be compared even when one of them is not

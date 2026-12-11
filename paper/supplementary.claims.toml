@@ -21,8 +21,8 @@ assert = "clinvar_residual_positions.incorrect_decile5_pct > clinvar_residual_po
 message = "'a mild mid-CDS excess and a depleted 3'-most decile' (no 3'-end concentration)"
 
 [[ok]]
-quote = ["at most 200", "all under the"]
-reason = "method wording: 'at most 200 cases', 'highest-confidence' suggestion, 'all under' one rule"
+quote = "with at most 200 cases per category"
+reason = "method wording: 'at most 200 cases' is the cap per category in inject_and_clean.py"
 
 [[claim]]
 quote = "accepting the target anywhere in LOVD's ranked correction list changes no case"
@@ -39,7 +39,7 @@ quote = "sub-100% ceilings in the categories they otherwise repair are service-l
 reason = "'all recent Ensembl transcripts' characterises the rejected cases"
 
 [[ok]]
-quote = "\"Residual errors\"), under a fixed decision-tree taxonomy"
+quote = "\"What cleaning could not fix\"), under a fixed decision-tree taxonomy"
 reason = "'under a fixed decision-tree taxonomy' is method wording"
 
 [[claim]]
@@ -63,9 +63,9 @@ quote = "no Ensembl pair is dropped"
 reason = "'no Ensembl pair is dropped' states why FastaSeqFetcher is used"
 
 [[claim]]
-quote = "On RefSeq the two backends are at parity"
+quote = "On RefSeq the two backends were at parity"
 assert = "clinvar.cdot_refseq_pct == clinvar.uta_refseq_pct"
-message = "'On RefSeq the two backends are at parity'"
+message = "'On RefSeq the two backends were at parity'"
 
 [[claim]]
 quote = "not one submitted string cites an Ensembl transcript"
@@ -130,21 +130,9 @@ message = "the cdot-only gap is explained 'because UTA holds no GRCh38 alignment
 quote = "the 5% of accessions with the most drifting pairs"
 reason = "5% is the top-accession cutoff compute_version_stability.py uses for top5_drift_share_pct"
 
-# Moved with the Methods detail from methods.md.
-
-[[ok]]
-quote = "runs over the"
-reason = "'over' is a preposition, not a qualifier"
-
-[[ok]]
-quote = ["[@Lefter2021], over their", "GRCh38, over a"]
-reason = "'over' is a preposition, not a qualifier"
-
-[[ok]]
-quote = ["every configuration resolves the identical committed set … so only the transcript-data layer", "over … passes and reported as median (IQR), steady-state resolution only", "cdotlib.org over the"]
-reason = "protocol description: 'every configuration', 'only the transcript-data layer', 'only' steady state, 'over' passes"
+# Supplementary Methods, Evaluation.
 
 [[claim]]
-quote = "UTA stores no versioned Ensembl transcripts … so on the Ensembl set it resolves"
+quote = "UTA stores no versioned Ensembl transcripts … so on the Ensembl set it resolved"
 assert = "clinvar.uta_ensembl_pct == 0 and clinvar.cdot_ensembl_pct > clinvar.uta_ensembl_pct"
 message = "UTA resolves no Ensembl pairs (it has no versioned ENST and none on GRCh38); cdot does"

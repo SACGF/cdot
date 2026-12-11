@@ -46,9 +46,9 @@ Shariant.
 Users of our systems can enter HGVS strings into a search box to find variants or
 classifications. We found these were often invalid in ways suggesting they were typed by hand
 or had been copy-pasted incorrectly. Mutalyzer, an HGVS validation web application, also
-report errors: from their 26 million unique descriptions submitted over 5 years, only half
-were correct, {{ literature.mutalyzer_autocorrect_pct | pct(0) }} had errors they could fix,
-and {{ literature.mutalyzer_error_pct | pct(0) }} could not be fixed [@Lefter2021].
+reports errors: from its 26 million unique descriptions submitted over 5 years, only half
+were correct, {{ literature.mutalyzer_autocorrect_pct | pct(0) }} had errors that could be fixed,
+and {{ literature.mutalyzer_error_pct | pct(0) }} had errors that could not be [@Lefter2021].
 
 Valid HGVS strings can fail to resolve (lack of
 data) and many real-world strings are invalid. We aim to fix both. We had to solve a number

@@ -2269,3 +2269,11 @@ strings, we were able to".
 - REST sentence: "2 orders of magnitude?" [Swapped in for "983x".]
 - "make the first 2 cuts" ["an open-source project that" is now "which", and "Data can be
   loaded from a JSON file or via a REST API." is cut.]
+
+**Leftovers, 2026-12-11 (as typed).**
+
+- Methods, the substitution check: "original and substituted" [In: "ensures the original
+  and substituted transcript versions have".]
+- Introduction, Mutalyzer: "had errors that could be fixed, and 41% had errors that could
+  not be" [In, with "reports" and "its" for "report" and "their". He was told Lefter 2021
+  says an error was identified in the 41%, not that a fix was tried.]
