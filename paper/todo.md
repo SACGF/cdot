@@ -16,7 +16,6 @@ them, for his edit on paper:
 
 - Abstract: Motivation and Results are 153 words after the cuts of 2026-12-09. The author
   guidelines recommend a maximum of 150 (`bioinformatics_submission_guide.md`).
-- Results: in the Shariant sentence "so test conversion only".
 
 The Discussion gained sentences he typed on 2026-12-11, after the Pangram score above.
 
@@ -196,14 +195,10 @@ What the run showed that needs a decision or a look:
   100%, LOVD 33.3% (was 33.6%), VariantValidator 38.3% (same), Mutalyzer 13.5% (was 13.1%).
   The supplement reads the date from `vv_mutalyzer_comparison.service_date`. The sentences
   that describe the comparison were read against the new numbers on 2026-12-10:
-  - **Results, for the author to retype:** "LOVD fixed 69%, and VariantValidator 54% and
-    Mutalyzer 34% using their public APIs in August 2026 (see Supplementary Table S5). None
-    altered a valid input." The 3 percentages are the same as before at this rounding
-    (69.0, 54.2, 34.2) and no tool altered a valid input (0 of 1,000 each). 2 things are
-    wrong. "in August 2026" is typed, and the services were measured on 2026-12-10
-    (`vv_mutalyzer_comparison.service_date`, which the supplement reads). And "using their
-    public APIs" reads as covering LOVD, which was run locally (the pinned PHP checker
-    `lovd_comparison.lovd_version`), as the supplement says.
+  - Results was reworded by the author on 2026-12-11: "LOVD v1.2.2 fixed 69%. Using their
+    public APIs on 2026-12-10 VariantValidator fixed 54% and Mutalyzer 34%", with the
+    version and the date read from `lovd_comparison.lovd_version` and
+    `vv_mutalyzer_comparison.service_date`.
   - The supplement needs no change. Checked against the service answers of this run:
     VariantValidator rejects 37 of the 1,000 originals, all Ensembl and all "not in our
     database", and its `hello` endpoint still reports `vvta_2025_02`; Mutalyzer rejects 112,

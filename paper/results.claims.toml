@@ -16,7 +16,7 @@ assert = "clinvar_submitted.not_current_in_cdot_pct > clinvar_submitted.not_curr
 message = "submitted pairs: cdot holds and resolves more than UTA"
 
 [[claim]]
-quote = "cdot resolved … vs UTA … (we had no ground truth genomic coordinate for these, so test conversion only)"
+quote = "cdot resolved … vs UTA … (we had no ground truth genomic coordinate for these, so this only tests transcript availability)"
 assert = "historical.cdot_resolved_pct > historical.uta_resolved_pct"
 message = "Shariant: cdot X% 'vs' UTA Y%; 'no ground truth' and 'only' describe the corpus"
 

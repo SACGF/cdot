@@ -1301,6 +1301,10 @@ placeholders until his dictation replaces them; the dictation briefs are in
   had more than 1 version)" replaces "(36,010 comprised of ...". "From our own ... from",
   "vs UTA" and "so test conversion only" are as they were.
 
+  *Correction (as typed, 2026-12-11):* so this only tests transcript availability
+
+  Swapped in for "so test conversion only" in the parenthesis.
+
 - **Added 2026-12-07 (supplement-only list, the era split of the submitted strings), as
   typed:** (see Supp results for submissions by date range)
 
@@ -1492,6 +1496,12 @@ placeholders until his dictation replaces them; the dictation briefs are in
   fix), LOVD fixed 69%, and  VariantValidator 54% and Mutalyzer 34% using their public APIs
   in August 2026. (See supplementary Table S5)." [Swapped in with the pointer joined to the
   sentence as "(see Supplementary Table S5)".]
+- **2026-12-11, date and LOVD version as facts (as typed):** "can we make the run date a
+  fact, and LOVD tool version also a fact. Then new sentence: Using their public APIs on
+  {date} VariantValidator ...." [Now: "LOVD {{ lovd_comparison.lovd_version }} fixed 69%.
+  Using their public APIs on {{ vv_mutalyzer_comparison.service_date }} VariantValidator
+  fixed 54% and Mutalyzer 34% (see Supplementary Table S5)." The second "fixed" is his word
+  repeated, since the new sentence has no verb to borrow.]
 
 ### R5. Version substitution: risky without a check, safe with cdot's
 

@@ -25,7 +25,10 @@ Done:
 
 - The Introduction (B3 to B7, and the REST sentence), Methods (B8 to B11, B14, and the
   "novel" claim in Version substitution) and Results (B12, B13, B15, Table 1, and his
-  printed edit except the 2 leftovers below).
+  printed edit, including the Shariant parenthesis, typed 2026-12-11: "so this only tests
+  transcript availability"). The tool comparison sentence, 2026-12-11: the LOVD version and
+  the service date are read from facts, and it is 2 sentences, the second starting "Using
+  their public APIs on" as he typed it.
 - The Discussion, on 2026-12-11 (committed as `de24d61`). Paragraph 1: "benchmarking".
   Paragraph 2: the comma in "which report rather than fix errors", and "cdot's HGVS cleaning
   can be used as a lightweight Python library". Limitations: the first sentence and its
@@ -40,18 +43,11 @@ Done:
 
 Next, in this order:
 
-1. Results, the Shariant sentence: "(we had no ground truth genomic coordinate for these, so
-   test conversion only)". Presented on 2026-12-11 and not answered: "so test conversion
-   only" has no subject and is not past tense like "we had", and "conversion" is "resolved"
-   in the main clause.
-2. Results, the tool comparison sentence: "in August 2026" (the services were measured on
-   2026-12-10) and "using their public APIs" reads as covering LOVD, which was run locally.
-   The detail is in `todo.md`, Before submission.
-3. Abstract: B1, B2, the cold REST ratio (983x is not a stable number, `todo.md`,
+1. Abstract: B1, B2, the cold REST ratio (983x is not a stable number, `todo.md`,
    Re-measure), and the 150 words. The numbers quoted in B1 and B2 below are old: the
    abstract now says 5.8x UTA, not 7.5x. The Introduction says UTA's Ensembl transcripts
    "are stored in UTA without versions", which B1 can reuse.
-4. What is not his prose, in `todo.md`: the supplement's `version_refused` wording and its
+2. What is not his prose, in `todo.md`: the supplement's `version_refused` wording and its
    repeats, the Table 3 caption, the 2 loosened claim checks, whether drift concentration
    comes back, citations for HTSeq and Snakemake, the author list and placeholders.
 

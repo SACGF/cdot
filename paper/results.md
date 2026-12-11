@@ -55,7 +55,7 @@ Shariant historical submissions from Australian clinical labs
 {{ historical.n_unique_tx | commas }} distinct transcripts, of which {{ historical.n_multi_version | commas }} had more than 1 version) cdot
 resolved
 {{ historical.cdot_resolved_pct | pct(1) }} vs UTA {{ historical.uta_resolved_pct | pct(1) }} (we had no ground truth genomic
-coordinate for these, so test conversion only).
+coordinate for these, so this only tests transcript availability).
 
 ## Throughput
 
@@ -118,11 +118,11 @@ number of rescued queries in which it fired and its share of the
 
 We produced a synthetic test set of invalid HGVS strings with errors weighted by our
 production data. In the unfair comparison to benchmark other tools using our own data
-set (which we tuned our own tool to fix), LOVD fixed
-{{ lovd_comparison.lovd_top1_weighted_pct | pct(0) }}, and VariantValidator
+set (which we tuned our own tool to fix), LOVD {{ lovd_comparison.lovd_version }} fixed
+{{ lovd_comparison.lovd_top1_weighted_pct | pct(0) }}. Using their public APIs on
+{{ vv_mutalyzer_comparison.service_date }} VariantValidator fixed
 {{ vv_mutalyzer_comparison.vv_weighted_pct | pct(0) }} and Mutalyzer
-{{ vv_mutalyzer_comparison.mut_weighted_pct | pct(0) }} using their public APIs in August
-2026 (see Supplementary Table S5). None altered a valid input.
+{{ vv_mutalyzer_comparison.mut_weighted_pct | pct(0) }} (see Supplementary Table S5). None altered a valid input.
 
 ## Transcript version substitution and coordinate safety
 
