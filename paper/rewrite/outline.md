@@ -71,8 +71,8 @@ Listed so you can veto any of them.
     result about cdot each. R1b cut. Details not about cdot move to a new Supplementary
     Results section. See "Restructure" under Results.
 13. **Feedback pass (2026-12-09).** The author read the paper and dictated comments
-    (`../feedback.md`). Cuts, reorders and word swaps he asked for were applied without
-    new prose, and the sentences he still has to write are in `../edits_required.md`,
+    (`feedback.md`, now in the git history). Cuts, reorders and word swaps he asked for were applied without
+    new prose, and the sentences he still has to write were in `edits_required.md` (now in the git history),
     which also lists every change made. By entry: the title is now his phrase "resolving
     as many HGVS strings as possible"; A1 "typically report"; I1a loses its last sentence
     and reads "These transcript versions"; I1b moves to after the search box paragraph of

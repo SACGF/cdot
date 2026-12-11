@@ -3,11 +3,6 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`.
 
-## The author's feedback pass
-
-His comments from reading the paper on 2026-12-09 are in `feedback.md`. What is left for
-him to decide or write is in `edits_required.md`.
-
 ## The author's printed edit
 
 The main text is in the author's words (see `AGENTS.md`) and scored 100% human on Pangram
@@ -17,10 +12,21 @@ them, for his edit on paper:
 - Abstract: Motivation and Results are 156 words after his edits and cuts of 2026-12-11. The
   author guidelines recommend a maximum of 150 (`bioinformatics_submission_guide.md`).
 
-The Discussion, Results and abstract gained sentences he typed on 2026-12-11, after the Pangram score above.
+Every section gained sentences he typed on 2026-12-10 and 2026-12-11, after the Pangram
+score above.
 
 He does not mind "x" ("7.3x", "830x") and "vs" and will let the journal's editor change
 them.
+
+The sentence-by-sentence pass over the main text finished on 2026-12-11, with every comment
+of his 2026-12-09 read applied (`feedback.md` and `edits_required.md`, deleted that day, are
+in the git history; what he typed is in `rewrite/outline.md`). Left for him: read the
+reworked supplement, and score the main text on Pangram again.
+
+For the final run: `validate_safe_versions.py` writes 2 facts whose rows in
+`empirical_results/` were added by hand, as sums, and it has not been run. Nothing counts
+how many of the variant summary's names are at the current transcript version, which
+Results states ("preferred name" sentence).
 
 ## Open decisions for the author
 
@@ -214,6 +220,8 @@ What the run showed that needs a decision or a look:
   should be, run `benchmark_resolution.py`'s degraded mode and add the counts as a fact.
 - `slides/make_deck.py` still says "Parse with HTSeq"; the build has not used HTSeq since
   #289 (2026-12-02).
+- The Snakemake reference (`Molder2021` in `references.bib`) was written from memory on
+  2026-12-11. Check it against the paper.
 - `bioinformatics.csl` is author-date; the journal wants numbered citations in order of
   appearance (formatting is only required at revision). `rsvg-convert` must be installed for
   the docx to embed the SVG figures.
