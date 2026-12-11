@@ -57,15 +57,15 @@ Next, in this order:
    comes back (all decided 2026-12-11, see `todo.md`), Snakemake cited and HTSeq removed
    (the build stopped using it in #289). Left: the author list and placeholders.
 
-Open from 2026-12-10: `validate_safe_versions.py` writes 2 new facts and has not been run (their
-rows in `empirical_results/` were added by hand, as sums); Methods says "the substituted
-transcript versions" (plural) where the check compares the requested version with the
-substitute; nothing counts how many of the variant summary's names are at the current
-transcript version, which B13's sentence states (a count for the final run); "Mutalyzer ...
-also report errors ... their ... they" keeps the plural; "41% could not be fixed" goes
-slightly past Lefter 2021, which says an error was identified; Methods no longer says a
-gene-only string needs a genome build; the search data is said to be private twice in
-Methods, Evaluation.
+Done on 2026-12-11, from the list of 2026-12-10: Methods "the original and substituted
+transcript versions"; the Mutalyzer sentence ("reports", "its", "had errors that could be
+fixed, and 41% had errors that could not be"); "We cannot provide this as it is private
+clinical data." cut; "requires transcripts and a genome build" for the gene-only string.
+
+Open: `validate_safe_versions.py` writes 2 new facts and has not been run (their rows in
+`empirical_results/` were added by hand, as sums); nothing counts how many of the variant
+summary's names are at the current transcript version, which B13's sentence states (a
+count for the final run).
 
 ## Part A. Decisions
 

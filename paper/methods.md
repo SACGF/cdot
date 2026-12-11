@@ -32,7 +32,7 @@ the swapped gene and transcript (`BRCA2(NM_000059.4)` → `NM_000059.4(BRCA2)`) 
 Table S7). Passing a data provider to `fix_hgvs()` provides transcripts and can fix
 additional errors, such as a dropped accession prefix (`000059.4:c.68del` →
 `NM_000059.4:c.68del`). It only does this when exactly one candidate is possible. Another
-conversion that requires transcripts is converting a gene HGVS string, such as
+conversion that requires transcripts and a genome build is converting a gene HGVS string, such as
 `BRCA2:c.68_69del`, to a transcript version, by substituting the MANE transcript. All string
 modifications return an accompanying `HGVSFix`, which has severity, code, and before/after,
 so the user has visibility on what operations were performed. What cannot be fixed is flagged
@@ -101,5 +101,5 @@ safety by comparing consecutive versions of {{ version_stability.sample_n | comm
 transcripts each from both RefSeq and Ensembl GRCh38. The invalid HGVS from production
 searches, used as examples of real-world data cleaning, are private because they contain
 clinical information. The HGVS sent from clinical labs into Shariant were
-also used as a benchmark. We cannot provide this as it is private clinical data. We have
+also used as a benchmark. We have
 provided aggregate counts which are included in the repository.

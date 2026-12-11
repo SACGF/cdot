@@ -2277,3 +2277,7 @@ strings, we were able to".
 - Introduction, Mutalyzer: "had errors that could be fixed, and 41% had errors that could
   not be" [In, with "reports" and "its" for "report" and "their". He was told Lefter 2021
   says an error was identified in the 41%, not that a fix was tried.]
+- Methods, Evaluation: "drop the 2nd one" [Cut "We cannot provide this as it is private
+  clinical data."]
+- Methods, String cleaning: "conversion that requires transcripts and a genome build is"
+  [In.]
