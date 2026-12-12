@@ -41,8 +41,9 @@ He answered all 10 items on 2026-12-12. The text edits that needed no new number
 applied that day (what he typed is in `rewrite/outline.md`, "Review edits of 2026-12-12").
 The runs and new facts are SACGF/cdot_private#4, on the agent VM. What is left:
 
-Waiting on cdot 0.2.42 (#318, `fix_hgvs()` renamed `clean_hgvs_with_transcripts()`, in the
-working tree, his to review, commit and release):
+Waiting on cdot 0.2.42 (#318, `fix_hgvs()` renamed `clean_hgvs_with_transcripts()`, on
+`main` since 2026-12-12 as c98dc59; the release to PyPI is his to make, and #318 his to
+close):
 
 - The paper cites 0.2.42, Zenodo archives 0.2.42, and the long passes of cdot_private#4
   run on it.
@@ -56,7 +57,9 @@ working tree, his to review, commit and release):
   with no transcript data. Confirm which function the production corpus run used
   (Table 3's last row needs a provider).
 
-Waiting on the re-run (his sentences, to bring to him with the numbers):
+His sentences, to bring to him one at a time with the numbers. The numbers exist now,
+measured on cdot 0.2.41 on 2026-12-12; the final re-measure on 0.2.42 may move a last
+digit, so the sentences use facts and can be typed before it:
 
 1. ClinVar submitted-string comparison. Both passes re-run with
    `ChainedSeqFetcher(SeqRepo, FastaSeqFetcher)`, so "The HGVS engine and sequence source
@@ -113,7 +116,10 @@ Waiting on the re-run (his sentences, to bring to him with the numbers):
    on the new tables: about 77% of the pairs UTA misses in 2024 and 2025 cite a version UTA
    holds but aligns to GRCh37 only, and about 22% a version it does not hold. "Old versions
    it never had" (item 1 above, for the supplement) is true of the 22% only. One laboratory
-   accounts for 53% of the submissions citing those versions (cdot_private#4).
+   accounts for 53% of the submissions citing those versions (cdot_private#4). The
+   supplement's by-date-range text and its claim ("UTA by era", `supplementary.claims.toml`)
+   were written with the old explanation: make them agree with the caption, and decide
+   whether the supplement keeps a by-era table now that the figure shows it.
 9. Discussion limitations: his sentences for human only (other species as a future
    direction) and that the private corpora cannot be reproduced.
 
@@ -131,7 +137,22 @@ To tell him or ask him:
     the comparison. Decide: benchmark it (the submitted pass runs on it by changing
     `UTA_DB_URL`, 2 to 3 hours with 8 workers, plus a Table 2 row), or keep it out and have
     the 2 Introduction sentences say why. It has 670,239 alignments, no T2T, and ran about
-    4.5x slower than UTA locally.
+    4.5x slower than UTA locally. cdot's total is 3.4x VVTA's, and on RefSeq GRCh37 +
+    GRCh38 it is 744,570 vs 327,263, 2.3x. VVTA holds versioned Ensembl (342,976), which
+    UTA does not, so what the Introduction says against UTA (missing historical RefSeq, no
+    versioned Ensembl) is not true of VVTA and his sentences should not imply it. With
+    VariantValidator's own SeqRepo the probe was 99.6%. If it is benchmarked, it is a
+    third column in Results (submitted pairs), a third series in Figure 2, a Table 2 row,
+    and a Methods clause; the probe is 500 pairs and is not a result to cite.
+  - "2 orders of magnitude" in the abstract. REST is now 1,341x public UTA, 3 orders. The
+    public UTA rate was 0.11 HGVS/s on 2026-11-03 and 0.08 on 2026-12-12, so the ratio
+    moves by a third with the day the public server is measured. Decide: keep "2 orders"
+    (true on both days), and whether Methods or the Table 2 caption gives the date of the
+    public UTA measurement. The Introduction quotes the rate as a fact, so it will read
+    0.08 once the new `benchmark.csv` is committed.
+  - Version-removal ablation. The VM's read is to cut the rule: as built it cannot fail
+    (see Numbers), and `validate_safe_versions.py` already measures substitution on real
+    versions. Decide: cut, or have it rebuilt on pairs that cite old versions.
   - Moved counts for review item 4. "4.5% moved" (887 of 19,787 RefSeq pairs, 253 of
     12,377 Ensembl) is counted on the single-build GRCh38 files, and the check's counts
     (863 moved and all refused, 6 of 18,359 unmoved refused; Ensembl 215, and 102 of
@@ -146,6 +167,11 @@ To tell him or ask him:
   the 10 (`n_interface_implementers`) or the 59 (`n_interface_projects`) is the count that
   follows from "being adopted by a number of other tools".
 - The `lovd_comparison` facts file keeps its name (a rename was asked for and withdrawn).
+- The genome-mismatch sentences he typed for Methods were checked against the code: the
+  record comes from the RefSeq GFF3 (notes and `exception` values; Ensembl has none), and
+  the warning is Python's default once per message, so once per transcript. Both hold.
+- Affiliations: confirm that Lawrence, Andrews, Litster and Kok each have 1, 2 and 3, and
+  whether the addresses take "SA" ("Adelaide, SA 5000, Australia").
 
 ## Supplement
 
@@ -235,10 +261,35 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   where it produced text, figures or other content (the supplement, the figure and table
   captions and the analysis code here). A web server must be HTTPS, have its URL in the
   manuscript and be supported for at least 3 years after publication. None of these
-  statements is in the paper yet.
+  statements is in the paper yet. To write, each needing facts from him:
+  - Title page: the author block with affiliations, the corresponding author, ORCID iDs
+    (his is on the Shariant paper's record; the others to collect).
+  - Author contributions as CRediT roles, one line per author.
+  - Funding (funders and grant numbers), Conflict of interest, Acknowledgements (the NCBI
+    RefSeq, Ensembl and biocommons teams).
+  - Data availability. The draft in `bioinformatics_submission_guide.md` covers the data
+    files; add the code, the ClinVar inputs, and that the search and Shariant corpora are
+    private with aggregate counts in the repository.
+  - AI use: what was used for what (the supplement, the captions other than Table 1, the
+    analysis code and the pipeline were written with Claude; the main text is his), in
+    Methods or Acknowledgements, with the detail in the supplement and a line in the
+    cover letter.
+  - The cover letter (checklist in `bioinformatics_submission_guide.md`), with suggested
+    reviewers.
+  - Co-authors: send them the draft, get agreement to submit and to him as corresponding
+    author (Scott and Spurdle first).
+- Length: Original Paper, 7 pages, about 5,000 words. The main text is about 3,500 words
+  with 2 figures and 3 tables before the sentences still to come. Count again
+  (`vibepaper wordcount`) after them.
+- `vibepaper` 0.13.0 needs Python 3.11 or later (`tomllib`), and the repo `.venv` on his
+  laptop is 3.10, so lint and check do not run there. They were run from a 3.11 venv on
+  2026-12-12. Either move `.venv` to 3.11+ or say so in `README.md`.
 
-- Archive `data_v0.2.40` and the `v0.2.41` code on Zenodo, and fill the `[Zenodo DOI]`
+- Archive `data_v0.2.40` and the `v0.2.42` code on Zenodo, and fill the `[Zenodo DOI]`
   placeholder in `abstract.md`.
+- Order of the last steps: release 0.2.42, final re-measure on it (see Numbers), his
+  remaining sentences and the held `benchmark.csv` in, abstract trimmed to 150 words,
+  Pangram, co-authors read it, Zenodo, submit.
 - Delete `rewrite/outline.md` once the paper is submitted (and the line in `AGENTS.md` that
   points to it).
 - `slides/make_deck.py` still says "Parse with HTSeq"; the build has not used HTSeq since
