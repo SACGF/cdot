@@ -1,0 +1,8 @@
+field,value,type
+uta_version,vvta_2025_02,text
+grch37_count,298402,count
+grch38_count,371837,count
+t2t_count,0,count
+total_count,670239,count
+unversioned_ensembl_count,0,count
+splign_chromosome_count,326503,count

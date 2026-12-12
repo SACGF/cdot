@@ -161,7 +161,7 @@ COMPUTED_FACTS = ["coverage.csv", "sources.csv", "cleaning.csv",
 # Measured or counted by hand, or transcribed from published papers: only copied in.
 # What produced each is in EMPIRICAL/PROVENANCE.md.
 FROZEN_FACTS = ["literature.csv", "adoption.csv", "genomic_mismatch.csv",
-                "cleaning_corpus.csv", "uta_alignments.csv"]
+                "cleaning_corpus.csv", "uta_alignments.csv", "vvta_alignments.csv"]
 
 # Computed only when their config key is given, because they need something a referee
 # may not have; otherwise the committed measurement is copied like a frozen fact.

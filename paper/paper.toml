@@ -43,6 +43,19 @@ unused_ok = [
     "benchmark_clinvar_pairs.uta_remote_days",
     # the full-ClinVar resolution rate is cited from clinvar_vcf (the same run)
     "benchmark_clinvar_pairs.resolved_pct",
+    # Table 2's network measurements (round-trip times, round trips per HGVS, the prefetch
+    # call's time, the Cloudflare edge) and the RefSeq-only coverage comparison: the
+    # author's sentences citing them are still to come (todo.md)
+    "benchmark.*_round_trip_ms",
+    "benchmark.*_tcp_connect_ms",
+    "benchmark.*_per_hgvs",
+    "benchmark.cdot_rest_prefetch_call_s",
+    "benchmark.cdot_rest_cloudflare_edge",
+    "coverage.refseq_grch37_grch38_*",
+    "coverage.uta_grch37_grch38_count",
+    # the counts behind the moved and refused percentages
+    "version_stability.*_pairs",
+    "version_stability.*_unmoved_refused_pct",
     # per-decile and UTR breakdowns behind Figure S1 and Supplementary S4; the text
     # cites a few of them
     "positional_drift.*",
@@ -52,6 +65,8 @@ unused_ok = [
     "lovd_comparison.*",
     # per-build breakdown of the UTA alignment count; the text cites the total as coverage.uta_count
     "uta_alignments.*",
+    # the same count for VVTA (vvta_2025_02); the Introduction sentence citing its total is still to come (todo.md)
+    "vvta_alignments.*",
     # bucket and era counts behind the percentages the text cites
     "clinvar_submitted.*",
     "submitter_attribution.*",

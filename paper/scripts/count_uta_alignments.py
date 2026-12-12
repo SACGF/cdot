@@ -9,7 +9,9 @@ contigs of a build, or by several methods, is one alignment. UTA's Ensembl trans
 have no version, so they cannot resolve an HGVS that cites one, and are not counted.
 
 A UTA release does not change, so the result is committed
-(paper/empirical_results/uta_alignments.csv) and no Snakemake rule runs this. Run it by
+(paper/empirical_results/uta_alignments.csv) and no Snakemake rule runs this. VVTA,
+VariantValidator's fork of UTA, has the same view and is counted the same way
+(vvta_alignments.csv; its Ensembl transcripts are versioned, so they count). Run it by
 hand for a new UTA release:
 
     python paper/scripts/count_uta_alignments.py \

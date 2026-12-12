@@ -193,6 +193,8 @@ Not computed by any rule, and copied from `paper/empirical_results/` by both bui
 - `uta_alignments.csv`: every versioned transcript alignment the UTA release holds, per genome build, counted
   from the database by `count_uta_alignments.py`. A UTA release does not change, so run it
   again only for a new one.
+- `vvta_alignments.csv`: the same count, by the same script, for VVTA (VariantValidator's
+  fork of UTA) release `vvta_2025_02`.
 - `cleaning_corpus.csv` and the table CSVs `cleaning_fix_categories.csv` and
   `residual_taxonomy.csv`: the private cleaning corpus (see below).
 - `injection_benchmark.csv` (Table S5): its per-category rows are transcribed from the

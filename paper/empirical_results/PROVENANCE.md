@@ -519,7 +519,24 @@ Not counted:
 `splign_chromosome_count` (301,271) is what the data build's 2 UTA dumps hold: `splign`
 alignments on the 24 chromosomes of GRCh37 and GRCh38.
 
+### vvta_alignments.csv (frozen)
+
+`paper/scripts/count_uta_alignments.py` against a local restore of VVTA `vvta_2025_02`
+(schema 1.1), measured 2026-12-12, the same query and unit as `uta_alignments.csv`. VVTA's
+Ensembl transcripts are versioned, so they are counted: GRCh37 151,283 RefSeq and 147,119
+Ensembl, GRCh38 175,980 RefSeq and 195,857 Ensembl, no T2T. Left out, as for UTA:
+alignments to RefSeqGene (`NG_`) records (14,515 transcripts).
+
 ### benchmark.csv
+
+Measured 2026-12-12 (cdot 0.2.41 from PyPI, data_v0.2.40 GRCh38 RefSeq, cdotlib.org on data
+0.2.40, every row including the public UTA one). The prefetch row times the `prefetch()`
+call with the pass. The client was in the ARDC Nectar Research Cloud, Adelaide zone.
+cdotlib.org answered from Cloudflare's Adelaide edge (`cf-ray` code ADL, 1.8 ms away by
+TCP traceroute, the route leaving Nectar through AARNet), and the public UTA host
+(`uta.biocommons.org`) is an AWS us-west-2 address. Log:
+`/data/clinvar/2026-10/remeasure-2026-12-09/benchmark-2026-12-12.log`. The paragraph below
+describes the earlier snapshot.
 
 `paper/scripts/compute_benchmark.py`. Committed snapshot measured 2026-11-05 (cdot
 0.2.37 from PyPI, data_v0.2.36 GRCh38 RefSeq, uta_20241220 local, public
