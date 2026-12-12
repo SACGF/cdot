@@ -337,8 +337,9 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   Pangram, co-authors read it, Zenodo, submit.
 - Delete `rewrite/outline.md` once the paper is submitted (and the line in `AGENTS.md` that
   points to it).
-- The Snakemake reference (`Molder2021` in `references.bib`) was written from memory on
-  2026-12-11. Check it against the paper.
+- The Snakemake reference (`Molder2021` in `references.bib`) matches version 2 of the paper
+  on F1000Research (authors, title, volume, 10:33, DOI; checked 2026-12-12). F1000Research
+  has a version 3 (23 Sep 2025, DOI ending `.3`): decide which version to cite.
 - `bioinformatics.csl` is author-date; the journal wants numbered citations in order of
   appearance (formatting is only required at revision). `rsvg-convert` must be installed for
   the docx to embed the SVG figures.
