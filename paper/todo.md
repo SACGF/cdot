@@ -64,7 +64,8 @@ Running or owed on the agent VM:
   resolution run; in the afternoon run it was 14.7 ms against about 9 ms in the morning,
   which made the share 119%. Proposed and not yet agreed: time more round trips,
   interleaved with the run. A `[[check]]` that the share is under 100% would catch it.
-- An Ensembl benchmark (he asked 2026-12-12, not decided whether it goes in this paper).
+- An Ensembl benchmark (he asked 2026-12-12, not decided whether it goes in this paper;
+  SACGF/cdot_private#5).
   ClinVar has none: 0 of the 3,245,277 submitted pairs cite an ENST. An Opus search found 2
   usable sources. (1) ClinVar pairs restated on MANE Select ENSTs from the MANE summary
   table: independent coordinate, current versions and MANE transcripts only. (2) The
@@ -260,20 +261,12 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
 
 ## Follow-ups outside the paper
 
-- VVTA as a data source (asked 2026-12-12, notes in SACGF/cdot_private#1). It is not a
-  superset of UTA (UTA has about 6,400 alignments VVTA lacks), so it would be added beside
-  UTA, not in its place. Its gain is on GRCh38: 1,754 transcript versions that NCBI's
-  historical alignments file places only on a patch or alt scaffold (so cdot does too) have
-  a chromosome alignment in VVTA that NCBI does not publish, so VariantValidator made
-  those itself. They are the cause of the pairs VVTA matched and cdot did not in the
-  3,000-pair sample. He wants it built (the extraction, and a merge rule so a scaffold
-  placement does not replace a chromosome one) if the terms allow. The terms found: the
-  software is AGPL-3.0, the dumps on data.variantvalidator.org carry no licence, and the
-  README says all contents are under copyright, so redistribution is not granted in
-  writing; ask VariantValidator (they are looking at adopting cdot, openvar/variantValidator#789).
-  If cdot ingests VVTA, the paper has to say so (Methods, Data sources, beside UTA; and
-  that the VVTA comparison is then of cdot against one of its own sources). No issue in
-  this repo yet.
+- VVTA is not a cdot data source (decided 2026-12-12; cdot makes the alignments itself,
+  below, so VariantValidator's terms for the dumps do not matter). VVTA is not a superset
+  of UTA (UTA has about 6,400 alignments VVTA lacks). Its gain is on GRCh38: 1,754
+  transcript versions that NCBI's historical alignments file places only on a patch or
+  alt scaffold (so cdot does too) have a chromosome alignment in VVTA that NCBI does not
+  publish, so VariantValidator made those itself.
 - His decision (2026-12-12) on closing that gap: cdot aligns the scaffold-only versions to
   the chromosome itself with splign, as an offline process whose output is stored and fed
   to the build the way UTA's CSV is, with the source of each placement recorded in the
