@@ -119,10 +119,8 @@ close):
 
 - The paper cites 0.2.42, Zenodo archives 0.2.42, and the long passes of cdot_private#4
   run on it.
-- `paper/scripts/benchmark_resolution.py`, `resolve_clinvar_pass.py` and
-  `aggregate_clinvar_submitted.py`, the Snakefile docstring and `PROVENANCE.md` still say
-  `fix_hgvs`. Change them once the scripts run on 0.2.42 (on 0.2.41 the new name does not
-  exist).
+- The paper scripts call `clean_hgvs_with_transcripts()`, so they need cdot 0.2.42 (on
+  0.2.41 the name does not exist).
 - Figure 1B (the SVG) still shows `clean_hgvs()`. The caption says
   `clean_hgvs_with_transcripts()`. The drawing is his to change, or to tell an agent to.
 - Methods needs a few words from him saying the synthetic set went through `clean_hgvs()`
@@ -231,8 +229,7 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   2026-12-07 tables. Update them from the 2026-12-10 run.
 - The final re-measure, on cdot 0.2.42 once it is on PyPI: make
   `/data/cdot/venv-cdot-0.2.42` and a config with `expect_cdot: 0.2.42` from
-  `remeasure-data-0.2.40-client-0.2.41.yaml`, rename `fix_hgvs` in the scripts (above), and
-  run `remeasure` from a new worktree. The UTA submitted pass does not depend on cdot, so
+  `remeasure-data-0.2.40-client-0.2.41.yaml`, and run `remeasure` from a new worktree. The UTA submitted pass does not depend on cdot, so
   its table of 2026-12-12 can stay (`--rerun-triggers mtime`). The pass tables of before
   the sequence-source change are kept as `submitted_pass_uta.seqrepo-only.csv` and
   `submitted_pass_cdot.fasta-only.csv` and can be deleted after that run. The drivers of
@@ -257,7 +254,9 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   structure for a version that does not exist, and with substitution forced all 476 match.
   The pairs cite the current version, so the nearest version is the one that was removed,
   and the test cannot fail.
-- The RefSeqGene file of `data_v0.2.40` was not compared with 0.2.39.
+- The RefSeqGene file of `data_v0.2.40` against 0.2.39 (compared 2026-12-12): the same 8,848
+  `NG_`, 8,840 identical. Of the other 8, 5 gained a transcript, 1 lost one and 2 have a changed
+  transcript alignment, from the newer LRG_RefSeqGene file (2026-12-03 against 2026-12-09).
 
 ## Follow-ups outside the paper
 
@@ -289,9 +288,6 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   submissions from one laboratory (under 1% of that laboratory's submissions), nearly all
   first submitted in 2024 and 2025. 201 of the 225 are in cdot's GRCh37 file. The names are
   in `submitter_transcript_versions_PRIVATE.tsv` and stay out of the repo.
-- `compute_submitted_version_age.py`'s `_KEY_URL` pattern only matches entries whose first
-  field is `biotype`, so it misses UTA-derived entries. It does not change the GRCh38
-  facts; it gave a wrong GRCh37 count when used for something else.
 - The VVTA benchmarked so far is `vvta_2025_02`. `vvta_2025_12` and `vvta_2026_07` exist
   (the 2026_07 dump is downloaded to `/data/incoming/vvta/`, not restored). Methods says
   "latest UTA", so decide whether the VVTA pass is run again on 2026_07.
@@ -343,10 +339,9 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   Pangram, co-authors read it, Zenodo, submit.
 - Delete `rewrite/outline.md` once the paper is submitted (and the line in `AGENTS.md` that
   points to it).
-- `slides/make_deck.py` still says "Parse with HTSeq"; the build has not used HTSeq since
-  #289 (2026-12-02).
-- The Snakemake reference (`Molder2021` in `references.bib`) was written from memory on
-  2026-12-11. Check it against the paper.
+- The Snakemake reference (`Molder2021` in `references.bib`) matches version 2 of the paper
+  on F1000Research (authors, title, volume, 10:33, DOI; checked 2026-12-12). F1000Research
+  has a version 3 (23 Sep 2025, DOI ending `.3`): decide which version to cite.
 - `bioinformatics.csl` is author-date; the journal wants numbered citations in order of
   appearance (formatting is only required at revision). `rsvg-convert` must be installed for
   the docx to embed the SVG figures.

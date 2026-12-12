@@ -16,10 +16,10 @@ This script does exactly one resolution pass and emits a per-variant table with:
     version       transcript version as an int (e.g. 4), or empty if versionless
     bucket        correct | incorrect | no_data | error
     converted_g   cdot's c_to_g output, or empty if it could not convert
-    fix_codes     ';'-joined HGVSFix codes fix_hgvs() would apply (empty on clean
+    fix_codes     ';'-joined HGVSFix codes clean_hgvs_with_transcripts() would apply (empty on clean
                   input); only populated with --with-fixes (off by default)
-    fixed_bucket  bucket of the fix_hgvs()-cleaned string, scored the same way
-                  (equals bucket when fix_hgvs changes nothing); only populated
+    fixed_bucket  bucket of the clean_hgvs_with_transcripts()-cleaned string, scored the same way
+                  (equals bucket when clean_hgvs_with_transcripts changes nothing); only populated
                   with --with-fixes
 
 bucket is the BASELINE resolution of the c.HGVS exactly as given (no cleaning, no
@@ -78,7 +78,7 @@ from benchmark_resolution import (  # noqa: E402
 
 import cdot  # noqa: E402
 from cdot.hgvs.clean import HGVSFixSeverity, VersionStrategy  # noqa: E402
-from cdot.hgvs.gene_hgvs import fix_hgvs  # noqa: E402
+from cdot.hgvs.gene_hgvs import clean_hgvs_with_transcripts  # noqa: E402
 
 
 # Accession base + version from "NM_000059.4:c.123A>T" (version optional).
@@ -95,11 +95,11 @@ def parse_tx_version(c_hgvs):
 
 def run_fix(provider, build, c_hgvs, version_fallback):
     """Return (fixed_string, ';'-joined WARNING-level HGVSFix codes) from
-    fix_hgvs() (codes empty when nothing fires, e.g. already-clean input)."""
+    clean_hgvs_with_transcripts() (codes empty when nothing fires, e.g. already-clean input)."""
     try:
-        fixed, fixes = fix_hgvs(c_hgvs, provider, build, version_fallback=version_fallback)
+        fixed, fixes = clean_hgvs_with_transcripts(c_hgvs, provider, build, version_fallback=version_fallback)
     except Exception as e:  # noqa: BLE001 - keep the pass going
-        logging.debug("fix_hgvs error on %s: %s", c_hgvs, e)
+        logging.debug("clean_hgvs_with_transcripts error on %s: %s", c_hgvs, e)
         return c_hgvs, ""
     return fixed, ";".join(f.code.name for f in fixes if f.severity == HGVSFixSeverity.WARNING)
 
@@ -251,7 +251,7 @@ def main():
     ap.add_argument("--replace-reference", action="store_true",
                     help="validate ref base (needs a seqfetcher); off = pure coordinate projection")
     ap.add_argument("--with-fixes", dest="with_fixes", action="store_true", default=False,
-                    help="also run fix_hgvs() per variant and record its codes (off by "
+                    help="also run clean_hgvs_with_transcripts() per variant and record its codes (off by "
                          "default: it doubles the resolution work and fires nothing on "
                          "already-clean ClinVar input)")
     ap.add_argument("--workers", type=int, default=1,

@@ -136,7 +136,7 @@ python paper/scripts/resolve_clinvar_pass.py clinvar_submitted_pairs.GRCh38.tsv 
 
 Full head-to-head over 3,245,277 pairs, both sides on the string as submitted (2026-12-10
 pass tables, aggregated 2026-12-11): cdot 99.2% vs UTA 81.9% matched; 560,930 resolve
-through cdot alone, 64 through UTA alone. `fix_hgvs` rescues a further 1,468, and 0 pairs
+through cdot alone, 64 through UTA alone. `clean_hgvs_with_transcripts` rescues a further 1,468, and 0 pairs
 that resolve as written fail after it. Per-era: 2008-2015 cdot 98.6% / UTA 76.2%;
 2016-2020 99.3% / 88.9%; 2021-2026 99.2% / 81.1%.
 
@@ -160,7 +160,7 @@ non-correct buckets or leave `correct` (1).
 The facts CSV is aggregated from the two pass tables by
 `paper/scripts/aggregate_clinvar_submitted.py`, joined row by row on the pairs file. A pair counts for cdot and for UTA when its `bucket` (the string as submitted) is
 `correct`; `rescued_by_fix` is cdot `bucket != correct` with `fixed_bucket == correct`
-(after `fix_hgvs`), `regressions` the reverse. Eras use the earliest SCV
+(after `clean_hgvs_with_transcripts`), `regressions` the reverse. Eras use the earliest SCV
 submission year (2008-2015, 2016-2020, 2021-2026). The version-age columns come from
 `compute_submitted_version_age.py` and `n_scv_tx_strings` from
 `submitter_attribution.py` (`n_versioned_submissions`). Every percentage is rounded once,

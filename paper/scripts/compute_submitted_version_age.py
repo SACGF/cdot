@@ -54,7 +54,7 @@ from collections import defaultdict
 from pathlib import Path
 
 _KEY_URL = re.compile(
-    r'"((?:NM|NR|XM|XR)_\d+\.\d+)": \{"biotype"|"url": "([^"]+)"'
+    r'"((?:NM|NR|XM|XR)_\d+\.\d+)": \{"|"url": "([^"]+)"'
 )
 from facts_io import FACTS  # noqa: E402
 _RS_TAG = re.compile(r"RS_\d{4}_\d{2}")
