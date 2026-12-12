@@ -2,6 +2,7 @@ field,value,type
 sample_n,12000,count
 build,GRCh38,text
 refseq_pairs,19787,count
+refseq_moved_pairs,887,count
 refseq_moved_pct,4.5,percent
 refseq_full_drift_pct,3.8,percent
 refseq_partial_drift_pct,0.7,percent
@@ -9,6 +10,7 @@ refseq_pervariant_safety,0.964,fraction
 refseq_accessions_drift_pct,6.6,percent
 refseq_top5_drift_share_pct,78.4,percent
 ensembl_pairs,12377,count
+ensembl_moved_pairs,253,count
 ensembl_moved_pct,2.0,percent
 ensembl_full_drift_pct,1.6,percent
 ensembl_partial_drift_pct,0.4,percent
@@ -18,8 +20,18 @@ ensembl_top5_drift_share_pct,100.0,percent
 refseq_struct_portable_pct,99.5,percent
 refseq_drift_struct_flagged_pct,88.6,percent
 refseq_drift_flagged_pct,100.0,percent
+refseq_check_moved_pairs,863,count
+refseq_check_moved_refused_pairs,863,count
+refseq_check_unmoved_pairs,18359,count
+refseq_check_unmoved_refused_pairs,6,count
+refseq_unmoved_refused_pct,0.0,percent
 refseq_struct_unchanged_preserved_pct,99.5,percent
 ensembl_struct_portable_pct,99.7,percent
 ensembl_drift_struct_flagged_pct,99.5,percent
 ensembl_drift_flagged_pct,100.0,percent
+ensembl_check_moved_pairs,215,count
+ensembl_check_moved_refused_pairs,215,count
+ensembl_check_unmoved_pairs,10146,count
+ensembl_check_unmoved_refused_pairs,102,count
+ensembl_unmoved_refused_pct,1.0,percent
 ensembl_struct_unchanged_preserved_pct,100.0,percent

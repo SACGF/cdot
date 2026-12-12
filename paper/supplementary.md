@@ -215,7 +215,9 @@ collapsed and the earliest SCV submission date. Different strings for the same v
 is joined to the variant's VCF coordinate, and scoring uses that coordinate and not the
 g.HGVS string, because a submitted string can spell an indel differently from ClinVar's
 normalised form. The comparison of cdot with UTA ran on the whole corpus, and a committed
-random sample of 500 pairs (seed 42) is for quick reproduction.
+random sample of 500 pairs (seed 42) is for quick reproduction. Both backends read
+sequence the same way in that comparison: from SeqRepo, and from the genome FASTA for a
+transcript SeqRepo does not hold.
 `compute_submitted_version_age.py` computes the age of each cited transcript version
 against the released cdot RefSeq JSON, where the source URL of a transcript shows whether
 it is present only through cdot's historical releases.

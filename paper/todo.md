@@ -173,14 +173,24 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
 `/data/clinvar/2026-10/remeasure-data-0.2.40-client-0.2.41.yaml`, and the re-measure is
 `snakemake -s paper/Snakefile remeasure` (`README.md`).
 
-- `validate_safe_versions.py` writes 2 facts whose rows in `empirical_results/` were added
-  by hand, as sums, and it has not been run.
 - Nothing counts how many of the variant summary's names are at the current transcript
   version, which Results states ("preferred name" sentence).
 - The per-entry numbers in `PROVENANCE.md` still describe the measurement before the
   2026-12-07 tables. Update them from the 2026-12-10 run.
-- The REST rows of Table 2 were measured on 2026-12-10 against data 0.2.39, and the local
-  JSON row on 0.2.40. cdotlib.org has served 0.2.40 since 2026-12-11.
+- Table 2 was measured again on 2026-12-12 (every row, cdotlib.org on data 0.2.40, the
+  `prefetch()` call timed in its row, round trips recorded), but the new `benchmark.csv` is
+  not committed: prefetch end to end is 592 HGVS/s against 739 for local JSON, so the
+  claim behind "ran at similar speeds to local JSON" fails and breaks the build. The file
+  is `/data/clinvar/2026-10/remeasure-2026-12-09/benchmark-2026-12-12.csv` on the agent VM.
+  It goes in with the retyped sentence, the Table 2 row label and the supplement's "what is
+  timed" paragraph. The numbers are in SACGF/cdot_private#4.
+- UTA's 391,352 includes 89,126 T2T alignments. Its GRCh37 + GRCh38 count is 302,226, so
+  the RefSeq-only sentence of review item 2 is 744,570 vs 302,226, 2.5x
+  (`coverage.refseq_grch37_grch38_count`, `uta_grch37_grch38_count`,
+  `refseq_grch37_grch38_fold`), not 391,352 and 1.9x.
+- Both submitted passes were run again on 2026-12-12 with sequence from SeqRepo, then the
+  genome FASTA (review item 1). UTA did not change by a row, cdot matched 15 more pairs,
+  and the rates stay 99.2% and 81.9%.
 - `versions.csv` holds the versions the 2 ClinVar passes ran with. The benchmark, cleaning
   and version stability scripts do not record theirs.
 - The version-removal ablation of `get_best_transcript_version()` is not reported; if it

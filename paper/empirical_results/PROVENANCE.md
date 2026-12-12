@@ -519,6 +519,20 @@ Not counted:
 `splign_chromosome_count` (301,271) is what the data build's 2 UTA dumps hold: `splign`
 alignments on the 24 chromosomes of GRCh37 and GRCh38.
 
+### clinvar_submitted.csv, version_stability.csv, version_safety_validation.csv, coverage.csv (2026-12-12)
+
+Run again on 2026-12-12 (cdot 0.2.41 from PyPI, data_v0.2.40, ClinVar 2026-10,
+SACGF/cdot_private#4). Both submitted passes read sequence from SeqRepo and from the
+genome FASTA for what SeqRepo lacks. The UTA table is identical, row for row, to the
+SeqRepo-only one it replaces (no UTA pair was served by the FASTA). The cdot table has 15
+more matched pairs than the FASTA-only one (3,220,385), with 314 pairs moving from a
+reference-mismatch error to a coordinate that differs from ClinVar's; the FASTA served
+35,775 resolved pairs on 772 transcripts SeqRepo does not hold. The earlier tables are
+kept beside the new ones (`*.seqrepo-only.csv`, `*.fasta-only.csv`).
+`validate_safe_versions.py` was run for the first time on the released client and gave
+the committed numbers. `version_stability.csv` gained the counts behind the moved and
+refused percentages, and `coverage.csv` the RefSeq GRCh37 + GRCh38 comparison.
+
 ### vvta_alignments.csv (frozen)
 
 `paper/scripts/count_uta_alignments.py` against a local restore of VVTA `vvta_2025_02`
