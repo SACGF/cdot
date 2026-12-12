@@ -5,7 +5,7 @@
 Subsequent counts are of alignments: a transcript version aligned against a particular
 genome build.
 cdot has {{ coverage.total_count | commas }} total alignments compared to
-{{ coverage.uta_count | commas }} in the 2024 UTA release,
+{{ coverage.uta_count | commas }} in the latest 2024 UTA release,
 {{ coverage.improvement_fold | dp(1) }} times as many. Only counting RefSeq GRCh37 and GRCh38, cdot provides
 {{ coverage.refseq_grch37_grch38_count | commas }} compared to UTA with
 {{ coverage.uta_grch37_grch38_count | commas }},
@@ -63,26 +63,29 @@ coordinate for these, so this only tests transcript availability).
 (interquartile range, IQR) HGVS/s over {{ benchmark.n_repeats | int }} timed passes of the identical
 {{ benchmark.n_pairs | commas }}-pair ClinVar set, engine and sequence layer held
 constant (Methods). The public remote UTA row uses the first
-{{ benchmark.uta_remote_n | int }} pairs of the same set.
+{{ benchmark.uta_remote_n | int }} pairs of the same set, measured on
+{{ benchmark.measured_date }}.
 
 | Configuration | Throughput (HGVS/s), median (IQR) |
 |---|---|
 | UTA: public remote database | {{ benchmark.uta_remote_tps | dp(2) }} ({{ benchmark.uta_remote_tps_q1 | dp(2) }}–{{ benchmark.uta_remote_tps_q3 | dp(2) }}) |
 | UTA: local PostgreSQL | {{ benchmark.uta_local_tps | int }} ({{ benchmark.uta_local_tps_q1 | int }}–{{ benchmark.uta_local_tps_q3 | int }}) |
 | cdot REST (one request per transcript) | {{ benchmark.cdot_rest_tps | int }} ({{ benchmark.cdot_rest_tps_q1 | int }}–{{ benchmark.cdot_rest_tps_q3 | int }}) |
-| cdot REST (after one batch `prefetch()`) | {{ benchmark.cdot_rest_prefetch_tps | int }} ({{ benchmark.cdot_rest_prefetch_tps_q1 | int }}–{{ benchmark.cdot_rest_prefetch_tps_q3 | int }}) |
+| cdot REST (one batch `prefetch()`, timed with the pairs) | {{ benchmark.cdot_rest_prefetch_tps | int }} ({{ benchmark.cdot_rest_prefetch_tps_q1 | int }}–{{ benchmark.cdot_rest_prefetch_tps_q3 | int }}) |
 | cdot local JSON | {{ benchmark.cdot_local_tps | int }} ({{ benchmark.cdot_local_tps_q1 | int }}–{{ benchmark.cdot_local_tps_q3 | int }}) |
 
 
-A local cdot JSON file took {{ benchmark.grch38_load_time_s | dp(1) }} seconds to
-initially load. Once loaded, it ran at a median of {{ benchmark.cdot_local_tps | int }}
+A local cdot JSON file containing all {{ coverage.refseq_grch38_count | commas }} RefSeq
+GRCh38 transcript versions ({{ benchmark.grch38_file_size_mb | dp(1) }} MB on disk) took
+{{ benchmark.grch38_load_time_s | dp(1) }} seconds to initially load, taking up
+{{ benchmark.grch38_loaded_memory_gb | dp(2) }} GB of memory. Once loaded, it ran at a median of {{ benchmark.cdot_local_tps | int }}
 HGVS/s, and outperformed local UTA by a factor of
 {{ benchmark.cdot_local_vs_uta_local_ratio | dp(0) }}.
 The remote cdot REST server (without batch requests) ran at {{ benchmark.cdot_rest_tps | int }}
 HGVS/s against public UTA's {{ benchmark.uta_remote_tps | dp(2) }}
 ({{ benchmark.cdot_rest_vs_uta_remote_ratio | int }}x faster). Using batch prefetching,
-cdot REST ran at similar speeds to local JSON
-({{ benchmark.cdot_rest_prefetch_tps | int }} HGVS/s),
+cdot REST ran at {{ benchmark.rest_prefetch_vs_local_pct | pct(0) }} of the throughput of
+local JSON ({{ benchmark.cdot_rest_prefetch_tps | int }} HGVS/s),
 {{ benchmark.cdot_rest_prefetch_vs_uta_remote_ratio | int | commas }}x faster than public
 UTA. A local process resolved all {{ benchmark_clinvar_pairs.n_pairs | commas }} ClinVar pairs
 in {{ benchmark_clinvar_pairs.wall_min | int }} minutes.
@@ -131,7 +134,10 @@ version pairs with no check,
 {{ version_stability.refseq_moved_pct | pct(1) }} moved genomic coordinates. In
 {{ version_stability.ensembl_pairs | commas }} Ensembl pairs,
 {{ version_stability.ensembl_moved_pct | pct(1) }} moved. The version substitution safety
-check (Methods) caught all that moved. Details are in
+check (Methods) identified all coordinates that moved, with a
+{{ version_stability.refseq_unmoved_refused_pct | pct(2) }} false positive rate for RefSeq and
+{{ version_stability.ensembl_unmoved_refused_pct | pct(0) }} for Ensembl (see Supplementary
+Table S9). Details are in
 Supplementary Results and Supplementary Figure S1. Transcript structures were compared
 across genome builds: {{ version_stability.refseq_struct_portable_pct | pct(1) }} of RefSeq
 and {{ version_stability.ensembl_struct_portable_pct | pct(1) }} of Ensembl transcript

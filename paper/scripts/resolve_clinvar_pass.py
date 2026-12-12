@@ -108,7 +108,8 @@ def pass_tools(args, provider):
     """The versions this pass ran with, for the provenance sidecar beside its table."""
     tools = {"hgvs": None}
     if args.uta:
-        tools["uta"] = os.environ.get("UTA_DB_URL", "").rsplit("/", 1)[-1] or "public"
+        schema = os.environ.get("UTA_DB_URL", "").rsplit("/", 1)[-1] or "public"
+        tools["vvta" if schema.startswith("vvta") else "uta"] = schema
     else:
         tools["cdot"] = cdot.__version__
         if data_version := getattr(provider, "cdot_data_version", None):

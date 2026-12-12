@@ -51,13 +51,11 @@ unused_ok = [
     "benchmark.*_per_hgvs",
     "benchmark.cdot_rest_prefetch_call_s",
     "benchmark.cdot_rest_cloudflare_edge",
-    "benchmark.grch38_file_size_mb",
-    "benchmark.grch38_loaded_memory_gb",
-    "coverage.refseq_grch37_grch38_*",
-    "coverage.uta_grch37_grch38_count",
+    # VVTA beside UTA (cdot_private#4): the author's sentences citing these are still to
+    # come (todo.md)
+    "coverage.vvta_*",
+    "coverage.refseq_grch37_grch38_vvta_fold",
     # the counts behind the moved and refused percentages
-    "version_stability.*_pairs",
-    "version_stability.*_unmoved_refused_pct",
     # per-decile and UTR breakdowns behind Figure S1 and Supplementary S4; the text
     # cites a few of them
     "positional_drift.*",

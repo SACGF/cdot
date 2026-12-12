@@ -2339,12 +2339,20 @@ applied that day was a cut, a move or a word swap he approved (`todo.md` had the
 
 - **Abstract, Motivation, as typed:** "of our production systems" inserted after "Users".
   "often" changed to "regularly" (his word). "RefSeq GFF3," changed to "RefSeq GFF3s and".
+  Review item 3, 2026-12-12: "2 orders of magnitude" to the measured multiplier as a
+  fact, "{n}x" (he first said "about 1000 times", then "just use the actual multiplier").
 - **Introduction, as typed:** "We found {{ adoption.n_interface_implementers }} public GitHub
   repositories via a search, so this is a lower bound." And, replacing the list item "and
   converting between different genome builds": "Shariant needed to lift over
   classifications between builds then re-generate the c.HGVS." Word changes he agreed:
   "often" to "regularly", "historical RefSeq transcripts" to "legacy", "T2T" to
-  "T2T-CHM13v2.0 (T2T)" at first mention, "(Table 2)" cut.
+  "T2T-CHM13v2.0 (T2T)" at first mention, "(Table 2)" cut. Review item 4, as typed on
+  2026-12-12, after "(opt-in and flagged).": "We evaluate version substitution safety and
+  our flag's performance by substituting all adjascent versions, and recording whether
+  coordinates change." ("adjascent" spelt "adjacent"; "all" cut because the test is of a
+  sample of 12,000 transcripts per consortium; "adjacent" to "consecutive" at his word.)
+  "collecting as many historical transcript versions" to "legacy", the word agreed for the
+  motivation.
 - **Methods, Access and client libraries, as typed:** "cdot data records if
   transcript/genome mismatches from the original GTF/GFF. FastaSeqFetcher gives a warning on
   first use of this transcript by default, which can be configured by the user to raise an
@@ -2355,7 +2363,28 @@ applied that day was a cut, a move or a word swap he approved (`todo.md` had the
   GRCh38 version 2026-10", and the new last sentence of the cleaning paragraph, "We measure
   only whether the HGVS could be parsed without error, as there was no correct coordinate to
   validate against." Moved in from Results: the "preferred name" sentence and the Shariant
-  size parenthetical. Cut: "and private data".
+  size parenthetical. Cut: "and private data". Inserted as typed on 2026-12-12 (review
+  item 1): "(without cleaning or version substitution)" after "We scored converting
+  c.HGVS". The versions sentence ("We used cdot code version ...") moved up to the opener
+  so it covers every comparison, with "latest" inserted before "UTA" as he gave it ("latest
+  UTA uta_2024..."), and "(GRCh38)" cut from its end at his word. Results (Transcript
+  coverage), as typed: "in the latest 2024 UTA release".
+- **Methods, Evaluation, performance paragraph (review item 3), as typed on 2026-12-12**,
+  over 3 turns, numbers as facts: "For the internet servers, the round trip between client
+  and server takes part of the time, and will vary based on location. The client and
+  cdotlib.org are in the ARDC Nectar Research Cloud in Adelaide (routed through Cloudflare),
+  while UTA is in AWS us-west-2 in San Francisco." ("in San Francisco" cut at his word:
+  us-west-2 is Oregon.) "For UTA, {0.56} s of ~{12.5} s per HGVS ({4%}) is round trip, so a
+  closer server would be marginally faster. The cdot REST server is so fast that even in the
+  same data centre the network accounts for 71% of the time (xms of yms), so individual
+  calls would be much slower from the other side of the world. Batch requests require fewer
+  network trips, so we estimate they would only be 20% slower". Then retyped: "Even with
+  client and cdot REST server in the same city, the network accounts for x%..." for "The
+  cdot REST server is so fast that even in the same data centre the network accounts for".
+- **Methods, Version substitution (review item 4), 2026-12-12:** "believe we are the first
+  to" cut at his word, leaving "We quantify the safety of this at scale, and propose checks
+  to reduce the risk of doing so." It stays in Methods. A literature search found no earlier
+  measurement, but the priority claim was not worth defending.
 - **Methods, String cleaning and Version substitution:** `fix_hgvs()` to
   `clean_hgvs_with_transcripts()` (the function is renamed in cdot 0.2.42, #318).
 - **Results, Transcript coverage, as typed:** "cdot has 2,258,107 total alignments compared
@@ -2364,6 +2393,17 @@ applied that day was a cut, a move or a word swap he approved (`todo.md` had the
   facts). Table 1: column "Alignments", caption "cdot alignments by source/build".
 - **Results, ClinVar:** cut ", including the original c.HGVS and transcript provided by the
   lab at submission time"; "historical transcript versions used" to "non-current".
+- **Results, Throughput:** "similar speeds to" replaced by "{{ benchmark.rest_prefetch_vs_local_pct }}
+  of the throughput of" (his words: "say something like 80% of the throughput of local",
+  with the percent as a fact).
+  Review item 3, as typed on 2026-12-12: "A local cdot JSON file containing all,
+  {total_count_fact} RefSeq GRCh38 transcript versions (77.1MB on disk) took 6.1 seconds to
+  initially load, taking up 2.55GB of memory." (numbers as facts, the count is
+  `coverage.refseq_grch38_count`, which is counted on the file the benchmark loads).
+- **Results, Version substitution (review item 4), as typed on 2026-12-12:** "The version
+  substitution safety check (Methods) identified all coordinates that moved, with a 0.03%
+  false positive rate for RefSeq and 1% for Ensembl" (percentages as facts), for "The
+  version substitution safety check (Methods) caught all that moved."
 - **Results, String cleaning, as typed:** "(which we tuned our own tool to fix, so it scores
   100%)"; "In the unfair comparison" to "In an unfair comparison".
 - **Discussion, as typed:** "It is best to only perform these unsafe operations when you can

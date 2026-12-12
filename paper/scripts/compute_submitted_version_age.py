@@ -107,6 +107,7 @@ def main():
     ap.add_argument("--refseq-grch38", required=True, help="cdot RefSeq GRCh38 JSON.gz (reference for current/historical)")
     ap.add_argument("--refseq-allbuilds", help="cdot all-builds RefSeq JSON.gz (extra depth check)")
     ap.add_argument("--uta-grch38", help="UTA GRCh38 alignment dump CSV (membership of the 'ac' column)")
+    ap.add_argument("--vvta-grch38", help="the same for VVTA (count_uta_alignments.py --grch38-acs-out)")
     ap.add_argument("--out", default="output/facts/clinvar_submitted_version_age.csv")
     args = ap.parse_args()
 
@@ -115,11 +116,13 @@ def main():
     tag = current_release_tag(tx_url.values())
     print(f"  {len(tx_url):,} transcript versions; current release tag: {tag}", file=sys.stderr)
 
-    uta_acs = set()
-    if args.uta_grch38:
-        csv.field_size_limit(10**9)
-        with open(args.uta_grch38, newline="") as fh:
-            uta_acs = {row["ac"] for row in csv.DictReader(fh)}
+    csv.field_size_limit(10**9)
+    archive_acs = {}  # "uta" / "vvta" -> accessions it has a GRCh38 alignment for
+    for archive, dump in (("uta", args.uta_grch38), ("vvta", args.vvta_grch38)):
+        if dump:
+            with open(dump, newline="") as fh:
+                archive_acs[archive] = {row["ac"] for row in csv.DictReader(fh)}
+    n_not_current_in = dict.fromkeys(archive_acs, 0)
 
     versions_of = defaultdict(dict)  # base -> {version:int -> url}
     for acc, url in tx_url.items():
@@ -137,7 +140,7 @@ def main():
 
     n_pairs = n_refseq = n_unversioned = 0
     n_current = n_not_current = n_base_retired = 0
-    n_not_current_in_cdot = n_not_current_in_uta = n_absent_cdot = 0
+    n_not_current_in_cdot = n_absent_cdot = 0
     scv_refseq_versioned = scv_not_current = 0
     absent_accessions = set()
     with open(args.pairs) as fh:
@@ -165,8 +168,8 @@ def main():
                     n_base_retired += 1
                 if in_cdot:
                     n_not_current_in_cdot += 1
-                if f"{base}.{ver}" in uta_acs:
-                    n_not_current_in_uta += 1
+                for archive, acs in archive_acs.items():
+                    n_not_current_in[archive] += f"{base}.{ver}" in acs
             if not in_cdot:
                 n_absent_cdot += 1
                 absent_accessions.add(f"{base}.{ver}")
@@ -196,9 +199,9 @@ def main():
         "base_retired_pct": pct(n_base_retired, n_versioned),
         "n_not_current_in_cdot": n_not_current_in_cdot,
         "not_current_in_cdot_pct": pct(n_not_current_in_cdot, n_not_current),
-        **({"n_not_current_in_uta": n_not_current_in_uta,
-            "not_current_in_uta_pct": pct(n_not_current_in_uta, n_not_current)}
-           if args.uta_grch38 else {}),
+        **{f"n_not_current_in_{archive}": count for archive, count in n_not_current_in.items()},
+        **{f"not_current_in_{archive}_pct": pct(count, n_not_current)
+           for archive, count in n_not_current_in.items()},
         "n_absent_cdot_grch38": n_absent_cdot,
         "absent_cdot_grch38_pct": pct(n_absent_cdot, n_versioned),
         "n_absent_but_in_allbuilds": n_absent_in_allbuilds,

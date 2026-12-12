@@ -273,9 +273,22 @@ public internet. The public UTA row uses the first
 {{ benchmark.uta_remote_n | int }} pairs, because a full pass is impractical at
 ~{{ benchmark.uta_remote_tps | dp(1) }} HGVS/s.
 
-What is timed is resolution (HGVS parse plus coordinate projection per string). Provider
-setup (JSON load, database connection), the REST `prefetch()` that fills the cache, and
-one untimed pass per configuration are left out. biocommons HGVS keeps its own cache of
+What is timed is resolution (HGVS parse plus coordinate projection per string), and in
+the prefetch row the `prefetch()` call that fills the cache, since a client makes that call
+for every batch. Provider setup (JSON load, database connection) and one untimed pass per
+configuration are left out. The JSON load is reported separately: the file is the RefSeq
+GRCh38 file of the data release, and the memory it takes is the resident set size of a
+process of its own after the load minus before. The public UTA row was measured on
+{{ benchmark.measured_date }} and moves with the load on that server.
+
+The round trip time of each remote row is the median of
+{{ benchmark.n_round_trips | int }} requests on an open connection (a `/capabilities`
+request to cdotlib.org, `select 1` to the public UTA), and the round trips per HGVS are
+counted over the timed passes. The Methods estimate for a distant client gives each
+cdotlib.org request the public UTA's round trip time
+({{ benchmark.uta_remote_round_trip_ms | int }} ms) in place of the
+{{ benchmark.cdot_rest_round_trip_ms | dp(1) }} ms measured, with the batch of
+{{ benchmark.n_pairs | int }} used here: a larger batch is slowed less. biocommons HGVS keeps its own cache of
 the data provider's answers (the last 100 calls of each method). It is cleared before
 every timed pass, so each pass fetches every transcript from the provider again, and the
 rates are for transcripts the client has not already cached. The absolute numbers depend
@@ -440,6 +453,9 @@ bumps it passed kept their genomic coordinates. With the alignment gap and genom
 placement steps the check refused
 {{ version_stability.refseq_drift_flagged_pct | pct(1) }} (RefSeq) and
 {{ version_stability.ensembl_drift_flagged_pct | pct(1) }} (Ensembl) of drifting bumps.
+
+The counts behind the whole check, and how many pairs that did not move it refused, are in
+Supplementary Table S9.
 
 ## Supplementary Tables
 
@@ -694,3 +710,22 @@ version substitution, by cause.
 | Cited reference base does not exist on the cited version | {{ clinvar_submitted_residual.reference_mismatch | commas }} |
 | Repeat or allele notation the biocommons grammar rejects | {{ clinvar_submitted_residual.grammar_unsupported | commas }} |
 | Accession absent entirely | {{ clinvar_submitted_residual.unknown_accession | commas }} |
+
+### Table S9: What the version substitution safety check refused
+
+Consecutive version pairs of the sampled accessions (Results, Transcript version
+substitution and coordinate safety), scored on the files that hold every genome build. The
+moved rates in Results are from the GRCh38 files
+({{ version_stability.refseq_moved_pairs | commas }} of
+{{ version_stability.refseq_pairs | commas }} RefSeq and
+{{ version_stability.ensembl_moved_pairs | commas }} of
+{{ version_stability.ensembl_pairs | commas }} Ensembl pairs moved), so the counts here
+differ slightly. The false positive rate is the share of pairs that did not move which the
+check refused.
+
+| | RefSeq | Ensembl |
+|---|---|---|
+| Pairs that moved | {{ version_stability.refseq_check_moved_pairs | commas }} | {{ version_stability.ensembl_check_moved_pairs | commas }} |
+| Refused by the check | {{ version_stability.refseq_check_moved_refused_pairs | commas }} ({{ version_stability.refseq_drift_flagged_pct | pct(0) }}) | {{ version_stability.ensembl_check_moved_refused_pairs | commas }} ({{ version_stability.ensembl_drift_flagged_pct | pct(0) }}) |
+| Pairs that did not move | {{ version_stability.refseq_check_unmoved_pairs | commas }} | {{ version_stability.ensembl_check_unmoved_pairs | commas }} |
+| Refused by the check (false positives) | {{ version_stability.refseq_check_unmoved_refused_pairs | commas }} ({{ version_stability.refseq_unmoved_refused_pct | pct(2) }}) | {{ version_stability.ensembl_check_unmoved_refused_pairs | commas }} ({{ version_stability.ensembl_unmoved_refused_pct | pct(2) }}) |

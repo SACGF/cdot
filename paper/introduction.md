@@ -51,12 +51,13 @@ were correct, {{ literature.mutalyzer_autocorrect_pct | pct(0) }} had errors tha
 and {{ literature.mutalyzer_error_pct | pct(0) }} had errors that could not be [@Lefter2021].
 
 Valid HGVS strings can fail to resolve (transcript versions unavailable) and many real-world strings are invalid. We aim to fix both. We had to solve a number
-of problems including cleaning invalid HGVS strings and collecting as many historical
+of problems including cleaning invalid HGVS strings and collecting as many legacy
 transcript versions as possible. Shariant needed to lift over classifications between builds
 then re-generate the c.HGVS. As not all
 transcript versions were available in all builds, we attempted to find the nearest
 transcript version available for that build that had the same exonic structure and was safe
-to substitute (opt-in and flagged).
+to substitute (opt-in and flagged). We evaluate version substitution safety and our flag's performance
+by substituting consecutive versions, and recording whether coordinates change.
 
 cdot does not perform its own HGVS resolution, but instead extends existing libraries, by
 providing transcript resources or as a cleaning pre-processor. cdot reads the official GFF

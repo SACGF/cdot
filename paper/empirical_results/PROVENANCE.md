@@ -566,7 +566,7 @@ run-to-run variation; one local UTA repeat dropped to 107 HGVS/s, which the medi
 absorbs.
 
 The derived facts `cdot_local_vs_uta_local_ratio`, `cdot_rest_vs_uta_remote_ratio`,
-`cdot_rest_prefetch_vs_uta_remote_ratio` and `rest_prefetch_vs_local_diff_pct` feed the R3 and abstract wording ("about four times",
+`cdot_rest_prefetch_vs_uta_remote_ratio` and `rest_prefetch_vs_local_pct` feed the R3 and abstract wording ("about four times",
 "nearly three orders of magnitude", "within 2%"). A full run computes them from the
 unrounded medians; the committed values were computed from the rounded medians above with
 `compute_benchmark.py --derive-only benchmark.csv`, which is also the step to run after

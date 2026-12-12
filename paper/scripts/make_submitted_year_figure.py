@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Render Figure 2 (submitted ClinVar strings matched by cdot and by UTA, by the year a
-pair was first submitted) from clinvar_submitted_by_year.csv.
+"""Render Figure 2 (submitted ClinVar strings matched by cdot, by UTA and by VVTA, by the
+year a pair was first submitted) from clinvar_submitted_by_year.csv.
 
-Grouped bars, cdot beside UTA for each year, with the number of pairs under each group.
+Grouped bars, cdot, UTA and VVTA for each year, with the number of pairs under each group.
 The years to 2015 are one group, as aggregate_clinvar_submitted.py writes them.
 
 Dependency-free (writes SVG directly, like make_positional_figure.py). Colors are
-categorical slots 1 and 2 of the same palette (blue #2a78d6 / green #008300); the series
-are also told apart by position (cdot always left), the value above each bar and the
-legend. Static print figure: light surface only.
+blue #2a78d6, green #008300 and magenta #e24d8b, which pass the palette validator as a set
+(colour-blind separation included); the series are also told apart by position (cdot always left), the value above
+each bar and the legend. Static print figure: light surface only.
 
 Usage:
     python paper/scripts/make_submitted_year_figure.py \
@@ -26,11 +26,12 @@ MUTED = "#898781"
 GRID = "#e1e0d9"
 AXIS = "#c3c2b7"
 SURFACE = "#ffffff"
-SERIES = [("cdot", "#2a78d6", "cdot"), ("uta", "#008300", "UTA")]
+SERIES = [("cdot", "#2a78d6", "cdot"), ("uta", "#008300", "UTA"), ("vvta", "#e24d8b", "VVTA")]
 FONT = "font-family=\"system-ui, -apple-system, 'Segoe UI', sans-serif\""
 
-BAR_W = 24
-GROUP_W = 72
+BAR_W = 27
+BAR_GAP = 2
+GROUP_W = 108
 PLOT_H = 220
 MARGIN_L, MARGIN_T = 64, 44
 
@@ -71,7 +72,7 @@ def main():
     for i, (label, n, pcts) in enumerate(years):
         centre = MARGIN_L + (i + 0.5) * GROUP_W
         for j, (key, color, _name) in enumerate(SERIES):
-            x = centre + (j - 1) * BAR_W + (j * 2 - 1)  # 2px between the pair
+            x = centre + (j - len(SERIES) / 2) * (BAR_W + BAR_GAP) + BAR_GAP / 2
             y = ypos(pcts[key])
             parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{BAR_W}" '
                          f'height="{y_base - y:.1f}" fill="{color}"/>')

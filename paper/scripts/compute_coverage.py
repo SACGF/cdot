@@ -112,6 +112,7 @@ def main():
         parser.add_argument(f"--{name}-latest", default="",
                             help=f"cdot JSON.gz of the newest annotation release in --{name}")
     parser.add_argument("--uta-facts",      required=True)
+    parser.add_argument("--vvta-facts",     required=True)
     args = parser.parse_args()
 
     refseq_grch37_count, refseq_grch37_ids, refseq_grch37_latest, _ = count_transcript_build_pairs(
@@ -143,6 +144,7 @@ def main():
     # RefSeq on GRCh37 and GRCh38 only, against UTA's alignments to the same 2 builds
     refseq_grch37_grch38_count = refseq_grch37_count + refseq_grch38_count
     uta_grch37_grch38_count = uta_facts["grch37_count"] + uta_facts["grch38_count"]
+    vvta_facts = read_facts(args.vvta_facts)
 
     facts = {
         "total_count":          total_count,
@@ -160,6 +162,11 @@ def main():
         "refseq_grch37_grch38_count": refseq_grch37_grch38_count,
         "uta_grch37_grch38_count":    uta_grch37_grch38_count,
         "refseq_grch37_grch38_fold":  round(refseq_grch37_grch38_count / uta_grch37_grch38_count, 1),
+        "vvta_count":                 vvta_facts["total_count"],
+        "vvta_fold":                  round(total_count / vvta_facts["total_count"], 1),
+        "vvta_refseq_grch37_grch38_count": vvta_facts["refseq_grch37_grch38_count"],
+        "refseq_grch37_grch38_vvta_fold":
+            round(refseq_grch37_grch38_count / vvta_facts["refseq_grch37_grch38_count"], 1),
     }
 
     # How much of each file is in its newest annotation release

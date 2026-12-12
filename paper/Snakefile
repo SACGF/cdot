@@ -141,6 +141,8 @@ SUBMITTED_PAIRS = f"{WORK}/clinvar_submitted_pairs.{GENOME_BUILD}.tsv"
 VCF_PASS = f"{RUN}/vcf_pass_cdot.csv"
 SUBMITTED_PASS_CDOT = f"{RUN}/submitted_pass_cdot.csv"
 SUBMITTED_PASS_UTA = f"{WORK}/submitted_pass_uta.csv"
+SUBMITTED_PASS_VVTA = f"{WORK}/submitted_pass_vvta.csv"
+VVTA_GRCH38_ACS = f"{WORK}/vvta_grch38_acs.csv"
 SUBMITTER_TRANSCRIPT_VERSIONS = f"{WORK}/submitter_transcript_versions_PRIVATE.tsv"
 TEST_PAIRS = "tests/test_data/clinvar_hgvs"
 
@@ -273,12 +275,14 @@ rule frozen_fact:
 # ---------------------------------------------------------------------------
 
 rule coverage:
-    """Transcript counts of the 6 release files, against the committed UTA alignment count.
+    """Transcript counts of the 6 release files, against the committed UTA and VVTA
+    alignment counts.
     The share in the newest annotation release is counted from that release's own file."""
     input:
         **RELEASE,
         **LATEST_RELEASE,
         uta_facts = f"{EMPIRICAL}/uta_alignments.csv",
+        vvta_facts = f"{EMPIRICAL}/vvta_alignments.csv",
     output: f"{GEN_FACTS}/coverage.csv"
     params:
         flags = lambda wc, input: " ".join(f"--{k.replace('_', '-')} {v}" for k, v in input.items()),
@@ -287,7 +291,7 @@ rule coverage:
 
 
 rule versions:
-    """The cdot client, data release, ClinVar, biocommons HGVS and UTA versions the ClinVar
+    """The cdot client, data release, ClinVar, biocommons HGVS, UTA and VVTA versions the ClinVar
     passes ran with, from their provenance sidecars, and the genome build."""
     input:
         vcf       = f"{GEN_FACTS}/clinvar_vcf.csv",
@@ -404,7 +408,7 @@ rule version_removal:
 
 if config.get("private_dir"):
     rule historical:
-        """cdot against local UTA over the private Shariant corpus (private_dir is a
+        """cdot against local UTA and VVTA over the private Shariant corpus (private_dir is a
         checkout of cdot_private). Only the aggregate facts are written."""
         input:
             corpus = f"{config['private_dir']}/csv/shariant_imported_alleles_uniq.txt",
@@ -412,9 +416,10 @@ if config.get("private_dir"):
         output: f"{GEN_FACTS}/historical.csv"
         params:
             uta = lambda wc: need("uta_uri"),
+            vvta = lambda wc: need("vvta_uri"),
         shell:
             "{SEQREPO_ENV} {PYTHON} {SCRIPTS}/benchmark_historical.py {input.corpus}"
-            " --json {input.json} --uta-uri {params.uta}"
+            " --json {input.json} --uta-uri {params.uta} --vvta-uri {params.vvta}"
             " --facts-out {output} --keep-from {EMPIRICAL}/historical.csv"
 
 # ---------------------------------------------------------------------------
@@ -523,8 +528,18 @@ rule version_safety_validation:
         " --show-changes --workers {WORKERS} > {log} 2>&1"
 
 # ---------------------------------------------------------------------------
-# ClinVar: strings as submitted (cdot against UTA)
+# ClinVar: strings as submitted (cdot against UTA and VVTA)
 # ---------------------------------------------------------------------------
+
+rule vvta_grch38_acs:
+    """The accessions VVTA has a splign alignment to a GRCh38 chromosome for (membership,
+    as the UTA dump gives it for UTA). It does not depend on cdot."""
+    output: VVTA_GRCH38_ACS
+    params:
+        vvta = lambda wc: need("vvta_uri"),
+    shell:
+        "{PYTHON} {SCRIPTS}/count_uta_alignments.py --uta-uri {params.vvta} --grch38-acs-out {output}"
+
 
 rule submitted_version_age:
     """How many submitted strings cite a transcript version that is no longer current."""
@@ -533,11 +548,12 @@ rule submitted_version_age:
         refseq_grch38 = REFSEQ_GRCH38,
         refseq_allbuilds = ALLBUILDS["refseq_allbuilds"],
         uta_grch38 = UTA_DUMP["GRCh38"],
+        vvta_grch38 = VVTA_GRCH38_ACS,
     output: f"{RUN}/clinvar_submitted_version_age.csv"
     shell:
         "{PYTHON} {SCRIPTS}/compute_submitted_version_age.py {input.pairs}"
         " --refseq-grch38 {input.refseq_grch38} --refseq-allbuilds {input.refseq_allbuilds}"
-        " --uta-grch38 {input.uta_grch38} --out {output}"
+        " --uta-grch38 {input.uta_grch38} --vvta-grch38 {input.vvta_grch38} --out {output}"
 
 
 rule submitted_pass_cdot:
@@ -575,6 +591,24 @@ rule submitted_pass_uta:
         " {input.pairs} --uta --fasta {input.fasta} --workers {WORKERS} --out {output.table} > {log} 2>&1"
 
 
+rule submitted_pass_vvta:
+    """Resolve every submitted pair through the local VVTA, as the UTA pass does: the same
+    biocommons HGVS code with UTA_DB_URL naming VVTA, the same sequence sources. The table
+    does not depend on the cdot data release."""
+    input:
+        pairs = SUBMITTED_PAIRS,
+        fasta = FASTA,
+    output:
+        table = SUBMITTED_PASS_VVTA,
+        prov  = f"{WORK}/submitted_pass_vvta.provenance.json",
+    params:
+        vvta = lambda wc: need("vvta_uri"),
+    log: f"{WORK}/logs/submitted_pass_vvta.log"
+    shell:
+        "UTA_DB_URL={params.vvta} {SEQREPO_ENV} {PYTHON} {SCRIPTS}/resolve_clinvar_pass.py"
+        " {input.pairs} --uta --fasta {input.fasta} --workers {WORKERS} --out {output.table} > {log} 2>&1"
+
+
 rule submitter_transcript_versions:
     """(submitter, transcript accession, version) of each submission in the VCV XML (about
     20 minutes). It does not depend on cdot, so it is kept outside the per-version
@@ -600,12 +634,14 @@ rule submitter_attribution:
 
 
 rule clinvar_submitted:
-    """Join the cdot and UTA passes over the submitted pairs, and class the pairs cdot
-    does not match (Table S8)."""
+    """Join the cdot, UTA and VVTA passes over the submitted pairs, and class the pairs cdot
+    does not match (Table S8). The pairs where cdot and VVTA disagree are written beside the
+    pass tables for investigation."""
     input:
         pairs = SUBMITTED_PAIRS,
         cdot_pass = SUBMITTED_PASS_CDOT,
         uta_pass  = SUBMITTED_PASS_UTA,
+        vvta_pass = SUBMITTED_PASS_VVTA,
         version_age = f"{RUN}/clinvar_submitted_version_age.csv",
         submitter_attribution = f"{GEN_FACTS}/submitter_attribution.csv",
         json  = REFSEQ_GRCH38,
@@ -616,14 +652,16 @@ rule clinvar_submitted:
         residual = f"{GEN_FACTS}/clinvar_submitted_residual.csv",
         residual_prov = f"{GEN_FACTS}/clinvar_submitted_residual.provenance.json",
         by_year  = f"{GEN_FACTS}/clinvar_submitted_by_year.csv",
+        vvta_diff = f"{RUN}/submitted_cdot_vs_vvta.csv",
     params:
         clinvar = lambda wc: need("clinvar_release"),
     shell:
         "{PYTHON} {SCRIPTS}/aggregate_clinvar_submitted.py {input.pairs}"
-        " --cdot-pass {input.cdot_pass} --uta-pass {input.uta_pass}"
+        " --cdot-pass {input.cdot_pass} --uta-pass {input.uta_pass} --vvta-pass {input.vvta_pass}"
         " --version-age {input.version_age} --submitter-attribution {input.submitter_attribution}"
         " --json {input.json} --fasta {input.fasta} --clinvar {params.clinvar}"
         " --out {output.facts} --residual-out {output.residual} --by-year-out {output.by_year}"
+        " --vvta-diff-out {output.vvta_diff}"
 
 # ---------------------------------------------------------------------------
 # Timing. These run after everything else and take every core, so nothing runs beside
@@ -644,12 +682,13 @@ rule benchmark:
     output: f"{GEN_FACTS}/benchmark.csv"
     params:
         uta = lambda wc: need("uta_uri"),
+        vvta = lambda wc: need("vvta_uri"),
         remote = (f"--skip-uta-remote --uta-remote-from {EMPIRICAL}/benchmark.csv"
                   if config.get("skip_uta_remote") else ""),
     threads: ALL_CORES
     shell:
         "env -u UTA_DB_URL {SEQREPO_ENV} {PYTHON} {SCRIPTS}/compute_benchmark.py"
-        " --refseq-grch38 {input.json} --uta-uri {params.uta} {params.remote} --out {output}"
+        " --refseq-grch38 {input.json} --uta-uri {params.uta} --vvta-uri {params.vvta} {params.remote} --out {output}"
 
 
 rule benchmark_clinvar_pairs:

@@ -124,6 +124,7 @@ data_dir: /path/to/data_v0.2.40    # the data release's files, named as released
                                    # file of each consortium and build
 data_version: 0.2.40
 uta_uri: postgresql://user@host:5432/uta/uta_20241220   # a local UTA
+vvta_uri: postgresql://user@host:5432/vvta/vvta_2025_02  # a local VVTA (VariantValidator's UTA)
 uta_dump_dir: /path/to/uta         # Homo_sapiens_GRCh38_UTA_20241220.csv
 seqrepo_dir: /path/to/seqrepo/latest
 fasta: /path/to/GCF_000001405.39_GRCh38.p13_genomic.fna.gz   # NCBI GRCh38, NC_ contig names
@@ -175,7 +176,7 @@ that directory.
 | `clinvar_vcf_residual.csv` (and `_examples.csv`) | `clinvar_vcf_residual` | `categorize_vcf_residual.py` | seconds |
 | `clinvar_residual_positions.csv` | `clinvar_residual_positions` | `bin_residual_positions.py` | seconds |
 | `version_safety_validation.csv` | `version_safety_validation` | `validate_safe_versions.py` | 3 h 40 |
-| (submitted pass tables) | `submitted_pass_cdot`, `submitted_pass_uta` | `resolve_clinvar_pass.py --with-fixes`, `--uta` | 1 h 30, 3 h 30 |
+| (submitted pass tables) | `submitted_pass_cdot`, `submitted_pass_uta`, `submitted_pass_vvta` | `resolve_clinvar_pass.py --with-fixes`, `--uta` (UTA and VVTA) | 1 h 30, 3 h 30, not yet timed |
 | (submitter transcript versions TSV) | `submitter_transcript_versions` | `submitter_attribution.py --xml` | 21 min |
 | `submitter_attribution.csv` | `submitter_attribution` | `submitter_attribution.py --transcript-versions` | seconds |
 | `clinvar_submitted.csv`, `clinvar_submitted_residual.csv`, `clinvar_submitted_by_year.csv` (Figure 2, drawn by `make_submitted_year_figure.py`) | `submitted_version_age`, `clinvar_submitted` | `compute_submitted_version_age.py`, `aggregate_clinvar_submitted.py` | 2 min |
@@ -183,7 +184,7 @@ that directory.
 | `benchmark.csv` | `benchmark` | `compute_benchmark.py` | 1 min, plus 20 for the public UTA rows |
 | `benchmark_clinvar_pairs.csv` | `benchmark_clinvar_pairs`, `benchmark_clinvar_pairs_facts` | `benchmark_clinvar_pairs.py` | 3 h 50 |
 
-The 4 `*.provenance.json` sidecars (the cdot, data, ClinVar and UTA versions the text
+The 4 `*.provenance.json` sidecars (the cdot, data, ClinVar, UTA and VVTA versions the text
 cites) are written by the same rules: each pass records the versions it ran with beside its
 table, and the scripts that compute facts from the table pass them on.
 

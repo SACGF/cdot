@@ -304,7 +304,7 @@ def crossbuild_stats(transcripts, build, other, sample, seed):
         "check_moved_refused_pairs": drift_flagged,
         "check_unmoved_pairs": unmoved,
         "check_unmoved_refused_pairs": unmoved_flagged,
-        "unmoved_refused_pct": round(100 * unmoved_flagged / unmoved, 1) if unmoved else 0.0,
+        "unmoved_refused_pct": round(100 * unmoved_flagged / unmoved, 2) if unmoved else 0.0,
         "struct_unchanged_preserved_pct": (
             round(100 * same_struct_preserved / same_struct, 1) if same_struct else 0.0),
     }

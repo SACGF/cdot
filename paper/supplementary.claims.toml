@@ -136,3 +136,11 @@ reason = "5% is the top-accession cutoff compute_version_stability.py uses for t
 quote = "UTA stores no versioned Ensembl transcripts … so on the Ensembl set it resolved"
 assert = "clinvar.uta_ensembl_pct == 0 and clinvar.cdot_ensembl_pct > clinvar.uta_ensembl_pct"
 message = "UTA resolves no Ensembl pairs (it has no versioned ENST and none on GRCh38); cdot does"
+
+[[ok]]
+quote = "the round trips per HGVS are counted over the timed passes"
+reason = "'over' is a method term: the count is taken across the timed passes"
+
+[[ok]]
+quote = "a larger batch is slowed less"
+reason = "arithmetic, not a measurement: a batch makes one request, so the added round trip is spread over more HGVS"

@@ -31,9 +31,9 @@ assert = "benchmark.cdot_rest_vs_uta_remote_ratio > 1"
 message = "REST 'faster' than public UTA"
 
 [[claim]]
-quote = "cdot REST ran at similar speeds to local JSON … x faster than public UTA"
-assert = "benchmark.rest_prefetch_vs_local_diff_pct < 5 and benchmark.cdot_rest_prefetch_vs_uta_remote_ratio > 1"
-message = "prefetched REST 'similar' to local JSON (within 5%) and 'faster' than public UTA"
+quote = "cdot REST ran at … of the throughput of local JSON … x faster than public UTA"
+assert = "benchmark.cdot_rest_prefetch_vs_uta_remote_ratio > 1"
+message = "prefetched REST 'faster' than public UTA"
 
 [[ok]]
 quote = "HGVS/s over … timed passes"
@@ -63,7 +63,7 @@ assert = "lovd_comparison.cdot_false_corrections == 0 and lovd_comparison.lovd_f
 message = "no tool altered a valid input"
 
 [[claim]]
-quote = "safety check (Methods) caught all that moved."
+quote = "safety check (Methods) identified all coordinates that moved"
 assert = "version_stability.refseq_drift_flagged_pct == 100 and version_stability.ensembl_drift_flagged_pct == 100"
 message = "the whole check (structure, alignment gaps, placement) refuses every consecutive pair that moved, RefSeq and Ensembl"
 
@@ -92,3 +92,7 @@ message = "Transcript coverage: 'just over a third' of RefSeq GRCh38 transcript 
 [[ok]]
 quote = "Only counting RefSeq GRCh37 and GRCh38, cdot provides"
 reason = "'Only' sets the scope of the count (RefSeq on GRCh37 and GRCh38, no T2T or Ensembl); the numbers are computed from the coverage facts"
+
+[[ok]]
+quote = "A local cdot JSON file containing all … RefSeq GRCh38 transcript versions"
+reason = "'all': coverage.refseq_grch38_count is counted on the file the benchmark loads (REFSEQ_GRCH38 in the Snakefile)"

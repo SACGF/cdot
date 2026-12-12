@@ -62,6 +62,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PAIRS = REPO_ROOT / "tests/test_data/clinvar_hgvs/clinvar_hgvs_500.tsv"
 
 N_REPEATS = 5
+UTA_REMOTE_URL = "postgresql://anonymous:anonymous@uta.biocommons.org/uta/uta_20241220"
 UTA_REMOTE_N = 25   # public remote UTA is ~0.1 HGVS/s; a 500-pair pass is impractical
 UTA_REMOTE_FACTS = ["uta_remote_tps", "uta_remote_tps_q1", "uta_remote_tps_q3", "uta_remote_n",
                     "uta_remote_queries_per_hgvs", "uta_remote_round_trip_ms",
@@ -70,21 +71,40 @@ N_ROUND_TRIPS = 20
 
 
 def derived(tps):
-    """The values the R3 wording is generated from, given median throughputs keyed like the
-    facts (cdot_local_tps, ...): how many times faster local JSON is than local UTA, REST
-    (one request per transcript, and after one batch prefetch) than the public remote UTA,
-    and the percent difference
-    between prefetched REST and local JSON."""
+    """The values the R3 and Methods wording is generated from, given the facts (median
+    throughputs such as cdot_local_tps, round trip times and round trips per HGVS): how many
+    times faster local JSON is than local UTA, REST (one request per transcript, and after
+    one batch prefetch) than the public remote UTA, prefetched REST's throughput as a
+    percent of local JSON's, for the 2 network rows the time per HGVS and how much of
+    it is round trips, and an estimate of the REST rows with cdotlib.org as far from the
+    client as the public UTA is (each request takes that much longer)."""
     out = {}
+    for row, calls, unit, per_s in (("uta_remote", "queries", "s", 1), ("cdot_rest", "requests", "ms", 1000)):
+        keys = (f"{row}_tps", f"{row}_round_trip_ms", f"{row}_{calls}_per_hgvs")
+        if all(k in tps for k in keys):
+            total = per_s / tps[keys[0]]
+            round_trips = tps[keys[1]] * tps[keys[2]] * per_s / 1000
+            out[f"{row}_{unit}_per_hgvs"] = total
+            out[f"{row}_round_trip_{unit}_per_hgvs"] = round_trips
+            out[f"{row}_round_trip_pct"] = 100 * round_trips / total
+    far_keys = ("uta_remote_round_trip_ms", "cdot_rest_round_trip_ms", "cdot_rest_tps", "cdot_rest_prefetch_tps",
+                "cdot_rest_requests_per_hgvs", "cdot_rest_prefetch_requests_per_hgvs")
+    if all(k in tps for k in far_keys):
+        extra_ms = tps["uta_remote_round_trip_ms"] - tps["cdot_rest_round_trip_ms"]
+        out["cdot_rest_far_slowdown_ratio"] = (
+            1 + extra_ms * tps["cdot_rest_requests_per_hgvs"] * tps["cdot_rest_tps"] / 1000)
+        out["cdot_rest_prefetch_far_slower_pct"] = (
+            100 * extra_ms * tps["cdot_rest_prefetch_requests_per_hgvs"] * tps["cdot_rest_prefetch_tps"] / 1000)
     if "cdot_local_tps" in tps and "uta_local_tps" in tps:
         out["cdot_local_vs_uta_local_ratio"] = tps["cdot_local_tps"] / tps["uta_local_tps"]
+    if "cdot_local_tps" in tps and "vvta_local_tps" in tps:
+        out["cdot_local_vs_vvta_local_ratio"] = tps["cdot_local_tps"] / tps["vvta_local_tps"]
     if "cdot_rest_tps" in tps and "uta_remote_tps" in tps:
         out["cdot_rest_vs_uta_remote_ratio"] = tps["cdot_rest_tps"] / tps["uta_remote_tps"]
     if "cdot_rest_prefetch_tps" in tps and "uta_remote_tps" in tps:
         out["cdot_rest_prefetch_vs_uta_remote_ratio"] = tps["cdot_rest_prefetch_tps"] / tps["uta_remote_tps"]
     if "cdot_rest_prefetch_tps" in tps and "cdot_local_tps" in tps:
-        out["rest_prefetch_vs_local_diff_pct"] = (
-            100 * abs(tps["cdot_rest_prefetch_tps"] - tps["cdot_local_tps"]) / tps["cdot_local_tps"])
+        out["rest_prefetch_vs_local_pct"] = 100 * tps["cdot_rest_prefetch_tps"] / tps["cdot_local_tps"]
     return out
 
 
@@ -92,7 +112,8 @@ def derive_only(csv_path):
     """Rewrite csv_path with its derived facts recomputed from the (rounded) medians
     it holds. A full run derives them from the unrounded medians instead."""
     facts = read_facts(csv_path)
-    facts.update(derived({k: float(v) for k, v in facts.items() if k.endswith("_tps")}))
+    facts.update(derived({k: float(v) for k, v in facts.items()
+                          if k.endswith(("_tps", "_round_trip_ms", "_per_hgvs"))}))
     FACTS.write(csv_path, facts)
     print(f"Written: {csv_path}")
 
@@ -252,6 +273,7 @@ def main():
     parser = argparse.ArgumentParser(description="Benchmark HGVS resolution throughput by backend.")
     parser.add_argument("--refseq-grch38", help="cdot GRCh38 RefSeq JSON.gz")
     parser.add_argument("--uta-uri", default=None, help="local UTA PostgreSQL URI")
+    parser.add_argument("--vvta-uri", default=None, help="local VVTA PostgreSQL URI")
     parser.add_argument("--pairs", default=str(DEFAULT_PAIRS), help="fixed (g.HGVS, c.HGVS) pair set")
     parser.add_argument("--repeats", type=int, default=N_REPEATS)
     parser.add_argument("--skip-uta-remote", action="store_true",
@@ -288,7 +310,8 @@ def main():
     # differently-warmed sequence layers.
     shared_seqfetcher = SeqFetcher()
 
-    facts = {"n_pairs": len(pairs), "n_repeats": args.repeats}
+    facts = {"n_pairs": len(pairs), "n_repeats": args.repeats, "n_round_trips": N_ROUND_TRIPS,
+             "measured_date": time.strftime("%Y-%m-%d")}
     facts.update(file_facts(args.refseq_grch38))
     medians = {}  # unrounded, for derived()
 
@@ -333,20 +356,23 @@ def main():
 
     # --- UTA local -------------------------------------------------------------
     import hgvs.dataproviders.uta as uta
-    if args.uta_uri:
+    for row, label, uri in (("uta_local", "UTA local PostgreSQL", args.uta_uri),
+                            ("vvta_local", "VVTA local PostgreSQL", args.vvta_uri)):
+        if not uri:
+            continue
         calls = [0]
 
-        def make_uta_local():
-            hdp = uta.connect(db_url=args.uta_uri)
+        def make_local(uri=uri, calls=calls):
+            hdp = uta.connect(db_url=uri)
             hdp.seqfetcher = shared_seqfetcher  # identical sequence layer
             count_calls(hdp, ["_fetchone", "_fetchall"], calls)
             return hdp
 
-        r = run_config("UTA local PostgreSQL", make_uta_local, hp, pairs, args.repeats, calls=calls)
-        medians["uta_local_tps"] = r["median"]
-        facts.update(uta_local_tps=round(r["median"]), uta_local_tps_q1=round(r["q1"]),
-                     uta_local_tps_q3=round(r["q3"]),
-                     uta_local_queries_per_hgvs=r["round_trips_per_hgvs"])
+        r = run_config(label, make_local, hp, pairs, args.repeats, calls=calls)
+        medians[f"{row}_tps"] = r["median"]
+        facts.update({f"{row}_tps": round(r["median"]), f"{row}_tps_q1": round(r["q1"]),
+                      f"{row}_tps_q3": round(r["q3"]),
+                      f"{row}_queries_per_hgvs": r["round_trips_per_hgvs"]})
 
     # --- UTA public remote (subset: ~0.1 HGVS/s) -------------------------------
     if not args.skip_uta_remote:
@@ -355,7 +381,7 @@ def main():
         calls = [0]
 
         def make_uta_remote():
-            hdp = uta.connect()  # default public uta.biocommons.org
+            hdp = uta.connect(db_url=UTA_REMOTE_URL)
             hdp.seqfetcher = shared_seqfetcher
             facts.update(uta_round_trip_facts(hdp))
             count_calls(hdp, ["_fetchone", "_fetchall"], calls)
@@ -377,7 +403,7 @@ def main():
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    facts.update(derived(medians))
+    facts.update(derived({**facts, **medians}))
     FACTS.write(out, facts)
     print(f"Written: {out}")
 

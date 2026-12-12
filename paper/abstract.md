@@ -30,7 +30,7 @@ cdot matched ClinVar for
 {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} vs UTA's
 {{ clinvar_submitted.uta_resolved_pct | pct(1) }}.
 
-cdot REST was 2 orders of magnitude faster than the public UTA.
+cdot REST was {{ benchmark.cdot_rest_vs_uta_remote_ratio | int | commas }}x faster than the public UTA.
 
 After cleaning free text HGVS entered by users in a search box, parsing improved from
 {{ cleaning_corpus.as_submitted_pct | pct(1) }} to {{ cleaning_corpus.after_pct | pct(1) }}.

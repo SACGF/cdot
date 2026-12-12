@@ -14,6 +14,10 @@ improvement_fold,5.8,ratio
 refseq_grch37_grch38_count,744570,count
 uta_grch37_grch38_count,302226,count
 refseq_grch37_grch38_fold,2.5,ratio
+vvta_count,670239,count
+vvta_fold,3.4,ratio
+vvta_refseq_grch37_grch38_count,327263,count
+refseq_grch37_grch38_vvta_fold,2.3,ratio
 refseq_grch37_latest_count,90553,count
 refseq_grch37_latest_pct,44.8,percent
 refseq_grch38_latest_count,186753,count

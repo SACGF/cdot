@@ -24,7 +24,7 @@ refseq_check_moved_pairs,863,count
 refseq_check_moved_refused_pairs,863,count
 refseq_check_unmoved_pairs,18359,count
 refseq_check_unmoved_refused_pairs,6,count
-refseq_unmoved_refused_pct,0.0,percent
+refseq_unmoved_refused_pct,0.03,percent
 refseq_struct_unchanged_preserved_pct,99.5,percent
 ensembl_struct_portable_pct,99.7,percent
 ensembl_drift_struct_flagged_pct,99.5,percent
@@ -33,5 +33,5 @@ ensembl_check_moved_pairs,215,count
 ensembl_check_moved_refused_pairs,215,count
 ensembl_check_unmoved_pairs,10146,count
 ensembl_check_unmoved_refused_pairs,102,count
-ensembl_unmoved_refused_pct,1.0,percent
+ensembl_unmoved_refused_pct,1.01,percent
 ensembl_struct_unchanged_preserved_pct,100.0,percent

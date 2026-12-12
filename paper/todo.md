@@ -3,6 +3,49 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`.
 
+## Where we are (2026-12-12, end of the session on the review sentences)
+
+Done with him, one at a time (what he typed is in `rewrite/outline.md`):
+
+- Item 1: "(without cleaning or version substitution)" in Methods. The versions sentence
+  moved to the Evaluation opener and says "latest UTA"; Results says "the latest 2024 UTA
+  release". The supplement part of item 1 is still to write (with item 8).
+- Item 2: nothing to do, the fold figures are facts.
+- Item 3: the prefetch sentence ("{pct} of the throughput of local JSON"), the Methods
+  sentences on where the client and servers were (round trip shares and the estimate for
+  a distant client, all facts, with claims), the load sentence with file size and memory,
+  and the abstract uses the measured multiplier. Table 2's caption has the date.
+- Item 4: the false positive sentence and Supplementary Table S9, "believe we are the
+  first to" cut (the sentence stays in Methods), and the Introduction sentence.
+- Item 5: he decided to benchmark VVTA (below). His view of cdot's benefit against it:
+  coverage, ease of use (a JSON file against a PostgreSQL dump) and REST. He writes the
+  VVTA sentences when the facts are in.
+
+Not started: item 8 (Figure 2 caption and pointer), item 9 (Discussion limitations), the
+smaller questions under "To tell him or ask him", the submission statements.
+
+Running or owed on the agent VM:
+
+- The VVTA submitted pass (started 2026-12-12 04:38 UTC, about 3 hours), log
+  `/data/clinvar/2026-10/remeasure-2026-12-09/logs/submitted_pass_vvta.log`. When it ends:
+  `vvta_grch38_acs`, `submitted_version_age`, `clinvar_submitted` (which also writes
+  `submitted_cdot_vs_vvta.csv`, the pairs where cdot and VVTA disagree, beside the pass
+  tables), `historical`, then `benchmark` with `skip_uta_remote=true` for the VVTA row.
+  Then Figure 2, the AI text and his sentences (item 5).
+- On the first 3,000 submitted pairs VVTA matched 99.0% and cdot 98.6%: 14 pairs VVTA
+  matched and cdot did not, all `no_data` in cdot (versions cdot has no GRCh38 chromosome
+  alignment for, eg `NM_024075.3`, `NM_005006.5`), and 1 the other way. He wants the
+  disagreements investigated; a data or code release may follow from them.
+- The committed `benchmark.csv` is the measurement of the morning of 2026-12-12 with the
+  file size and memory measured by hand and the derived facts added. Its public UTA row
+  is on `uta_20210129b` (the library default), not `uta_20241220` as Methods says. A
+  `benchmark` run on `uta_20241220` was started at 03:08 UTC and was still on the public
+  row after 95 minutes: the public server answers about 2 to 3 times slower on the 2024
+  schema (exon alignment query 27 s against 10 s). Its output is
+  `output/facts/benchmark.csv`; copy it in when it ends, and expect the multiplier in the
+  abstract and Results to rise. If he would sooner keep the library default for the public
+  row, revert `UTA_REMOTE_URL` in `compute_benchmark.py` and have Methods say so.
+
 ## For the author
 
 - Abstract: Motivation and Results were 156 words before the edits of 2026-12-12, which
@@ -64,51 +107,37 @@ digit, so the sentences use facts and can be typed before it:
 1. ClinVar submitted-string comparison. Both passes re-run with
    `ChainedSeqFetcher(SeqRepo, FastaSeqFetcher)`, so "The HGVS engine and sequence source
    were held consistent" covers this test and no FASTA vs SeqRepo sentence is needed.
-   Still to write, placement agreed: in Methods (Evaluation) that the test is of
-   transcript versions with no cleaning or substitution on either side; in Results a
+   The Methods words are in ("without cleaning or version substitution"). Still to write,
+   placement agreed: in Results a
    clause that UTA is the latest release (December 2024) against October 2026 ClinVar; in
    the supplement (AI text) where the unmatched pairs come from, why UTA is lower on
    2021-2026 (not UTA's age: pairs first submitted in 2024 and 2025 that cite older
    versions, see item 8 for the corrected cause), and that the "residual 0.7%" and Table S8
    are what is left after cleaning and substitution rescued 1,471 more. The supplement
    already says both passes read sequence from SeqRepo, then the genome FASTA.
-2. Coverage: applied. He typed the sentence with UTA at 391,352 and 1.9x. The VM found
-   that 391,352 includes 89,126 T2T alignments, so the sentence now uses the facts for the
-   same builds on both sides: 744,570 vs 302,226, 2.5x. He has been told; he may want to
-   reword, since he chose 1.9x as the conservative number.
-3. Throughput. The prefetch row is timed end to end with the `prefetch()` call in it (his
-   reason: prefetch is a bulk pass done in a loop, the JSON load is a one-off, so the JSON
-   row stays). "Using batch prefetching, cdot REST ran at similar speeds to local JSON"
-   will need retyping. Methods needs his sentence on where the client and servers were
-   (client and cdotlib.org origin both in the ARDC Nectar Research Cloud, Adelaide,
-   cdotlib.org behind Cloudflare), with the measured round-trip times and round trips per
-   conversion. Re-check "2 orders of magnitude" in the abstract. Results gets the file
-   size and loaded memory beside the load time. Measured on 2026-12-12 from the agent VM
-   (Nectar, Adelaide zone), to give him with the sentences:
-   - Table 2: public UTA 0.08 HGVS/s (was 0.11, the public server was slower that day),
-     local UTA 185, REST 106, REST with prefetch 592, local JSON 739. REST is 1,341x public
-     UTA and prefetch 7,472x, so "2 orders of magnitude" holds.
-   - cdotlib.org: 8.7 ms per request on an open connection, 0.77 requests per HGVS (one
-     per distinct transcript), 0.002 with prefetch (1 request per 500). Requests do leave
-     Nectar: they go to Cloudflare's Adelaide edge (1.8 ms away) and back to the origin.
-   - Public UTA: an AWS us-west-2 address, 172 ms per round trip, 3.24 queries per HGVS
-     (local UTA 3.06). That is 0.56 s of about 12.6 s per HGVS, so distance is not what
-     makes public UTA slow; the server's time per query is. The REST row is the reverse,
-     about 70% round trip.
-   - File and memory: `cdot-0.2.40.refseq.GRCh38.json.gz` is 77.1 MB on disk and
-     `JSONDataProvider` holds 2.55 GB once it is loaded (load 6.1 s).
-4. Version substitution. Results: how many moved pairs the check caught (n and %) and how
-   many unmoved pairs it refused. Move "we believe we are the first to quantify" from
-   Methods to the Discussion with a sentence on what was found. Mention the analysis in
-   the last paragraph of the Introduction.
-5. VVTA: 2 sentences from him in the Introduction, after the UTA drawbacks paragraph and
-   before "cdot was split out of", with the alignment count and why it is not benchmarked.
-   The VM also reports whether VVTA can be a biocommons provider, for discussion (see the
-   decisions below). The count is `vvta_alignments.total_count`, 670,239: 327,263 RefSeq
-   and 342,976 Ensembl, GRCh37 and GRCh38, no T2T. How VVTA is built (a UTA database
-   VariantValidator kept loading: RefSeq by alignment, Ensembl parsed from the annotation)
-   is in SACGF/cdot_private#1; it is read from the database, VariantValidator publishes no
-   build description.
+4. Version substitution. The Results sentence is in (all that moved, false positive rates
+   0.03% and 1%, counts in Supplementary Table S9). Not looked at: why Ensembl has 102
+   refusals of pairs that did not move against 6 for RefSeq. "We believe we are the first" is cut and the
+   sentence stays in Methods. The Introduction
+   sentence is in, after the substitution motivation.
+5. VVTA is benchmarked beside UTA (his decision, 2026-12-12). The scripts and rules are in:
+   `submitted_pass_vvta`, `vvta_grch38_acs`, `--vvta-pass` in the aggregate (facts
+   `clinvar_submitted.vvta_resolved_pct`, `not_current_in_vvta_pct`, `era_*_vvta_pct`, and
+   `y*_vvta_pct` for Figure 2's third series), `--vvta-uri` in `compute_benchmark.py`
+   (`vvta_local_tps`, `cdot_local_vs_vvta_local_ratio`) and `benchmark_historical.py`
+   (`historical.vvta_resolved_pct`), `coverage.vvta_*`, `versions.vvta_version`, config key
+   `vvta_uri`. The pipeline was run end to end on the first 3,000 submitted pairs. The full
+   VVTA submitted pass was started on 2026-12-12 into
+   `/data/clinvar/2026-10/remeasure-2026-12-09/submitted_pass_vvta.csv` (it does not depend
+   on cdot). Still to do once it finishes: the aggregate, the Shariant run and a
+   `benchmark` run with `skip_uta_remote`, then the AI text (Table 2 row, Figure 2 and its
+   caption, the supplement's passes and by-era text) and his sentences: 2 in the
+   Introduction on what VVTA is (after the UTA drawbacks paragraph; what the Introduction
+   says against UTA is not true of VVTA), VVTA in the Introduction's last paragraph, the
+   Methods versions sentence and performance paragraph, Results coverage, the 2 ClinVar
+   parentheses and the Shariant sentence, a Throughput sentence, and whether the abstract
+   and Discussion name it. How VVTA is built is in SACGF/cdot_private#1. VVTA resolves
+   through `splign` only here, so its Ensembl (`genebuild`) alignments are not exercised.
 8. Figure 2 is in `figures.md` (grouped bars by first-submission year, from
    `clinvar_submitted_by_year.csv`), with an AI caption for him to read. The Results
    pointer "see Supplementary Results for submissions by date range" changes to Figure 2
@@ -126,30 +155,6 @@ digit, so the sentences use facts and can be typed before it:
 To tell him or ask him:
 
 - Decisions from the agent VM's runs (SACGF/cdot_private#4, 2026-12-12):
-  - Prefetch sentence. With the `prefetch()` call timed, the row is 592 HGVS/s against 739
-    for local JSON, 20% lower, so "Using batch prefetching, cdot REST ran at similar speeds
-    to local JSON" no longer holds and its claim fails. He retypes it; the new
-    `benchmark.csv`, the Table 2 row label and the supplement's "what is timed" paragraph
-    go in with it (see Numbers).
-  - VVTA. It works through stock biocommons HGVS with no code (`uta.connect()` on the
-    restored `vvta_2025_02`), and on the committed 500 submitted pairs it matched 98.8%
-    against UTA's 79.2%, close to cdot. A reader who knows VVTA will ask why it is not in
-    the comparison. Decide: benchmark it (the submitted pass runs on it by changing
-    `UTA_DB_URL`, 2 to 3 hours with 8 workers, plus a Table 2 row), or keep it out and have
-    the 2 Introduction sentences say why. It has 670,239 alignments, no T2T, and ran about
-    4.5x slower than UTA locally. cdot's total is 3.4x VVTA's, and on RefSeq GRCh37 +
-    GRCh38 it is 744,570 vs 327,263, 2.3x. VVTA holds versioned Ensembl (342,976), which
-    UTA does not, so what the Introduction says against UTA (missing historical RefSeq, no
-    versioned Ensembl) is not true of VVTA and his sentences should not imply it. With
-    VariantValidator's own SeqRepo the probe was 99.6%. If it is benchmarked, it is a
-    third column in Results (submitted pairs), a third series in Figure 2, a Table 2 row,
-    and a Methods clause; the probe is 500 pairs and is not a result to cite.
-  - "2 orders of magnitude" in the abstract. REST is now 1,341x public UTA, 3 orders. The
-    public UTA rate was 0.11 HGVS/s on 2026-11-03 and 0.08 on 2026-12-12, so the ratio
-    moves by a third with the day the public server is measured. Decide: keep "2 orders"
-    (true on both days), and whether Methods or the Table 2 caption gives the date of the
-    public UTA measurement. The Introduction quotes the rate as a fact, so it will read
-    0.08 once the new `benchmark.csv` is committed.
   - Version-removal ablation. The VM's read is to cut the rule: as built it cannot fail
     (see Numbers), and `validate_safe_versions.py` already measures substitution on real
     versions. Decide: cut, or have it rebuilt on pairs that cite old versions.
@@ -160,9 +165,6 @@ To tell him or ask him:
     Decide: leave as is, or take both from one file.
 - "We measure only whether the HGVS could be parsed..." is present tense in a past-tense
   paragraph. Left as typed.
-- Introduction: "collecting as many historical transcript versions as possible" still
-  says "historical" for transcript versions. It was missed when the words were agreed
-  ("non-current" where counted, "legacy" in the motivation).
 - Introduction "We found 10 public GitHub repositories via a search": not checked whether
   the 10 (`n_interface_implementers`) or the 59 (`n_interface_projects`) is the count that
   follows from "being adopted by a number of other tools".
@@ -198,20 +200,6 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   version, which Results states ("preferred name" sentence).
 - The per-entry numbers in `PROVENANCE.md` still describe the measurement before the
   2026-12-07 tables. Update them from the 2026-12-10 run.
-- Table 2 was measured again on 2026-12-12 (every row, cdotlib.org on data 0.2.40, the
-  `prefetch()` call timed in its row, round trips recorded), but the new `benchmark.csv` is
-  not committed: prefetch end to end is 592 HGVS/s against 739 for local JSON, so the
-  claim behind "ran at similar speeds to local JSON" fails and breaks the build. The file
-  is `/data/clinvar/2026-10/remeasure-2026-12-09/benchmark-2026-12-12.csv` on the agent VM.
-  It goes in with the retyped sentence, the Table 2 row label and the supplement's "what is
-  timed" paragraph. The numbers are in SACGF/cdot_private#4. That file was written before
-  the file size and loaded memory facts were added to the script (77.1 MB and 2.55 GB,
-  measured by hand with the same function), so `benchmark.csv` needs one more run of the
-  `benchmark` rule, alone on the machine, before it is committed. The supplement's
-  throughput paragraph then also says which file is loaded and how memory was measured
-  (resident set size after the load minus before, in a process of its own). When the
-  author's sentences cite the new facts, remove their patterns from `[lint] unused_ok` in
-  `paper.toml` (lint lists the patterns that match nothing).
 - The final re-measure, on cdot 0.2.42 once it is on PyPI: make
   `/data/cdot/venv-cdot-0.2.42` and a config with `expect_cdot: 0.2.42` from
   `remeasure-data-0.2.40-client-0.2.41.yaml`, rename `fix_hgvs` in the scripts (above), and

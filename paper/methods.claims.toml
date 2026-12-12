@@ -9,3 +9,18 @@ message = "remote UTA ran a smaller subset than the other backends, and is the s
 [[ok]]
 quote = "of which … had more than 1 version"
 reason = "'more than 1 version' is the definition of historical.n_multi_version"
+
+[[claim]]
+quote = "is round trip, so a closer server would be marginally faster"
+assert = "benchmark.uta_remote_round_trip_pct < 5"
+message = "public UTA 'marginally' faster from nearby: round trips are under 5% of its time"
+
+[[claim]]
+quote = "so individual calls would be much slower from the other side of the world"
+assert = "benchmark.cdot_rest_round_trip_pct > 50 and benchmark.cdot_rest_far_slowdown_ratio > 5"
+message = "REST: the network is most of its time 'even' this close, and 'much slower' (over 5x) at the public UTA's distance"
+
+[[claim]]
+quote = "Batch requests require fewer network trips, so we estimate they would only be … slower"
+assert = "benchmark.cdot_rest_prefetch_requests_per_hgvs < benchmark.cdot_rest_requests_per_hgvs and benchmark.cdot_rest_prefetch_far_slower_pct < benchmark.cdot_rest_round_trip_pct"
+message = "prefetch makes 'fewer' requests per HGVS and is 'only' slowed by less than the individual calls' round-trip share"

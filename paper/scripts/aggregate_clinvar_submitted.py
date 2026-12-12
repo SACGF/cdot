@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
-"""cdot vs UTA over the submitted-HGVS ClinVar corpus (``clinvar_submitted.csv``) and the
-causes of the pairs cdot does not match (``clinvar_submitted_residual.csv``, Table S8).
+"""cdot vs UTA and VVTA over the submitted-HGVS ClinVar corpus (``clinvar_submitted.csv``)
+and the causes of the pairs cdot does not match (``clinvar_submitted_residual.csv``, Table S8).
 
 Joins, row by row, the submitted pairs TSV (``build_clinvar_submitted_pairs.py``) with the
-cdot pass table (``resolve_clinvar_pass.py --json ... --with-fixes``) and the UTA pass table
-(``resolve_clinvar_pass.py --uta``) over it:
+cdot pass table (``resolve_clinvar_pass.py --json ... --with-fixes``) and the UTA and VVTA
+pass tables (``resolve_clinvar_pass.py --uta``, with ``UTA_DB_URL`` naming each) over it:
 
-    cdot and UTA each count a pair when its ``bucket`` (the string as submitted) is
-    ``correct``, so the head-to-head has no cleaning or version substitution on either side
+    cdot, UTA and VVTA each count a pair when its ``bucket`` (the string as submitted) is
+    ``correct``, so the head-to-head has no cleaning or version substitution on any side
     rescued_by_fix   cdot ``bucket`` not ``correct`` but ``fixed_bucket`` (after
                      ``fix_hgvs``) ``correct``
     regressions      the reverse
     era_old/mid/recent  earliest SCV submission year 2008-2015 / 2016-2020 / 2021 on
 
 ``--by-year-out`` writes the same head-to-head by the year a pair was first submitted
-(``clinvar_submitted_by_year.csv``, Figure 2): ``y<year>_n``, ``y<year>_cdot_pct`` and
-``y<year>_uta_pct``, with the years to 2015 as one bucket, ``y2008_2015``.
+(``clinvar_submitted_by_year.csv``, Figure 2): ``y<year>_n``, ``y<year>_cdot_pct``,
+``y<year>_uta_pct`` and ``y<year>_vvta_pct``, with the years to 2015 as one bucket,
+``y2008_2015``.
+
+``--vvta-diff-out`` writes the pairs where cdot and VVTA disagree (a different ``bucket``,
+or a different coordinate), with both results, for investigation: ``which`` is
+``vvta_only`` (VVTA matches ClinVar, cdot does not), ``cdot_only`` or ``both_fail``.
 
 The version-age facts come from ``compute_submitted_version_age.py`` and
 ``n_scv_tx_strings`` from ``submitter_attribution.py``. Every percentage is rounded once,
@@ -30,6 +35,7 @@ again to get its exception: ``HGVSInvalidIntervalError`` is ``position_out_of_bo
 
     python paper/scripts/aggregate_clinvar_submitted.py clinvar_submitted_pairs.GRCh38.tsv \\
         --cdot-pass submitted_pass_cdot.csv --uta-pass submitted_pass_uta.csv \\
+        --vvta-pass submitted_pass_vvta.csv \\
         --version-age clinvar_submitted_version_age.csv \\
         --submitter-attribution submitter_attribution.csv \\
         --json cdot-0.2.39.refseq.GRCh38.json.gz --fasta GRCh38.fna.gz --clinvar 2026-10 \\
@@ -74,37 +80,52 @@ def pct(n, d):
     return round(100 * n / d, 1)
 
 
-def join_passes(pairs_tsv, cdot_csv, uta_csv):
+VVTA_DIFF_FIELDS = ["which", "c_hgvs", "g_hgvs", "submit_date", "cdot_bucket", "cdot_converted_g",
+                    "cdot_fixed_bucket", "vvta_bucket", "vvta_converted_g"]
+
+
+def vvta_diff_row(pair, cdot_row, vvta_row):
+    """The row of ``--vvta-diff-out`` for a pair, or None when cdot and VVTA agree."""
+    if (cdot_row["bucket"], cdot_row["converted_g"]) == (vvta_row["bucket"], vvta_row["converted_g"]):
+        return None
+    cdot_ok, vvta_ok = cdot_row["bucket"] == "correct", vvta_row["bucket"] == "correct"
+    which = "vvta_only" if vvta_ok and not cdot_ok else "cdot_only" if cdot_ok and not vvta_ok else "both_fail"
+    return [which, pair["c_hgvs"], cdot_row["g_hgvs"], pair["submit_date"], cdot_row["bucket"],
+            cdot_row["converted_g"], cdot_row["fixed_bucket"], vvta_row["bucket"], vvta_row["converted_g"]]
+
+
+def join_passes(pairs_tsv, cdot_csv, uta_csv, vvta_csv, vvta_diff_writer=None):
     """Return (counts, residual): the head-to-head counts, and (c_hgvs, fixed_bucket) for
     each pair cdot does not match after ``fix_hgvs``."""
     counts = Counter()
     residual = []
-    with open(pairs_tsv) as fp, open(cdot_csv) as fc, open(uta_csv) as fu:
+    with open(pairs_tsv) as fp, open(cdot_csv) as fc, open(uta_csv) as fu, open(vvta_csv) as fv:
         pairs = csv.DictReader(fp, delimiter="\t")
-        cdot_rows = csv.DictReader(fc)
-        uta_rows = csv.DictReader(fu)
-        for pair, cdot_row, uta_row in zip(pairs, cdot_rows, uta_rows, strict=True):
-            if not pair["c_hgvs"] == cdot_row["c_hgvs"] == uta_row["c_hgvs"]:
+        passes = {"cdot": csv.DictReader(fc), "uta": csv.DictReader(fu), "vvta": csv.DictReader(fv)}
+        for pair, *rows in zip(pairs, *passes.values(), strict=True):
+            row_of = dict(zip(passes, rows))
+            if any(row["c_hgvs"] != pair["c_hgvs"] for row in rows):
                 raise SystemExit(f"pass tables are not row-aligned with {pairs_tsv} at {pair['c_hgvs']}")
-            cdot_ok = cdot_row["bucket"] == "correct"
+            ok = {name: row["bucket"] == "correct" for name, row in row_of.items()}
+            cdot_row, cdot_ok = row_of["cdot"], ok["cdot"]
             fixed_ok = cdot_row["fixed_bucket"] == "correct"
-            uta_ok = uta_row["bucket"] == "correct"
             era = era_of(pair["submit_date"])
+            year = year_bucket_of(pair["submit_date"])
             counts["n"] += 1
             counts["ensembl"] += pair["c_hgvs"].startswith("ENST")
-            counts[f"cdot_{cdot_row['bucket']}"] += 1
-            counts[f"uta_{uta_row['bucket']}"] += 1
-            counts["cdot_only"] += cdot_ok and not uta_ok
-            counts["uta_only"] += uta_ok and not cdot_ok
             counts["rescued_by_fix"] += fixed_ok and not cdot_ok
             counts["regressions"] += cdot_ok and not fixed_ok
             counts[f"era_{era}_n"] += 1
-            counts[f"era_{era}_cdot"] += cdot_ok
-            counts[f"era_{era}_uta"] += uta_ok
-            year = year_bucket_of(pair["submit_date"])
             counts[f"y{year}_n"] += 1
-            counts[f"y{year}_cdot"] += cdot_ok
-            counts[f"y{year}_uta"] += uta_ok
+            for name, row in row_of.items():
+                counts[f"{name}_{row['bucket']}"] += 1
+                counts[f"era_{era}_{name}"] += ok[name]
+                counts[f"y{year}_{name}"] += ok[name]
+                if name != "cdot":
+                    counts[f"cdot_not_{name}"] += cdot_ok and not ok[name]
+                    counts[f"{name}_only"] += ok[name] and not cdot_ok
+            if vvta_diff_writer and (diff := vvta_diff_row(pair, cdot_row, row_of["vvta"])):
+                vvta_diff_writer.writerow(diff)
             if not fixed_ok:
                 residual.append((pair["c_hgvs"], cdot_row["fixed_bucket"]))
     return counts, residual
@@ -146,6 +167,7 @@ def main():
     ap.add_argument("pairs_file", help="submitted pairs TSV")
     ap.add_argument("--cdot-pass", required=True, help="cdot pass table (--with-fixes)")
     ap.add_argument("--uta-pass", required=True, help="UTA pass table")
+    ap.add_argument("--vvta-pass", required=True, help="VVTA pass table")
     ap.add_argument("--version-age", required=True, help="compute_submitted_version_age.py facts")
     ap.add_argument("--submitter-attribution", required=True, help="submitter_attribution.py facts")
     ap.add_argument("--json", required=True, help="cdot JSON.gz the cdot pass used")
@@ -154,10 +176,15 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--residual-out", required=True)
     ap.add_argument("--by-year-out", help="facts by year of first submission (Figure 2)")
+    ap.add_argument("--vvta-diff-out", help="CSV of the pairs where cdot and VVTA disagree")
     args = ap.parse_args()
     csv.field_size_limit(10**9)
 
-    counts, residual = join_passes(args.pairs_file, args.cdot_pass, args.uta_pass)
+    with open(args.vvta_diff_out or "/dev/null", "w", newline="") as f:
+        diff_writer = csv.writer(f, lineterminator="\n")
+        diff_writer.writerow(VVTA_DIFF_FIELDS)
+        counts, residual = join_passes(args.pairs_file, args.cdot_pass, args.uta_pass, args.vvta_pass,
+                                       diff_writer)
     classes, unclassified = classify_residual(residual, args.json, args.fasta)
     age = read_facts(args.version_age)
     n = counts["n"]
@@ -171,6 +198,7 @@ def main():
         "base_retired_pct": pct(age["n_base_retired"], age["n_versioned"]),
         "not_current_in_cdot_pct": pct(age["n_not_current_in_cdot"], age["n_version_not_current"]),
         "not_current_in_uta_pct": pct(age["n_not_current_in_uta"], age["n_version_not_current"]),
+        "not_current_in_vvta_pct": pct(age["n_not_current_in_vvta"], age["n_version_not_current"]),
         "absent_cdot_pct": pct(age["n_absent_cdot_grch38"], age["n_versioned"]),
         "full_n": n,
         "cdot_resolved_pct": pct(counts["cdot_correct"], n),
@@ -179,9 +207,13 @@ def main():
         "cdot_error": counts["cdot_error"],
         "uta_resolved_pct": pct(counts["uta_correct"], n),
         "uta_no_data_pct": pct(counts["uta_no_data"], n),
-        "cdot_only": counts["cdot_only"],
-        "cdot_only_pct": pct(counts["cdot_only"], n),
+        "cdot_only": counts["cdot_not_uta"],
+        "cdot_only_pct": pct(counts["cdot_not_uta"], n),
         "uta_only": counts["uta_only"],
+        "vvta_resolved_pct": pct(counts["vvta_correct"], n),
+        "vvta_no_data_pct": pct(counts["vvta_no_data"], n),
+        "cdot_not_vvta": counts["cdot_not_vvta"],
+        "vvta_only": counts["vvta_only"],
         "rescued_by_fix": counts["rescued_by_fix"],
         "regressions": counts["regressions"],
         "residual_n": len(residual),
@@ -192,8 +224,9 @@ def main():
         facts[f"era_{era}_n"] = era_n
         facts[f"era_{era}_cdot_pct"] = pct(counts[f"era_{era}_cdot"], era_n)
         facts[f"era_{era}_uta_pct"] = pct(counts[f"era_{era}_uta"], era_n)
+        facts[f"era_{era}_vvta_pct"] = pct(counts[f"era_{era}_vvta"], era_n)
     FACTS.write(args.out, facts)
-    write_pass_provenance(args.out, args.cdot_pass, args.uta_pass, clinvar=args.clinvar)
+    write_pass_provenance(args.out, args.cdot_pass, args.uta_pass, args.vvta_pass, clinvar=args.clinvar)
 
     FACTS.write(args.residual_out, {"n_residual": len(residual),
                                     **{c: classes[c] for c in RESIDUAL_CLASSES}})
@@ -206,6 +239,7 @@ def main():
             by_year[f"y{year}_n"] = year_n
             by_year[f"y{year}_cdot_pct"] = pct(counts[f"y{year}_cdot"], year_n)
             by_year[f"y{year}_uta_pct"] = pct(counts[f"y{year}_uta"], year_n)
+            by_year[f"y{year}_vvta_pct"] = pct(counts[f"y{year}_vvta"], year_n)
         FACTS.write(args.by_year_out, by_year)
 
     print(facts)

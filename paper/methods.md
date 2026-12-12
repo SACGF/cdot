@@ -43,7 +43,7 @@ load any data. It is called by `clean_hgvs_with_transcripts()`.
 
 When the requested transcript version is not available, `clean_hgvs_with_transcripts()` offers the ability to
 substitute another version. This can be dangerous, which is why it is off by default. We
-believe we are the first to quantify the safety of this at scale, and propose checks to
+quantify the safety of this at scale, and propose checks to
 reduce the risk of doing so. The function accepts a parameter `version_fallback`, where the
 caller sets the resolution strategy, such as trying higher versions then lower, closest or
 the latest. The version substitution safety check ensures the original and substituted transcript versions
@@ -79,15 +79,16 @@ FASTA file.
 ## Evaluation
 
 Results from this paper that involve public data can be reproduced from a pipeline in this
-repository (`paper/scripts`, described in the Supplementary Methods).
+repository (`paper/scripts`, described in the Supplementary Methods). We used cdot code
+version {{ versions.cdot_version }}, data release {{ versions.cdot_data_version }},
+biocommons HGVS {{ versions.hgvs_version }} and latest UTA {{ versions.uta_version }}.
 
 For HGVS resolution,
 we used ClinVar {{ versions.clinvar_version }} ({{ versions.build }} coordinate version) and the VCV XML as historical
 data, which contain the original c.HGVS with the transcript versions provided by labs at
 submission time. This is not available in the ClinVar variant summary file which provides a
-"preferred name" using current transcript versions. We used cdot code version {{ versions.cdot_version }}, data release
-{{ versions.cdot_data_version }}, biocommons HGVS {{ versions.hgvs_version }} and UTA
-{{ versions.uta_version }} ({{ versions.build }}). We scored converting c.HGVS to genomic coordinates against ClinVar's own
+"preferred name" using current transcript versions. We scored converting c.HGVS (without cleaning or version
+substitution) to genomic coordinates against ClinVar's own
 genomic coordinate (CHROM/POS/REF/ALT). The HGVS sent from clinical labs into Shariant
 ({{ historical.n_lines | commas }} unique HGVS strings, with
 {{ historical.n_unique_tx | commas }} distinct transcripts, of which {{ historical.n_multi_version | commas }} had more than 1 version) were
@@ -96,7 +97,18 @@ also used as a benchmark.
 For a performance benchmark, we ran
 {{ benchmark.n_pairs | int }} ClinVar pairs through the cdot local JSON, REST and the UTA
 local. We ran only {{ benchmark.uta_remote_n | int }} pairs on the public UTA instance
-for performance reasons. The HGVS engine and sequence source were held consistent between
+for performance reasons. For the internet servers, the round trip between client and
+server takes part of the time, and will vary based on location. The client and cdotlib.org
+are in the ARDC Nectar Research Cloud in Adelaide (routed through Cloudflare), while UTA is
+in AWS us-west-2. For UTA, {{ benchmark.uta_remote_round_trip_s_per_hgvs | dp(2) }} s of
+~{{ benchmark.uta_remote_s_per_hgvs | dp(1) }} s per HGVS
+({{ benchmark.uta_remote_round_trip_pct | pct(0) }}) is round trip, so a closer server would
+be marginally faster. Even with client and cdot REST server in the same city, the
+network accounts for {{ benchmark.cdot_rest_round_trip_pct | pct(0) }} of the time
+({{ benchmark.cdot_rest_round_trip_ms_per_hgvs | dp(1) }} ms of
+{{ benchmark.cdot_rest_ms_per_hgvs | dp(1) }} ms), so individual calls would be much slower
+from the other side of the world. Batch requests require fewer network trips, so we estimate
+they would only be {{ benchmark.cdot_rest_prefetch_far_slower_pct | pct(0) }} slower. The HGVS engine and sequence source were held consistent between
 runs. Benchmarks were taken after an untimed run to warm the OS cache and file systems, with the
 SeqRepo file descriptor cache enabled. Biocommons HGVS internally caches transcripts, so this
 measures retrieving each transcript once.

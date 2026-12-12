@@ -17,9 +17,14 @@ hand for a new UTA release:
     python paper/scripts/count_uta_alignments.py \
         --uta-uri postgresql://user@host:5432/uta/uta_20241220 \
         --out paper/empirical_results/uta_alignments.csv
+
+--grch38-acs-out writes the accessions with a splign alignment to a GRCh38 chromosome, one
+per line under the header `ac`: what the ClinVar passes can resolve through, read by
+compute_submitted_version_age.py for membership.
 """
 
 import argparse
+import csv
 from collections import defaultdict
 
 import psycopg2
@@ -48,7 +53,8 @@ def contig_builds() -> dict[str, set]:
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--uta-uri", required=True, help="postgresql://user@host:port/uta/<schema>")
-    parser.add_argument("--out", required=True)
+    parser.add_argument("--out", help="facts CSV")
+    parser.add_argument("--grch38-acs-out", help="CSV of the accessions splign-aligned to a GRCh38 chromosome")
     args = parser.parse_args()
 
     dsn, schema = args.uta_uri.rsplit("/", 1)
@@ -74,9 +80,18 @@ def main():
     facts["total_count"] = sum(len(acs) for acs in transcripts.values())
     facts["unversioned_ensembl_count"] = len(unversioned_ensembl)
     facts["splign_chromosome_count"] = len(splign_chromosome)
-    FACTS.write(args.out, facts)
+    # RefSeq on GRCh37 and GRCh38, which compute_coverage.py sets against cdot's RefSeq
+    facts["refseq_grch37_grch38_count"] = sum(
+        not ac.startswith("ENS") for build in ("grch37", "grch38") for ac in transcripts[build])
+    if args.out:
+        FACTS.write(args.out, facts)
     for field, value in facts.items():
         print(f"  {field}: {value}")
+    if args.grch38_acs_out:
+        with open(args.grch38_acs_out, "w", newline="") as f:
+            writer = csv.writer(f, lineterminator="\n")
+            writer.writerow(["ac"])
+            writer.writerows([ac] for build, ac in sorted(splign_chromosome) if build == "grch38")
 
 
 if __name__ == "__main__":

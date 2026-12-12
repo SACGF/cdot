@@ -173,6 +173,7 @@ def historical_facts(results, strings):
         "n_multi_version": sum(1 for v in versions.values() if len(v) > 1),
         "cdot_resolved_pct": cdot["resolved_pct"],
         "uta_resolved_pct": uta["resolved_pct"],
+        "vvta_resolved_pct": results["vvta"]["resolved_pct"],
         "cdot_only_pct": pct(cdot_only, results["n_lines"]),
         "cdot_only_historical_pct": pct(cause["refseq_historical"], cdot_only),
         "cdot_only_ensembl_pct": pct(cause["ensembl"], cdot_only),
@@ -199,7 +200,8 @@ def main():
                     "with --replace-reference; default projection needs none)")
     ap.add_argument("--sample", type=int, help="resolve a random N-line subset (testing)")
     ap.add_argument("--out", help="write JSON facts here")
-    ap.add_argument("--facts-out", help="write the historical.csv facts here (needs --json and --uta-uri)")
+    ap.add_argument("--vvta-uri", help="VVTA postgres URI .../<db>/<schema>, resolved like UTA")
+    ap.add_argument("--facts-out", help="write the historical.csv facts here (needs --json, --uta-uri and --vvta-uri)")
     ap.add_argument("--keep-from", help="existing historical.csv, for the facts this script "
                     "does not measure (oldest_classification_years)")
     ap.add_argument("--debug", action="store_true")
@@ -260,6 +262,16 @@ def main():
         results["uta"] = {"counts": c, "resolved_pct": pct(c["resolved"], len(strings)),
                           "by_source": uta_by_source,
                           "throughput_hgvs_per_s": round(len(strings)/w, 1)}
+
+    if args.vvta_uri:
+        import hgvs.dataproviders.uta
+        prov = hgvs.dataproviders.uta.connect(args.vvta_uri)
+        _buckets, c, w = run_provider(prov, strings, args.build, "vvta")
+        print(f"\nVVTA ({args.vvta_uri.rsplit('/', 1)[-1]}):")
+        for k in ("resolved", "no_data", "error", "parsefail"):
+            print(f"  {k:<10}: {c[k]:>6}  ({pct(c[k], len(strings))}%)")
+        results["vvta"] = {"counts": c, "resolved_pct": pct(c["resolved"], len(strings)),
+                           "throughput_hgvs_per_s": round(len(strings)/w, 1)}
 
     # ---- head-to-head: strings cdot resolves but UTA does not ----------------
     if cdot_b and uta_b:
