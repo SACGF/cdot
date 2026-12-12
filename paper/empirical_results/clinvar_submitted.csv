@@ -7,6 +7,7 @@ scv_weighted_not_current_pct,69.5,percent
 base_retired_pct,0.6,percent
 not_current_in_cdot_pct,100.0,percent
 not_current_in_uta_pct,76.1,percent
+not_current_in_vvta_pct,99.9,percent
 absent_cdot_pct,0.0,percent
 full_n,3245277,count
 cdot_resolved_pct,99.2,percent
@@ -18,6 +19,10 @@ uta_no_data_pct,17.9,percent
 cdot_only,560938,count
 cdot_only_pct,17.3,percent
 uta_only,57,count
+vvta_resolved_pct,99.5,percent
+vvta_no_data_pct,0.2,percent
+cdot_not_vvta,7700,count
+vvta_only,17252,count
 rescued_by_fix,1471,count
 regressions,0,count
 residual_n,23421,count
@@ -25,9 +30,12 @@ residual_pct,0.7,percent
 era_old_n,37675,count
 era_old_cdot_pct,98.6,percent
 era_old_uta_pct,76.2,percent
+era_old_vvta_pct,98.2,percent
 era_mid_n,379177,count
 era_mid_cdot_pct,99.3,percent
 era_mid_uta_pct,88.9,percent
+era_mid_vvta_pct,99.3,percent
 era_recent_n,2828425,count
 era_recent_cdot_pct,99.2,percent
 era_recent_uta_pct,81.1,percent
+era_recent_vvta_pct,99.6,percent

@@ -25,6 +25,10 @@ uta_local_tps,185,
 uta_local_tps_q1,185,
 uta_local_tps_q3,185,
 uta_local_queries_per_hgvs,3.064,
+vvta_local_tps,194,
+vvta_local_tps_q1,193,
+vvta_local_tps_q3,194,
+vvta_local_queries_per_hgvs,3.064,
 uta_remote_round_trip_ms,172.0,
 uta_remote_tcp_connect_ms,175.6,
 uta_remote_tps,0.08,
@@ -33,6 +37,7 @@ uta_remote_tps_q3,0.08,
 uta_remote_n,25,count
 uta_remote_queries_per_hgvs,3.24,
 cdot_local_vs_uta_local_ratio,4.000685851373536,ratio
+cdot_local_vs_vvta_local_ratio,3.8179820828774282,ratio
 cdot_rest_vs_uta_remote_ratio,1340.5660247993624,ratio
 cdot_rest_prefetch_vs_uta_remote_ratio,7472.045104478174,ratio
 uta_remote_s_per_hgvs,12.5,

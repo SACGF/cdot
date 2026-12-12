@@ -4,4 +4,5 @@ cdot_data_version,0.2.40,text
 clinvar_version,2026-10,text
 hgvs_version,1.5.7,text
 uta_version,uta_20241220,text
+vvta_version,vvta_2025_02,text
 build,GRCh38,text

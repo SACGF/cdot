@@ -12,8 +12,9 @@ transcript or substitute a transcript version.
 
 ![](paper/figures/figure2_submitted_by_year.svg)
 
-**Figure 2. ClinVar submitted strings matched by cdot and by UTA, by year of first
-submission.** Each bar is the share of the
+**Figure 2. ClinVar submitted strings matched by cdot, by UTA and by VVTA, by year of
+first submission.** VVTA is VariantValidator's transcript archive, release
+{{ versions.vvta_version }}. Each bar is the share of the
 {{ clinvar_submitted.full_n | commas }} unique submitted pairs whose transcript HGVS,
 exactly as submitted, resolved to ClinVar's GRCh38 coordinate, grouped by the year the
 pair was first submitted (n pairs under each group). From 2016 on, UTA is lowest for 2024

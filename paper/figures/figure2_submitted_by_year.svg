@@ -1,93 +1,119 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 944 326"
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1376 326"
      font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12">
-<rect width="944" height="326" fill="#ffffff"/>
-<line x1="64" y1="264.0" x2="928" y2="264.0" stroke="#e1e0d9" stroke-width="1"/>
+<rect width="1376" height="326" fill="#ffffff"/>
+<line x1="64" y1="264.0" x2="1360" y2="264.0" stroke="#e1e0d9" stroke-width="1"/>
 <text x="56" y="267.5" fill="#898781" font-size="11" text-anchor="end">0</text>
-<line x1="64" y1="209.0" x2="928" y2="209.0" stroke="#e1e0d9" stroke-width="1"/>
+<line x1="64" y1="209.0" x2="1360" y2="209.0" stroke="#e1e0d9" stroke-width="1"/>
 <text x="56" y="212.5" fill="#898781" font-size="11" text-anchor="end">25</text>
-<line x1="64" y1="154.0" x2="928" y2="154.0" stroke="#e1e0d9" stroke-width="1"/>
+<line x1="64" y1="154.0" x2="1360" y2="154.0" stroke="#e1e0d9" stroke-width="1"/>
 <text x="56" y="157.5" fill="#898781" font-size="11" text-anchor="end">50</text>
-<line x1="64" y1="99.0" x2="928" y2="99.0" stroke="#e1e0d9" stroke-width="1"/>
+<line x1="64" y1="99.0" x2="1360" y2="99.0" stroke="#e1e0d9" stroke-width="1"/>
 <text x="56" y="102.5" fill="#898781" font-size="11" text-anchor="end">75</text>
-<line x1="64" y1="44.0" x2="928" y2="44.0" stroke="#e1e0d9" stroke-width="1"/>
+<line x1="64" y1="44.0" x2="1360" y2="44.0" stroke="#e1e0d9" stroke-width="1"/>
 <text x="56" y="47.5" fill="#898781" font-size="11" text-anchor="end">100</text>
-<rect x="75.0" y="47.1" width="24" height="216.9" fill="#2a78d6"/>
-<text x="87.0" y="43.1" fill="#52514e" font-size="9.5" text-anchor="middle">98.6</text>
-<rect x="101.0" y="96.4" width="24" height="167.6" fill="#008300"/>
-<text x="113.0" y="92.4" fill="#52514e" font-size="9.5" text-anchor="middle">76.2</text>
-<text x="100.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2008–2015</text>
-<text x="100.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=37,675</text>
-<rect x="147.0" y="45.1" width="24" height="218.9" fill="#2a78d6"/>
-<text x="159.0" y="41.1" fill="#52514e" font-size="9.5" text-anchor="middle">99.5</text>
-<rect x="173.0" y="66.4" width="24" height="197.6" fill="#008300"/>
-<text x="185.0" y="62.4" fill="#52514e" font-size="9.5" text-anchor="middle">89.8</text>
-<text x="172.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2016</text>
-<text x="172.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=24,682</text>
-<rect x="219.0" y="44.9" width="24" height="219.1" fill="#2a78d6"/>
-<text x="231.0" y="40.9" fill="#52514e" font-size="9.5" text-anchor="middle">99.6</text>
-<rect x="245.0" y="67.1" width="24" height="196.9" fill="#008300"/>
-<text x="257.0" y="63.1" fill="#52514e" font-size="9.5" text-anchor="middle">89.5</text>
-<text x="244.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2017</text>
-<text x="244.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=26,355</text>
-<rect x="291.0" y="46.0" width="24" height="218.0" fill="#2a78d6"/>
-<text x="303.0" y="42.0" fill="#52514e" font-size="9.5" text-anchor="middle">99.1</text>
-<rect x="317.0" y="77.0" width="24" height="187.0" fill="#008300"/>
-<text x="329.0" y="73.0" fill="#52514e" font-size="9.5" text-anchor="middle">85.0</text>
-<text x="316.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2018</text>
-<text x="316.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=59,652</text>
-<rect x="363.0" y="46.9" width="24" height="217.1" fill="#2a78d6"/>
-<text x="375.0" y="42.9" fill="#52514e" font-size="9.5" text-anchor="middle">98.7</text>
-<rect x="389.0" y="71.9" width="24" height="192.1" fill="#008300"/>
-<text x="401.0" y="67.9" fill="#52514e" font-size="9.5" text-anchor="middle">87.3</text>
-<text x="388.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2019</text>
-<text x="388.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=88,902</text>
-<rect x="435.0" y="44.9" width="24" height="219.1" fill="#2a78d6"/>
-<text x="447.0" y="40.9" fill="#52514e" font-size="9.5" text-anchor="middle">99.6</text>
-<rect x="461.0" y="64.5" width="24" height="199.5" fill="#008300"/>
-<text x="473.0" y="60.5" fill="#52514e" font-size="9.5" text-anchor="middle">90.7</text>
-<text x="460.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2020</text>
-<text x="460.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=179,586</text>
-<rect x="507.0" y="44.7" width="24" height="219.3" fill="#2a78d6"/>
-<text x="519.0" y="40.7" fill="#52514e" font-size="9.5" text-anchor="middle">99.7</text>
-<rect x="533.0" y="73.9" width="24" height="190.1" fill="#008300"/>
-<text x="545.0" y="69.9" fill="#52514e" font-size="9.5" text-anchor="middle">86.4</text>
-<text x="532.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2021</text>
-<text x="532.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=98,623</text>
-<rect x="579.0" y="45.8" width="24" height="218.2" fill="#2a78d6"/>
-<text x="591.0" y="41.8" fill="#52514e" font-size="9.5" text-anchor="middle">99.2</text>
-<rect x="605.0" y="57.2" width="24" height="206.8" fill="#008300"/>
-<text x="617.0" y="53.2" fill="#52514e" font-size="9.5" text-anchor="middle">94.0</text>
-<text x="604.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2022</text>
-<text x="604.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=125,982</text>
-<rect x="651.0" y="44.7" width="24" height="219.3" fill="#2a78d6"/>
-<text x="663.0" y="40.7" fill="#52514e" font-size="9.5" text-anchor="middle">99.7</text>
-<rect x="677.0" y="55.7" width="24" height="208.3" fill="#008300"/>
-<text x="689.0" y="51.7" fill="#52514e" font-size="9.5" text-anchor="middle">94.7</text>
-<text x="676.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2023</text>
-<text x="676.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=101,891</text>
-<rect x="723.0" y="46.0" width="24" height="218.0" fill="#2a78d6"/>
-<text x="735.0" y="42.0" fill="#52514e" font-size="9.5" text-anchor="middle">99.1</text>
-<rect x="749.0" y="94.6" width="24" height="169.4" fill="#008300"/>
-<text x="761.0" y="90.6" fill="#52514e" font-size="9.5" text-anchor="middle">77.0</text>
-<text x="748.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2024</text>
-<text x="748.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=1,140,887</text>
-<rect x="795.0" y="45.8" width="24" height="218.2" fill="#2a78d6"/>
-<text x="807.0" y="41.8" fill="#52514e" font-size="9.5" text-anchor="middle">99.2</text>
-<rect x="821.0" y="85.1" width="24" height="178.9" fill="#008300"/>
-<text x="833.0" y="81.1" fill="#52514e" font-size="9.5" text-anchor="middle">81.3</text>
-<text x="820.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2025</text>
-<text x="820.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=1,209,370</text>
-<rect x="867.0" y="44.9" width="24" height="219.1" fill="#2a78d6"/>
-<text x="879.0" y="40.9" fill="#52514e" font-size="9.5" text-anchor="middle">99.6</text>
-<rect x="893.0" y="71.9" width="24" height="192.1" fill="#008300"/>
-<text x="905.0" y="67.9" fill="#52514e" font-size="9.5" text-anchor="middle">87.3</text>
-<text x="892.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2026</text>
-<text x="892.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=151,672</text>
-<line x1="64" y1="264.0" x2="928" y2="264.0" stroke="#c3c2b7" stroke-width="1"/>
-<text x="496.0" y="316.0" fill="#52514e" font-size="11.5" text-anchor="middle">Year the pair was first submitted to ClinVar</text>
+<rect x="75.5" y="47.1" width="27" height="216.9" fill="#2a78d6"/>
+<text x="89.0" y="43.1" fill="#52514e" font-size="9.5" text-anchor="middle">98.6</text>
+<rect x="104.5" y="96.4" width="27" height="167.6" fill="#008300"/>
+<text x="118.0" y="92.4" fill="#52514e" font-size="9.5" text-anchor="middle">76.2</text>
+<rect x="133.5" y="48.0" width="27" height="216.0" fill="#e24d8b"/>
+<text x="147.0" y="44.0" fill="#52514e" font-size="9.5" text-anchor="middle">98.2</text>
+<text x="118.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2008–2015</text>
+<text x="118.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=37,675</text>
+<rect x="183.5" y="45.1" width="27" height="218.9" fill="#2a78d6"/>
+<text x="197.0" y="41.1" fill="#52514e" font-size="9.5" text-anchor="middle">99.5</text>
+<rect x="212.5" y="66.4" width="27" height="197.6" fill="#008300"/>
+<text x="226.0" y="62.4" fill="#52514e" font-size="9.5" text-anchor="middle">89.8</text>
+<rect x="241.5" y="45.1" width="27" height="218.9" fill="#e24d8b"/>
+<text x="255.0" y="41.1" fill="#52514e" font-size="9.5" text-anchor="middle">99.5</text>
+<text x="226.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2016</text>
+<text x="226.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=24,682</text>
+<rect x="291.5" y="44.9" width="27" height="219.1" fill="#2a78d6"/>
+<text x="305.0" y="40.9" fill="#52514e" font-size="9.5" text-anchor="middle">99.6</text>
+<rect x="320.5" y="67.1" width="27" height="196.9" fill="#008300"/>
+<text x="334.0" y="63.1" fill="#52514e" font-size="9.5" text-anchor="middle">89.5</text>
+<rect x="349.5" y="45.1" width="27" height="218.9" fill="#e24d8b"/>
+<text x="363.0" y="41.1" fill="#52514e" font-size="9.5" text-anchor="middle">99.5</text>
+<text x="334.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2017</text>
+<text x="334.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=26,355</text>
+<rect x="399.5" y="46.0" width="27" height="218.0" fill="#2a78d6"/>
+<text x="413.0" y="42.0" fill="#52514e" font-size="9.5" text-anchor="middle">99.1</text>
+<rect x="428.5" y="77.0" width="27" height="187.0" fill="#008300"/>
+<text x="442.0" y="73.0" fill="#52514e" font-size="9.5" text-anchor="middle">85.0</text>
+<rect x="457.5" y="46.0" width="27" height="218.0" fill="#e24d8b"/>
+<text x="471.0" y="42.0" fill="#52514e" font-size="9.5" text-anchor="middle">99.1</text>
+<text x="442.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2018</text>
+<text x="442.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=59,652</text>
+<rect x="507.5" y="46.9" width="27" height="217.1" fill="#2a78d6"/>
+<text x="521.0" y="42.9" fill="#52514e" font-size="9.5" text-anchor="middle">98.7</text>
+<rect x="536.5" y="71.9" width="27" height="192.1" fill="#008300"/>
+<text x="550.0" y="67.9" fill="#52514e" font-size="9.5" text-anchor="middle">87.3</text>
+<rect x="565.5" y="46.9" width="27" height="217.1" fill="#e24d8b"/>
+<text x="579.0" y="42.9" fill="#52514e" font-size="9.5" text-anchor="middle">98.7</text>
+<text x="550.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2019</text>
+<text x="550.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=88,902</text>
+<rect x="615.5" y="44.9" width="27" height="219.1" fill="#2a78d6"/>
+<text x="629.0" y="40.9" fill="#52514e" font-size="9.5" text-anchor="middle">99.6</text>
+<rect x="644.5" y="64.5" width="27" height="199.5" fill="#008300"/>
+<text x="658.0" y="60.5" fill="#52514e" font-size="9.5" text-anchor="middle">90.7</text>
+<rect x="673.5" y="44.7" width="27" height="219.3" fill="#e24d8b"/>
+<text x="687.0" y="40.7" fill="#52514e" font-size="9.5" text-anchor="middle">99.7</text>
+<text x="658.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2020</text>
+<text x="658.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=179,586</text>
+<rect x="723.5" y="44.7" width="27" height="219.3" fill="#2a78d6"/>
+<text x="737.0" y="40.7" fill="#52514e" font-size="9.5" text-anchor="middle">99.7</text>
+<rect x="752.5" y="73.9" width="27" height="190.1" fill="#008300"/>
+<text x="766.0" y="69.9" fill="#52514e" font-size="9.5" text-anchor="middle">86.4</text>
+<rect x="781.5" y="44.7" width="27" height="219.3" fill="#e24d8b"/>
+<text x="795.0" y="40.7" fill="#52514e" font-size="9.5" text-anchor="middle">99.7</text>
+<text x="766.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2021</text>
+<text x="766.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=98,623</text>
+<rect x="831.5" y="45.8" width="27" height="218.2" fill="#2a78d6"/>
+<text x="845.0" y="41.8" fill="#52514e" font-size="9.5" text-anchor="middle">99.2</text>
+<rect x="860.5" y="57.2" width="27" height="206.8" fill="#008300"/>
+<text x="874.0" y="53.2" fill="#52514e" font-size="9.5" text-anchor="middle">94.0</text>
+<rect x="889.5" y="45.8" width="27" height="218.2" fill="#e24d8b"/>
+<text x="903.0" y="41.8" fill="#52514e" font-size="9.5" text-anchor="middle">99.2</text>
+<text x="874.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2022</text>
+<text x="874.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=125,982</text>
+<rect x="939.5" y="44.7" width="27" height="219.3" fill="#2a78d6"/>
+<text x="953.0" y="40.7" fill="#52514e" font-size="9.5" text-anchor="middle">99.7</text>
+<rect x="968.5" y="55.7" width="27" height="208.3" fill="#008300"/>
+<text x="982.0" y="51.7" fill="#52514e" font-size="9.5" text-anchor="middle">94.7</text>
+<rect x="997.5" y="44.9" width="27" height="219.1" fill="#e24d8b"/>
+<text x="1011.0" y="40.9" fill="#52514e" font-size="9.5" text-anchor="middle">99.6</text>
+<text x="982.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2023</text>
+<text x="982.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=101,891</text>
+<rect x="1047.5" y="46.0" width="27" height="218.0" fill="#2a78d6"/>
+<text x="1061.0" y="42.0" fill="#52514e" font-size="9.5" text-anchor="middle">99.1</text>
+<rect x="1076.5" y="94.6" width="27" height="169.4" fill="#008300"/>
+<text x="1090.0" y="90.6" fill="#52514e" font-size="9.5" text-anchor="middle">77.0</text>
+<rect x="1105.5" y="45.1" width="27" height="218.9" fill="#e24d8b"/>
+<text x="1119.0" y="41.1" fill="#52514e" font-size="9.5" text-anchor="middle">99.5</text>
+<text x="1090.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2024</text>
+<text x="1090.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=1,140,887</text>
+<rect x="1155.5" y="45.8" width="27" height="218.2" fill="#2a78d6"/>
+<text x="1169.0" y="41.8" fill="#52514e" font-size="9.5" text-anchor="middle">99.2</text>
+<rect x="1184.5" y="85.1" width="27" height="178.9" fill="#008300"/>
+<text x="1198.0" y="81.1" fill="#52514e" font-size="9.5" text-anchor="middle">81.3</text>
+<rect x="1213.5" y="44.9" width="27" height="219.1" fill="#e24d8b"/>
+<text x="1227.0" y="40.9" fill="#52514e" font-size="9.5" text-anchor="middle">99.6</text>
+<text x="1198.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2025</text>
+<text x="1198.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=1,209,370</text>
+<rect x="1263.5" y="44.9" width="27" height="219.1" fill="#2a78d6"/>
+<text x="1277.0" y="40.9" fill="#52514e" font-size="9.5" text-anchor="middle">99.6</text>
+<rect x="1292.5" y="71.9" width="27" height="192.1" fill="#008300"/>
+<text x="1306.0" y="67.9" fill="#52514e" font-size="9.5" text-anchor="middle">87.3</text>
+<rect x="1321.5" y="44.9" width="27" height="219.1" fill="#e24d8b"/>
+<text x="1335.0" y="40.9" fill="#52514e" font-size="9.5" text-anchor="middle">99.6</text>
+<text x="1306.0" y="280.0" fill="#0b0b0b" font-size="11" text-anchor="middle">2026</text>
+<text x="1306.0" y="295.0" fill="#898781" font-size="9.5" text-anchor="middle">n=151,672</text>
+<line x1="64" y1="264.0" x2="1360" y2="264.0" stroke="#c3c2b7" stroke-width="1"/>
+<text x="712.0" y="316.0" fill="#52514e" font-size="11.5" text-anchor="middle">Year the pair was first submitted to ClinVar</text>
 <text x="14" y="154" fill="#52514e" font-size="11.5" text-anchor="middle" transform="rotate(-90 14 154)">Submitted pairs matched (%)</text>
 <rect x="64" y="10" width="12" height="12" fill="#2a78d6"/>
 <text x="82" y="20.5" fill="#52514e" font-size="12">cdot</text>
 <rect x="134" y="10" width="12" height="12" fill="#008300"/>
 <text x="152" y="20.5" fill="#52514e" font-size="12">UTA</text>
+<rect x="204" y="10" width="12" height="12" fill="#e24d8b"/>
+<text x="222" y="20.5" fill="#52514e" font-size="12">VVTA</text>
 </svg>

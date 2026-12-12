@@ -26,25 +26,53 @@ smaller questions under "To tell him or ask him", the submission statements.
 
 Running or owed on the agent VM:
 
-- The VVTA submitted pass (started 2026-12-12 04:38 UTC, about 3 hours), log
-  `/data/clinvar/2026-10/remeasure-2026-12-09/logs/submitted_pass_vvta.log`. When it ends:
-  `vvta_grch38_acs`, `submitted_version_age`, `clinvar_submitted` (which also writes
-  `submitted_cdot_vs_vvta.csv`, the pairs where cdot and VVTA disagree, beside the pass
-  tables), `historical`, then `benchmark` with `skip_uta_remote=true` for the VVTA row.
-  Then Figure 2, the AI text and his sentences (item 5).
-- On the first 3,000 submitted pairs VVTA matched 99.0% and cdot 98.6%: 14 pairs VVTA
-  matched and cdot did not, all `no_data` in cdot (versions cdot has no GRCh38 chromosome
-  alignment for, eg `NM_024075.3`, `NM_005006.5`), and 1 the other way. He wants the
-  disagreements investigated; a data or code release may follow from them.
-- The committed `benchmark.csv` is the measurement of the morning of 2026-12-12 with the
-  file size and memory measured by hand and the derived facts added. Its public UTA row
-  is on `uta_20210129b` (the library default), not `uta_20241220` as Methods says. A
-  `benchmark` run on `uta_20241220` was started at 03:08 UTC and was still on the public
-  row after 95 minutes: the public server answers about 2 to 3 times slower on the 2024
-  schema (exon alignment query 27 s against 10 s). Its output is
-  `output/facts/benchmark.csv`; copy it in when it ends, and expect the multiplier in the
-  abstract and Results to rise. If he would sooner keep the library default for the public
+- The VVTA submitted pass is done (`vvta_2025_02`, 2026-12-12) and its facts are in
+  `clinvar_submitted.csv`, `clinvar_submitted_by_year.csv` and `versions.csv`, computed with
+  the cdot 0.2.41 and UTA pass tables (their facts did not change). Figure 2 has the third
+  series and its caption names VVTA. VVTA matched 99.5% of the submitted pairs, cdot 99.2%
+  and UTA 81.9%; VVTA holds 99.9% of the non-current versions cited, cdot 100.0%.
+- The pairs where they disagree are in
+  `/data/clinvar/2026-10/remeasure-2026-12-09/cdot-0.2.41_data-0.2.40/submitted_cdot_vs_vvta.csv`
+  (25,209). VVTA matched 17,252 that cdot did not: 17,176 of them cite one of 232 transcript
+  versions that NCBI's historical alignments place only on a patch or alt scaffold and VVTA
+  aligned to the chromosome itself (this is most of Table S8's largest class, 17,806). cdot
+  matched 7,700 that VVTA did not (VVTA has no data for 4,781, a different coordinate for
+  2,689, an error for 230), over 239 transcripts. With chromosome alignments for those 232
+  transcripts cdot would match about 99.8%. Not looked at: the 2,689 where VVTA gives a
+  different coordinate, and the 55 where cdot does.
+- Still owed for VVTA: the `historical` (Shariant) run, the Table 2 row and the supplement
+  text (passes, by-era), which are AI text, and his sentences (item 5: 2 Introduction
+  sentences and its last paragraph, the Methods versions sentence and performance
+  paragraph, Results coverage, the 2 ClinVar parentheses, the Shariant sentence, the
+  throughput sentence, the abstract, Discussion). The VVTA facts are under `unused_ok` in
+  `paper.toml` until then. The abstract's accuracy sentence compares with UTA only; a
+  reader who knows VVTA will find it matches 99.5%.
+- VVTA throughput is measured: 194 transcripts per second locally against UTA's 186 and
+  cdot's 739 (`vvta_local_*` and `cdot_local_vs_vvta_local_ratio` in `benchmark.csv`, taken
+  from a run of 2026-12-12 with `skip_uta_remote=true`, whole output kept at
+  `/data/clinvar/2026-10/remeasure-2026-12-09/benchmark-2026-12-12-vvta-run.csv`).
+- The rest of the committed `benchmark.csv` is the measurement of the morning of
+  2026-12-12 with the file size and memory measured by hand and the derived facts added.
+  Its public UTA row is on `uta_20210129b` (the library default), not `uta_20241220` as
+  Methods says. 2 `benchmark` runs with the public row on `uta_20241220` both hung: about
+  20 minutes in, the connection to the public server went silent and never came back.
+  The script needs a per-query timeout and keepalives (a stuck query counted as a failure)
+  before it is tried again. If he would sooner keep the library default for the public
   row, revert `UTA_REMOTE_URL` in `compute_benchmark.py` and have Methods say so.
+- The network share of cdot REST (his Methods sentence, "the network accounts for {pct} of
+  the time") is fragile. The round trip is the median of 20 trips timed apart from the
+  resolution run; in the afternoon run it was 14.7 ms against about 9 ms in the morning,
+  which made the share 119%. Proposed and not yet agreed: time more round trips,
+  interleaved with the run. A `[[check]]` that the share is under 100% would catch it.
+- An Ensembl benchmark (he asked 2026-12-12, not decided whether it goes in this paper).
+  ClinVar has none: 0 of the 3,245,277 submitted pairs cite an ENST. An Opus search found 2
+  usable sources. (1) ClinVar pairs restated on MANE Select ENSTs from the MANE summary
+  table: independent coordinate, current versions and MANE transcripts only. (2) The
+  ClinGen Allele Registry: versioned ENST HGVS including old versions, GRCh37 and GRCh38,
+  but the Registry computed both sides, and its terms of use were not read. The existing
+  `clinvar_hgvs_ensembl*.tsv` pairs were made the second way. VVTA is the tool to compare
+  with, and its Ensembl alignments are under method `genebuild`, not `splign`. GDC MAFs
+  are VEP on both sides; GENIE and COSMIC do not allow redistribution.
 
 ## For the author
 
@@ -232,6 +260,48 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
 
 ## Follow-ups outside the paper
 
+- VVTA as a data source (asked 2026-12-12, notes in SACGF/cdot_private#1). It is not a
+  superset of UTA (UTA has about 6,400 alignments VVTA lacks), so it would be added beside
+  UTA, not in its place. Its gain is on GRCh38: 1,754 transcript versions that NCBI's
+  historical alignments file places only on a patch or alt scaffold (so cdot does too) have
+  a chromosome alignment in VVTA that NCBI does not publish, so VariantValidator made
+  those itself. They are the cause of the pairs VVTA matched and cdot did not in the
+  3,000-pair sample. He wants it built (the extraction, and a merge rule so a scaffold
+  placement does not replace a chromosome one) if the terms allow. The terms found: the
+  software is AGPL-3.0, the dumps on data.variantvalidator.org carry no licence, and the
+  README says all contents are under copyright, so redistribution is not granted in
+  writing; ask VariantValidator (they are looking at adopting cdot, openvar/variantValidator#789).
+  If cdot ingests VVTA, the paper has to say so (Methods, Data sources, beside UTA; and
+  that the VVTA comparison is then of cdot against one of its own sources). No issue in
+  this repo yet.
+- His decision (2026-12-12) on closing that gap: cdot aligns the scaffold-only versions to
+  the chromosome itself with splign, as an offline process whose output is stored and fed
+  to the build the way UTA's CSV is, with the source of each placement recorded in the
+  data (a schema field, since `url` cannot describe an alignment cdot made). Official
+  placements keep precedence. Issue #319; what to tell VariantValidator is on
+  SACGF/cdot_private#1.
+- Splign prototype (2026-12-12, an Opus worker, everything in `/data/incoming/splign-test/`,
+  nothing in the repo). NCBI's prebuilt `splign` 2.1.0 runs as downloaded, in pairwise
+  mode against an extracted chromosome region (`-direction sense -min_hole_len 300`), about
+  3 minutes for all 1,754 versions on 4 cores. 1,681 of 1,756 alignments equal VVTA's on
+  every exon boundary and gap. Of the 75 that differ, the worker reports 56 as VVTA rows
+  whose transcript coordinates are shifted on the minus strand (not checked by me, and no
+  ClinVar pair cites them), 13 a different paralogous copy or exon count, 5 an unaligned
+  stretch. The region can be chosen from NCBI's `all_alt_scaffold_placement.txt` files
+  (1,673 exact matches that way), with more than 1 Mb padding and a flag when a second
+  candidate scores within 90% of the best (154 transcripts). Coverage and identity do not
+  separate the disagreements. The transcript sequences came from VariantValidator's
+  SeqRepo; production needs them from NCBI.
+- Who cites those versions: 17,176 pairs on 225 transcript versions, 95% of the
+  submissions from one laboratory (under 1% of that laboratory's submissions), nearly all
+  first submitted in 2024 and 2025. 201 of the 225 are in cdot's GRCh37 file. The names are
+  in `submitter_transcript_versions_PRIVATE.tsv` and stay out of the repo.
+- `compute_submitted_version_age.py`'s `_KEY_URL` pattern only matches entries whose first
+  field is `biotype`, so it misses UTA-derived entries. It does not change the GRCh38
+  facts; it gave a wrong GRCh37 count when used for something else.
+- The VVTA benchmarked so far is `vvta_2025_02`. `vvta_2025_12` and `vvta_2026_07` exist
+  (the 2026_07 dump is downloaded to `/data/incoming/vvta/`, not restored). Methods says
+  "latest UTA", so decide whether the VVTA pass is run again on 2026_07.
 - `NM_001100631.1` (PRAMEF22) is a second example for BRL-BCM/Allele-Registry#9: ClinVar
   and the Allele Registry place its variants on the paralogue PRAMEF18. It could be added
   to that issue.

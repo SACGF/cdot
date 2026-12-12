@@ -54,6 +54,8 @@ unused_ok = [
     # VVTA beside UTA (cdot_private#4): the author's sentences citing these are still to
     # come (todo.md)
     "coverage.vvta_*",
+    "clinvar_submitted.*vvta*",
+    "clinvar_submitted_by_year.*_vvta_pct",
     "coverage.refseq_grch37_grch38_vvta_fold",
     # the counts behind the moved and refused percentages
     # per-decile and UTR breakdowns behind Figure S1 and Supplementary S4; the text
