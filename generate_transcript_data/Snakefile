@@ -293,9 +293,11 @@ rule download_cdot_json:
     wildcard_constraints:
         name="|".join(re.escape(name) for name in json_urls) or "(?!)"
     params:
-        url=lambda wc: json_urls[wc.name]
+        # TEST BRANCH ONLY: the build input release is still a draft, which only gh can download
+        tag=lambda wc: json_urls[wc.name].split("/")[-2],
+        pattern=lambda wc: json_urls[wc.name].split("/")[-1]
     shell:
-        f"{CURL} -o {{output}} {{params.url}}"
+        "gh release download {params.tag} -R SACGF/cdot -p {params.pattern} -O {output}"
 
 
 rule combine_gff_parts:
