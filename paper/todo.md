@@ -65,9 +65,10 @@ Waiting on the re-run (his sentences, to bring to him with the numbers):
    transcript versions with no cleaning or substitution on either side; in Results a
    clause that UTA is the latest release (December 2024) against October 2026 ClinVar; in
    the supplement (AI text) where the unmatched pairs come from, why UTA is lower on
-   2021-2026 (not UTA's age: old versions of common clinical genes it never had, in pairs
-   first submitted in 2024 and 2025), and that the "residual 0.7%" and Table S8 are what is
-   left after cleaning and substitution rescued 1,468 more.
+   2021-2026 (not UTA's age: pairs first submitted in 2024 and 2025 that cite older
+   versions, see item 8 for the corrected cause), and that the "residual 0.7%" and Table S8
+   are what is left after cleaning and substitution rescued 1,471 more. The supplement
+   already says both passes read sequence from SeqRepo, then the genome FASTA.
 2. Coverage: applied. He typed the sentence with UTA at 391,352 and 1.9x. The VM found
    that 391,352 includes 89,126 T2T alignments, so the sentence now uses the facts for the
    same builds on both sides: 744,570 vs 302,226, 2.5x. He has been told; he may want to
@@ -79,14 +80,32 @@ Waiting on the re-run (his sentences, to bring to him with the numbers):
    (client and cdotlib.org origin both in the ARDC Nectar Research Cloud, Adelaide,
    cdotlib.org behind Cloudflare), with the measured round-trip times and round trips per
    conversion. Re-check "2 orders of magnitude" in the abstract. Results gets the file
-   size and loaded memory beside the load time.
+   size and loaded memory beside the load time. Measured on 2026-12-12 from the agent VM
+   (Nectar, Adelaide zone), to give him with the sentences:
+   - Table 2: public UTA 0.08 HGVS/s (was 0.11, the public server was slower that day),
+     local UTA 185, REST 106, REST with prefetch 592, local JSON 739. REST is 1,341x public
+     UTA and prefetch 7,472x, so "2 orders of magnitude" holds.
+   - cdotlib.org: 8.7 ms per request on an open connection, 0.77 requests per HGVS (one
+     per distinct transcript), 0.002 with prefetch (1 request per 500). Requests do leave
+     Nectar: they go to Cloudflare's Adelaide edge (1.8 ms away) and back to the origin.
+   - Public UTA: an AWS us-west-2 address, 172 ms per round trip, 3.24 queries per HGVS
+     (local UTA 3.06). That is 0.56 s of about 12.6 s per HGVS, so distance is not what
+     makes public UTA slow; the server's time per query is. The REST row is the reverse,
+     about 70% round trip.
+   - File and memory: `cdot-0.2.40.refseq.GRCh38.json.gz` is 77.1 MB on disk and
+     `JSONDataProvider` holds 2.55 GB once it is loaded (load 6.1 s).
 4. Version substitution. Results: how many moved pairs the check caught (n and %) and how
    many unmoved pairs it refused. Move "we believe we are the first to quantify" from
    Methods to the Discussion with a sentence on what was found. Mention the analysis in
    the last paragraph of the Introduction.
 5. VVTA: 2 sentences from him in the Introduction, after the UTA drawbacks paragraph and
    before "cdot was split out of", with the alignment count and why it is not benchmarked.
-   The VM also reports whether VVTA can be a biocommons provider, for discussion.
+   The VM also reports whether VVTA can be a biocommons provider, for discussion (see the
+   decisions below). The count is `vvta_alignments.total_count`, 670,239: 327,263 RefSeq
+   and 342,976 Ensembl, GRCh37 and GRCh38, no T2T. How VVTA is built (a UTA database
+   VariantValidator kept loading: RefSeq by alignment, Ensembl parsed from the annotation)
+   is in SACGF/cdot_private#1; it is read from the database, VariantValidator publishes no
+   build description.
 8. Figure 2 is in `figures.md` (grouped bars by first-submission year, from
    `clinvar_submitted_by_year.csv`), with an AI caption for him to read. The Results
    pointer "see Supplementary Results for submissions by date range" changes to Figure 2
@@ -159,7 +178,24 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   claim behind "ran at similar speeds to local JSON" fails and breaks the build. The file
   is `/data/clinvar/2026-10/remeasure-2026-12-09/benchmark-2026-12-12.csv` on the agent VM.
   It goes in with the retyped sentence, the Table 2 row label and the supplement's "what is
-  timed" paragraph. The numbers are in SACGF/cdot_private#4.
+  timed" paragraph. The numbers are in SACGF/cdot_private#4. That file was written before
+  the file size and loaded memory facts were added to the script (77.1 MB and 2.55 GB,
+  measured by hand with the same function), so `benchmark.csv` needs one more run of the
+  `benchmark` rule, alone on the machine, before it is committed. The supplement's
+  throughput paragraph then also says which file is loaded and how memory was measured
+  (resident set size after the load minus before, in a process of its own). When the
+  author's sentences cite the new facts, remove their patterns from `[lint] unused_ok` in
+  `paper.toml` (lint lists the patterns that match nothing).
+- The final re-measure, on cdot 0.2.42 once it is on PyPI: make
+  `/data/cdot/venv-cdot-0.2.42` and a config with `expect_cdot: 0.2.42` from
+  `remeasure-data-0.2.40-client-0.2.41.yaml`, rename `fix_hgvs` in the scripts (above), and
+  run `remeasure` from a new worktree. The UTA submitted pass does not depend on cdot, so
+  its table of 2026-12-12 can stay (`--rerun-triggers mtime`). The pass tables of before
+  the sequence-source change are kept as `submitted_pass_uta.seqrepo-only.csv` and
+  `submitted_pass_cdot.fasta-only.csv` and can be deleted after that run. The drivers of
+  2026-12-12 are `/data/clinvar/2026-10/run-benchmark-2026-12-12.sh` and
+  `run-remeasure-2026-12-12-cdot_private-4.sh`, worktree
+  `/data/cdot/paper-remeasure-worktree-2026-12-12`.
 - UTA's 391,352 includes 89,126 T2T alignments. Its GRCh37 + GRCh38 count is 302,226, so
   the RefSeq-only sentence of review item 2 is 744,570 vs 302,226, 2.5x
   (`coverage.refseq_grch37_grch38_count`, `uta_grch37_grch38_count`,
