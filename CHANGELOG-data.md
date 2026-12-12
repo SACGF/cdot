@@ -11,6 +11,14 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ## [unreleased]
 
+### Added
+
+- #319 - RefSeq versions no source places on a chromosome are aligned by cdot with splign (`aligned_by`): 2,546 on GRCh38, 38,262 on GRCh37
+
+### Fixed
+
+- #319 - The CDS of 291 GRCh38 versions only on a patch or alt scaffold is NCBI's (eg `NM_014751.4`), not one from a partial alignment
+
 ## [0.2.40] - 2026-12-10
 
 ### Changed
