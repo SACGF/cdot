@@ -96,6 +96,24 @@ Waiting on the re-run (his sentences, to bring to him with the numbers):
 
 To tell him or ask him:
 
+- Decisions from the agent VM's runs (SACGF/cdot_private#4, 2026-12-12):
+  - Prefetch sentence. With the `prefetch()` call timed, the row is 592 HGVS/s against 739
+    for local JSON, 20% lower, so "Using batch prefetching, cdot REST ran at similar speeds
+    to local JSON" no longer holds and its claim fails. He retypes it; the new
+    `benchmark.csv`, the Table 2 row label and the supplement's "what is timed" paragraph
+    go in with it (see Numbers).
+  - VVTA. It works through stock biocommons HGVS with no code (`uta.connect()` on the
+    restored `vvta_2025_02`), and on the committed 500 submitted pairs it matched 98.8%
+    against UTA's 79.2%, close to cdot. A reader who knows VVTA will ask why it is not in
+    the comparison. Decide: benchmark it (the submitted pass runs on it by changing
+    `UTA_DB_URL`, 2 to 3 hours with 8 workers, plus a Table 2 row), or keep it out and have
+    the 2 Introduction sentences say why. It has 670,239 alignments, no T2T, and ran about
+    4.5x slower than UTA locally.
+  - Moved counts for review item 4. "4.5% moved" (887 of 19,787 RefSeq pairs, 253 of
+    12,377 Ensembl) is counted on the single-build GRCh38 files, and the check's counts
+    (863 moved and all refused, 6 of 18,359 unmoved refused; Ensembl 215, and 102 of
+    10,146) on the all-builds files. Put in one Results sentence they have 2 denominators.
+    Decide: leave as is, or take both from one file.
 - "We measure only whether the HGVS could be parsed..." is present tense in a past-tense
   paragraph. Left as typed.
 - Introduction: "collecting as many historical transcript versions as possible" still
