@@ -286,9 +286,6 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   submissions from one laboratory (under 1% of that laboratory's submissions), nearly all
   first submitted in 2024 and 2025. 201 of the 225 are in cdot's GRCh37 file. The names are
   in `submitter_transcript_versions_PRIVATE.tsv` and stay out of the repo.
-- `compute_submitted_version_age.py`'s `_KEY_URL` pattern only matches entries whose first
-  field is `biotype`, so it misses UTA-derived entries. It does not change the GRCh38
-  facts; it gave a wrong GRCh37 count when used for something else.
 - The VVTA benchmarked so far is `vvta_2025_02`. `vvta_2025_12` and `vvta_2026_07` exist
   (the 2026_07 dump is downloaded to `/data/incoming/vvta/`, not restored). Methods says
   "latest UTA", so decide whether the VVTA pass is run again on 2026_07.
