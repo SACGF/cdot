@@ -340,8 +340,6 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   Pangram, co-authors read it, Zenodo, submit.
 - Delete `rewrite/outline.md` once the paper is submitted (and the line in `AGENTS.md` that
   points to it).
-- `slides/make_deck.py` still says "Parse with HTSeq"; the build has not used HTSeq since
-  #289 (2026-12-02).
 - The Snakemake reference (`Molder2021` in `references.bib`) was written from memory on
   2026-12-11. Check it against the paper.
 - `bioinformatics.csl` is author-date; the journal wants numbered citations in order of
