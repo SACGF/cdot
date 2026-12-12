@@ -77,6 +77,7 @@ A transcript's coordinates on one genome build (e.g. `GRCh38`). `contig`, `stran
 | `strand` | string | yes | `'+'` or `'-'`. |
 | `exons` | array of [Exon](#exon) | yes |  |
 | `url` | string or null | no | Source annotation file the transcript was extracted from. |
+| `aligned_by` | string or null | no | Set when cdot made the primary alignment itself, because no source places this transcript version on a chromosome of the build: the aligner and its version, e.g. `'splign 2.1.0'`. `url` is then the file of these alignments. Data schema >= 0.2.41. |
 | `cds_start` | integer or null | no | 0-based genomic CDS start on the contig (coding transcripts only). |
 | `cds_end` | integer or null | no | 0-based genomic CDS end on the contig (coding transcripts only). |
 | `start` | integer or null | no | 0-based genomic start of the transcript on the contig. Data schema >= 0.2.37, `get_span()` works it out from the exons when absent. |

@@ -1,0 +1,640 @@
+#!/usr/bin/env python3
+"""
+Aligns RefSeq transcript versions (NM_/NR_) that cdot has no chromosome placement for on a genome build, with
+NCBI splign, and writes the alignments as a cdot JSON file per build. Two kinds are aligned:
+
+    scaffold      on the build, but only on a patch or alt locus (NW_/NT_). The region is the scaffold
+                  placement projected onto the chromosome (NCBI all_alt_scaffold_placement.txt, every patch)
+    other_build   only on another build. The region is the chromosome span of the accession's other versions
+                  on the build, or failing that the gene's
+
+The build merges the file first (cdot_transcripts.yaml), so a placement from an annotation or NCBI alignment
+replaces it, and a later scaffold-only one goes to alt_alignments. This is run by hand, rarely, and the output
+uploaded as a build input release. See docs/splign_alignments.md for installing splign and the steps.
+
+Subcommands, run in this order, each reading the work directory the previous one wrote:
+
+    jobs      transcript versions to align, and the chromosome region for each
+    fetch     their sequences and CDS, from NCBI
+    align     splign each against its region
+    to_json   choose an alignment for each, write the cdot JSON and a TSV of the ones refused
+"""
+import csv
+import gzip
+import os
+import re
+import subprocess
+import tempfile
+import time
+from argparse import ArgumentParser
+from collections import defaultdict, Counter
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
+from typing import Optional
+
+import ijson
+import requests
+
+from generate_transcript_data.cdot_json import write_cdot_json, _cigar_to_gap_and_length, _add_cds_start_end
+from generate_transcript_data.refseqgene import EFETCH_URL
+
+SPLIGN_ARGS = ["-direction", "sense", "-min_hole_len", "300"]
+REGION_PADDING = 1_000_000
+# The aligned bases (minus any poly-A tail) must cover this much of the transcript
+MIN_COVERAGE = 0.95
+# Refuse when a second alignment at the locus has at least this fraction of the best one's matching bases
+AMBIGUOUS_FRACTION = 0.9
+# A projected scaffold placement is approximate: allow the length difference of the scaffold and the region it
+# replaces, plus this
+PROJECTION_SLACK = 100_000
+
+PLACEMENT_URL = ("https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/{assembly}/"
+                 "{assembly}_assembly_structure/all_alt_scaffold_placement.txt")
+# Every patch release NCBI has the assembly structure of, as scaffolds from earlier patches can be in older
+# annotations. GRCh37 p11 and p12 have none, their patches are in p13
+ASSEMBLIES = {
+    "GRCh37": ["GCF_000001405.13_GRCh37", "GCF_000001405.14_GRCh37.p2", "GCF_000001405.17_GRCh37.p5",
+               "GCF_000001405.21_GRCh37.p9", "GCF_000001405.22_GRCh37.p10", "GCF_000001405.25_GRCh37.p13"],
+    "GRCh38": [f"GCF_000001405.{26 + p}_GRCh38" + (f".p{p}" if p else "") for p in range(15)],
+}
+JOB_FIELDS = ["transcript", "kind", "contig", "locus_start", "locus_end", "region_start", "region_end"]
+REFUSED_FIELDS = ["transcript", "kind", "reason", "detail"]
+
+
+def _accession(transcript_id):
+    return transcript_id.split(".")[0]
+
+
+def _on_chromosome(contig):
+    return contig.startswith("NC_")
+
+
+def _genome_builds(filename) -> list[str]:
+    with gzip.open(filename) as f:
+        return next(ijson.items(f, "genome_builds"))
+
+
+def read_cdot_alignments(filename):
+    """ (genome_build, {transcript_id: (gene_id, [(contig, start, stop), ...])}, {gene_id: [(contig, start, stop)]})
+        from a single build cdot JSON. Only NM_/NR_ transcripts, every alignment (primary and alt) """
+    genome_builds = _genome_builds(filename)
+    if len(genome_builds) != 1:
+        raise ValueError(f"{filename}: needs one genome build, has {genome_builds}")
+    genome_build = genome_builds[0]
+    with gzip.open(filename) as f:
+        transcripts = {}
+        for transcript_id, transcript in ijson.kvitems(f, "transcripts", use_float=True):
+            if not transcript_id.startswith(("NM_", "NR_")):
+                continue
+            build_data = transcript["genome_builds"][genome_build]
+            alignments = [(build_data["contig"], build_data["exons"][0][0], build_data["exons"][-1][1])]
+            for contig, contig_alignments in (build_data.get("alt_alignments") or {}).items():
+                alignments.extend((contig, a["exons"][0][0], a["exons"][-1][1]) for a in contig_alignments)
+            transcripts[transcript_id] = (transcript.get("gene_version"), alignments)
+        f.seek(0)
+        genes = {}
+        for gene_id, gene in ijson.kvitems(f, "genes", use_float=True):
+            extents = (gene.get("genome_builds") or {}).get(genome_build) or []
+            genes[gene_id] = [(e["contig"], e["start"], e["stop"]) for e in extents if _on_chromosome(e["contig"])]
+    return genome_build, transcripts, genes
+
+
+@dataclass
+class ScaffoldPlacement:
+    contig: str  # chromosome
+    parent_start: int  # 0-based half open region of the chromosome the scaffold is an alternative to
+    parent_end: int
+    scaffold_start: int  # 0-based half open part of the scaffold aligned to that region
+    scaffold_end: int
+    orientation: str  # '+', '-', or anything else when the orientation is unknown
+
+    def project(self, start, end) -> tuple[int, int]:
+        """ 0-based half open scaffold interval -> approximate chromosome interval, widened by
+            PROJECTION_SLACK and the length difference of the scaffold and the parent region """
+        length_difference = (self.scaffold_end - self.scaffold_start) - (self.parent_end - self.parent_start)
+        slack = abs(length_difference) + PROJECTION_SLACK
+        if self.orientation == "+":
+            offset = self.parent_start - self.scaffold_start
+            return start + offset - slack, end + offset + slack
+        if self.orientation == "-":
+            k = self.parent_end + self.scaffold_start
+            return k - end - slack, k - start + slack
+        return self.parent_start, self.parent_end
+
+
+def read_scaffold_placements(filenames) -> dict[str, ScaffoldPlacement]:
+    """ Scaffold accession -> its chromosome placement. A scaffold placed on another scaffold (a patch on an alt
+        locus) gets the whole region of that scaffold's placement """
+    rows = {}
+    for filename in filenames:
+        with open(filename) as f:
+            for row in csv.reader((line for line in f if not line.startswith("#")), delimiter="\t"):
+                (_alt_asm_name, _prim_asm_name, _alt_scaf_name, alt_scaf_acc, parent_type, _parent_name, parent_acc,
+                 _region_name, ori, alt_scaf_start, alt_scaf_stop, parent_start, parent_stop, *_rest) = row
+                rows[alt_scaf_acc] = (parent_type, parent_acc, ori, int(alt_scaf_start), int(alt_scaf_stop),
+                                      int(parent_start), int(parent_stop))
+    placements = {}
+    for accession, (parent_type, parent_acc, ori, a_start, a_stop, p_start, p_stop) in rows.items():
+        if parent_type == "SCAFFOLD":
+            if parent_acc not in rows or rows[parent_acc][0] != "CHROMOSOME":
+                continue
+            _, parent_acc, _, _, _, p_start, p_stop = rows[parent_acc]
+            ori = "?"
+        placements[accession] = ScaffoldPlacement(parent_acc, p_start - 1, p_stop, a_start - 1, a_stop, ori)
+    return placements
+
+
+def _merge_loci(loci) -> dict[str, tuple[int, int]]:
+    """ [(contig, start, end)] -> {contig: (min start, max end)} """
+    merged = {}
+    for contig, start, end in loci:
+        if contig in merged:
+            start, end = min(start, merged[contig][0]), max(end, merged[contig][1])
+        merged[contig] = (start, end)
+    return merged
+
+
+def find_jobs(genome_build, transcripts_by_build, genes, placements):
+    """ Yields job dicts (JOB_FIELDS) and (transcript_id, kind, reason) for versions with nowhere to look """
+    transcripts = transcripts_by_build[genome_build]
+    on_chromosome_by_accession = defaultdict(list)
+    for transcript_id, (_gene_id, alignments) in transcripts.items():
+        on_chromosome_by_accession[_accession(transcript_id)].extend(a for a in alignments if _on_chromosome(a[0]))
+
+    all_transcripts = {}
+    for build_transcripts in transcripts_by_build.values():
+        for transcript_id, data in build_transcripts.items():
+            all_transcripts.setdefault(transcript_id, data)
+
+    for transcript_id, (gene_id, _alignments) in sorted(all_transcripts.items()):
+        if transcript_id in transcripts:
+            alignments = transcripts[transcript_id][1]
+            if any(_on_chromosome(contig) for contig, _, _ in alignments):
+                continue
+            kind = "scaffold"
+            loci = [(p.contig, *p.project(start, end)) for contig, start, end in alignments
+                    if (p := placements.get(contig))]
+        else:
+            kind = "other_build"
+            loci = []
+        if not loci:
+            loci = on_chromosome_by_accession.get(_accession(transcript_id))
+        if not loci:
+            loci = genes.get(gene_id)
+        if not loci:
+            yield transcript_id, kind, "no_locus"
+            continue
+        for contig, (start, end) in _merge_loci(loci).items():
+            yield {"transcript": transcript_id, "kind": kind, "contig": contig,
+                   "locus_start": max(0, start), "locus_end": end,
+                   "region_start": max(0, start - REGION_PADDING), "region_end": end + REGION_PADDING}
+
+
+def jobs(args):
+    transcripts_by_build = {}
+    genes_by_build = {}
+    for filename in args.cdot_json:
+        print(f"Reading {filename}")
+        genome_build, transcripts, genes = read_cdot_alignments(filename)
+        transcripts_by_build[genome_build] = transcripts
+        genes_by_build[genome_build] = genes
+
+    for genome_build in transcripts_by_build:
+        build_dir = os.path.join(args.work_dir, genome_build)
+        os.makedirs(build_dir, exist_ok=True)
+        placement_filenames = download_placements(args.work_dir, genome_build)
+        placements = read_scaffold_placements(placement_filenames)
+        counts = Counter()
+        with open(os.path.join(build_dir, "jobs.tsv"), "w") as jobs_f, \
+                open(os.path.join(build_dir, "no_locus.tsv"), "w") as no_locus_f:
+            jobs_writer = csv.DictWriter(jobs_f, JOB_FIELDS, delimiter="\t")
+            jobs_writer.writeheader()
+            no_locus_writer = csv.writer(no_locus_f, delimiter="\t")
+            no_locus_writer.writerow(REFUSED_FIELDS[:3])
+            for job in find_jobs(genome_build, transcripts_by_build, genes_by_build[genome_build], placements):
+                if isinstance(job, dict):
+                    jobs_writer.writerow(job)
+                    counts[job["kind"]] += 1
+                else:
+                    no_locus_writer.writerow(job)
+                    counts[job[2]] += 1
+        print(f"{genome_build}: {dict(counts)}")
+
+
+def download_placements(work_dir, genome_build) -> list[str]:
+    placement_dir = os.path.join(work_dir, "placement")
+    os.makedirs(placement_dir, exist_ok=True)
+    filenames = []
+    for assembly in ASSEMBLIES[genome_build]:
+        filename = os.path.join(placement_dir, f"{assembly}_all_alt_scaffold_placement.txt")
+        if not os.path.exists(filename):
+            response = requests.get(PLACEMENT_URL.format(assembly=assembly), timeout=60)
+            response.raise_for_status()
+            with open(filename, "w") as f:
+                f.write(response.text)
+        filenames.append(filename)
+    return filenames
+
+
+def _job_files(work_dir):
+    for genome_build in sorted(os.listdir(work_dir)):
+        filename = os.path.join(work_dir, genome_build, "jobs.tsv")
+        if os.path.exists(filename):
+            yield genome_build, filename
+
+
+def read_jobs(filename) -> list[dict]:
+    with open(filename) as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+def read_fasta(filename) -> dict[str, str]:
+    sequences = {}
+    if os.path.exists(filename):
+        name = None
+        with open(filename) as f:
+            for line in f:
+                line = line.strip()
+                if line.startswith(">"):
+                    name = line[1:].split()[0]
+                    sequences[name] = ""
+                elif name:
+                    sequences[name] += line
+    return sequences
+
+
+def fetch(args):
+    """ Sequences of every job's transcript added to transcripts.fa, and the CDS of the coding ones to cds.tsv,
+        from NCBI efetch """
+    wanted = sorted({job["transcript"] for _, filename in _job_files(args.work_dir) for job in read_jobs(filename)})
+    fasta_filename = os.path.join(args.work_dir, "transcripts.fa")
+    have = read_fasta(fasta_filename)
+    missing = [t for t in wanted if t not in have]
+    print(f"{len(wanted)} transcripts, fetching {len(missing)} sequences")
+    with open(fasta_filename, "a") as f:
+        for batch in _batches(missing, args.batch_size):
+            for header, sequence in fetch_ncbi_fasta(batch, "fasta").items():
+                name = header.split()[0]
+                if name in batch:
+                    f.write(f">{name}\n{sequence}\n")
+                    have[name] = sequence
+    if not_fetched := [t for t in wanted if t not in have]:
+        print(f"NCBI did not return {len(not_fetched)} sequences: {not_fetched[:20]}")
+
+    cds_filename = os.path.join(args.work_dir, "cds.tsv")
+    have_cds = read_cds(cds_filename)
+    missing = [t for t in wanted if t.startswith("NM_") and t not in have_cds]
+    print(f"Fetching {len(missing)} CDS")
+    with open(cds_filename, "a") as f:
+        for batch in _batches(missing, args.batch_size):
+            cds = {}
+            for header in fetch_ncbi_fasta(batch, "fasta_cds_na"):
+                # eg "lcl|NM_014751.4_cds_NP_055566.3_1 [gene=MTSS1] ... [location=535..2802] [gbkey=CDS]"
+                transcript_id = header.split("|")[1].split("_cds_")[0]
+                if location := re.search(r"\[location=([^]]+)]", header):
+                    positions = re.findall(r"\d+", location.group(1))  # 1-based, eg "join(1..10,10..20)"
+                    cds[transcript_id] = (int(positions[0]) - 1, int(positions[-1]))
+            for transcript_id in batch:  # Written without a CDS too, so as not to fetch it again
+                start_codon, stop_codon = cds.get(transcript_id, ("", ""))
+                f.write(f"{transcript_id}\t{start_codon}\t{stop_codon}\n")
+
+
+def _batches(items, size):
+    for i in range(0, len(items), size):
+        print(f"Fetching {i}/{len(items)}")
+        yield items[i:i + size]
+
+
+def read_cds(filename) -> dict[str, Optional[tuple[int, int]]]:
+    """ {transcript_id: (start_codon, stop_codon) or None if NCBI has no CDS} from fetch's cds.tsv """
+    cds = {}
+    if os.path.exists(filename):
+        with open(filename) as f:
+            for line in f:
+                transcript_id, start_codon, stop_codon = line.rstrip("\n").split("\t")
+                cds[transcript_id] = (int(start_codon), int(stop_codon)) if start_codon else None
+    return cds
+
+
+def fetch_ncbi_fasta(accessions, rettype, retries=5) -> dict[str, str]:
+    """ {FASTA header: sequence} from NCBI E-utilities efetch, for a batch of nuccore accession versions """
+    data = {"db": "nuccore", "id": ",".join(accessions), "rettype": rettype, "retmode": "text", "tool": "cdot"}
+    for attempt in range(retries):
+        time.sleep(0.4)  # NCBI allows 3 requests a second without an API key
+        try:
+            response = requests.post(EFETCH_URL, data=data, timeout=300)
+            if response.status_code != 429 and response.status_code < 500:
+                response.raise_for_status()
+                sequences = {}
+                header = None
+                for line in response.text.splitlines():
+                    if line.startswith(">"):
+                        header = line[1:]
+                        sequences[header] = []
+                    elif header and line:
+                        sequences[header].append(line.strip().upper())
+                return {header: "".join(lines) for header, lines in sequences.items()}
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt == retries - 1:
+                raise
+        time.sleep(2 ** attempt)
+    raise RuntimeError(f"efetch failed after {retries} attempts")
+
+
+def _splign_filename(align_dir, job):
+    return os.path.join(align_dir, f"{job['transcript']}__{job['contig']}.splign")
+
+
+_worker = {}
+
+
+def _init_worker(genome_fasta, splign, sequences):
+    import pysam
+    _worker.update(fasta=pysam.FastaFile(genome_fasta), splign=splign, sequences=sequences)
+
+
+def _align_job(args):
+    job, output_filename = args
+    fasta = _worker["fasta"]
+    start = int(job["region_start"])
+    end = min(int(job["region_end"]), fasta.get_reference_length(job["contig"]))
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        query = os.path.join(tmp_dir, "query.fa")
+        subject = os.path.join(tmp_dir, "subject.fa")
+        with open(query, "w") as f:
+            f.write(f">{job['transcript']}\n{_worker['sequences'][job['transcript']]}\n")
+        with open(subject, "w") as f:
+            f.write(f">region\n{fasta.fetch(job['contig'], start, end)}\n")
+        result = subprocess.run([_worker["splign"], "-query", query, "-subj", subject,
+                                 "-log", os.path.join(tmp_dir, "log"), *SPLIGN_ARGS],
+                                capture_output=True, text=True, cwd=tmp_dir)
+    if result.returncode:
+        return f"{job['transcript']} {job['contig']}: splign exit {result.returncode} {result.stderr.strip()[:200]}"
+    with open(output_filename + ".tmp", "w") as f:
+        f.write(f"#region\t{job['contig']}\t{start}\t{end}\n{result.stdout}")
+    os.rename(output_filename + ".tmp", output_filename)
+    return None
+
+
+def align(args):
+    sequences = read_fasta(os.path.join(args.work_dir, "transcripts.fa"))
+    for genome_build, jobs_filename in _job_files(args.work_dir):
+        align_dir = os.path.join(args.work_dir, genome_build, "splign")
+        os.makedirs(align_dir, exist_ok=True)
+        todo = [(job, filename) for job in read_jobs(jobs_filename)
+                if job["transcript"] in sequences and not os.path.exists(filename := _splign_filename(align_dir, job))]
+        print(f"{genome_build}: aligning {len(todo)}")
+        start = time.time()
+        with ProcessPoolExecutor(args.processes, initializer=_init_worker,
+                                 initargs=(args.genome_fasta[genome_build], args.splign, sequences)) as executor:
+            for i, error in enumerate(executor.map(_align_job, todo, chunksize=8), 1):
+                if error:
+                    print(error)
+                if i % 1000 == 0:
+                    print(f"{genome_build}: {i}/{len(todo)} in {time.time() - start:.0f}s")
+
+
+@dataclass
+class SplignExon:
+    transcript_start: int  # 1-based inclusive
+    transcript_end: int
+    contig_start: int  # 0-based half open
+    contig_end: int
+    strand: str
+    ops: list  # [(op, length)], transcript order, splign letters M R D I
+
+
+@dataclass
+class Compartment:
+    exons: list[SplignExon]
+    gaps: list[tuple[str, int, int]]  # (type, transcript start, transcript end), 1-based inclusive
+
+    @property
+    def matches(self) -> int:
+        return sum(length for exon in self.exons for op, length in exon.ops if op == "M")
+
+    @property
+    def start(self) -> int:
+        return min(e.contig_start for e in self.exons)
+
+    @property
+    def end(self) -> int:
+        return max(e.contig_end for e in self.exons)
+
+    def overlaps(self, start, end) -> bool:
+        return self.start < end and start < self.end
+
+
+_SPLIGN_OP = re.compile(r"([MRDI])(\d*)")
+
+
+def read_splign(filename) -> tuple[str, list[Compartment]]:
+    """ Pairwise splign output, after a '#region contig start end' line (the subject's place on the contig) """
+    with open(filename) as f:
+        _, contig, region_start, _region_end = f.readline().rstrip("\n").split("\t")
+        region_start = int(region_start)
+        rows = defaultdict(list)
+        for line in f:
+            if line.startswith("#") or not line.strip():
+                continue
+            columns = line.rstrip("\n").split("\t")
+            rows[columns[0]].append(columns)
+    compartments = []
+    for compartment_rows in rows.values():
+        exons = []
+        gaps = []
+        for (_cid, _query, _subject, _identity, _length, q_start, q_end, s_start, s_end, segment_type,
+             transcript_ops) in compartment_rows:
+            if "<exon>" not in segment_type:
+                gaps.append((segment_type.strip(), int(q_start), int(q_end)))
+                continue
+            s_start, s_end = int(s_start), int(s_end)
+            if s_start <= s_end:
+                strand, contig_start, contig_end = "+", region_start + s_start - 1, region_start + s_end
+            else:
+                strand, contig_start, contig_end = "-", region_start + s_end - 1, region_start + s_start
+            ops = [(op, int(length) if length else 1) for op, length in _SPLIGN_OP.findall(transcript_ops)]
+            exons.append(SplignExon(int(q_start), int(q_end), contig_start, contig_end, strand, ops))
+        if exons:
+            compartments.append(Compartment(exons, gaps))
+    return contig, compartments
+
+
+# splign transcript ops -> UTA CIGAR, as UTA's own splign alignments are stored (checked against VVTA's)
+_UTA_CIGAR_OP = {"M": "=", "R": "X", "D": "D", "I": "I"}
+
+
+def _uta_cigar(ops) -> str:
+    return "".join(f"{length}{_UTA_CIGAR_OP[op]}" for op, length in ops)
+
+
+def build_alignment(compartment: Compartment) -> dict:
+    """ cdot alignment fields (strand, exons, start, stop) of a splign compartment """
+    strand = compartment.exons[0].strand
+    exons = []
+    for exon_id, exon in enumerate(sorted(compartment.exons, key=lambda e: e.transcript_start)):
+        gap, length = _cigar_to_gap_and_length(_uta_cigar(exon.ops))
+        if length != exon.transcript_end - exon.transcript_start + 1:
+            raise ValueError(f"exon {exon_id} ops cover {length} transcript bases")
+        exons.append([exon.contig_start, exon.contig_end, exon_id, exon.transcript_start, exon.transcript_end, gap])
+    exons.sort(key=lambda e: e[0])
+    return {"strand": strand, "exons": exons, "start": exons[0][0], "stop": exons[-1][1]}
+
+
+def choose_alignment(jobs, compartments_by_contig, transcript_length) -> tuple[str, Compartment]:
+    """ The (contig, compartment) to use, raises ValueError(reason, detail) to refuse """
+    at_locus = []
+    for job in jobs:
+        locus_start, locus_end = int(job["locus_start"]), int(job["locus_end"])
+        for compartment in compartments_by_contig.get(job["contig"], []):
+            if compartment.overlaps(locus_start, locus_end):
+                at_locus.append((compartment.matches, job["contig"], compartment))
+    if not at_locus:
+        raise ValueError("not_at_locus", "")
+    at_locus.sort(key=lambda c: -c[0])
+    matches, contig, best = at_locus[0]
+    if len(at_locus) > 1 and at_locus[1][0] >= AMBIGUOUS_FRACTION * matches:
+        second = at_locus[1]
+        raise ValueError("ambiguous", f"{second[1]}:{second[2].start}-{second[2].end} has {second[0]} "
+                                      f"matching bases, best {matches}")
+    if internal_gaps := [g for g in best.gaps if g[0] == "<M-Gap>"]:
+        raise ValueError("unaligned_internal", ",".join(f"{start}-{end}" for _, start, end in internal_gaps))
+    if len({exon.strand for exon in best.exons}) != 1:
+        raise ValueError("mixed_strands", "")
+    poly_a = sum(end - start + 1 for gap_type, start, end in best.gaps if gap_type == "<poly-A>")
+    aligned = sum(e.transcript_end - e.transcript_start + 1 for e in best.exons)
+    coverage = aligned / (transcript_length - poly_a)
+    if coverage < MIN_COVERAGE:
+        raise ValueError("low_coverage", f"{coverage:.3f}")
+    return contig, best
+
+
+def read_transcripts(filenames, transcript_ids) -> tuple[dict, dict]:
+    """ ({transcript_id: transcript}, {gene_id: gene}) for transcript_ids, from the first file that has each """
+    transcripts = {}
+    genes = {}
+    for filename in filenames:
+        with gzip.open(filename) as f:
+            for transcript_id, transcript in ijson.kvitems(f, "transcripts", use_float=True):
+                if transcript_id in transcript_ids and transcript_id not in transcripts:
+                    transcripts[transcript_id] = transcript
+            f.seek(0)
+            gene_ids = {t.get("gene_version") for t in transcripts.values()}
+            for gene_id, gene in ijson.kvitems(f, "genes", use_float=True):
+                if gene_id in gene_ids and gene_id not in genes:
+                    gene.pop("genome_builds", None)
+                    genes[gene_id] = gene
+    return transcripts, genes
+
+
+# Set by the merge from current data, so not copied from the source transcript
+_NOT_COPIED = {"genome_builds", "lrg", "lrg_protein", "suppressed"}
+
+
+def to_json(args):
+    sequences = read_fasta(os.path.join(args.work_dir, "transcripts.fa"))
+    cds_by_transcript = read_cds(os.path.join(args.work_dir, "cds.tsv"))
+    version = subprocess.run([args.splign, "-version"], capture_output=True, text=True).stdout.strip()
+    aligned_by = version.replace(":", "")  # "splign: 2.1.0" -> "splign 2.1.0"
+    for genome_build, jobs_filename in _job_files(args.work_dir):
+        build_dir = os.path.join(args.work_dir, genome_build)
+        jobs_by_transcript = defaultdict(list)
+        for job in read_jobs(jobs_filename):
+            jobs_by_transcript[job["transcript"]].append(job)
+        # The build's own record first, for the scaffold-only ones
+        filenames = sorted(args.cdot_json, key=lambda f: _genome_builds(f) != [genome_build])
+        transcripts, genes = read_transcripts(filenames, set(jobs_by_transcript))
+
+        url = args.url.format(genome_build=genome_build)
+        aligned = {}
+        refused = []
+        counts = Counter()
+        for transcript_id, transcript_jobs in sorted(jobs_by_transcript.items()):
+            kind = transcript_jobs[0]["kind"]
+            try:
+                if (sequence := sequences.get(transcript_id)) is None:
+                    raise ValueError("no_sequence", "")
+                compartments_by_contig = {}
+                for job in transcript_jobs:
+                    filename = _splign_filename(os.path.join(build_dir, "splign"), job)
+                    if not os.path.exists(filename):
+                        raise ValueError("not_aligned", job["contig"])
+                    contig, compartments = read_splign(filename)
+                    compartments_by_contig[contig] = compartments
+                contig, compartment = choose_alignment(transcript_jobs, compartments_by_contig, len(sequence))
+                transcript = {k: v for k, v in transcripts[transcript_id].items() if k not in _NOT_COPIED}
+                # The CDS of some scaffold-only versions is wrong in the source, eg NM_014751.4
+                if cds := cds_by_transcript.get(transcript_id):
+                    if cds != (transcript.get("start_codon"), transcript.get("stop_codon")):
+                        counts[(kind, "cds_from_ncbi")] += 1
+                    transcript["start_codon"], transcript["stop_codon"] = cds
+                build_data = {"url": url, "contig": contig, "aligned_by": aligned_by} | build_alignment(compartment)
+                if (start_codon := transcript.get("start_codon")) is not None:
+                    try:
+                        _add_cds_start_end(build_data, start_codon, transcript["stop_codon"])
+                    except ValueError as e:
+                        raise ValueError("cds_not_aligned", str(e))
+                transcript["genome_builds"] = {genome_build: build_data}
+                aligned[transcript_id] = transcript
+                counts[(kind, "aligned")] += 1
+            except ValueError as e:
+                reason, detail = e.args if len(e.args) == 2 else ("error", str(e))
+                refused.append({"transcript": transcript_id, "kind": kind, "reason": reason, "detail": detail})
+                counts[(kind, reason)] += 1
+
+        no_locus = read_jobs(os.path.join(build_dir, "no_locus.tsv"))
+        for row in no_locus:
+            counts[(row["kind"], row["reason"])] += 1
+        with open(os.path.join(build_dir, "refused.tsv"), "w") as f:
+            writer = csv.DictWriter(f, REFUSED_FIELDS, delimiter="\t")
+            writer.writeheader()
+            writer.writerows(refused)
+            writer.writerows({**row, "detail": ""} for row in no_locus)
+        print(f"{genome_build}: {sorted(counts.items())}")
+
+        used_genes = {gene_id: genes[gene_id] for t in aligned.values() if (gene_id := t.get("gene_version")) in genes}
+        settings = {"splign_args": " ".join(SPLIGN_ARGS), "region_padding": REGION_PADDING,
+                    "min_coverage": MIN_COVERAGE, "ambiguous_fraction": AMBIGUOUS_FRACTION}
+        output = os.path.join(args.output_dir, f"cdot_splign_alignments.{genome_build}.json.gz")
+        write_cdot_json(output, f"splign alignment of transcript versions with no {genome_build} chromosome placement",
+                        args.cdot_json, used_genes, aligned, [genome_build],
+                        extra_metadata={"aligned_by": aligned_by, "settings": settings,
+                                        "counts": {f"{kind} {result}": n for (kind, result), n in counts.items()}})
+
+
+def main():
+    parser = ArgumentParser(description=__doc__.strip().split("\n\n")[0])
+    parser.add_argument("--work-dir", required=True)
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    parser_jobs = subparsers.add_parser("jobs", help="Transcript versions to align, and where")
+    parser_jobs.add_argument("cdot_json", nargs="+", help="Merged RefSeq cdot JSON of each genome build")
+    parser_jobs.set_defaults(func=jobs)
+
+    parser_fetch = subparsers.add_parser("fetch", help="Transcript sequences from NCBI")
+    parser_fetch.add_argument("--batch-size", type=int, default=200)
+    parser_fetch.set_defaults(func=fetch)
+
+    parser_align = subparsers.add_parser("align", help="Run splign")
+    parser_align.add_argument("--splign", required=True, help="splign executable")
+    parser_align.add_argument("--genome-fasta", required=True, action="append", metavar="BUILD=FASTA",
+                              help="Indexed genome FASTA with RefSeq contig names (NC_...), for each build")
+    parser_align.add_argument("--processes", type=int, default=os.cpu_count())
+    parser_align.set_defaults(func=align)
+
+    parser_to_json = subparsers.add_parser("to_json", help="Write the cdot JSON files")
+    parser_to_json.add_argument("cdot_json", nargs="+", help="The merged RefSeq cdot JSON files given to jobs")
+    parser_to_json.add_argument("--splign", required=True, help="splign executable, for its version")
+    parser_to_json.add_argument("--url", required=True,
+                                help="Where the output will be published, {genome_build} is replaced")
+    parser_to_json.add_argument("--output-dir", required=True)
+    parser_to_json.set_defaults(func=to_json)
+
+    args = parser.parse_args()
+    if args.command == "align":
+        args.genome_fasta = dict(a.split("=", 1) for a in args.genome_fasta)
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

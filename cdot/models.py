@@ -166,6 +166,10 @@ class GenomeBuild(_DictAccessStruct, forbid_unknown_fields=False):
     exons: List[Exon]
     url: Optional[str] = None
     """Source annotation file the transcript was extracted from."""
+    aligned_by: Optional[str] = None
+    """Set when cdot made the primary alignment itself, because no source places this transcript version on a
+    chromosome of the build: the aligner and its version, e.g. ``'splign 2.1.0'``. ``url`` is then the file of
+    these alignments. Data schema >= 0.2.41."""
     cds_start: Optional[int] = None
     """0-based genomic CDS start on the contig (coding transcripts only)."""
     cds_end: Optional[int] = None

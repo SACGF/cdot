@@ -1,0 +1,82 @@
+# Aligning transcripts with no chromosome placement (splign)
+
+Maintainers only. Some RefSeq transcript versions have no alignment to a chromosome of a genome build in any
+source cdot is built from:
+
+- **Scaffold only.** NCBI's alignments place some retired versions only on a patch or alt locus scaffold
+  (`NW_`/`NT_`), so a `c.` HGVS on them can't be converted to a chromosome coordinate.
+- **Other build only.** A version annotated on GRCh38 and never on GRCh37, or the other way round.
+
+cdot aligns these itself with NCBI [splign](https://www.ncbi.nlm.nih.gov/sutils/splign/), the aligner UTA
+uses. This is done by hand, rarely, outside the data release build: the output is one cdot JSON file per
+build, uploaded to a build input release and listed first in the RefSeq sources of
+[`cdot_transcripts.yaml`](../generate_transcript_data/cdot_transcripts.yaml) (a `json_url` source). As
+it is merged first, a chromosome placement from any annotation or NCBI alignment replaces it, and a later
+source that has the version only on a scaffold keeps it as the primary alignment, with the scaffold one in
+`alt_alignments`. Alignments cdot made have `aligned_by` (eg `"splign 2.1.0"`) on their genome build.
+
+## Install
+
+NCBI's prebuilt Linux binaries run as downloaded. Pairwise mode needs no BLAST database or `compart`.
+
+```bash
+mkdir splign && cd splign
+curl -L -O https://ftp.ncbi.nlm.nih.gov/genomes/TOOLS/splign/linux-i64/splign.tar.gz
+tar xzf splign.tar.gz
+./splign -version  # splign: 2.1.0
+```
+
+You also need a genome FASTA for each build with RefSeq contig names (`NC_000001.11`...), indexed with
+`samtools faidx`, eg NCBI's `GCF_000001405.39_GRCh38.p13_genomic.fna.gz` and
+`GCF_000001405.25_GRCh37.p13_genomic.fna.gz`, and the `build` extra (`pip install -e ".[build]" pysam`).
+
+## Run
+
+Run from the repo root with `PYTHONPATH=.`, giving the merged RefSeq files of the latest data release.
+Each step writes to the work directory and the next reads it. `fetch` and `align` skip what is already
+done, so can be rerun after a failure.
+
+```bash
+WORK=splign_work
+generate_transcript_data/splign_alignments.py --work-dir $WORK jobs \
+    cdot-0.2.40.refseq.GRCh37.json.gz cdot-0.2.40.refseq.GRCh38.json.gz
+generate_transcript_data/splign_alignments.py --work-dir $WORK fetch
+generate_transcript_data/splign_alignments.py --work-dir $WORK align --splign splign/splign \
+    --genome-fasta GRCh37=GCF_000001405.25_GRCh37.p13_genomic.fna.gz \
+    --genome-fasta GRCh38=GCF_000001405.39_GRCh38.p13_genomic.fna.gz
+generate_transcript_data/splign_alignments.py --work-dir $WORK to_json \
+    cdot-0.2.40.refseq.GRCh37.json.gz cdot-0.2.40.refseq.GRCh38.json.gz \
+    --splign splign/splign --output-dir . \
+    --url "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12/cdot_splign_alignments.{genome_build}.json.gz"
+```
+
+- `jobs` finds the `NM_`/`NR_` versions with no chromosome alignment on each build, and the region of the
+  chromosome to look in. For a scaffold-only version, its scaffold alignment projected onto the chromosome
+  with NCBI's `all_alt_scaffold_placement.txt` (every patch release, downloaded to the work directory), widened
+  by 100 kb plus the difference in length of the scaffold and the region it replaces, as it is approximate. For
+  the rest, the chromosome span of the accession's other versions on the build, or the gene's. Versions
+  with neither are listed in `<build>/no_locus.tsv`. The region aligned against is that locus with 1 Mb
+  either side.
+- `fetch` downloads the transcript sequences and the CDS of each `NM_` from NCBI E-utilities (SeqRepo
+  lacks most retired versions). The CDS is NCBI's, as the merged data has the wrong one for some versions
+  whose only alignment is partial (eg `NM_014751.4`).
+- `align` runs `splign -direction sense -min_hole_len 300` on each, on all cores. About 20 minutes for
+  40,000 on 8 cores.
+- `to_json` takes the best alignment (most matching bases) that overlaps the locus, and refuses the
+  transcript when:
+  - nothing aligns at the locus (`not_at_locus`),
+  - a second alignment at the locus has at least 90% of the best one's matching bases, eg a paralogue
+    (`ambiguous`),
+  - part of the transcript between its ends doesn't align (`unaligned_internal`),
+  - less than 95% of the transcript (less any poly-A tail) aligns (`low_coverage`),
+  - the CDS ends don't align (`cds_not_aligned`).
+
+  It writes `cdot_splign_alignments.<build>.json.gz` and `<build>/refused.tsv` (with the `no_locus` ones),
+  and prints the counts, which are also in the file's `metadata`. The transcript fields (gene, protein...)
+  are copied from the merged file of the build, or of the other build when it isn't there, with NCBI's CDS.
+
+## Publish
+
+Upload the two files to a new build input release (eg tag `splign_alignments_2026_12`, the tag in `--url`),
+then point the `json_url` of the two `..._RefSeq_splign_...` sources in `cdot_transcripts.yaml` at them.
+The next data release merges them.

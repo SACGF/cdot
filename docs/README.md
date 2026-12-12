@@ -35,6 +35,8 @@ Reference and how-to docs for [cdot](../README.md). These live in the repo, vers
   workflow that builds official data releases as drafts for validation.
 - **[Checking for new sources](checking_for_new_sources.md)** - maintainers only: find new
   Ensembl/RefSeq/UTA releases upstream and add them to the build.
+- **[Aligning transcripts with no chromosome placement](splign_alignments.md)** - maintainers only:
+  align transcript versions no source places on a chromosome with splign, for the build.
 
 ## Background
 

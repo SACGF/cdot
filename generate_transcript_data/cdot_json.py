@@ -614,7 +614,7 @@ def _keep_chromosome_alignment(transcript_version, previous_tv, genome_build):
             transcript_version.pop(codon, None)
             if codon in previous_tv:
                 transcript_version[codon] = previous_tv[codon]
-    of_alignment = ("url", "contig", *_ALIGNMENT_FIELDS, "genome_mismatch", "note", "warnings")
+    of_alignment = ("url", "aligned_by", "contig", *_ALIGNMENT_FIELDS, "genome_mismatch", "note", "warnings")
     for key in (*of_alignment, "alt_alignments", "other_chroms"):
         build_data.pop(key, None)
     build_data.update({k: previous_build_data[k] for k in of_alignment if k in previous_build_data})
