@@ -51,6 +51,8 @@ unused_ok = [
     "benchmark.*_per_hgvs",
     "benchmark.cdot_rest_prefetch_call_s",
     "benchmark.cdot_rest_cloudflare_edge",
+    "benchmark.grch38_file_size_mb",
+    "benchmark.grch38_loaded_memory_gb",
     "coverage.refseq_grch37_grch38_*",
     "coverage.uta_grch37_grch38_count",
     # the counts behind the moved and refused percentages
@@ -67,6 +69,11 @@ unused_ok = [
     "uta_alignments.*",
     # the same count for VVTA (vvta_2025_02); the Introduction sentence citing its total is still to come (todo.md)
     "vvta_alignments.*",
+    # the bars of Figure 2; its caption cites 2 of them
+    "clinvar_submitted_by_year.*",
+    # version-removal ablation, kept in the pipeline for the author to look at after the
+    # next full run (SACGF/cdot_private#4 task 8); nothing in the paper cites it
+    "version_removal.*",
     # bucket and era counts behind the percentages the text cites
     "clinvar_submitted.*",
     "submitter_attribution.*",

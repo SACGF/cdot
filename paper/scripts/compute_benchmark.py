@@ -18,6 +18,8 @@ Methodology (Results R3 / Methods):
   * Reported: median and IQR (Q1-Q3) of per-pass throughput.
   * Public remote UTA is ~0.1 HGVS/s, so a full-size pass is impractical; it is
     measured on the first UTA_REMOTE_N pairs of the same set (documented in Methods).
+  * The local JSON file's size on disk and the memory the provider holds once loaded
+    (see file_facts()).
   * For the network rows: round trips per HGVS (HTTP requests for REST, SQL queries for
     UTA, counted over every pass of the row), and the time of one round trip from this
     client to cdotlib.org and to the public UTA (see round_trip_facts()).
@@ -41,6 +43,7 @@ import argparse
 import os
 import socket
 import statistics
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -157,6 +160,34 @@ def uta_round_trip_facts(hdp):
     }
 
 
+# Run in a fresh interpreter: resident set size (VmRSS of /proc/self/status, in kB) before
+# JSONDataProvider loads the file and after, with the garbage collected.
+LOADED_MEMORY_CODE = """
+import gc, sys
+from cdot.hgvs.dataproviders import JSONDataProvider
+
+def rss_kb():
+    with open("/proc/self/status") as f:
+        return next(int(line.split()[1]) for line in f if line.startswith("VmRSS:"))
+
+before = rss_kb()
+provider = JSONDataProvider([sys.argv[1]])
+gc.collect()
+print(rss_kb() - before)
+"""
+
+
+def file_facts(json_gz):
+    """Size on disk of the file the local JSON row loads, and the memory JSONDataProvider
+    holds once it has loaded it (measured in a process of its own)."""
+    out = subprocess.run([sys.executable, "-c", LOADED_MEMORY_CODE, json_gz],
+                         capture_output=True, text=True, check=True)
+    return {
+        "grch38_file_size_mb": round(os.path.getsize(json_gz) / 1e6, 1),
+        "grch38_loaded_memory_gb": round(int(out.stdout.split()[-1]) * 1024 / 1e9, 2),
+    }
+
+
 def resolve_pass(hdp, hp, pairs, build="GRCh38", setup=None):
     """One timed pass: setup(hdp) if given, then parse + project every pair; fresh
     AssemblyMapper per pass. Returns (throughput_hgvs_per_s, counts, setup_seconds)."""
@@ -258,6 +289,7 @@ def main():
     shared_seqfetcher = SeqFetcher()
 
     facts = {"n_pairs": len(pairs), "n_repeats": args.repeats}
+    facts.update(file_facts(args.refseq_grch38))
     medians = {}  # unrounded, for derived()
 
     # --- cdot local JSON -------------------------------------------------------

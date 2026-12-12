@@ -155,7 +155,9 @@ COMPUTED_FACTS = ["coverage.csv", "sources.csv", "cleaning.csv",
                   "clinvar_vcf.csv", "clinvar_source_breakdown.csv",
                   "clinvar_vcf_residual.csv", "clinvar_residual_positions.csv",
                   "clinvar_submitted.csv", "clinvar_submitted_residual.csv",
+                  "clinvar_submitted_by_year.csv",
                   "submitter_attribution.csv", "version_safety_validation.csv",
+                  "version_removal.csv",
                   "benchmark.csv", "benchmark_clinvar_pairs.csv", "versions.csv"]
 
 # Measured or counted by hand, or transcribed from published papers: only copied in.
@@ -191,6 +193,7 @@ PAPER_SOURCES = [
     "paper/discussion.md",
     "paper/figures.md",
     "paper/figures/figure1.svg",
+    "paper/figures/figure2_submitted_by_year.svg",
     "paper/figures/figure_s1_positional_drift.svg",
     "paper/supplementary.md",
     "paper/references.bib",
@@ -239,7 +242,7 @@ rule pdf:
 
 
 rule remeasure:
-    """Compute every fact that has a rule into output/facts/, redraw Figure S1, render,
+    """Compute every fact that has a rule into output/facts/, redraw Figures 2 and S1, render,
     then refresh paper/empirical_results/. The snapshot is only refreshed after a good
     render, so a run whose new numbers break a claim leaves it alone (the new facts are in
     output/facts/). About 17 hours with ClinVar 2026-10; run it with --cores 1 on a machine
@@ -252,6 +255,7 @@ rule remeasure:
         touch("output/.paper_remeasured"),
     shell:
         "{PYTHON} {SCRIPTS}/make_positional_figure.py --facts {GEN_FACTS}/positional_drift.csv"
+        " && {PYTHON} {SCRIPTS}/make_submitted_year_figure.py --facts {GEN_FACTS}/clinvar_submitted_by_year.csv"
         " && {VIBE} {PDF_FLAG} && cp {WRITEBACK} {EMPIRICAL}/"
 
 
@@ -382,6 +386,20 @@ rule clinvar:
     shell:
         "{PYTHON} {SCRIPTS}/compute_clinvar_per_source.py {params.flags}"
         " --keep-from {EMPIRICAL}/clinvar.csv --out {output}"
+
+
+rule version_removal:
+    """The committed RefSeq pairs with each cited version replaced by one cdot does not
+    hold, so that get_best_transcript_version() has to substitute: how many the safety
+    check refuses and, with substitution forced, how many resolve to ClinVar's coordinate."""
+    input:
+        pairs = f"{TEST_PAIRS}/clinvar_hgvs_500.tsv",
+        json  = REFSEQ_GRCH38,
+        fasta = FASTA,
+    output: f"{GEN_FACTS}/version_removal.csv"
+    shell:
+        "{PYTHON} {SCRIPTS}/benchmark_resolution.py {input.pairs} --json {input.json}"
+        " --fasta {input.fasta} --recovery --version-removal-facts-out {output}"
 
 
 if config.get("private_dir"):
@@ -597,6 +615,7 @@ rule clinvar_submitted:
         prov     = f"{GEN_FACTS}/clinvar_submitted.provenance.json",
         residual = f"{GEN_FACTS}/clinvar_submitted_residual.csv",
         residual_prov = f"{GEN_FACTS}/clinvar_submitted_residual.provenance.json",
+        by_year  = f"{GEN_FACTS}/clinvar_submitted_by_year.csv",
     params:
         clinvar = lambda wc: need("clinvar_release"),
     shell:
@@ -604,7 +623,7 @@ rule clinvar_submitted:
         " --cdot-pass {input.cdot_pass} --uta-pass {input.uta_pass}"
         " --version-age {input.version_age} --submitter-attribution {input.submitter_attribution}"
         " --json {input.json} --fasta {input.fasta} --clinvar {params.clinvar}"
-        " --out {output.facts} --residual-out {output.residual}"
+        " --out {output.facts} --residual-out {output.residual} --by-year-out {output.by_year}"
 
 # ---------------------------------------------------------------------------
 # Timing. These run after everything else and take every core, so nothing runs beside

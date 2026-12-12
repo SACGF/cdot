@@ -54,6 +54,7 @@ from hgvs.exceptions import HGVSDataNotAvailableError, HGVSInvalidVariantError
 
 from cdot.hgvs.dataproviders import ChainedSeqFetcher, FastaSeqFetcher, JSONDataProvider, RESTDataProvider
 from cdot.hgvs.clean import HGVSFixCode, HGVSFixSeverity, VersionStrategy
+from cdot.hgvs.gene_hgvs import UnsafeVersionPolicy
 from cdot.hgvs.gene_hgvs import fix_hgvs
 
 
@@ -289,10 +290,10 @@ def _mode_of(code):
     return "cleaning"  # every other WARNING code is a clean_hgvs() string fix
 
 
-def _fix_and_classify(am, hp, provider, build, g_hgvs, c_input, version_fallback):
+def _fix_and_classify(am, hp, provider, build, g_hgvs, c_input, version_fallback, **fix_kwargs):
     """Run fix_hgvs() then resolve. Returns (bucket, fixed_string, modes_fired)."""
     try:
-        fixed, fixes = fix_hgvs(c_input, provider, build, version_fallback=version_fallback)
+        fixed, fixes = fix_hgvs(c_input, provider, build, version_fallback=version_fallback, **fix_kwargs)
     except Exception as e:  # noqa: BLE001 - benchmark keeps going
         logging.debug("fix_hgvs error on %s: %s", c_input, e)
         return "error", c_input, set()
@@ -346,7 +347,10 @@ def _degrade(c_hgvs):
     yield "cleaning", "double_colon", f"{tx}::{rest}"
     # version bump — request a version that is (almost certainly) absent, forcing
     # the adjacent-version fallback; correct iff the chosen version reproduces g.
+    # The safety check cannot verify a version it has no structure for, so it refuses
+    # these; "absent_version_unchecked" substitutes anyway (UnsafeVersionPolicy.SUBSTITUTE).
     yield "version_bump", "absent_version", f"{base}.99:{rest}"
+    yield "version_bump", "absent_version_unchecked", f"{base}.99:{rest}"
 
 
 def run_degraded(am, hp, provider, build, pairs, version_fallback):
@@ -358,8 +362,10 @@ def run_degraded(am, hp, provider, build, pairs, version_fallback):
             d = cats.setdefault((mode, cat),
                                 {"n": 0, "resolved": 0, "correct": 0, "false_rescue": 0})
             d["n"] += 1
+            fix_kwargs = ({"on_unsafe_version": UnsafeVersionPolicy.SUBSTITUTE}
+                          if cat == "absent_version_unchecked" else {})
             bucket, _fixed, _modes = _fix_and_classify(
-                am, hp, provider, build, g_hgvs, broken, version_fallback)
+                am, hp, provider, build, g_hgvs, broken, version_fallback, **fix_kwargs)
             if bucket in ("correct", "incorrect"):
                 d["resolved"] += 1
             if bucket == "correct":
@@ -393,6 +399,10 @@ def main():
     ap.add_argument("--recovery", action="store_true", help="also run cleaning + version-bump experiments")
     ap.add_argument("--show-incorrect", action="store_true")
     ap.add_argument("--out", help="write JSON results here")
+    ap.add_argument("--version-removal-facts-out", metavar="CSV",
+                    help="with --recovery: write the counts of the degraded pass's absent-version "
+                         "categories (each cited version replaced by one the data does not hold, with "
+                         "the safety check and with substitution forced) as facts")
     ap.add_argument("--debug", action="store_true")
     args = ap.parse_args()
     logging.basicConfig(level=logging.DEBUG if args.debug else logging.WARNING)
@@ -469,6 +479,18 @@ def main():
                   f"correct={pct(d['correct'], d['n']):>6} "
                   f"false_rescue={pct(d['false_rescue'], d['n']):>6}")
         results["recovery_degraded"] = {f"{m}/{c}": d for (m, c), d in degraded.items()}
+        if args.version_removal_facts_out:
+            from facts_io import FACTS
+            checked = degraded["version_bump", "absent_version"]
+            d = degraded["version_bump", "absent_version_unchecked"]
+            FACTS.write(args.version_removal_facts_out, {
+                "n_pairs": d["n"],
+                "n_refused_by_check": checked["n"] - checked["resolved"],
+                "n_unchecked_resolved": d["resolved"],
+                "n_unchecked_correct": d["correct"],
+                "n_unchecked_incorrect": d["false_rescue"],
+                "unchecked_correct_pct": round(100 * d["correct"] / d["n"], 1),
+            })
 
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)

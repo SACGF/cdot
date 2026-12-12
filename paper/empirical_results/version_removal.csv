@@ -1,0 +1,7 @@
+field,value,type
+n_pairs,476,count
+n_refused_by_check,476,count
+n_unchecked_resolved,476,count
+n_unchecked_correct,476,count
+n_unchecked_incorrect,0,count
+unchecked_correct_pct,100.0,percent

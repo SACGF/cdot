@@ -87,10 +87,14 @@ Waiting on the re-run (his sentences, to bring to him with the numbers):
 5. VVTA: 2 sentences from him in the Introduction, after the UTA drawbacks paragraph and
    before "cdot was split out of", with the alignment count and why it is not benchmarked.
    The VM also reports whether VVTA can be a biocommons provider, for discussion.
-8. Figure 2 in the main text (grouped bars by first-submission year, cdot beside UTA,
-   2008-2015 as one bucket, n under each group), built from the re-run. The caption
-   explains the UTA dip. The Results pointer "see Supplementary Results for submissions by
-   date range" changes to Figure 2 with his say on the wording.
+8. Figure 2 is in `figures.md` (grouped bars by first-submission year, from
+   `clinvar_submitted_by_year.csv`), with an AI caption for him to read. The Results
+   pointer "see Supplementary Results for submissions by date range" changes to Figure 2
+   with his say on the wording. The explanation of the UTA dip changed when it was checked
+   on the new tables: about 77% of the pairs UTA misses in 2024 and 2025 cite a version UTA
+   holds but aligns to GRCh37 only, and about 22% a version it does not hold. "Old versions
+   it never had" (item 1 above, for the supplement) is true of the 22% only. One laboratory
+   accounts for 53% of the submissions citing those versions (cdot_private#4).
 9. Discussion limitations: his sentences for human only (other species as a future
    direction) and that the private corpora cannot be reproduced.
 
@@ -169,7 +173,11 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   does not think it is needed (2026-12-12). It is added to the pipeline
   (`benchmark_resolution.py`'s degraded mode, counts as facts kept under `unused_ok`,
   task 8 of cdot_private#4). After the next full run, show him the output and he decides
-  whether it goes in the supplement or is cut from the pipeline.
+  whether it goes in the supplement or is cut from the pipeline. First result
+  (`version_removal.csv`, 476 pairs): the safety check refuses all 476, because it has no
+  structure for a version that does not exist, and with substitution forced all 476 match.
+  The pairs cite the current version, so the nearest version is the one that was removed,
+  and the test cannot fail.
 - The RefSeqGene file of `data_v0.2.40` was not compared with 0.2.39.
 
 ## Follow-ups outside the paper

@@ -1,0 +1,11 @@
+# Claims for figures.md (vibepaper claims sidecar, see the
+# README's "Claims sidecars"). A quote must match one sentence.
+
+[[ok]]
+quote = "(n pairs under each group)"
+reason = "'under' is where the count is drawn in the figure"
+
+[[claim]]
+quote = "From 2016 on, UTA is lowest for 2024 (…) and 2025 (…), the 2 years that hold the most pairs"
+assert = "[clinvar_submitted_by_year.y2024_uta_pct, clinvar_submitted_by_year.y2025_uta_pct] | max < [clinvar_submitted_by_year.y2016_uta_pct, clinvar_submitted_by_year.y2017_uta_pct, clinvar_submitted_by_year.y2018_uta_pct, clinvar_submitted_by_year.y2019_uta_pct, clinvar_submitted_by_year.y2020_uta_pct, clinvar_submitted_by_year.y2021_uta_pct, clinvar_submitted_by_year.y2022_uta_pct, clinvar_submitted_by_year.y2023_uta_pct, clinvar_submitted_by_year.y2026_uta_pct] | min and [clinvar_submitted_by_year.y2024_n, clinvar_submitted_by_year.y2025_n] | min > [clinvar_submitted_by_year.y2008_2015_n, clinvar_submitted_by_year.y2016_n, clinvar_submitted_by_year.y2017_n, clinvar_submitted_by_year.y2018_n, clinvar_submitted_by_year.y2019_n, clinvar_submitted_by_year.y2020_n, clinvar_submitted_by_year.y2021_n, clinvar_submitted_by_year.y2022_n, clinvar_submitted_by_year.y2023_n, clinvar_submitted_by_year.y2026_n] | max"
+message = "Figure 2: UTA's 2024 and 2025 rates are below every other year from 2016, and those 2 years have the most pairs"

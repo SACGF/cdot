@@ -97,7 +97,7 @@ Either form adds `--pdf`, which needs the **weasyprint** toolchain (pulled in by
 snakemake -s paper/Snakefile remeasure --cores 1 --configfile remeasure.yaml
 ```
 
-computes every facts CSV that has a rule into `output/facts/`, redraws Figure S1, renders
+computes every facts CSV that has a rule into `output/facts/`, redraws Figures 2 and S1, renders
 the paper and, if the render succeeds, copies the new facts to `paper/empirical_results/`.
 Then read `vibepaper diff --config paper/paper.toml --facts-dir paper/empirical_results
 --against main`, fix any claim the new numbers break (see `AGENTS.md`) and update
@@ -178,7 +178,8 @@ that directory.
 | (submitted pass tables) | `submitted_pass_cdot`, `submitted_pass_uta` | `resolve_clinvar_pass.py --with-fixes`, `--uta` | 1 h 30, 3 h 30 |
 | (submitter transcript versions TSV) | `submitter_transcript_versions` | `submitter_attribution.py --xml` | 21 min |
 | `submitter_attribution.csv` | `submitter_attribution` | `submitter_attribution.py --transcript-versions` | seconds |
-| `clinvar_submitted.csv`, `clinvar_submitted_residual.csv` | `submitted_version_age`, `clinvar_submitted` | `compute_submitted_version_age.py`, `aggregate_clinvar_submitted.py` | 2 min |
+| `clinvar_submitted.csv`, `clinvar_submitted_residual.csv`, `clinvar_submitted_by_year.csv` (Figure 2, drawn by `make_submitted_year_figure.py`) | `submitted_version_age`, `clinvar_submitted` | `compute_submitted_version_age.py`, `aggregate_clinvar_submitted.py` | 2 min |
+| `version_removal.csv` | `version_removal` | `benchmark_resolution.py --recovery` over the committed RefSeq pairs | 1 min |
 | `benchmark.csv` | `benchmark` | `compute_benchmark.py` | 1 min, plus 20 for the public UTA rows |
 | `benchmark_clinvar_pairs.csv` | `benchmark_clinvar_pairs`, `benchmark_clinvar_pairs_facts` | `benchmark_clinvar_pairs.py` | 3 h 50 |
 

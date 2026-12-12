@@ -13,6 +13,10 @@ cdot pass table (``resolve_clinvar_pass.py --json ... --with-fixes``) and the UT
     regressions      the reverse
     era_old/mid/recent  earliest SCV submission year 2008-2015 / 2016-2020 / 2021 on
 
+``--by-year-out`` writes the same head-to-head by the year a pair was first submitted
+(``clinvar_submitted_by_year.csv``, Figure 2): ``y<year>_n``, ``y<year>_cdot_pct`` and
+``y<year>_uta_pct``, with the years to 2015 as one bucket, ``y2008_2015``.
+
 The version-age facts come from ``compute_submitted_version_age.py`` and
 ``n_scv_tx_strings`` from ``submitter_attribution.py``. Every percentage is rounded once,
 from the counts.
@@ -60,6 +64,12 @@ def era_of(submit_date):
     return next((era for era, last_year in ERAS.items() if year <= last_year), "recent")
 
 
+def year_bucket_of(submit_date):
+    """The year of a submission date, with the years of the old era as one bucket."""
+    year = int(submit_date[:4])
+    return f"2008_{ERAS['old']}" if year <= ERAS["old"] else str(year)
+
+
 def pct(n, d):
     return round(100 * n / d, 1)
 
@@ -91,6 +101,10 @@ def join_passes(pairs_tsv, cdot_csv, uta_csv):
             counts[f"era_{era}_n"] += 1
             counts[f"era_{era}_cdot"] += cdot_ok
             counts[f"era_{era}_uta"] += uta_ok
+            year = year_bucket_of(pair["submit_date"])
+            counts[f"y{year}_n"] += 1
+            counts[f"y{year}_cdot"] += cdot_ok
+            counts[f"y{year}_uta"] += uta_ok
             if not fixed_ok:
                 residual.append((pair["c_hgvs"], cdot_row["fixed_bucket"]))
     return counts, residual
@@ -139,6 +153,7 @@ def main():
     ap.add_argument("--clinvar", help="ClinVar release of the pairs (eg 2026-10), for the provenance")
     ap.add_argument("--out", required=True)
     ap.add_argument("--residual-out", required=True)
+    ap.add_argument("--by-year-out", help="facts by year of first submission (Figure 2)")
     args = ap.parse_args()
     csv.field_size_limit(10**9)
 
@@ -183,6 +198,15 @@ def main():
     FACTS.write(args.residual_out, {"n_residual": len(residual),
                                     **{c: classes[c] for c in RESIDUAL_CLASSES}})
     write_pass_provenance(args.residual_out, args.cdot_pass, clinvar=args.clinvar)
+
+    if args.by_year_out:
+        by_year = {}
+        for year in sorted(key[1:-2] for key in counts if key.startswith("y") and key.endswith("_n")):
+            year_n = counts[f"y{year}_n"]
+            by_year[f"y{year}_n"] = year_n
+            by_year[f"y{year}_cdot_pct"] = pct(counts[f"y{year}_cdot"], year_n)
+            by_year[f"y{year}_uta_pct"] = pct(counts[f"y{year}_uta"], year_n)
+        FACTS.write(args.by_year_out, by_year)
 
     print(facts)
     print({c: classes[c] for c in RESIDUAL_CLASSES}, "unclassified:", dict(unclassified))
