@@ -254,7 +254,9 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   structure for a version that does not exist, and with substitution forced all 476 match.
   The pairs cite the current version, so the nearest version is the one that was removed,
   and the test cannot fail.
-- The RefSeqGene file of `data_v0.2.40` was not compared with 0.2.39.
+- The RefSeqGene file of `data_v0.2.40` against 0.2.39 (compared 2026-12-12): the same 8,848
+  `NG_`, 8,840 identical. Of the other 8, 5 gained a transcript, 1 lost one and 2 have a changed
+  transcript alignment, from the newer LRG_RefSeqGene file (2026-12-03 against 2026-12-09).
 
 ## Follow-ups outside the paper
 
