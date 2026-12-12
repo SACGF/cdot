@@ -15,7 +15,7 @@ things up in a data provider:
   substitution coordinate-safe. It also gives a versionless transcript accession
   (e.g. "NM_000059:c.36del") a version when every held version agrees.
 
-fix_hgvs() is the single combined entry point that chains clean_hgvs() and
+clean_hgvs_with_transcripts() is the single combined entry point that chains clean_hgvs() and
 these in one call, the recommended function for most callers.
 """
 
@@ -827,10 +827,10 @@ def resolve_transcript_version(
 
 
 # ---------------------------------------------------------------------------
-# Public: fix_hgvs — combined entry point
+# Public: clean_hgvs_with_transcripts, the combined entry point
 # ---------------------------------------------------------------------------
 
-def fix_hgvs(
+def clean_hgvs_with_transcripts(
     hgvs_string: str,
     data_provider=None,
     genome_build: Optional[str] = None,
@@ -880,20 +880,20 @@ def fix_hgvs(
 
     Example — gene-only input resolved via MANE::
 
-        result, fixes = fix_hgvs("BRCA2:c.36DEL", data_provider, "GRCh38")
+        result, fixes = clean_hgvs_with_transcripts("BRCA2:c.36DEL", data_provider, "GRCh38")
         # result  = "NM_000059.4:c.36del"
         # fixes   = [HGVSFix(WARNING, LOWERCASED_MUTATION_TYPE, ...),
         #            HGVSFix(WARNING, RESOLVED_GENE_TO_TRANSCRIPT, ...)]
 
     Example — cleaning only (no data provider)::
 
-        result, fixes = fix_hgvs("NM_000059.4 c.316+5G>A")
+        result, fixes = clean_hgvs_with_transcripts("NM_000059.4 c.316+5G>A")
         # result = "NM_000059.4:c.316+5G>A"
 
     Example — opt-in version fallback::
 
-        result, fixes = fix_hgvs("NM_000059.2:c.36del", data_provider,
-                                 version_fallback=VersionStrategy.UP_THEN_DOWN)
+        result, fixes = clean_hgvs_with_transcripts("NM_000059.2:c.36del", data_provider,
+                                                    version_fallback=VersionStrategy.UP_THEN_DOWN)
         # result = "NM_000059.4:c.36del"  (if .2 absent but .4 present)
     """
     annotation_consortium = _annotation_consortium_arg(annotation_consortium, prefer_consortium)
@@ -925,7 +925,7 @@ def fix_hgvs(
                 code=HGVSFixCode.SKIPPED_GENE_RESOLUTION,
                 message=(
                     f"Gene symbol '{gene_symbol}' was not resolved to a transcript: "
-                    f"fix_hgvs needs a genome_build for gene resolution"
+                    f"clean_hgvs_with_transcripts needs a genome_build for gene resolution"
                 ),
                 original=gene_symbol,
             ))
@@ -946,3 +946,11 @@ def fix_hgvs(
             raise HGVSInputError(errors[0].message)
 
     return result, fixes
+
+
+def fix_hgvs(*args, **kwargs) -> tuple[str, list[HGVSFix]]:
+    """ Deprecated alias of clean_hgvs_with_transcripts(), with the same arguments and return value. """
+    warnings.warn("fix_hgvs is deprecated and will be removed in a future release; "
+                  "use clean_hgvs_with_transcripts instead",
+                  DeprecationWarning, stacklevel=2)
+    return clean_hgvs_with_transcripts(*args, **kwargs)

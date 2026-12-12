@@ -88,7 +88,7 @@ class TestSelenoprotein:
         """ Forcing the standard code reads Sec as a stop, which the codon check catches """
         var_c = hp.parse("NM_002085.5:c.100G>A")
         var_p, fixes = fix_c_to_p(am_grch38, var_c, translation_table=TranslationTable.standard)
-        assert var_p is var_c  # the input, unchanged, as fix_hgvs does on an error
+        assert var_p is var_c  # the input, unchanged, as clean_hgvs_with_transcripts does on an error
         assert _codes(fixes) == [(E, C.REFERENCE_CODON_MISMATCH)]
         assert "SeqRepo" not in fixes[0].message
 

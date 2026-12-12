@@ -5,7 +5,7 @@
 
     - :mod:`cdot.hgvs.dataproviders`: biocommons hgvs providers (``JSONDataProvider`` for local
       files, ``RESTDataProvider`` for cdotlib.org, ``EnsemblTarkDataProvider``) and sequence fetchers
-    - :mod:`cdot.hgvs`: fixing real-world HGVS input (``clean_hgvs``, ``fix_hgvs``, ``fix_c_to_p``)
+    - :mod:`cdot.hgvs`: fixing real-world HGVS input (``clean_hgvs``, ``clean_hgvs_with_transcripts``, ``fix_c_to_p``)
     - :mod:`cdot.models`: the typed JSON data format, and ``load()`` for reading a file
     - :mod:`cdot.pyhgvs`: the (legacy) PyHGVS transcript factories
 

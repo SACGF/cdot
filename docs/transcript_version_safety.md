@@ -9,7 +9,7 @@ substitute. If it doesn't, the substitution silently changes what the variant me
 This document explains how cdot decides whether a version substitution is safe, the public
 API, and the empirical study that the check is built on.
 
-- API entry points: [`fix_hgvs` / `resolve_transcript_version`](advanced_usage.md), and in
+- API entry points: [`clean_hgvs_with_transcripts` / `resolve_transcript_version`](advanced_usage.md), and in
   `cdot.hgvs.version_safety`: `is_version_substitution_safe` (two transcript records) and
   `is_version_substitution_safe_by_accession` (two versioned accessions, via a data provider).
 - Reproducible analysis: `paper/scripts/exploratory/transcript_version_drift.py`,
@@ -34,9 +34,9 @@ goes A→B→A) that a genomic-neighbour check is blind to.
 The fallback is **opt-in** and never silent. Through the one-call entry point:
 
 ```python
-from cdot.hgvs import fix_hgvs, VersionStrategy, UnsafeVersionPolicy
+from cdot.hgvs import clean_hgvs_with_transcripts, VersionStrategy, UnsafeVersionPolicy
 
-result, fixes = fix_hgvs(
+result, fixes = clean_hgvs_with_transcripts(
     "NM_000059.2:c.36del",
     data_provider=dp,            # JSONDataProvider or RESTDataProvider
     genome_build="GRCh38",

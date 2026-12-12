@@ -13,19 +13,19 @@ frequently *almost* valid: stray whitespace, a `p.` suffix glued on, an uppercas
 underscore (`NM000059`), or just a gene symbol instead of a transcript (`BRCA2:c.36del`). biocommons
 HGVS will reject these. cdot's `cdot.hgvs` module fixes the common cases and tells you what it changed.
 
-### `fix_hgvs` - the one-call entry point
+### `clean_hgvs_with_transcripts` - the one-call entry point
 
-`fix_hgvs()` is the recommended function. It chains string cleaning and (optionally) gene→transcript
+`clean_hgvs_with_transcripts()` is the recommended function. It chains string cleaning and (optionally) gene→transcript
 resolution, returning the cleaned string plus a list of `HGVSFix` records describing every change:
 
 ```python
-from cdot.hgvs import fix_hgvs
+from cdot.hgvs import clean_hgvs_with_transcripts
 from cdot.hgvs.dataproviders import JSONDataProvider
 
 hdp = JSONDataProvider(["./cdot-0.2.40.refseq.GRCh38.json.gz"])
 
 # Gene-only input → resolved to the MANE/canonical transcript
-result, fixes = fix_hgvs("BRCA2:c.36DEL", hdp, "GRCh38")
+result, fixes = clean_hgvs_with_transcripts("BRCA2:c.36DEL", hdp, "GRCh38")
 # result = "NM_000059.4:c.36del"
 # fixes  = [HGVSFix(WARNING, LOWERCASED_MUTATION_TYPE, ...),
 #           HGVSFix(WARNING, RESOLVED_GENE_TO_TRANSCRIPT, ...)]
@@ -43,7 +43,7 @@ or reject the variant.
 build - only string normalisation runs, so no data load is needed:
 
 ```python
-result, fixes = fix_hgvs("NM_000059.4 c.316+5G>A")
+result, fixes = clean_hgvs_with_transcripts("NM_000059.4 c.316+5G>A")
 # result = "NM_000059.4:c.316+5G>A"
 ```
 
@@ -63,22 +63,22 @@ Useful options:
 
 Real-world HGVS often names a transcript version your data release doesn't have (e.g. a report cites
 `NM_000059.2` but you only ship `.3`/`.4`). This is **off by default** - pass a `VersionStrategy` to
-opt in. When set, `fix_hgvs` picks the best available version and then checks that substituting it
+opt in. When set, `clean_hgvs_with_transcripts` picks the best available version and then checks that substituting it
 is coordinate-safe (the variant still maps to the same genomic position) before using it. See
 [transcript_version_safety.md](transcript_version_safety.md) for how the check works.
 
 ```python
-from cdot.hgvs import fix_hgvs, VersionStrategy, UnsafeVersionPolicy
+from cdot.hgvs import clean_hgvs_with_transcripts, VersionStrategy, UnsafeVersionPolicy
 
-result, fixes = fix_hgvs("NM_000059.2:c.36del", hdp, "GRCh38",
-                         version_fallback=VersionStrategy.UP_THEN_DOWN)
+result, fixes = clean_hgvs_with_transcripts("NM_000059.2:c.36del", hdp, "GRCh38",
+                                            version_fallback=VersionStrategy.UP_THEN_DOWN)
 # .2 absent, only .3/.4 loaded: the substitution can't be verified, so by default
 # result = "NM_000059.2:c.36del"   (unchanged)
 # fixes[-1].code == HGVSFixCode.REFUSED_UNSAFE_VERSION   (ERROR)
 
-result, fixes = fix_hgvs("NM_000059.2:c.36del", hdp, "GRCh38",
-                         version_fallback=VersionStrategy.UP_THEN_DOWN,
-                         on_unsafe_version=UnsafeVersionPolicy.SUBSTITUTE)
+result, fixes = clean_hgvs_with_transcripts("NM_000059.2:c.36del", hdp, "GRCh38",
+                                            version_fallback=VersionStrategy.UP_THEN_DOWN,
+                                            on_unsafe_version=UnsafeVersionPolicy.SUBSTITUTE)
 # result = "NM_000059.3:c.36del"
 # fixes[-1].code == HGVSFixCode.USED_ADJACENT_VERSION_COORD_UNVERIFIED   (WARNING)
 ```
@@ -112,7 +112,7 @@ loaded (as above) has nothing below it to compare and is refused. The strategies
 
 If the requested version exists it's left untouched (non-destructive); if the accession has no
 versions at all an ERROR fix is returned. Call `resolve_transcript_version()` directly for the same
-behaviour outside `fix_hgvs`. Both rely on the data provider's `get_tx_versions(accession)`
+behaviour outside `clean_hgvs_with_transcripts`. Both rely on the data provider's `get_tx_versions(accession)`
 (implemented by `JSONDataProvider` and `RESTDataProvider`; the REST version uses the versionless
 `/transcript/<ac>` lookup and warms the cache with every returned version).
 
@@ -124,7 +124,7 @@ transcript of the gene.
 
 ### `clean_hgvs` - string cleaning with op selection
 
-`fix_hgvs` calls `clean_hgvs()` for the string-fixing half. Call it directly when you want only the
+`clean_hgvs_with_transcripts` calls `clean_hgvs()` for the string-fixing half. Call it directly when you want only the
 pure-string normalisation (no provider, no gene resolution) and fine control over which operations
 run via the `ops` set of `HGVSCleanOp`:
 

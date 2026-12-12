@@ -5,7 +5,7 @@
 
     - :mod:`cdot.hgvs.clean`: :func:`clean_hgvs` (pure string clean-up, no data needed) and the
       :class:`HGVSFix` records it reports
-    - :mod:`cdot.hgvs.gene_hgvs`: :func:`fix_hgvs` (clean-up plus gene-to-transcript and
+    - :mod:`cdot.hgvs.gene_hgvs`: :func:`clean_hgvs_with_transcripts` (clean-up plus gene-to-transcript and
       transcript-version resolution against a data provider) and its building blocks
     - :mod:`cdot.hgvs.version_safety`: whether substituting another transcript version keeps a
       coordinate's meaning
@@ -29,6 +29,7 @@ from cdot.hgvs.clean import (
     warning_messages,
 )
 from cdot.hgvs.gene_hgvs import (
+    clean_hgvs_with_transcripts,
     Consortium,
     consortium_of,
     DEFAULT_CONSORTIUM,
@@ -65,6 +66,7 @@ __all__ = [
     "VersionStrategy",
     "warning_messages",
     # cdot.hgvs.gene_hgvs
+    "clean_hgvs_with_transcripts",
     "Consortium",
     "consortium_of",
     "DEFAULT_CONSORTIUM",

@@ -16,7 +16,7 @@ or AssemblyMapper c_to_p() call, and uses cdot's transcript data to:
   transcript "p.?"
 * report exceptions and conversion problems cdot knows about but can't apply
 
-Problems are returned as HGVSFix, as with fix_hgvs().
+Problems are returned as HGVSFix, as with clean_hgvs_with_transcripts().
 """
 
 import copy
@@ -50,7 +50,7 @@ def fix_c_to_p(variant_mapper, var_c, raise_on_errors: bool = False, **kwargs) -
     Returns:
         (var_p, fixes)
         If there was an ERROR-level fix the p. would be wrong, so no conversion is done and
-        var_c is returned unchanged as the first element (as fix_hgvs returns its input string),
+        var_c is returned unchanged as the first element (as clean_hgvs_with_transcripts returns its input string),
         with the ERROR in fixes. With raise_on_errors=True, raises
         HGVSUnsupportedOperationError on the first ERROR instead.
 

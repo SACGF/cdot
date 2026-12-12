@@ -102,14 +102,14 @@ pyhgvs.parse_hgvs_name('NM_001637.3:c.1582G>A', genome, get_transcript=factory.g
 
 ## Fixing real-world HGVS
 
-biocommons HGVS rejects strings that are almost, but not quite, valid. `fix_hgvs()` cleans them up first
+biocommons HGVS rejects strings that are almost, but not quite, valid. `clean_hgvs_with_transcripts()` cleans them up first
 and returns a list of `HGVSFix` records (severity, code, message) so you can decide whether to trust,
 log or reject the result:
 
 ```python
-from cdot.hgvs import fix_hgvs
+from cdot.hgvs import clean_hgvs_with_transcripts
 
-result, fixes = fix_hgvs("BRCA2(NM_000059.4):c.68_69DEL p.(Glu23fs)")
+result, fixes = clean_hgvs_with_transcripts("BRCA2(NM_000059.4):c.68_69DEL p.(Glu23fs)")
 # result = "NM_000059.4(BRCA2):c.68_69del"
 for fix in fixes:
     print(fix)
@@ -119,19 +119,19 @@ for fix in fixes:
 ```
 
 Cleaning is a pure string operation, needing no data or parser, so you can run it ahead of any HGVS
-library. Give `fix_hgvs()` a data provider and genome build and it can also resolve gene symbols and
+library. Give `clean_hgvs_with_transcripts()` a data provider and genome build and it can also resolve gene symbols and
 (if you opt in) substitute a missing transcript version:
 
 ```python
-from cdot.hgvs import fix_hgvs, VersionStrategy
+from cdot.hgvs import clean_hgvs_with_transcripts, VersionStrategy
 
 # Gene symbol -> MANE Select transcript
-result, fixes = fix_hgvs("BRCA2:c.68_69del", hdp, "GRCh38")
+result, fixes = clean_hgvs_with_transcripts("BRCA2:c.68_69del", hdp, "GRCh38")
 # result = "NM_000059.4:c.68_69del"
 
 # Retired transcript version -> adjacent version, only if coordinate-safe
-result, fixes = fix_hgvs("NM_000059.2:c.36del", hdp, "GRCh38",
-                         version_fallback=VersionStrategy.UP_THEN_DOWN)
+result, fixes = clean_hgvs_with_transcripts("NM_000059.2:c.36del", hdp, "GRCh38",
+                                            version_fallback=VersionStrategy.UP_THEN_DOWN)
 ```
 
 Version substitution is off by default. When it is on, a substitution that can't be verified

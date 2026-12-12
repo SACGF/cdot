@@ -88,7 +88,7 @@ class HGVSFixCode(Enum):
     RESOLVED_GENE_TO_TRANSCRIPT  = "resolved_gene_to_transcript"
     RESOLVED_GENE_TO_PROTEIN     = "resolved_gene_to_protein"  # gene-only p. HGVS
     NO_TRANSCRIPT_FOR_GENE       = "no_transcript_for_gene"
-    SKIPPED_GENE_RESOLUTION      = "skipped_gene_resolution"  # WARNING: fix_hgvs got no genome_build
+    SKIPPED_GENE_RESOLUTION      = "skipped_gene_resolution"  # WARNING: clean_hgvs_with_transcripts got no genome_build
     # Accession prefix restoration for a bare-number accession, verified against
     # a data provider (see gene_hgvs.resolve_missing_accession_prefix; WARNING)
     ADDED_ACCESSION_PREFIX       = "added_accession_prefix"

@@ -1,5 +1,9 @@
 ## [unreleased]
 
+### Changed
+
+- #318 - `fix_hgvs` is renamed `clean_hgvs_with_transcripts`. The old name still works, with a `DeprecationWarning`
+
 ## [0.2.41] - 2026-12-10
 
 ### Fixed

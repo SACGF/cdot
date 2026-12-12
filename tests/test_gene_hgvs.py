@@ -22,6 +22,7 @@ from cdot.hgvs.gene_hgvs import (
     _parse_gene_only_hgvs,
     _parse_transcript_accession,
     _rank_transcripts_by_tags,
+    clean_hgvs_with_transcripts,
     consortium_of,
     fix_hgvs,
     rank_transcripts_for_gene,
@@ -98,10 +99,10 @@ def test_parse_gene_only_hgvs_not_gene_only(hgvs_string):
     assert _parse_gene_only_hgvs(hgvs_string) == (None, None)
 
 
-def test_fix_hgvs_genomic_no_gene_resolution(ensembl_provider):
+def test_clean_hgvs_with_transcripts_genomic_no_gene_resolution(ensembl_provider):
     # Genomic and protein HGVS are not resolved as genes
     for hgvs_string in ["NC_000013.11:g.32316528del", "NP_000050.2:p.Arg1Gly"]:
-        assert fix_hgvs(hgvs_string, ensembl_provider, "GRCh38") == (hgvs_string, [])
+        assert clean_hgvs_with_transcripts(hgvs_string, ensembl_provider, "GRCh38") == (hgvs_string, [])
 
 
 def test_parse_gene_only_hgvs_transcript_with_gene_parens():
@@ -346,10 +347,10 @@ def test_prefer_consortium_alias_rank_transcripts_for_gene_warns(refseq_mixed_pr
     assert [tx_ac for tx_ac, _tags, _matched in ranked] == ["ENST00000380152.8", "NM_000059.4"]
 
 
-def test_prefer_consortium_alias_fix_hgvs_warns_once(refseq_mixed_provider):
-    # fix_hgvs maps the alias itself and passes annotation_consortium= down, so one warning, not three
+def test_prefer_consortium_alias_clean_hgvs_with_transcripts_warns_once(refseq_mixed_provider):
+    # clean_hgvs_with_transcripts maps the alias itself and passes annotation_consortium= down, so one warning, not three
     with pytest.warns(DeprecationWarning) as record:
-        result, _fixes = fix_hgvs(
+        result, _fixes = clean_hgvs_with_transcripts(
             "BRCA2:c.36del", data_provider=refseq_mixed_provider, genome_build="GRCh38",
             prefer_consortium=Consortium.ENSEMBL,
         )
@@ -374,16 +375,16 @@ def test_consortium_and_alias_together_is_an_error(refseq_mixed_provider, func, 
              annotation_consortium=Consortium.ENSEMBL, prefer_consortium=Consortium.ENSEMBL)
 
 
-def test_fix_hgvs_consortium_and_alias_together_is_an_error(refseq_mixed_provider):
+def test_clean_hgvs_with_transcripts_consortium_and_alias_together_is_an_error(refseq_mixed_provider):
     with pytest.raises(TypeError, match="both given"):
-        fix_hgvs("BRCA2:c.36del", data_provider=refseq_mixed_provider, genome_build="GRCh38",
+        clean_hgvs_with_transcripts("BRCA2:c.36del", data_provider=refseq_mixed_provider, genome_build="GRCh38",
                  annotation_consortium=None, prefer_consortium=Consortium.ENSEMBL)
 
 
 def test_consortium_kwarg_does_not_warn(refseq_mixed_provider, recwarn):
     resolve_gene_hgvs("BRCA2:c.36del", refseq_mixed_provider, "GRCh38", annotation_consortium=Consortium.ENSEMBL)
     rank_transcripts_for_gene("BRCA2", refseq_mixed_provider, "GRCh38", annotation_consortium=None)
-    fix_hgvs("BRCA2:c.36del", data_provider=refseq_mixed_provider, genome_build="GRCh38")
+    clean_hgvs_with_transcripts("BRCA2:c.36del", data_provider=refseq_mixed_provider, genome_build="GRCh38")
     assert not [w for w in recwarn if issubclass(w.category, DeprecationWarning)]
 
 
@@ -507,33 +508,33 @@ def test_fallback_to_longest_tagged_transcript_still_wins(untagged_provider, mon
 
 
 # ---------------------------------------------------------------------------
-# fix_hgvs with a data provider but no genome_build records the skipped
+# clean_hgvs_with_transcripts with a data provider but no genome_build records the skipped
 # gene resolution (#171)
 # ---------------------------------------------------------------------------
 
-def test_fix_hgvs_provider_without_genome_build_records_skipped_gene_resolution(refseq_mixed_provider):
-    result, fixes = fix_hgvs("BRCA2:c.36del", data_provider=refseq_mixed_provider)
+def test_clean_hgvs_with_transcripts_provider_without_genome_build_records_skipped_gene_resolution(refseq_mixed_provider):
+    result, fixes = clean_hgvs_with_transcripts("BRCA2:c.36del", data_provider=refseq_mixed_provider)
     assert result == "BRCA2:c.36del"
     assert [(f.severity, f.code) for f in fixes] == [(W, C.SKIPPED_GENE_RESOLUTION)]
     assert "genome_build" in fixes[0].message
     assert fixes[0].original == "BRCA2"
 
 
-def test_fix_hgvs_provider_without_genome_build_skip_is_not_an_error(refseq_mixed_provider):
-    result, fixes = fix_hgvs("BRCA2:c.36del", data_provider=refseq_mixed_provider, raise_on_errors=True)
+def test_clean_hgvs_with_transcripts_provider_without_genome_build_skip_is_not_an_error(refseq_mixed_provider):
+    result, fixes = clean_hgvs_with_transcripts("BRCA2:c.36del", data_provider=refseq_mixed_provider, raise_on_errors=True)
     assert result == "BRCA2:c.36del"
     assert fixes[0].code == C.SKIPPED_GENE_RESOLUTION
 
 
-def test_fix_hgvs_provider_without_genome_build_transcript_input_no_skip_fix(refseq_mixed_provider):
-    result, fixes = fix_hgvs("NM_000059.4:c.36del", data_provider=refseq_mixed_provider)
+def test_clean_hgvs_with_transcripts_provider_without_genome_build_transcript_input_no_skip_fix(refseq_mixed_provider):
+    result, fixes = clean_hgvs_with_transcripts("NM_000059.4:c.36del", data_provider=refseq_mixed_provider)
     assert result == "NM_000059.4:c.36del"
     assert fixes == []
 
 
-def test_fix_hgvs_no_provider_gene_input_no_skip_fix():
+def test_clean_hgvs_with_transcripts_no_provider_gene_input_no_skip_fix():
     # Without a provider nothing could have been resolved anyway, so no fix
-    result, fixes = fix_hgvs("BRCA2:c.36del")
+    result, fixes = clean_hgvs_with_transcripts("BRCA2:c.36del")
     assert result == "BRCA2:c.36del"
     assert fixes == []
 
@@ -601,25 +602,25 @@ def test_resolve_wrong_genome_build_returns_error(ensembl_provider):
 
 
 # ---------------------------------------------------------------------------
-# fix_hgvs — cleaning + resolution combined
+# clean_hgvs_with_transcripts: cleaning + resolution combined
 # ---------------------------------------------------------------------------
 
-def test_fix_hgvs_cleaning_only_no_provider():
-    result, fixes = fix_hgvs("NM_000059.4 c.316+5G>A")
+def test_clean_hgvs_with_transcripts_cleaning_only_no_provider():
+    result, fixes = clean_hgvs_with_transcripts("NM_000059.4 c.316+5G>A")
     assert result == "NM_000059.4:c.316+5G>A"
     assert any(f.code == C.STRIPPED_WHITESPACE for f in fixes)
 
 
-def test_fix_hgvs_gene_resolution_with_provider(ensembl_provider):
-    result, fixes = fix_hgvs("AOAH:c.36del", data_provider=ensembl_provider,
+def test_clean_hgvs_with_transcripts_gene_resolution_with_provider(ensembl_provider):
+    result, fixes = clean_hgvs_with_transcripts("AOAH:c.36del", data_provider=ensembl_provider,
                              genome_build="GRCh38", annotation_consortium=Consortium.ENSEMBL)
     assert result == "ENST00000617537.5:c.36del"
     assert any(f.code == C.RESOLVED_GENE_TO_TRANSCRIPT for f in fixes)
 
 
-def test_fix_hgvs_cleaning_then_resolution(ensembl_provider):
+def test_clean_hgvs_with_transcripts_cleaning_then_resolution(ensembl_provider):
     # uppercase mutation type should be cleaned, then gene resolved
-    result, fixes = fix_hgvs("AOAH:c.36DEL", data_provider=ensembl_provider,
+    result, fixes = clean_hgvs_with_transcripts("AOAH:c.36DEL", data_provider=ensembl_provider,
                              genome_build="GRCh38", annotation_consortium=Consortium.ENSEMBL)
     assert result == "ENST00000617537.5:c.36del"
     fix_codes = {f.code for f in fixes}
@@ -627,9 +628,9 @@ def test_fix_hgvs_cleaning_then_resolution(ensembl_provider):
     assert C.RESOLVED_GENE_TO_TRANSCRIPT in fix_codes
 
 
-def test_fix_hgvs_raise_on_errors_for_unknown_gene(ensembl_provider):
+def test_clean_hgvs_with_transcripts_raise_on_errors_for_unknown_gene(ensembl_provider):
     with pytest.raises(HGVSInputError):
-        fix_hgvs(
+        clean_hgvs_with_transcripts(
             "UNKNOWNGENE:c.36del",
             data_provider=ensembl_provider,
             genome_build="GRCh38",
@@ -637,8 +638,8 @@ def test_fix_hgvs_raise_on_errors_for_unknown_gene(ensembl_provider):
         )
 
 
-def test_fix_hgvs_no_raise_when_no_errors(ensembl_provider):
-    result, fixes = fix_hgvs(
+def test_clean_hgvs_with_transcripts_no_raise_when_no_errors(ensembl_provider):
+    result, fixes = clean_hgvs_with_transcripts(
         "AOAH:c.36del",
         data_provider=ensembl_provider,
         genome_build="GRCh38",
@@ -649,11 +650,22 @@ def test_fix_hgvs_no_raise_when_no_errors(ensembl_provider):
     assert all(f.severity == W for f in fixes)
 
 
-def test_fix_hgvs_no_provider_no_genome_build():
+def test_clean_hgvs_with_transcripts_no_provider_no_genome_build():
     # Omitting data_provider entirely — only cleaning
-    result, fixes = fix_hgvs("nm_000059.4:c.316+5G>A")
+    result, fixes = clean_hgvs_with_transcripts("nm_000059.4:c.316+5G>A")
     assert result == "NM_000059.4:c.316+5G>A"
     assert any(f.code == C.UPPERCASED_TRANSCRIPT for f in fixes)
+
+
+def test_fix_hgvs_alias_warns_and_gives_the_same_result(ensembl_provider):
+    args = ("AOAH:c.36DEL", ensembl_provider, "GRCh38")
+    kwargs = {"annotation_consortium": Consortium.ENSEMBL}
+    with pytest.warns(DeprecationWarning, match="clean_hgvs_with_transcripts") as record:
+        aliased = fix_hgvs(*args, **kwargs)
+    assert len(record) == 1
+    assert record[0].filename == __file__  # stacklevel points at the caller
+    assert aliased == clean_hgvs_with_transcripts(*args, **kwargs)
+    assert aliased[0] == "ENST00000617537.5:c.36del"
 
 
 # ---------------------------------------------------------------------------
@@ -788,18 +800,18 @@ def test_missing_prefix_noop_without_bare_number(version_provider):
         assert resolve_missing_accession_prefix(s, version_provider) == (s, [])
 
 
-def test_fix_hgvs_restores_missing_prefix(version_provider):
-    # fix_hgvs applies the provider-aware prefix restoration (no genome_build
+def test_clean_hgvs_with_transcripts_restores_missing_prefix(version_provider):
+    # clean_hgvs_with_transcripts applies the provider-aware prefix restoration (no genome_build
     # needed) after string cleaning.
-    result, fixes = fix_hgvs(" 000059.4:c.36DEL", data_provider=version_provider)
+    result, fixes = clean_hgvs_with_transcripts(" 000059.4:c.36DEL", data_provider=version_provider)
     assert result == "NM_000059.4:c.36del"
     fix_codes = {f.code for f in fixes}
     assert C.ADDED_ACCESSION_PREFIX in fix_codes
     assert C.STRIPPED_WHITESPACE in fix_codes
 
 
-def test_fix_hgvs_no_provider_leaves_bare_number_unchanged():
-    result, _fixes = fix_hgvs("000059.4:c.36del")
+def test_clean_hgvs_with_transcripts_no_provider_leaves_bare_number_unchanged():
+    result, _fixes = clean_hgvs_with_transcripts("000059.4:c.36del")
     assert result == "000059.4:c.36del"
 
 
@@ -942,18 +954,18 @@ def test_resolve_version_unsafe_substitute_policy_warns():
     assert "—" not in fixes[0].message
 
 
-def test_fix_hgvs_version_fallback_unsafe_refuses_by_default():
+def test_clean_hgvs_with_transcripts_version_fallback_unsafe_refuses_by_default():
     dp = _safety_provider(_UNSAFE_EXONS, 33)
-    result, fixes = fix_hgvs(
+    result, fixes = clean_hgvs_with_transcripts(
         "NM_000059.2:c.36del", data_provider=dp, genome_build="GRCh38",
         version_fallback=VersionStrategy.UP_THEN_DOWN)
     assert result == "NM_000059.2:c.36del"
     assert any(f.code == C.REFUSED_UNSAFE_VERSION for f in fixes)
 
 
-def test_fix_hgvs_version_fallback_unsafe_substitute_opt_in():
+def test_clean_hgvs_with_transcripts_version_fallback_unsafe_substitute_opt_in():
     dp = _safety_provider(_UNSAFE_EXONS, 33)
-    result, fixes = fix_hgvs(
+    result, fixes = clean_hgvs_with_transcripts(
         "NM_000059.2:c.36del", data_provider=dp, genome_build="GRCh38",
         version_fallback=VersionStrategy.UP_THEN_DOWN,
         on_unsafe_version=UnsafeVersionPolicy.SUBSTITUTE)
@@ -1011,27 +1023,27 @@ def test_resolve_versionless_utr_position():
     assert resolve_transcript_version("NM_000059:c.-5del", dp, genome_build="GRCh38")[0] == "NM_000059:c.-5del"
 
 
-def test_fix_hgvs_versionless_needs_version_fallback():
+def test_clean_hgvs_with_transcripts_versionless_needs_version_fallback():
     dp = _versionless_provider({4: _VL_SAME})
-    assert fix_hgvs("NM_000059:c.36del", data_provider=dp, genome_build="GRCh38") == ("NM_000059:c.36del", [])
-    result, _fixes = fix_hgvs("NM_000059:c.36del", data_provider=dp, genome_build="GRCh38",
+    assert clean_hgvs_with_transcripts("NM_000059:c.36del", data_provider=dp, genome_build="GRCh38") == ("NM_000059:c.36del", [])
+    result, _fixes = clean_hgvs_with_transcripts("NM_000059:c.36del", data_provider=dp, genome_build="GRCh38",
                               version_fallback=VersionStrategy.UP_THEN_DOWN)
     assert result == "NM_000059.4:c.36del"
 
 
 # ---------------------------------------------------------------------------
-# fix_hgvs — opt-in version_fallback
+# clean_hgvs_with_transcripts: opt-in version_fallback
 # ---------------------------------------------------------------------------
 
-def test_fix_hgvs_version_fallback_off_by_default(version_provider):
+def test_clean_hgvs_with_transcripts_version_fallback_off_by_default(version_provider):
     # No version_fallback → version untouched even though .1 isn't available
-    result, fixes = fix_hgvs("NM_000059.1:c.36del", data_provider=version_provider)
+    result, fixes = clean_hgvs_with_transcripts("NM_000059.1:c.36del", data_provider=version_provider)
     assert result == "NM_000059.1:c.36del"
     assert not any(f.code == C.USED_ADJACENT_VERSION for f in fixes)
 
 
-def test_fix_hgvs_version_fallback_opt_in(version_provider):
-    result, fixes = fix_hgvs(
+def test_clean_hgvs_with_transcripts_version_fallback_opt_in(version_provider):
+    result, fixes = clean_hgvs_with_transcripts(
         "NM_000059.1:c.36del", data_provider=version_provider,
         version_fallback=VersionStrategy.UP_THEN_DOWN,
     )
@@ -1039,9 +1051,9 @@ def test_fix_hgvs_version_fallback_opt_in(version_provider):
     assert any(f.code == C.USED_ADJACENT_VERSION for f in fixes)
 
 
-def test_fix_hgvs_version_fallback_with_cleaning(version_provider):
+def test_clean_hgvs_with_transcripts_version_fallback_with_cleaning(version_provider):
     # messy input is cleaned first, then the version is bumped
-    result, fixes = fix_hgvs(
+    result, fixes = clean_hgvs_with_transcripts(
         "nm_000059.1:c.36DEL", data_provider=version_provider,
         version_fallback=VersionStrategy.UP_THEN_DOWN,
     )
@@ -1051,9 +1063,9 @@ def test_fix_hgvs_version_fallback_with_cleaning(version_provider):
     assert C.USED_ADJACENT_VERSION in codes
 
 
-def test_fix_hgvs_version_fallback_raise_on_errors(version_provider):
+def test_clean_hgvs_with_transcripts_version_fallback_raise_on_errors(version_provider):
     with pytest.raises(HGVSInputError):
-        fix_hgvs(
+        clean_hgvs_with_transcripts(
             "NM_999999.1:c.36del", data_provider=version_provider,
             version_fallback=VersionStrategy.UP_THEN_DOWN, raise_on_errors=True,
         )
@@ -1604,12 +1616,12 @@ def test_resolve_version_json_provider_candidates_filtered_by_build():
 
 
 # ---------------------------------------------------------------------------
-# fix_hgvs: c./n. checked against whether the transcript is coding
+# clean_hgvs_with_transcripts: c./n. checked against whether the transcript is coding
 # ---------------------------------------------------------------------------
 
-def test_fix_hgvs_n_on_coding_ensembl_transcript(ensembl_provider):
+def test_clean_hgvs_with_transcripts_n_on_coding_ensembl_transcript(ensembl_provider):
     for hgvs_string in ["ENST00000617537.5:n.100del", "AOAH:n.100del"]:
-        result, fixes = fix_hgvs(hgvs_string, ensembl_provider, "GRCh38",
+        result, fixes = clean_hgvs_with_transcripts(hgvs_string, ensembl_provider, "GRCh38",
                                  annotation_consortium=Consortium.ENSEMBL)
         assert result == "ENST00000617537.5:n.100del"
         errors = [(f.code, f.message) for f in fixes if f.severity == E]
@@ -1618,19 +1630,19 @@ def test_fix_hgvs_n_on_coding_ensembl_transcript(ensembl_provider):
                            "n. counts from the transcript start, not the start codon")]
 
 
-def test_fix_hgvs_c_on_non_coding_ensembl_transcript():
+def test_clean_hgvs_with_transcripts_c_on_non_coding_ensembl_transcript():
     tx_ac = "ENST00000999999.1"
     data = {"cdot_version": "0.2.33", "genome_builds": ["GRCh38"], "transcripts": {
         tx_ac: {"id": tx_ac, "gene_name": "RUNX1",
                 "genome_builds": {"GRCh38": _safety_build([[100, 400, 0, 1, 300, None]])}}}}
     dp = JSONDataProvider([io.StringIO(json.dumps(data))])
-    _result, fixes = fix_hgvs(f"{tx_ac}:c.100del", dp, "GRCh38")
+    _result, fixes = clean_hgvs_with_transcripts(f"{tx_ac}:c.100del", dp, "GRCh38")
     assert [(f.severity, f.code) for f in fixes] == [(E, C.KIND_REFERENCE_MISMATCH)]
-    assert fix_hgvs(f"{tx_ac}:n.100del", dp, "GRCh38") == (f"{tx_ac}:n.100del", [])
+    assert clean_hgvs_with_transcripts(f"{tx_ac}:n.100del", dp, "GRCh38") == (f"{tx_ac}:n.100del", [])
 
 
-def test_fix_hgvs_kind_fits_coding_transcript(ensembl_provider):
-    assert fix_hgvs("ENST00000617537.5:c.100del", ensembl_provider, "GRCh38") == ("ENST00000617537.5:c.100del", [])
+def test_clean_hgvs_with_transcripts_kind_fits_coding_transcript(ensembl_provider):
+    assert clean_hgvs_with_transcripts("ENST00000617537.5:c.100del", ensembl_provider, "GRCh38") == ("ENST00000617537.5:c.100del", [])
 
 
 

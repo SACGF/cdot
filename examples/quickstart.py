@@ -18,7 +18,7 @@ from hgvs.assemblymapper import AssemblyMapper
 from hgvs.dataproviders.seqfetcher import SeqFetcher
 
 from cdot.data_release import get_latest_combo_file_urls
-from cdot.hgvs import fix_hgvs
+from cdot.hgvs import clean_hgvs_with_transcripts
 from cdot.hgvs.dataproviders import ChainedSeqFetcher, JSONDataProvider
 
 GENOME_BUILD = "GRCh38"
@@ -57,7 +57,7 @@ def resolve(hdp, genome_build, hgvs_strings):
     am = AssemblyMapper(hdp, assembly_name=genome_build, alt_aln_method="splign", replace_reference=True)
     hp = hgvs.parser.Parser()
     for hgvs_string in hgvs_strings:
-        fixed, fixes = fix_hgvs(hgvs_string, hdp, genome_build)
+        fixed, fixes = clean_hgvs_with_transcripts(hgvs_string, hdp, genome_build)
         var_g = am.c_to_g(hp.parse_hgvs_variant(fixed))
         yield hgvs_string, fixed, fixes, var_g
 
