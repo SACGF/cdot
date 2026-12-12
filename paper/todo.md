@@ -119,10 +119,8 @@ close):
 
 - The paper cites 0.2.42, Zenodo archives 0.2.42, and the long passes of cdot_private#4
   run on it.
-- `paper/scripts/benchmark_resolution.py`, `resolve_clinvar_pass.py` and
-  `aggregate_clinvar_submitted.py`, the Snakefile docstring and `PROVENANCE.md` still say
-  `fix_hgvs`. Change them once the scripts run on 0.2.42 (on 0.2.41 the new name does not
-  exist).
+- The paper scripts call `clean_hgvs_with_transcripts()`, so they need cdot 0.2.42 (on
+  0.2.41 the name does not exist).
 - Figure 1B (the SVG) still shows `clean_hgvs()`. The caption says
   `clean_hgvs_with_transcripts()`. The drawing is his to change, or to tell an agent to.
 - Methods needs a few words from him saying the synthetic set went through `clean_hgvs()`
@@ -231,8 +229,7 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   2026-12-07 tables. Update them from the 2026-12-10 run.
 - The final re-measure, on cdot 0.2.42 once it is on PyPI: make
   `/data/cdot/venv-cdot-0.2.42` and a config with `expect_cdot: 0.2.42` from
-  `remeasure-data-0.2.40-client-0.2.41.yaml`, rename `fix_hgvs` in the scripts (above), and
-  run `remeasure` from a new worktree. The UTA submitted pass does not depend on cdot, so
+  `remeasure-data-0.2.40-client-0.2.41.yaml`, and run `remeasure` from a new worktree. The UTA submitted pass does not depend on cdot, so
   its table of 2026-12-12 can stay (`--rerun-triggers mtime`). The pass tables of before
   the sequence-source change are kept as `submitted_pass_uta.seqrepo-only.csv` and
   `submitted_pass_cdot.fasta-only.csv` and can be deleted after that run. The drivers of
