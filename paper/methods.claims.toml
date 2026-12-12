@@ -5,3 +5,7 @@
 quote = "We ran only … pairs on the public UTA instance for performance reasons."
 assert = "benchmark.uta_remote_n < benchmark.n_pairs and benchmark.uta_remote_tps < benchmark.uta_local_tps"
 message = "remote UTA ran a smaller subset than the other backends, and is the slower UTA"
+
+[[ok]]
+quote = "of which … had more than 1 version"
+reason = "'more than 1 version' is the definition of historical.n_multi_version"

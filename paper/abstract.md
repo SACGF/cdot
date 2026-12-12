@@ -11,8 +11,8 @@ recorded against legacy transcripts.
 Existing transcript resources such as the Universal Transcript Archive (UTA) are
 incomplete.
 
-Users searching for variants often entered invalid HGVS strings. We could tell what they
-intended, and wanted to redirect them to the correct results.
+Users of our production systems searching for variants regularly entered invalid HGVS
+strings. We could tell what they intended, and wanted to redirect them to the correct results.
 
 **Results:**
 
@@ -21,7 +21,7 @@ transcript versions, and cleaning invalid HGVS strings.
 
 We provide {{ (coverage.total_count / 1e6) | dp(1) }}M transcript/genome alignments
 from {{ sources.refseq_grch37_releases + sources.refseq_grch38_releases + sources.refseq_t2t_releases }}
-RefSeq GFF3,
+RefSeq GFF3s and
 {{ sources.ensembl_grch37_releases + sources.ensembl_grch38_releases + sources.ensembl_t2t_releases }}
 Ensembl GTFs, which is {{ coverage.improvement_fold | dp(1) }}x the size of UTA. We validated this against
 {{ (clinvar_submitted.full_n / 1e6) | dp(1) }}M historical ClinVar submissions
@@ -41,7 +41,7 @@ https://github.com/SACGF/cdot; `pip install cdot`; MIT licence. Data files (JSON
 published on the GitHub releases page and archived at [Zenodo DOI]; a REST API is served
 at cdotlib.org.
 
-**Contact:** [email]
+**Contact:** david.lawrence@sa.gov.au
 
 **Supplementary information:** Supplementary data are available at *Bioinformatics*
 online.

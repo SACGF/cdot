@@ -21,13 +21,22 @@ Limitations include the potentially unsafe substitutions of transcript versions,
 genome sequence in place of missing transcript sequence (RefSeq transcripts can differ from
 the genome). Version substitution is off by default, and we warn when a RefSeq transcript is known
 to differ from the genome (users can set this to error, and fall back to other sources with
-`ChainedSeqFetcher`). It is best to do this when you have something to check against. In
+`ChainedSeqFetcher`). It is best to only perform these unsafe operations when you can validate the output. In
 Shariant, variants are lifted over between builds in genomic coordinates, then we
 re-generate the c.HGVS in the destination build, substituting the transcript version if it
 is not available. We can then check if the coding position or reference base has changed,
 flagging potential substitution problems for manual review. Future work includes retrieving transcript sequences, flagging
 mismatches to the genome and raising errors on affected bases, rather than the whole
 transcript as we do now.
+
+The GTF/GFF files are large, highly redundant and difficult to parse, complicated by historical
+changes, and differences between RefSeq and Ensembl. cdot handles this complexity and makes the
+data available as quick, compact and easy-to-parse JSON for others to use.
+While initially intended for HGVS, the JSON format is also suitable for general use in
+gene/transcript coordinates. Our REST server hosts API documentation and llms.txt, to make
+it more accessible for AI agents. We gave Claude Opus 5.5 (December 2026) the prompt "Using cdotlib.org,
+please provide the coordinates of GATA2 in GRCh38" and it
+produced the correct answer, checked against RefSeq's site.
 
 HGVS libraries require sources of transcript alignments, and transcript and DNA sequences.
 Existing solutions require large, complicated local deployments, or slow internet retrieval
@@ -39,12 +48,3 @@ community, demonstrated by adoption by {{ adoption.n_projects }} projects outsid
 Python data providers (including MaveDB). There are
 {{ adoption.n_rust_projects }} Rust projects [@Hartmann2026; @HgvsRs; @FerroHgvs] that use the
 JSON data.
-While initially intended for HGVS, the JSON format is also suitable for general use in
-gene/transcript coordinates. Our REST server hosts API documentation and llms.txt, to make
-it more accessible for AI agents. We gave Claude Opus 5.5 (December 2026) the prompt "Using cdotlib.org,
-please provide the coordinates of GATA2 in GRCh38" and it
-produced the correct answer, checked against RefSeq's site.
-The GTF/GFF files are large, highly redundant and difficult to parse, complicated by historical
-changes, and differences between RefSeq and Ensembl. cdot handles this complexity and makes the
-data available as quick, compact and easy-to-parse JSON for others to use.
-

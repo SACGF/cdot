@@ -4,9 +4,12 @@
 
 Subsequent counts are of alignments: a transcript version aligned against a particular
 genome build.
-cdot has {{ coverage.total_count | commas }} alignments compared to
+cdot has {{ coverage.total_count | commas }} total alignments compared to
 {{ coverage.uta_count | commas }} in the 2024 UTA release,
-{{ coverage.improvement_fold | dp(1) }} times as many. This gain comes from ingesting every
+{{ coverage.improvement_fold | dp(1) }} times as many. Only counting RefSeq GRCh37 and GRCh38, cdot provides
+{{ coverage.refseq_grch37_grch38_count | commas }} compared to UTA with
+{{ coverage.uta_grch37_grch38_count | commas }},
+{{ coverage.refseq_grch37_grch38_fold | dp(1) }}x as many. This gain comes from ingesting every
 archived RefSeq release, and also from bringing in Ensembl transcript versions (UTA only has
 unversioned Ensembl transcripts).
 GRCh38 has had many releases since {{ sources.grch38_first_release_year }}, so transcript
@@ -16,9 +19,9 @@ over a third are in the latest release (Table 1).
 Ensembl GRCh38 alone accounts for {{ coverage.ensembl_unique_count | commas }} transcript
 versions. T2T brings in {{ coverage.t2t_unique_count | commas }} additional alignments.
 
-**Table 1. cdot transcript versions by source/build.**
+**Table 1. cdot alignments by source/build.**
 
-| Source | Genome build | Number of releases | Transcript versions | In latest release |
+| Source | Genome build | Number of releases | Alignments | In latest release |
 |---|---|---|---|---|
 | RefSeq | GRCh37 | {{ sources.refseq_grch37_releases | int }} | {{ coverage.refseq_grch37_count | commas }} | {{ coverage.refseq_grch37_latest_count | commas }} ({{ coverage.refseq_grch37_latest_pct | pct(0) }}) |
 | RefSeq | GRCh38 | {{ sources.refseq_grch38_releases | int }} | {{ coverage.refseq_grch38_count | commas }} | {{ coverage.refseq_grch38_latest_count | commas }} ({{ coverage.refseq_grch38_latest_pct | pct(0) }}) |
@@ -40,20 +43,16 @@ ClinVar's provided genomic (VCF) coordinates. The {{ clinvar_vcf.incorrect_pct |
 that resolved to a different coordinate than ClinVar were mostly differences in indel
 representation, and paralog transcripts with multiple loci (Supplementary Table S4).
 
-ClinVar regularly release new VCV XMLs which contain historical submissions, including the
-original c.HGVS and transcript provided by the lab at submission time (of which
+ClinVar regularly release new VCV XMLs which contain historical submissions (of which
 {{ clinvar_submitted.version_not_current_pct | pct(1) }} used non-current transcript
-versions). This is not available in the ClinVar variant summary file which provides a
-"preferred name" using current transcript versions. We
+versions). We
 used these {{ clinvar_submitted.full_n | commas }} unique pairs as a historical test. cdot
-had {{ clinvar_submitted.not_current_in_cdot_pct | pct(1) }} of the historical transcript
+had {{ clinvar_submitted.not_current_in_cdot_pct | pct(1) }} of the non-current transcript
 versions used (UTA: {{ clinvar_submitted.not_current_in_uta_pct | pct(1) }}) and
 matched {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} of provided genomic coordinates
 (UTA: {{ clinvar_submitted.uta_resolved_pct | pct(1) }}, see Supplementary Results for submissions by
 date range). From our own
-Shariant historical submissions from Australian clinical labs
-({{ historical.n_lines | commas }} unique HGVS strings, with
-{{ historical.n_unique_tx | commas }} distinct transcripts, of which {{ historical.n_multi_version | commas }} had more than 1 version) cdot
+Shariant historical submissions from Australian clinical labs cdot
 resolved
 {{ historical.cdot_resolved_pct | pct(1) }} vs UTA {{ historical.uta_resolved_pct | pct(1) }} (we had no ground truth genomic
 coordinate for these, so this only tests transcript availability).
@@ -117,8 +116,9 @@ number of rescued queries in which it fired and its share of the
 
 
 We produced a synthetic test set of invalid HGVS strings with errors weighted by our
-production data. In the unfair comparison to benchmark other tools using our own data
-set (which we tuned our own tool to fix), LOVD {{ lovd_comparison.lovd_version }} fixed
+production data. In an unfair comparison to benchmark other tools using our own data
+set (which we tuned our own tool to fix, so it scores
+{{ lovd_comparison.cdot_weighted_pct | pct(0) }}), LOVD {{ lovd_comparison.lovd_version }} fixed
 {{ lovd_comparison.lovd_top1_weighted_pct | pct(0) }}. Using their public APIs on
 {{ vv_mutalyzer_comparison.service_date }} VariantValidator fixed
 {{ vv_mutalyzer_comparison.vv_weighted_pct | pct(0) }} and Mutalyzer

@@ -11,7 +11,7 @@ assert = "clinvar_vcf_residual.indel_mismatch * 2 > clinvar_vcf_residual.n_incor
 message = "mismatches 'mostly' indels (over half of Table S4), then paralog SNVs (the next class)"
 
 [[claim]]
-quote = "cdot had … of the historical transcript versions used (UTA: … ) and matched … of provided genomic coordinates (UTA: …"
+quote = "cdot had … of the non-current transcript versions used (UTA: … ) and matched … of provided genomic coordinates (UTA: …"
 assert = "clinvar_submitted.not_current_in_cdot_pct > clinvar_submitted.not_current_in_uta_pct and clinvar_submitted.cdot_resolved_pct > clinvar_submitted.uta_resolved_pct"
 message = "submitted pairs: cdot holds and resolves more than UTA"
 
@@ -19,10 +19,6 @@ message = "submitted pairs: cdot holds and resolves more than UTA"
 quote = "cdot resolved … vs UTA … (we had no ground truth genomic coordinate for these, so this only tests transcript availability)"
 assert = "historical.cdot_resolved_pct > historical.uta_resolved_pct"
 message = "Shariant: cdot X% 'vs' UTA Y%; 'no ground truth' and 'only' describe the corpus"
-
-[[ok]]
-quote = "of which … had more than 1 version"
-reason = "'more than 1 version' is the definition of historical.n_multi_version"
 
 [[claim]]
 quote = "outperformed local UTA by a factor of"
@@ -92,3 +88,7 @@ message = "every accepted substitution that resolves gives the same coordinate"
 quote = "just over a third are in the latest release"
 assert = "33.3 < coverage.refseq_grch38_latest_pct < 37"
 message = "Transcript coverage: 'just over a third' of RefSeq GRCh38 transcript versions are in the latest release"
+
+[[ok]]
+quote = "Only counting RefSeq GRCh37 and GRCh38, cdot provides"
+reason = "'Only' sets the scope of the count (RefSeq on GRCh37 and GRCh38, no T2T or Ensembl); the numbers are computed from the coverage facts"

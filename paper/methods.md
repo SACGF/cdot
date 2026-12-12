@@ -25,11 +25,11 @@ can be parsed by older clients (Supplementary Table S3).
 
 ## String cleaning
 
-For cleaning HGVS strings, we provide a function `fix_hgvs()`. Calling the function with an
+For cleaning HGVS strings, we provide a function `clean_hgvs_with_transcripts()`. Calling the function with an
 HGVS string returns the repaired string plus a list of fixes applied. Some examples include
 whitespace, quoting, double dots (`NM_000059..4`), uppercase, lowercase (`c.123delg`), and
 the swapped gene and transcript (`BRCA2(NM_000059.4)` → `NM_000059.4(BRCA2)`) (Supplementary
-Table S7). Passing a data provider to `fix_hgvs()` provides transcripts and can fix
+Table S7). Passing a data provider to `clean_hgvs_with_transcripts()` provides transcripts and can fix
 additional errors, such as a dropped accession prefix (`000059.4:c.68del` →
 `NM_000059.4:c.68del`). It only does this when exactly one candidate is possible. Another
 conversion that requires transcripts and a genome build is converting a gene HGVS string, such as
@@ -37,11 +37,11 @@ conversion that requires transcripts and a genome build is converting a gene HGV
 modifications return an accompanying `HGVSFix`, which has severity, code, and before/after,
 so the user has visibility on what operations were performed. What cannot be fixed is flagged
 as an error. The pure string conversion function is exposed as `clean_hgvs()`, which does not
-load any data. It is called by `fix_hgvs()`.
+load any data. It is called by `clean_hgvs_with_transcripts()`.
 
 ## Version substitution
 
-When the requested transcript version is not available, `fix_hgvs()` offers the ability to
+When the requested transcript version is not available, `clean_hgvs_with_transcripts()` offers the ability to
 substitute another version. This can be dangerous, which is why it is off by default. We
 believe we are the first to quantify the safety of this at scale, and propose checks to
 reduce the risk of doing so. The function accepts a parameter `version_fallback`, where the
@@ -67,7 +67,11 @@ retrieval and provides a SeqRepo implementation. cdot implements a `SeqFetcher`
 (`FastaSeqFetcher`) that can load a local FASTA file, which pulls out the exon sequences and
 pastes them together to make a transcript. This works perfectly for Ensembl transcripts, which
 exactly match the genome, but is not guaranteed to be safe for RefSeq, where the transcript
-reference and the genome reference can have gaps and mismatches. We also provide
+reference and the genome reference can have gaps and mismatches. cdot data records if
+transcript/genome mismatches from the original GTF/GFF. `FastaSeqFetcher` gives a warning on
+first use of this transcript by default, which can be configured by the user to raise an
+error. If used in `ChainedSeqFetcher`, this will cause the next `SeqFetcher` (if available) to
+be used. We also provide
 `ChainedSeqFetcher`, which can be configured with other `SeqFetcher`s and take the first that
 succeeds. This can be used to prefer SeqRepo sequences when available, and fall back on the
 FASTA file.
@@ -75,31 +79,43 @@ FASTA file.
 ## Evaluation
 
 Results from this paper that involve public data can be reproduced from a pipeline in this
-repository (`paper/scripts`, described in the Supplementary Methods). For HGVS resolution,
-we used ClinVar {{ versions.build }} version {{ versions.clinvar_version }} and the VCV XML as historical
+repository (`paper/scripts`, described in the Supplementary Methods).
+
+For HGVS resolution,
+we used ClinVar {{ versions.clinvar_version }} ({{ versions.build }} coordinate version) and the VCV XML as historical
 data, which contain the original c.HGVS with the transcript versions provided by labs at
-submission time. We used cdot code version {{ versions.cdot_version }}, data release
+submission time. This is not available in the ClinVar variant summary file which provides a
+"preferred name" using current transcript versions. We used cdot code version {{ versions.cdot_version }}, data release
 {{ versions.cdot_data_version }}, biocommons HGVS {{ versions.hgvs_version }} and UTA
 {{ versions.uta_version }} ({{ versions.build }}). We scored converting c.HGVS to genomic coordinates against ClinVar's own
-genomic coordinate (CHROM/POS/REF/ALT). For a performance benchmark, we ran
+genomic coordinate (CHROM/POS/REF/ALT). The HGVS sent from clinical labs into Shariant
+({{ historical.n_lines | commas }} unique HGVS strings, with
+{{ historical.n_unique_tx | commas }} distinct transcripts, of which {{ historical.n_multi_version | commas }} had more than 1 version) were
+also used as a benchmark.
+
+For a performance benchmark, we ran
 {{ benchmark.n_pairs | int }} ClinVar pairs through the cdot local JSON, REST and the UTA
 local. We ran only {{ benchmark.uta_remote_n | int }} pairs on the public UTA instance
 for performance reasons. The HGVS engine and sequence source were held consistent between
 runs. Benchmarks were taken after an untimed run to warm the OS cache and file systems, with the
 SeqRepo file descriptor cache enabled. Biocommons HGVS internally caches transcripts, so this
 measures retrieving each transcript once.
-The initial JSON load and HGVS resolution timings were recorded separately. We used 2 data
+The initial JSON load and HGVS resolution timings were recorded separately.
+
+We used 2 data
 sets to test cleaning functionality: our own production search corpus, which is
-{{ cleaning_corpus.corpus_n | commas }} queries and private data, and the
+{{ cleaning_corpus.corpus_n | commas }} queries, and the
 {{ cleaning.inject_sample_size | commas }} unique public ClinVar strings
 ({{ cleaning.inject_sample_refseq_n | commas }} from RefSeq,
 {{ cleaning.inject_sample_ensembl_n | commas }} from Ensembl) with synthetically injected
 errors, {{ lovd_comparison.n_cases | commas }} cases in total. The synthetic data
 was also run on third-party cleaners LOVD, VariantValidator, and
-Mutalyzer. We checked transcript version substitution
-safety by comparing consecutive versions of {{ version_stability.sample_n | commas }}
-transcripts each from both RefSeq and Ensembl GRCh38. The invalid HGVS from production
+Mutalyzer. The invalid HGVS from production
 searches, used as examples of real-world data cleaning, are private because they contain
-clinical information. The HGVS sent from clinical labs into Shariant were
-also used as a benchmark. We have
-provided aggregate counts which are included in the repository.
+clinical information. We have
+provided aggregate counts which are included in the repository. We measure only whether the
+HGVS could be parsed without error, as there was no correct coordinate to validate against.
+
+We checked transcript version substitution
+safety by comparing consecutive versions of {{ version_stability.sample_n | commas }}
+transcripts each from both RefSeq and Ensembl GRCh38.

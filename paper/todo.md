@@ -5,152 +5,106 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
 
 ## For the author
 
-- Abstract: Motivation and Results are 156 words. The author guidelines recommend a maximum
-  of 150 (`bioinformatics_submission_guide.md`). Deferred on 2026-12-11: trim after the
-  abstract edits of review items 1 and 10, which change the count.
+- Abstract: Motivation and Results were 156 words before the edits of 2026-12-12, which
+  added about 5. The author guidelines recommend a maximum of 150
+  (`bioinformatics_submission_guide.md`). Trim after the item 1 and item 3 edits.
 - Score the main text on Pangram again. It scored 100% human on 2026-12-09, and every
   section has gained sentences he typed since.
 - Read the reworked supplement.
 - He does not mind "x" ("7.3x", "830x") and "vs" and will let the journal's editor change
   them.
-- Author list and corresponding author. Core: Dave Lawrence and the Shariant team who helped
-  debug HGVS issues. Consider inviting a biocommons/hgvs maintainer and a clinical genomics
-  collaborator. Acknowledge the NCBI RefSeq, Ensembl and biocommons teams. Deferred on
-  2026-12-11. Still to answer: which Shariant people and their order, whether to invite a
-  biocommons/hgvs maintainer and a clinical collaborator, and the corresponding author.
+- Author list. Given by him on 2026-12-12, in this order, and checked against the Shariant
+  paper (Tudini 2022, author list from Europe PMC):
+  David M Lawrence, Emma Tudini, James Andrews, Thomas Litster, Chung Hoow Kok,
+  Hamish S Scott, Amanda B Spurdle.
+  - Spurdle is "Amanda B Spurdle" in the Shariant paper (he typed it without the B).
+  - Litster and Kok are not authors of the Shariant paper, so their names are as he gave
+    them and are not checked.
+  - Tudini and Spurdle: QIMR. The Shariant paper has "Population Health, QIMR Berghofer
+    Medical Research Institute, Brisbane, QLD 4006, Australia".
+  - Adelaide affiliations as he gave them: (1) Centre for Cancer Biology, Adelaide
+    University and SA Pathology, Adelaide 5000, Australia; (2) Data and Bioinformatics
+    Innovation, Department of Genetics and Molecular Pathology, SA Pathology, Adelaide
+    5000, Australia; (3) Department of Genetics and Molecular Pathology, Centre for Cancer
+    Biology, SA Pathology, Adelaide 5000, Australia. Scott is 1 and 3. Lawrence, Andrews, Litster and Kok are read as
+    having all of 1, 2 and 3 (his paste listed the 3 under "Dave, James, Thomas, Chung
+    are"); confirm with him. The Shariant paper writes "Adelaide, SA 5000, Australia".
+  - Corresponding author: David M Lawrence (2026-12-12), email filled in `abstract.md`.
+    He asked whether that is fine for a less senior author; it is common for the author
+    who did the work, and worth confirming with Scott and Spurdle. Nobody outside the
+    group is on his list. Acknowledge the NCBI RefSeq, Ensembl and biocommons teams.
+  - The paper has no author block yet; add one to the build when the list is final.
 
 ## Review of 2026-12-11
 
-Scope agreed with the author after a read-through. He applies these in his own words.
-Going through them one at a time with him: item 1 has been presented and is waiting for
-his answers, items 2 to 10 have not been presented.
+He answered all 10 items on 2026-12-12. The text edits that needed no new number were
+applied that day (what he typed is in `rewrite/outline.md`, "Review edits of 2026-12-12").
+The runs and new facts are SACGF/cdot_private#4, on the agent VM. What is left:
 
-Answers so far (2026-12-12). He answers every item first, and the edits and runs are done
-after the last one.
+Waiting on cdot 0.2.42 (#318, `fix_hgvs()` renamed `clean_hgvs_with_transcripts()`, in the
+working tree, his to review, commit and release):
 
-- Item 1: placement agreed as suggested. The sequence source is made the same on both
-  sides instead of explained: both submitted passes run with
-  `ChainedSeqFetcher(SeqRepo, FastaSeqFetcher)` (needs a script change so the UTA provider
-  takes the chain, a check that it does not repeat the 85% `no_data` artifact noted in
-  `benchmark_resolution.py`, then both passes and the aggregate facts re-run). The Methods
-  point about FASTA vs SeqRepo is dropped, and "held consistent" then covers this test.
+- The paper cites 0.2.42, Zenodo archives 0.2.42, and the long passes of cdot_private#4
+  run on it.
+- `paper/scripts/benchmark_resolution.py`, `resolve_clinvar_pass.py` and
+  `aggregate_clinvar_submitted.py`, the Snakefile docstring and `PROVENANCE.md` still say
+  `fix_hgvs`. Change them once the scripts run on 0.2.42 (on 0.2.41 the new name does not
+  exist).
+- Figure 1B (the SVG) still shows `clean_hgvs()`. The caption says
+  `clean_hgvs_with_transcripts()`. The drawing is his to change, or to tell an agent to.
+- Methods needs a few words from him saying the synthetic set went through `clean_hgvs()`
+  with no transcript data. Confirm which function the production corpus run used
+  (Table 3's last row needs a provider).
 
-- Item 2: the RefSeq-only comparison is GRCh37 + GRCh38 without T2T: 744,570 vs UTA's
-  391,352, 1.9x. As typed on 2026-12-12, replacing the first sentence of Results,
-  Transcript coverage and adding the second (numbers to become facts): "cdot has
-  2,258,107 total alignments compared to 391,352 in the 2024 UTA release, 5.8 times as
-  many. Only counting RefSeq GRCh37 and GRCh38, cdot provides 744,570 compared to UTA with
-  391,352, 1.9x as many." Record it in `rewrite/outline.md` when applied. Check what
-  UTA's 391,352 counts (if it holds Ensembl or other-build alignments, tell him, since
-  the second sentence uses it as a RefSeq GRCh37 + GRCh38 number). To do: a fact for the cdot RefSeq GRCh37 + GRCh38 total and its
-  ratio in the coverage script, and confirm from the UTA dump that it has no T2T
-  alignments.
+Waiting on the re-run (his sentences, to bring to him with the numbers):
 
-- Item 3, prefetch row: the `prefetch()` call is timed as part of the row (end-to-end),
-  replacing the 723 HGVS/s that left it out ("it was a mistake to separate them", it only
-  tested HGVS maximum throughput). To do: benchmark script change, REST rows re-run on
-  data 0.2.40, the 6,611x ratio and `rest_prefetch_vs_local_diff_pct` recomputed, Table 2
-  row label, the supplement's "what is timed" paragraph. His sentence "Using batch
-  prefetching, cdot REST ran at similar speeds to local JSON" will need retyping once the
-  new number is known.
+1. ClinVar submitted-string comparison. Both passes re-run with
+   `ChainedSeqFetcher(SeqRepo, FastaSeqFetcher)`, so "The HGVS engine and sequence source
+   were held consistent" covers this test and no FASTA vs SeqRepo sentence is needed.
+   Still to write, placement agreed: in Methods (Evaluation) that the test is of
+   transcript versions with no cleaning or substitution on either side; in Results a
+   clause that UTA is the latest release (December 2024) against October 2026 ClinVar; in
+   the supplement (AI text) where the unmatched pairs come from, why UTA is lower on
+   2021-2026 (not UTA's age: old versions of common clinical genes it never had, in pairs
+   first submitted in 2024 and 2025), and that the "residual 0.7%" and Table S8 are what is
+   left after cleaning and substitution rescued 1,468 more.
+2. Coverage: applied. He typed the sentence with UTA at 391,352 and 1.9x. The VM found
+   that 391,352 includes 89,126 T2T alignments, so the sentence now uses the facts for the
+   same builds on both sides: 744,570 vs 302,226, 2.5x. He has been told; he may want to
+   reword, since he chose 1.9x as the conservative number.
+3. Throughput. The prefetch row is timed end to end with the `prefetch()` call in it (his
+   reason: prefetch is a bulk pass done in a loop, the JSON load is a one-off, so the JSON
+   row stays). "Using batch prefetching, cdot REST ran at similar speeds to local JSON"
+   will need retyping. Methods needs his sentence on where the client and servers were
+   (client and cdotlib.org origin both in the ARDC Nectar Research Cloud, Adelaide,
+   cdotlib.org behind Cloudflare), with the measured round-trip times and round trips per
+   conversion. Re-check "2 orders of magnitude" in the abstract. Results gets the file
+   size and loaded memory beside the load time.
+4. Version substitution. Results: how many moved pairs the check caught (n and %) and how
+   many unmoved pairs it refused. Move "we believe we are the first to quantify" from
+   Methods to the Discussion with a sentence on what was found. Mention the analysis in
+   the last paragraph of the Introduction.
+5. VVTA: 2 sentences from him in the Introduction, after the UTA drawbacks paragraph and
+   before "cdot was split out of", with the alignment count and why it is not benchmarked.
+   The VM also reports whether VVTA can be a biocommons provider, for discussion.
+8. Figure 2 in the main text (grouped bars by first-submission year, cdot beside UTA,
+   2008-2015 as one bucket, n under each group), built from the re-run. The caption
+   explains the UTA dip. The Results pointer "see Supplementary Results for submissions by
+   date range" changes to Figure 2 with his say on the wording.
+9. Discussion limitations: his sentences for human only (other species as a future
+   direction) and that the private corpora cannot be reproduced.
 
-- Item 3, JSON row: stays as is, load time reported separately. His reason: prefetch is a
-  bulk pass done in a loop, again and again, in more efficient batches, and the JSON load
-  is always a one-off.
+To tell him or ask him:
 
-- Item 3, client location (facts from him, 2026-12-12): the benchmark client and the
-  cdotlib.org server were both in the ARDC Nectar Research Cloud in Adelaide, Australia.
-  cdotlib.org is behind Cloudflare, so he is not sure whether requests leave Nectar and
-  come back. Decided: disclose and measure. Methods says where the client and both
-  servers were (his sentence). The benchmark records the round-trip time to cdotlib.org
-  and to public UTA and the number of round trips per conversion for each, as facts.
-  Run this on the agent VM during the full run, not on his laptop. No second client
-  location. Re-check "2 orders of magnitude" in the abstract against the new numbers.
-  Prefetch pays distance once per batch, which the paper could say.
-
-- Item 4: no choice open. Compute the refused-but-unmoved fact in the run, then bring him
-  the sentences to type (Results n and %, the Discussion move, the Introduction mention).
-- Item 5, VVTA: his 2 sentences go in the Introduction, after the UTA drawbacks paragraph
-  and before "cdot was split out of". The number is a `count()` of alignments in VVTA:
-  the agent VM downloads and restores the dump and counts. He thinks hooking VVTA up to
-  biocommons is not trivial and it is not offered as that, but it is worth a look and a
-  discussion. The agent VM's work (the re-runs, the round-trip measurements, the VVTA
-  restore and count, the new facts) is SACGF/cdot_private#4, raised 2026-12-12. Add to it
-  when a later answer needs a run.
-- Item 5, TARK: already done, Methods has "which reads from Ensembl's official transcript
-  archive, TARK".
-
-1. ClinVar submitted-string comparison (abstract, Results). The facts now score cdot on the
-   string as submitted, the same as UTA (99.2% vs 81.9%, was 99.3% after `fix_hgvs()`).
-   Still to write:
-   - say the test is of transcript versions, with no cleaning or substitution on either side;
-   - cdot used the genome FASTA for sequence and UTA used SeqRepo;
-   - where the unmatched pairs come from (mostly versions aligned only to a patch or alt
-     scaffold);
-   - UTA is the latest release (December 2024) against October 2026 ClinVar, and say why it
-     is lower on 2021-2026 than on 2016-2020. Cause checked on 2026-12-11 from the pass
-     tables: it is not UTA's age. No UTA miss in any year is a version newer than UTA's
-     newest for that transcript, every miss is an older version UTA never had. The drop is
-     in pairs first submitted in 2024 (77.0% of 1,140,887) and 2025 (81.3% of 1,209,370),
-     against 86.4%, 94.0% and 94.7% for 2021 to 2023 and 87.3% for 2026. The 2024-2025
-     misses are old versions of common clinical genes (eg `NM_000251.1`, `NM_000548.3`)
-     over 5,517 transcript versions. Which submitters they come from was not checked;
-   - the supplement's "residual 0.7% after cleaning and version substitution" and Table S8
-     now sit beside an as-submitted 99.2%, so 99.2 + 0.7 does not make 100. Say that the
-     residual is what is left after `fix_hgvs()` rescued 1,468 more. The supplement is AI
-     text, so an agent can make this edit once he says to.
-   - Suggested placement, not yet agreed: the first 2 points in Methods (Evaluation), the
-     unmatched pairs and the by-year explanation in the supplement with a pointer, the UTA
-     release date as a clause in Results.
-2. Coverage. 5.8x stays. Add one sentence with the RefSeq-only comparison (about 933k vs
-   391k, 2.4x). Needs a fact for the cdot RefSeq total.
-3. Throughput.
-   - "2 orders of magnitude" stays in the abstract.
-   - The Introduction keeps 0.11 HGVS/s and loses the "(Table 2)" reference.
-   - Say in the main text that the prefetch row leaves out the prefetch call (or give its
-     time), which only the supplement says now.
-   - Say where the client was relative to cdotlib.org and the public UTA.
-4. Version substitution. Not in the abstract (a minor feature).
-   - Results: how many moved pairs the check caught (n and %), and how many pairs that did
-     not move it refused (n and %). The second needs a new fact from
-     `compute_version_stability.py`.
-   - Move "we believe we are the first to quantify" from Methods to the Discussion, with a
-     sentence on what was found.
-   - Mention the analysis in the last paragraph of the Introduction.
-5. VVTA and TARK. 2 sentences on VVTA (Introduction or Discussion): a rough alignment
-   count from the local `vvta_2025_02`, and why it is not benchmarked (a Postgres dump to
-   install like UTA, no public database, the VariantValidator web API is rate limited).
-   One clause introducing TARK where `EnsemblTarkDataProvider` is listed.
-6. Methods, Evaluation. Split the paragraph to follow the 4 Results subsections. Describe
-   the variant summary set. Give the Shariant corpus its size where it is introduced. Say
-   the search corpus is private once. "ClinVar GRCh38 version 2026-10" reads oddly.
-7. Cleaning.
-   - One sentence: the private corpus has no source of truth, so parsing is the measure.
-   - Give cdot's score on the synthetic set beside the other tools (100%, by construction).
-   - Reword "In the unfair comparison to benchmark other tools".
-   - `fix_hgvs()` or `clean_hgvs()`: the text, Table 3 (its last row needs a provider) and
-     the Figure 1 caption should agree.
-   - The Introduction says the strings were "often" invalid; 91.7% parsed as entered.
-8. Figure 2: cdot vs UTA by submission year, with 2008-2015 as one bucket (the single
-   early years are small) and n under each bar. Needs a per-year count from the existing
-   pass tables (`aggregate_clinvar_submitted.py`) and a figure script.
-9. Discussion.
-   - Reorder the last paragraph (adoption, general use, llms.txt, GTF parsing).
-   - Cut or shorten the Claude prompt anecdote (one prompt).
-   - "It is best to do this when you have something to check against": which "this".
-   - The warning when a RefSeq transcript differs from the genome is first mentioned here.
-     Introduce it in Methods.
-   - Limitations to add: human only, the private corpora cannot be reproduced, file size
-     and memory of the local JSON.
-10. Consistency.
-    - Table 1's column is "Transcript versions", the text says the counts are alignments,
-      and the total row is "Total alignments".
-    - One name for T2T / T2T-CHM13v2.0, and one for legacy / historical / non-current /
-      superseded.
-    - Abstract: "35 RefSeq GFF3, 41 Ensembl GTFs" needs an "and" and leaves out UTA as a
-      source. Motivation changes to the past tense about "users" with no context.
-    - Introduction: "We found 10" (10 what). "Converting between different genome builds"
-      is listed as a problem cdot solves, and the Discussion says Shariant does the liftover.
+- "We measure only whether the HGVS could be parsed..." is present tense in a past-tense
+  paragraph. Left as typed.
+- Introduction: "collecting as many historical transcript versions as possible" still
+  says "historical" for transcript versions. It was missed when the words were agreed
+  ("non-current" where counted, "legacy" in the motivation).
+- Introduction "We found 10 public GitHub repositories via a search": not checked whether
+  the 10 (`n_interface_implementers`) or the 59 (`n_interface_projects`) is the count that
+  follows from "being adopted by a number of other tools".
+- The `lovd_comparison` facts file keeps its name (a rename was asked for and withdrawn).
 
 ## Supplement
 
@@ -193,8 +147,11 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   and the rates stay 99.2% and 81.9%.
 - `versions.csv` holds the versions the 2 ClinVar passes ran with. The benchmark, cleaning
   and version stability scripts do not record theirs.
-- The version-removal ablation of `get_best_transcript_version()` is not reported; if it
-  should be, run `benchmark_resolution.py`'s degraded mode and add the counts as a fact.
+- The version-removal ablation of `get_best_transcript_version()` is not reported. He
+  does not think it is needed (2026-12-12). It is added to the pipeline
+  (`benchmark_resolution.py`'s degraded mode, counts as facts kept under `unused_ok`,
+  task 8 of cdot_private#4). After the next full run, show him the output and he decides
+  whether it goes in the supplement or is cut from the pipeline.
 - The RefSeqGene file of `data_v0.2.40` was not compared with 0.2.39.
 
 ## Follow-ups outside the paper
@@ -207,8 +164,19 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
 
 ## Before submission
 
-- Archive `data_v0.2.40` and the `v0.2.41` code on Zenodo, and fill the `[Zenodo DOI]` and
-  `[email]` placeholders in `abstract.md`.
+- From the Bioinformatics author guidelines (read 2026-12-12). They give no format for
+  author names or affiliations. They do require: an ORCID iD for the submitting author;
+  CRediT contributor roles for every author, supplied at submission; a conflict of
+  interest declaration for all authors; a data availability statement; funding with grant
+  numbers; and disclosure of AI use in the cover letter and in Methods or
+  Acknowledgements, "documented with sufficient details in the supplementary materials"
+  where it produced text, figures or other content (the supplement, the figure and table
+  captions and the analysis code here). A web server must be HTTPS, have its URL in the
+  manuscript and be supported for at least 3 years after publication. None of these
+  statements is in the paper yet.
+
+- Archive `data_v0.2.40` and the `v0.2.41` code on Zenodo, and fill the `[Zenodo DOI]`
+  placeholder in `abstract.md`.
 - Delete `rewrite/outline.md` once the paper is submitted (and the line in `AGENTS.md` that
   points to it).
 - `slides/make_deck.py` still says "Parse with HTSeq"; the build has not used HTSeq since

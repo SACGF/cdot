@@ -14,8 +14,8 @@ The 2 most popular Python HGVS libraries are biocommons HGVS [@Wang2018] (active
 maintained) and PyHGVS [@PyHGVS] (last updated in 2020). Biocommons abstracts
 transcript data retrieval inside the data provider interface, which has become a standard
 being adopted by a number of other tools, including VariantValidator [@Freeman2018] and
-MaveDB [@Rubin2025]. We found {{ adoption.n_interface_implementers }} by searching public
-GitHub repositories, so this is a lower bound. PyHGVS provides its own simple data
+MaveDB [@Rubin2025]. We found {{ adoption.n_interface_implementers }} public GitHub
+repositories via a search, so this is a lower bound. PyHGVS provides its own simple data
 structures.
 
 The default implementation of the biocommons HGVS data provider is UTA, the Universal
@@ -24,7 +24,7 @@ alignments and storing them in a Postgres database.
 
 UTA's popularity demonstrates it is an excellent resource, though the implementation has a
 number of drawbacks. Performing its own alignments means that the process is lengthy and
-complex, and many historical RefSeq transcripts are missing. Ensembl transcripts (widely used
+complex, and many legacy RefSeq transcripts are missing. Ensembl transcripts (widely used
 in Europe) are stored in UTA without versions, so cannot be safely used for HGVS resolution.
 The total number of transcript alignments usable for HGVS resolution is
 {{ coverage.uta_count | commas }}. A drawback of a Postgres database is that setting up a
@@ -32,7 +32,7 @@ local instance requires systems administration capability. Many workplaces, clin
 hospitals firewall off all connections other than HTTPS, which means that they are unable
 to connect to the public Postgres instance. The protocol for communication with UTA requires
 several round trips to perform the conversion, which means the performance is
-{{ benchmark.uta_remote_tps | dp(2) }} HGVS/s (Table 2).
+{{ benchmark.uta_remote_tps | dp(2) }} HGVS/s.
 
 cdot was split out of the Australian Genomics Shariant project [@Tudini2022]. The goal of
 Shariant is to collect variant classifications from different labs. We
@@ -44,15 +44,16 @@ form available. Thus, resolving historical HGVS was one of the most critical pro
 Shariant.
 
 Users of our systems can enter HGVS strings into a search box to find variants or
-classifications. We found these were often invalid in ways suggesting they were typed by hand
+classifications. We found these were regularly invalid in ways suggesting they were typed by hand
 or had been copy-pasted incorrectly. Mutalyzer, an HGVS validation web application, also
 reports errors: from its 26 million unique descriptions submitted over 5 years, only half
 were correct, {{ literature.mutalyzer_autocorrect_pct | pct(0) }} had errors that could be fixed,
 and {{ literature.mutalyzer_error_pct | pct(0) }} had errors that could not be [@Lefter2021].
 
 Valid HGVS strings can fail to resolve (transcript versions unavailable) and many real-world strings are invalid. We aim to fix both. We had to solve a number
-of problems including cleaning invalid HGVS strings, collecting as many historical
-transcript versions as possible, and converting between different genome builds. As not all
+of problems including cleaning invalid HGVS strings and collecting as many historical
+transcript versions as possible. Shariant needed to lift over classifications between builds
+then re-generate the c.HGVS. As not all
 transcript versions were available in all builds, we attempted to find the nearest
 transcript version available for that build that had the same exonic structure and was safe
 to substitute (opt-in and flagged).
@@ -61,7 +62,7 @@ cdot does not perform its own HGVS resolution, but instead extends existing libr
 providing transcript resources or as a cleaning pre-processor. cdot reads the official GFF
 or GTF releases from RefSeq and Ensembl, and then converts them into a widely supported JSON
 format that allows us to collect all of the {{ coverage.total_count | commas }} versioned
-transcript alignments across GRCh37, GRCh38, and T2T genome builds [@Nurk2022]. Almost all
+transcript alignments across GRCh37, GRCh38, and T2T-CHM13v2.0 (T2T) genome builds [@Nurk2022]. Almost all
 languages have JSON libraries that have been highly optimized. JSON is also the standard
 format for transferring data across the internet via a REST server, which we provide at
 cdotlib.org. This allows access through most workplace firewalls, which typically permit web

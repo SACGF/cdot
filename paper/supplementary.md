@@ -77,7 +77,7 @@ operation without one it relies on gives a warning.
 
 One fix needs transcript data, so it is outside `clean_hgvs()`: restoring a RefSeq
 accession prefix that was dropped completely (`000059.4:c.68del` →
-`NM_000059.4:c.68del`). `fix_hgvs()` applies it, through
+`NM_000059.4:c.68del`). `clean_hgvs_with_transcripts()` applies it, through
 `resolve_missing_accession_prefix()`, when a data provider is supplied. It builds the
 candidates the kind letter allows (`c.` gives `NM_` and `XM_`, `n.` gives `NR_` and
 `XR_`, and a field of 7 or 8 digits is zero-padded to the 9-digit form), and applies the
@@ -105,7 +105,7 @@ Ensembl is asked for).
 ### Version substitution
 
 Substituting another transcript version can change what a variant means, so it is off
-unless the caller passes a strategy as `version_fallback` to `fix_hgvs()`, which calls
+unless the caller passes a strategy as `version_fallback` to `clean_hgvs_with_transcripts()`, which calls
 `resolve_transcript_version()`. When the requested version is not in the caller's data,
 the strategy ranks the candidate versions (higher versions then lower, closest, or
 latest). The candidate is then checked for coordinate safety with
@@ -351,7 +351,7 @@ submissions, {{ clinvar_submitted.era_mid_cdot_pct | pct(1) }} of 2016-2020 and
 {{ clinvar_submitted.era_recent_uta_pct | pct(1) }}: lowest on the oldest submissions,
 which cite the most superseded versions, and lower on the newest than on 2016-2020.
 
-Cleaning had little to rescue on these strings. `fix_hgvs()` fixed
+Cleaning had little to rescue on these strings. `clean_hgvs_with_transcripts()` fixed
 {{ clinvar_submitted.rescued_by_fix | commas }} of the
 {{ clinvar_submitted.full_n | commas }}, with
 {{ clinvar_submitted.regressions | int }} regressions, against

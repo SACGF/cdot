@@ -2331,3 +2331,44 @@ strings, we were able to".
   clinical data."]
 - Methods, String cleaning: "conversion that requires transcripts and a genome build is"
   [In.]
+
+## Review edits of 2026-12-12
+
+What the author typed or agreed while answering the review of 2026-12-11. Everything else
+applied that day was a cut, a move or a word swap he approved (`todo.md` had the list).
+
+- **Abstract, Motivation, as typed:** "of our production systems" inserted after "Users".
+  "often" changed to "regularly" (his word). "RefSeq GFF3," changed to "RefSeq GFF3s and".
+- **Introduction, as typed:** "We found {{ adoption.n_interface_implementers }} public GitHub
+  repositories via a search, so this is a lower bound." And, replacing the list item "and
+  converting between different genome builds": "Shariant needed to lift over
+  classifications between builds then re-generate the c.HGVS." Word changes he agreed:
+  "often" to "regularly", "historical RefSeq transcripts" to "legacy", "T2T" to
+  "T2T-CHM13v2.0 (T2T)" at first mention, "(Table 2)" cut.
+- **Methods, Access and client libraries, as typed:** "cdot data records if
+  transcript/genome mismatches from the original GTF/GFF. FastaSeqFetcher gives a warning on
+  first use of this transcript by default, which can be configured by the user to raise an
+  error. If used in ChainedSeqFetcher, this will cause the next SeqFetcher (if available) to
+  be used." (class names put in code format).
+- **Methods, Evaluation:** split into an opener and 4 paragraphs in the order of Results,
+  his sentences moved. As typed: "ClinVar 2026-10 (GRCh38 coordinate version)" for "ClinVar
+  GRCh38 version 2026-10", and the new last sentence of the cleaning paragraph, "We measure
+  only whether the HGVS could be parsed without error, as there was no correct coordinate to
+  validate against." Moved in from Results: the "preferred name" sentence and the Shariant
+  size parenthetical. Cut: "and private data".
+- **Methods, String cleaning and Version substitution:** `fix_hgvs()` to
+  `clean_hgvs_with_transcripts()` (the function is renamed in cdot 0.2.42, #318).
+- **Results, Transcript coverage, as typed:** "cdot has 2,258,107 total alignments compared
+  to 391,352 in the 2024 UTA release, 5.8 times as many. Only counting RefSeq GRCh37 and
+  GRCh38, cdot provides 744,570 compared to UTA with 391,352, 1.9x as many." (numbers are
+  facts). Table 1: column "Alignments", caption "cdot alignments by source/build".
+- **Results, ClinVar:** cut ", including the original c.HGVS and transcript provided by the
+  lab at submission time"; "historical transcript versions used" to "non-current".
+- **Results, String cleaning, as typed:** "(which we tuned our own tool to fix, so it scores
+  100%)"; "In the unfair comparison" to "In an unfair comparison".
+- **Discussion, as typed:** "It is best to only perform these unsafe operations when you can
+  validate the output." The last paragraph split in 2, the general-use paragraph first so
+  the paper ends on adoption. The Claude prompt sentence and the Shariant liftover sentence
+  stay as they are (the liftover is in genomic coordinates, which is why there is something
+  to compare against).
+
