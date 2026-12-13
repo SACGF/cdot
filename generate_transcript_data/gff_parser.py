@@ -3,6 +3,7 @@
     the two consortia write differently. See issue #101 """
 import abc
 import logging
+import re
 from bioutils.assemblies import get_assembly
 from collections import Counter
 from typing import Optional
@@ -10,6 +11,7 @@ from typing import Optional
 from cdot.hgvs.dataproviders.json_data_provider import _get_patch_assembly_name
 from generate_transcript_data.alt_scaffold_placement import ENSEMBL_PATCH_PREFIX, get_ensembl_patch_placements
 from generate_transcript_data.annotation_consortium import get_annotation_consortium, detect_annotation_consortium
+from generate_transcript_data.file_utils import open_text
 from generate_transcript_data.gff_reader import GFFReader
 from generate_transcript_data.transcript_builder import TranscriptBuilder, CODING_FEATURES
 
@@ -30,6 +32,29 @@ def get_name_ac_map(assembly_name):
     return name_ac_map
 
 
+def read_genbank_cds(filename) -> dict[str, tuple[int, int, str]]:
+    """ {transcript accession: (start_codon, stop_codon, protein)} from the CDS features with a protein_id in a
+        GenBank flat file, eg NCBI's knownrefseq_rna.gbff (a pseudo CDS has no protein_id). Codons are 0-based
+        half-open transcript positions. Read a line at a time, as the file is large """
+    transcript_cds = {}
+    accession = None
+    location = None  # Of the CDS feature being read
+    with open_text(filename) as f:
+        for line in f:
+            if line.startswith("VERSION"):
+                accession = line.split()[1]
+            elif line.startswith("     CDS "):
+                location = line.split()[1]
+            elif location is not None:
+                if not line.startswith(" " * 21):  # Next feature or section
+                    location = None
+                elif m := re.match(r'/protein_id="(.+)"', line.strip()):
+                    positions = [int(p) for p in re.findall(r"\d+", location)]
+                    transcript_cds[accession] = (min(positions) - 1, max(positions), m.group(1))
+                    location = None
+    return transcript_cds
+
+
 class GFFParser(abc.ABC):
     GTF = False  # Attributes are written 'key "value";' rather than GFF3 'key=value;'
     FEATURE_ALLOW_LIST = {}
@@ -37,8 +62,10 @@ class GFFParser(abc.ABC):
 
     def __init__(self, filename, genome_build, url,
                  discard_contigs_with_underscores=True, no_contig_conversion=False,
-                 skip_missing_parents=False, annotation_consortium: Optional[str] = None):
-        """ annotation_consortium: 'refseq', 'ensembl' or 'generic', detected from the file if not given """
+                 skip_missing_parents=False, annotation_consortium: Optional[str] = None,
+                 genbank_cds: Optional[str] = None):
+        """ annotation_consortium: 'refseq', 'ensembl' or 'generic', detected from the file if not given
+            genbank_cds: GenBank flat file of the transcripts, whose CDS gives the codons (see read_genbank_cds) """
         self.filename = filename
         self.genome_build = genome_build
         self.url = url
@@ -65,7 +92,8 @@ class GFFParser(abc.ABC):
         if annotation_consortium is None:
             annotation_consortium = detect_annotation_consortium(filename)
         self.consortium = get_annotation_consortium(annotation_consortium)
-        self.builder = TranscriptBuilder(genome_build, url, name_ac_map)
+        transcript_cds = read_genbank_cds(genbank_cds) if genbank_cds else None
+        self.builder = TranscriptBuilder(genome_build, url, name_ac_map, transcript_cds)
 
     @abc.abstractmethod
     def handle_feature(self, feature):

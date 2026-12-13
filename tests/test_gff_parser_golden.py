@@ -44,6 +44,9 @@ FIXTURES = [
     ("refseq_test.RS_2025_08.chr21_slice.gff.gz", GFF3Parser, "GRCh38", {}),
     ("refseq_test.transcript_coordinate_hole.gff", GFF3Parser, "GRCh38", {}),
     ("refseq_test.historical_RS_2024_08.gff", GFF3Parser, "GRCh38", {"skip_missing_parents": True}),
+    # Codons from the transcripts' GenBank records (#322)
+    ("refseq_test.historical_RS_2024_08.partial_cds.gff", GFF3Parser, "GRCh38",
+     {"genbank_cds": os.path.join(TEST_DATA_DIR, "refseq_test.historical_RS_2024_08.partial_cds.gbff")}),
     ("refseq_grch37_mt.gff", GFF3Parser, "GRCh37", {}),
     ("refseq_grch37_103_mt.gff", GFF3Parser, "GRCh37", {}),
     ("refseq_grch38.p14_mt.gff", GFF3Parser, "GRCh38", {}),

@@ -1,0 +1,71 @@
+LOCUS       NM_014751               5010 bp    mRNA    linear   PRI 22-AUG-2013
+DEFINITION  Homo sapiens metastasis suppressor 1 (MTSS1), mRNA.
+ACCESSION   NM_014751
+VERSION     NM_014751.4  GI:148612845
+FEATURES             Location/Qualifiers
+     CDS             535..2802
+                     /gene="MTSS1"
+                     /gene_synonym="MIM; MIMA; MIMB"
+                     /note="metastasis suppressor YGL-1; missing in metastasis
+                     protein"
+                     /codon_start=1
+                     /product="metastasis suppressor protein 1"
+                     /protein_id="NP_055566.3"
+                     /db_xref="GI:144226234"
+                     /db_xref="CCDS:CCDS6353.1"
+                     /db_xref="GeneID:9788"
+                     /db_xref="HGNC:HGNC:20443"
+                     /db_xref="MIM:608486"
+     misc_feature    949..1011
+                     /gene="MTSS1"
+                     /gene_synonym="MIM; MIMA; MIMB"
+                     /note="propagated from UniProtKB/Swiss-Prot (O43312.2);
+                     Region: Disordered. /evidence=ECO:0000256|SAM:MobiDB-lite"
+ORIGIN      
+        1 ccccgggagc ccagccagag cgagcgccgg ggccgggcgc gcaggagtga aaaggaggcg
+//
+LOCUS       NM_000199               2657 bp    mRNA    linear   PRI 02-MAY-2003
+DEFINITION  Homo sapiens N-sulfoglucosamine sulfohydrolase (sulfamidase)
+            (SGSH), mRNA.
+ACCESSION   NM_000199
+VERSION     NM_000199.1  GI:4506918
+FEATURES             Location/Qualifiers
+     CDS             13..1521
+                     /gene="SGSH"
+                     /gene_synonym="HSS; MPS3A; SFMD"
+                     /note="sulphamidase"
+                     /codon_start=1
+                     /product="N-sulfoglucosamine sulfohydrolase (sulfamidase)"
+                     /protein_id="NP_000190.1"
+                     /db_xref="GI:4506919"
+                     /db_xref="LocusID:6448"
+                     /db_xref="MIM:605270"
+     sig_peptide     13..72
+                     /gene="SGSH"
+                     /gene_synonym="HSS; MPS3A; SFMD"
+                     /inference="COORDINATES: ab initio prediction:SignalP:6.0"
+ORIGIN      
+        1 gaattccggg ccatgagctg ccccgtgccc gcctgctgcg cgctgctgct agtcctgggg
+//
+LOCUS       NM_001012240            1400 bp    mRNA    linear   PRI 11-FEB-2005
+DEFINITION  Homo sapiens chromosome 6 open reading frame 119 (C6orf119), mRNA.
+ACCESSION   NM_001012240
+VERSION     NM_001012240.1  GI:59276066
+FEATURES             Location/Qualifiers
+     CDS             422..778
+                     /gene="C6orf119"
+                     /gene_synonym="dJ427A4.2"
+                     /codon_start=1
+                     /product="chromosome 6 open reading frame 119"
+                     /protein_id="NP_001012240.1"
+                     /db_xref="GI:59276067"
+                     /db_xref="GeneID:353267"
+     CDS             422..775
+                     /locus_tag="RP3-427A4.2-001"
+                     /note="match: proteins: Q9BTL3 Q9CQY2 Q9CWI1"
+                     /pseudo
+                     /codon_start=1
+                     /product="Novel pseudogene"
+ORIGIN      
+        1 gggaggcagc tgaggggagc cccagtctat ggcaggagca gagatttctg aaagctgttg
+//

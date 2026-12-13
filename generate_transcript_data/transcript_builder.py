@@ -49,10 +49,13 @@ class AlignmentFeatures:
 
 
 class TranscriptBuilder:
-    def __init__(self, genome_build, url, name_ac_map):
+    def __init__(self, genome_build, url, name_ac_map, transcript_cds=None):
+        """ transcript_cds: {transcript accession: (start_codon, stop_codon, protein)} to use instead of the
+            codons worked out from the CDS rows, see read_genbank_cds """
         self.genome_build = genome_build
         self.url = url
         self.name_ac_map = name_ac_map
+        self.transcript_cds = transcript_cds or {}
         self.genes = {}
         self.transcripts = {}
         self.transcript_proteins = {}
@@ -271,7 +274,10 @@ class TranscriptBuilder:
                         except ValueError as e:
                             codon_errors[codon] = e
 
-            if "cds_start" in transcript_data:
+            if cds := self.transcript_cds.get(transcript_accession):
+                transcript_data["start_codon"], transcript_data["stop_codon"], protein = cds
+                self.transcript_proteins.setdefault(transcript_accession, protein)
+            elif "cds_start" in transcript_data:
                 # A partial alignment (eg CAPN8 NM_001143962.1, split over 2 loci) has its CDS end at the edge of
                 # the alignment rather than at the codon, so take the outermost position of any alignment
                 for codon, outermost in (("start_codon", min), ("stop_codon", max)):
@@ -289,7 +295,7 @@ class TranscriptBuilder:
                 if other_chroms := set(alt_alignments) - {primary.contig}:
                     transcript_data["other_chroms"] = other_chroms
 
-            if "cds_start" in transcript_data:
+            if "cds_start" in transcript_data or "start_codon" in transcript_data:
                 biotype = "mRNA"
             else:
                 biotype = "ncRNA"

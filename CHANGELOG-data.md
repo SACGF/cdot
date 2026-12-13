@@ -18,6 +18,7 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 ### Fixed
 
 - #319 - The CDS of 291 GRCh38 versions only on a patch or alt scaffold is NCBI's (eg `NM_014751.4`), not one from a partial alignment
+- #322 - The CDS of 601 GRCh38 versions from NCBI's historical alignments is NCBI's (271 on chromosomes)
 
 ## [0.2.40] - 2026-12-10
 
