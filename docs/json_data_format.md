@@ -109,7 +109,8 @@ alignment fields of `GenomeBuild`, the contig being its key in `alt_alignments`.
 ## GenomeMismatch
 
 Where the source says the transcript differs from this build's genome
-(`GenomeBuild.genome_mismatch`). RefSeq only, Ensembl transcripts match the genome.
+(`GenomeBuild.genome_mismatch`). RefSeq only, Ensembl transcripts match the genome. For an alignment cdot
+made (`GenomeBuild.aligned_by`) only `alignment` is set.
 Data schema >= 0.2.35.
 
 | Field | Type | Required | Description |
@@ -118,7 +119,7 @@ Data schema >= 0.2.35.
 | `exceptions` | array of string or null | no | RefSeq `exception` values on the exon/CDS rows, verbatim, eg `'annotated by transcript or proteomic data'`. |
 | `transcript` | object (integer or number values) or null | no | How the RefSeq transcript differs from this genome, counted from the RefSeq `Note` ('The RefSeq transcript has 1 substitution, 1 non-frameshifting indel compared to this genomic sequence'): kind -> count, eg `{'substitutions': 1, 'non_frameshifting_indels': 1}`. Kinds are as RefSeq words them, in snake_case plural. `'pct_coverage'` is set when the note says the transcript only partly aligns. Data schema >= 0.2.36. |
 | `protein` | object (integer or number values) or null | no | As `transcript`, for the protein ('The RefSeq protein has 1 substitution compared to this genomic sequence'), ie how the protein differs from a translation of the genome. Data schema >= 0.2.36. |
-| `alignment` | object (integer or number values) or null | no | Statistics of the transcript's alignment to this genome (RefSeq `cDNA_match` rows), only present when it isn't perfect: `num_mismatch` (substituted bases), `gap_count` (indels), `pct_identity_gap` and `pct_coverage`. Data schema >= 0.2.36. |
+| `alignment` | object (integer or number values) or null | no | Statistics of the transcript's alignment to this genome (RefSeq `cDNA_match` rows, or worked out by cdot for its own alignments), only present when it isn't perfect: `num_mismatch` (substituted bases), `gap_count` (indels), `pct_identity_gap` and `pct_coverage`. Data schema >= 0.2.36. |
 
 ## Exon
 

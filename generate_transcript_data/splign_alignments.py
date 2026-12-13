@@ -501,12 +501,29 @@ def choose_alignment(jobs, compartments_by_contig, transcript_length) -> tuple[s
         raise ValueError("unaligned_internal", ",".join(f"{start}-{end}" for _, start, end in internal_gaps))
     if len({exon.strand for exon in best.exons}) != 1:
         raise ValueError("mixed_strands", "")
-    poly_a = sum(end - start + 1 for gap_type, start, end in best.gaps if gap_type == "<poly-A>")
-    aligned = sum(e.transcript_end - e.transcript_start + 1 for e in best.exons)
-    coverage = aligned / (transcript_length - poly_a)
-    if coverage < MIN_COVERAGE:
+    if (coverage := _coverage(best, transcript_length)) < MIN_COVERAGE:
         raise ValueError("low_coverage", f"{coverage:.3f}")
     return contig, best
+
+
+def _coverage(compartment: Compartment, transcript_length) -> float:
+    """ Fraction of the transcript, less any poly-A tail, that aligns """
+    poly_a = sum(end - start + 1 for gap_type, start, end in compartment.gaps if gap_type == "<poly-A>")
+    aligned = sum(e.transcript_end - e.transcript_start + 1 for e in compartment.exons)
+    return aligned / (transcript_length - poly_a)
+
+
+def alignment_stats(compartment: Compartment, transcript_length) -> Optional[dict]:
+    """ RefSeq cDNA_match style stats (GenomeMismatch.alignment), None if the alignment is perfect """
+    ops = [(op, length) for exon in compartment.exons for op, length in exon.ops]
+    matches = sum(length for op, length in ops if op == "M")
+    stats = {"num_mismatch": sum(length for op, length in ops if op == "R"),
+             "gap_count": sum(1 for op, _ in ops if op in "ID"),
+             "pct_identity_gap": round(100 * matches / sum(length for _, length in ops), 4),
+             "pct_coverage": round(100 * _coverage(compartment, transcript_length), 4)}
+    if stats["num_mismatch"] or stats["gap_count"] or stats["pct_coverage"] < 100:
+        return {k: int(v) if float(v).is_integer() else v for k, v in stats.items()}
+    return None
 
 
 def read_transcripts(filenames, transcript_ids) -> tuple[dict, dict]:
@@ -569,6 +586,8 @@ def to_json(args):
                         counts[(kind, "cds_from_ncbi")] += 1
                     transcript["start_codon"], transcript["stop_codon"] = cds
                 build_data = {"url": url, "contig": contig, "aligned_by": aligned_by} | build_alignment(compartment)
+                if stats := alignment_stats(compartment, len(sequence)):
+                    build_data["genome_mismatch"] = {"alignment": stats}
                 if (start_codon := transcript.get("start_codon")) is not None:
                     try:
                         _add_cds_start_end(build_data, start_codon, transcript["stop_codon"])

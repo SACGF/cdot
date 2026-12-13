@@ -2,7 +2,8 @@ import os
 import unittest
 from inspect import getsourcefile
 
-from generate_transcript_data.splign_alignments import read_splign, choose_alignment, build_alignment
+from generate_transcript_data.splign_alignments import read_splign, choose_alignment, build_alignment, \
+    alignment_stats
 
 THIS_FILE_DIR = os.path.dirname(os.path.abspath(getsourcefile(lambda: 0)))
 SPLIGN_FILENAME = os.path.join(THIS_FILE_DIR, "test_data", "splign", "NM_002983.1__NC_000017.11.splign")
@@ -28,6 +29,9 @@ class TestSplignAlignments(unittest.TestCase):
                               [36089182, 36089297, 1, 157, 271, None],
                               [36089985, 36090141, 0, 1, 156, None]]}
         self.assertEqual(build_alignment(compartment), expected)
+        # 2 substitutions and 3 indels on the last exon
+        expected_stats = {"num_mismatch": 2, "gap_count": 3, "pct_identity_gap": 99.3565, "pct_coverage": 100}
+        self.assertEqual(alignment_stats(compartment, 776), expected_stats)
 
     def test_paralogue_at_locus_is_ambiguous(self):
         with self.assertRaises(ValueError) as cm:

@@ -74,6 +74,8 @@ generate_transcript_data/splign_alignments.py --work-dir $WORK to_json \
   It writes `cdot_splign_alignments.<build>.json.gz` and `<build>/refused.tsv` (with the `no_locus` ones),
   and prints the counts, which are also in the file's `metadata`. The transcript fields (gene, protein...)
   are copied from the merged file of the build, or of the other build when it isn't there, with NCBI's CDS.
+  An alignment that isn't perfect gets `genome_mismatch.alignment`, the stats RefSeq gives on its
+  `cDNA_match` rows (`num_mismatch`, `gap_count`, `pct_identity_gap`, and `pct_coverage` less any poly-A tail).
 
 ## Publish
 
