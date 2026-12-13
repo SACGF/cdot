@@ -56,7 +56,8 @@ generate_transcript_data/splign_alignments.py --work-dir $WORK to_json \
   by 100 kb plus the difference in length of the scaffold and the region it replaces, as it is approximate. For
   the rest, the chromosome span of the accession's other versions on the build, or the gene's. Versions
   with neither are listed in `<build>/no_locus.tsv`. The region aligned against is that locus with 1 Mb
-  either side.
+  either side. A locus inside a pseudoautosomal region (PAR) is also aligned against at its copy on the other
+  sex chromosome.
 - `fetch` downloads the transcript sequences and the CDS of each `NM_` from NCBI E-utilities (SeqRepo
   lacks most retired versions). The CDS is NCBI's, as the merged data has the wrong one for some versions
   whose only alignment is partial (eg `NM_014751.4`).
@@ -65,8 +66,8 @@ generate_transcript_data/splign_alignments.py --work-dir $WORK to_json \
 - `to_json` takes the best alignment (most matching bases) that overlaps the locus, and refuses the
   transcript when:
   - nothing aligns at the locus (`not_at_locus`),
-  - a second alignment at the locus has at least 90% of the best one's matching bases, eg a paralogue
-    (`ambiguous`),
+  - a second alignment at the locus, other than the PAR copy, has at least 90% of the best one's matching
+    bases, eg a paralogue (`ambiguous`),
   - for a scaffold-only version, transcripts of the build overlap its exons on the same strand and none is of
     its gene (accession, GeneID, symbol or HGNC), eg a paralogue when the gene is only on an alt locus
     (`other_gene`),
@@ -80,6 +81,8 @@ generate_transcript_data/splign_alignments.py --work-dir $WORK to_json \
   It writes `cdot_splign_alignments.<build>.json.gz` and `<build>/refused.tsv` (with the `no_locus` ones),
   and prints the counts, which are also in the file's `metadata`. The transcript fields (gene, protein...)
   are copied from the merged file of the build, or of the other build when it isn't there, with NCBI's CDS.
+  A PAR transcript's chrX alignment is the primary one and its chrY copy is in `alt_alignments`, as in the
+  annotations.
   An alignment that isn't perfect gets `genome_mismatch.alignment`, the stats RefSeq gives on its
   `cDNA_match` rows (`num_mismatch`, `gap_count`, `pct_identity_gap`, and `pct_coverage` less any poly-A tail).
 

@@ -5,7 +5,7 @@ from inspect import getsourcefile
 from intervaltree import IntervalTree
 
 from generate_transcript_data.splign_alignments import read_splign, choose_alignment, build_alignment, \
-    alignment_stats, check_split_exons
+    alignment_stats, check_split_exons, par_copy, find_par_copy, Compartment, SplignExon
 
 THIS_FILE_DIR = os.path.dirname(os.path.abspath(getsourcefile(lambda: 0)))
 SPLIGN_FILENAME = os.path.join(THIS_FILE_DIR, "test_data", "splign", "NM_002983.1__NC_000017.11.splign")
@@ -72,3 +72,26 @@ class TestSplignAlignments(unittest.TestCase):
         with self.assertRaises(ValueError) as cm:
             check_split_exons(compartment, [[0, 0, 0, 1, 776, None]])
         self.assertEqual(cm.exception.args[0], "split_exon")
+
+
+class TestPseudoautosomal(unittest.TestCase):
+    """ SHOX NM_000451.3 exon 1, GRCh37 chrX 585078-585337 and its chrY copy 535078-535337 """
+
+    def test_par_copy(self):
+        self.assertEqual(par_copy("NC_000023.10", 585078, 585337), ("NC_000024.9", 535078, 535337))
+        self.assertEqual(par_copy("NC_000024.9", 535078, 535337), ("NC_000023.10", 585078, 585337))
+        # XG crosses the end of PAR1, so has no chrY copy
+        self.assertIsNone(par_copy("NC_000023.10", 2670092, 2734541))
+
+    def test_chrx_primary_chry_copy(self):
+        def compartment(start):
+            return Compartment([SplignExon(1, 259, start, start + 259, "+", [("M", 259)])], [])
+
+        chr_x, chr_y = compartment(585078), compartment(535078)
+        compartments_by_contig = {"NC_000024.9": [chr_y], "NC_000023.10": [chr_x]}
+        jobs = [{"contig": contig, "locus_start": c.start, "locus_end": c.end}
+                for contig, (c,) in compartments_by_contig.items()]
+        # The same sequence on both isn't ambiguous
+        contig, best = choose_alignment(jobs, compartments_by_contig, 259)
+        self.assertEqual((contig, best), ("NC_000023.10", chr_x))
+        self.assertEqual(find_par_copy(contig, best, compartments_by_contig), ("NC_000024.9", chr_y))
