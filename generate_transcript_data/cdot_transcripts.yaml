@@ -198,6 +198,10 @@ config:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/GCF_000001405.40-RS_2026_11/GCF_000001405.40_GRCh38.p14_genomic.gff.gz"
 
     T2T-CHM13v2.0:
+      # Transcript versions no other source places on a chromosome of the build, aligned by cdot with splign
+      # (#323, as for GRCh37/GRCh38). First, so any other placement replaces them
+      Homo_sapiens_T2T-CHM13v2.0_RefSeq_splign_2026_12:
+        json_url: "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12/cdot_splign_alignments.T2T-CHM13v2.0.json.gz"
       Homo_sapiens_T2T-CHM13v2.0_RefSeq_110.gff:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/110/GCF_009914755.1_T2T-CHM13v2.0/GCF_009914755.1_T2T-CHM13v2.0_genomic.gff.gz"
       Homo_sapiens_T2T-CHM13v2.0_RefSeq_RS_2023_03.gff:

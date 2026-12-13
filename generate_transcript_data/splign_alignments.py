@@ -57,13 +57,14 @@ PROJECTION_SLACK = 100_000
 PLACEMENT_URL = ("https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/{assembly}/"
                  "{assembly}_assembly_structure/all_alt_scaffold_placement.txt")
 # Every patch release NCBI has the assembly structure of, as scaffolds from earlier patches can be in older
-# annotations. GRCh37 p11 and p12 have none, their patches are in p13
+# annotations. GRCh37 p11 and p12 have none, their patches are in p13. T2T-CHM13v2.0 has no patches or alt loci
 ASSEMBLIES = {
     "GRCh37": ["GCF_000001405.13_GRCh37", "GCF_000001405.14_GRCh37.p2", "GCF_000001405.17_GRCh37.p5",
                "GCF_000001405.21_GRCh37.p9", "GCF_000001405.22_GRCh37.p10", "GCF_000001405.25_GRCh37.p13"],
     "GRCh38": [f"GCF_000001405.{26 + p}_GRCh38" + (f".p{p}" if p else "") for p in range(15)],
 }
-# Pseudoautosomal regions, 0-based half open: the chrX region and the chrY region with the same sequence
+# Pseudoautosomal regions, 0-based half open: the chrX region and the chrY region with the same sequence.
+# None for T2T-CHM13v2.0, so its chrY copies aren't aligned
 PSEUDOAUTOSOMAL_REGIONS = [
     (("NC_000023.10", 60000, 2699520), ("NC_000024.9", 10000, 2649520)),  # GRCh37 PAR1
     (("NC_000023.10", 154931043, 155260560), ("NC_000024.9", 59034049, 59363566)),  # GRCh37 PAR2
@@ -265,7 +266,7 @@ def download_placements(work_dir, genome_build) -> list[str]:
     placement_dir = os.path.join(work_dir, "placement")
     os.makedirs(placement_dir, exist_ok=True)
     filenames = []
-    for assembly in ASSEMBLIES[genome_build]:
+    for assembly in ASSEMBLIES.get(genome_build, []):
         filename = os.path.join(placement_dir, f"{assembly}_all_alt_scaffold_placement.txt")
         if not os.path.exists(filename):
             response = requests.get(PLACEMENT_URL.format(assembly=assembly), timeout=60)
