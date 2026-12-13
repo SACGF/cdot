@@ -227,15 +227,37 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   version, which Results states ("preferred name" sentence).
 - The per-entry numbers in `PROVENANCE.md` still describe the measurement before the
   2026-12-07 tables. Update them from the 2026-12-10 run.
-- The final re-measure, on cdot 0.2.42 once it is on PyPI: make
-  `/data/cdot/venv-cdot-0.2.42` and a config with `expect_cdot: 0.2.42` from
-  `remeasure-data-0.2.40-client-0.2.41.yaml`, and run `remeasure` from a new worktree. The UTA submitted pass does not depend on cdot, so
-  its table of 2026-12-12 can stay (`--rerun-triggers mtime`). The pass tables of before
-  the sequence-source change are kept as `submitted_pass_uta.seqrepo-only.csv` and
-  `submitted_pass_cdot.fasta-only.csv` and can be deleted after that run. The drivers of
+- The final re-measure is on cdot 0.2.42 from PyPI and data 0.2.41, not 0.2.40 (his decision,
+  2026-12-13). Data 0.2.41 is released once nothing else needs adding to it; it has the
+  splign alignments of #319 (PR #321). Make `/data/cdot/venv-cdot-0.2.42`, download
+  `data_v0.2.41`, and make a config with `expect_cdot: 0.2.42` and the 0.2.41 files from
+  `remeasure-data-0.2.40-client-0.2.41.yaml`, and run `remeasure` from a new worktree.
+  Facts that move with the data, checked locally with the splign GRCh38 file merged into
+  data 0.2.40: the 17,796 submitted pairs on the versions it aligns go from all `no_data`
+  or `error` to 16,966 correct, 18 incorrect, 8 error and 804 `no_data`, so cdot's
+  submitted pass goes from about 99.2% to about 99.8%. Expect the claims on what cdot
+  lacks to move ("only X% of cited versions are absent", "only N submitters ever cite a
+  version cdot lacks", the RefSeq gap and residual claims of the supplement) and the
+  1,754 versions VVTA has and cdot lacks (Follow-ups) to mostly close. Methods then needs
+  a few words from him that cdot aligns versions no source places on a chromosome
+  itself, with splign (`aligned_by` in the data).
+  The UTA submitted pass does not depend on cdot or its data, so its table of 2026-12-12
+  can stay (`--rerun-triggers mtime`). The pass tables of before the sequence-source change
+  are kept as `submitted_pass_uta.seqrepo-only.csv` and `submitted_pass_cdot.fasta-only.csv`
+  and can be deleted after that run. The drivers of
   2026-12-12 are `/data/clinvar/2026-10/run-benchmark-2026-12-12.sh` and
   `run-remeasure-2026-12-12-cdot_private-4.sh`, worktree
   `/data/cdot/paper-remeasure-worktree-2026-12-12`.
+- A rehearsal of the final re-measure ran on 2026-12-12 (a local install of `main` labelled
+  cdot 0.2.42, data 0.2.40; driver
+  `/data/clinvar/2026-10/run-remeasure-2026-12-13-client-0.2.42-local.sh`, outputs in
+  `/data/clinvar/2026-10/remeasure-2026-12-09/cdot-0.2.42_data-0.2.40/`). It was not
+  committed. No accuracy fact moved from the committed 0.2.41 run, so the rename to
+  `clean_hgvs_with_transcripts` changes no result. Timings moved by 1 to 3% (local JSON 739
+  to 720 HGVS/s, the full ClinVar pass 657 to 653), and all claims pass. The facts diff is
+  `/data/clinvar/2026-10/remeasure-2026-12-12-client-0.2.42-local.facts.diff`. Its first
+  attempt hung when a worker was killed for memory: run nothing else large during a
+  re-measure.
 - UTA's 391,352 includes 89,126 T2T alignments. Its GRCh37 + GRCh38 count is 302,226, so
   the RefSeq-only sentence of review item 2 is 744,570 vs 302,226, 2.5x
   (`coverage.refseq_grch37_grch38_count`, `uta_grch37_grch38_count`,
@@ -332,11 +354,11 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   laptop is 3.10, so lint and check do not run there. They were run from a 3.11 venv on
   2026-12-12. Either move `.venv` to 3.11+ or say so in `README.md`.
 
-- Archive `data_v0.2.40` and the `v0.2.42` code on Zenodo, and fill the `[Zenodo DOI]`
+- Archive `data_v0.2.41` and the `v0.2.42` code on Zenodo, and fill the `[Zenodo DOI]`
   placeholder in `abstract.md`.
-- Order of the last steps: release 0.2.42, final re-measure on it (see Numbers), his
-  remaining sentences and the held `benchmark.csv` in, abstract trimmed to 150 words,
-  Pangram, co-authors read it, Zenodo, submit.
+- Order of the last steps: release 0.2.42 and data 0.2.41, final re-measure on them (see
+  Numbers), his remaining sentences and the held `benchmark.csv` in, abstract trimmed to
+  150 words, Pangram, co-authors read it, Zenodo, submit.
 - Delete `rewrite/outline.md` once the paper is submitted (and the line in `AGENTS.md` that
   points to it).
 - The Snakemake reference (`Molder2021` in `references.bib`) matches version 2 of the paper
