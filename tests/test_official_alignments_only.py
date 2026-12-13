@@ -1,4 +1,4 @@
-""" #324 - Data providers can leave out the alignments cdot made itself (GenomeBuild.aligned_by) """
+""" #324 - Data providers can use only alignments from official releases, not those cdot made (aligned_by) """
 import io
 import json
 
@@ -67,7 +67,7 @@ def test_default_uses_cdot_alignments(make_provider):
 
 
 def test_scaffold_alignment_becomes_primary(make_provider):
-    hdp = make_provider(ignore_cdot_alignments=True)
+    hdp = make_provider(official_alignments_only=True)
     assert _mapping_contigs(hdp, SCAFFOLD_ONLY) == [PATCH_38]
     assert [e["alt_start_i"] for e in hdp.get_tx_exons(SCAFFOLD_ONLY, PATCH_38, "splign")] == [500]
     with pytest.raises(HGVSDataNotAvailableError):
@@ -77,7 +77,7 @@ def test_scaffold_alignment_becomes_primary(make_provider):
 
 
 def test_build_without_alt_alignment_left_out(make_provider):
-    hdp = make_provider(ignore_cdot_alignments=True)
+    hdp = make_provider(official_alignments_only=True)
     assert _mapping_contigs(hdp, OTHER_BUILD) == [CHR1_38]
     assert hdp.get_tx_versions("NM_900002", "GRCh37") == []
     assert hdp.get_tx_versions("NM_900002", "GRCh38") == [1]
@@ -86,6 +86,6 @@ def test_build_without_alt_alignment_left_out(make_provider):
 
 
 def test_json_region_query():
-    hdp = _json_provider(ignore_cdot_alignments=True)
+    hdp = _json_provider(official_alignments_only=True)
     assert hdp.get_tx_for_region(CHR1_38, "splign", 1000, 1100) == []
     assert [tx["tx_ac"] for tx in hdp.get_tx_for_region(PATCH_38, "splign", 500, 600)] == [SCAFFOLD_ONLY]

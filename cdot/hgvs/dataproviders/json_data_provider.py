@@ -58,9 +58,10 @@ def _replace(record, **changes):
     return msgspec.structs.replace(record, **changes)
 
 
-def _without_cdot_alignment(build):
+def _official_alignment(build):
     """ The build with its first alt_alignment that isn't on a RefSeqGene (NG_) as the primary alignment, in
-        place of the one cdot made (aligned_by). None if there is no such alt_alignment """
+        place of one cdot made (aligned_by), which isn't from an official release. None if there is no such
+        alt_alignment """
     alt_alignments = list(models.get_alignments(build))[1:]
     contig, alignment = next(((c, a) for c, a in alt_alignments if not c.startswith("NG_")), (None, None))
     if alignment is None:
@@ -74,15 +75,15 @@ def _without_cdot_alignment(build):
                     **{k: alignment.get(k) for k in ("strand", "exons", "cds_start", "cds_end", "start", "stop")})
 
 
-def _without_cdot_alignments(transcript):
-    """ The transcript as if cdot hadn't made alignments (GenomeBuild.aligned_by): see _without_cdot_alignment.
-        None if it has no build left """
+def _official_alignments_only(transcript):
+    """ The transcript with only alignments from official releases (no GenomeBuild.aligned_by): see
+        _official_alignment. None if it has no build left """
     if not transcript or not any(b.get("aligned_by") for b in transcript["genome_builds"].values()):
         return transcript
     genome_builds = {}
     for genome_build, build in transcript["genome_builds"].items():
         if build.get("aligned_by"):
-            build = _without_cdot_alignment(build)
+            build = _official_alignment(build)
         if build:
             genome_builds[genome_build] = build
     if not genome_builds:
@@ -757,12 +758,12 @@ class JSONDataProvider(LocalDataProvider):
             :class:`FastaSeqFetcher` (a local genome FASTA) or :class:`ChainedSeqFetcher`. If it
             has ``set_data_provider`` that is called with this provider, which cdot's
             transcript-building fetchers need
-        :param ignore_cdot_alignments: leave out the alignments cdot made itself (``aligned_by``, see
-            :class:`cdot.models.GenomeBuild`), using only those from the annotation sources. A build cdot
-            aligned uses its first ``alt_alignments`` (eg a patch scaffold) instead, or is left out if it has none
+        :param official_alignments_only: use only alignments from official releases (RefSeq, Ensembl, UTA), not
+            those cdot made itself (``aligned_by``, see :class:`cdot.models.GenomeBuild`). A build cdot aligned
+            uses its first ``alt_alignments`` (eg a patch scaffold) instead, or is left out if it has none
     """
     def __init__(self, file_or_filename_list: Iterable[Union[str, IO[bytes]]], mode: Optional[str] = None,
-                 cache: Optional[str] = None, seqfetcher=None, ignore_cdot_alignments: bool = False):
+                 cache: Optional[str] = None, seqfetcher=None, official_alignments_only: bool = False):
         assemblies = set()
         self.transcripts = {}
         self.genes = {}
@@ -783,9 +784,9 @@ class JSONDataProvider(LocalDataProvider):
             cdot_data_version_str = data.cdot_version
             self._validate_schema_compatibility(cdot_data_version_str)
             self.cdot_data_version = tuple(int(v) for v in cdot_data_version_str.split("."))
-        if ignore_cdot_alignments:
+        if official_alignments_only:
             self.transcripts = {tx_ac: t for tx_ac, transcript in self.transcripts.items()
-                                if (t := _without_cdot_alignments(transcript))}
+                                if (t := _official_alignments_only(transcript))}
         self._add_refseqgene_alignments()
 
         super().__init__(assemblies=assemblies, mode=mode, cache=cache, seqfetcher=seqfetcher)
@@ -909,9 +910,9 @@ class RESTDataProvider(AbstractJSONDataProvider):
             :class:`requests.Timeout`; ``None`` waits forever. Default :attr:`DEFAULT_TIMEOUT`
         :param session: :class:`requests.Session` to use (eg to set headers, proxies or retries);
             default creates one
-        :param ignore_cdot_alignments: as for :class:`JSONDataProvider`, applied to the transcripts the
+        :param official_alignments_only: as for :class:`JSONDataProvider`, applied to the transcripts the
             server returns. :meth:`get_tx_for_gene` and :meth:`get_tx_for_region` are answered by the server
-            and still include those alignments
+            and still include the alignments cdot made
     """
     # Genome builds served by cdotlib.org
     DEFAULT_ASSEMBLIES = ["GRCh37", "GRCh38", "T2T-CHM13v2.0"]
@@ -923,7 +924,7 @@ class RESTDataProvider(AbstractJSONDataProvider):
     def __init__(self, url: Optional[str] = None, secure: bool = True, mode: Optional[str] = None,
                  cache: Optional[str] = None, seqfetcher=None, assemblies: Optional[list[str]] = None,
                  timeout: Optional[float] = DEFAULT_TIMEOUT, session: Optional[requests.Session] = None,
-                 ignore_cdot_alignments: bool = False):
+                 official_alignments_only: bool = False):
         if assemblies is None:
             assemblies = self.DEFAULT_ASSEMBLIES
         super().__init__(assemblies=assemblies, mode=mode, cache=cache, seqfetcher=seqfetcher)
@@ -937,7 +938,7 @@ class RESTDataProvider(AbstractJSONDataProvider):
         if session is None:
             session = requests.Session()
         self.session = session
-        self.ignore_cdot_alignments = ignore_cdot_alignments
+        self.official_alignments_only = official_alignments_only
         self.transcripts = {}
         self.genes = {}
         self.refseqgene_by_lrg = {}
@@ -990,8 +991,8 @@ class RESTDataProvider(AbstractJSONDataProvider):
 
     def _cache_transcript(self, tx_ac, transcript):
         """ Stores (and returns) a transcript from the server, None for a 404 """
-        if self.ignore_cdot_alignments:
-            transcript = _without_cdot_alignments(transcript)
+        if self.official_alignments_only:
+            transcript = _official_alignments_only(transcript)
         self.transcripts[tx_ac] = transcript
         return transcript
 
