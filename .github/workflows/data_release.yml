@@ -206,6 +206,23 @@ jobs:
               echo ":white_check_mark: No 'different coding coordinates' warning (issue #54)"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check splign alignments
+        # Warns about RefSeq versions with no chromosome alignment that the splign files (#319) don't cover
+        run: |
+          set -o pipefail  # so a failure is not hidden by tee
+          cd data
+          shopt -s nullglob
+          merged=()
+          splign=()
+          for f in refseq/*/cdot-*_RefSeq_splign_*.json.gz; do
+            merged+=("refseq/cdot-${DATA_VERSION}.refseq.$(basename "$(dirname "$f")").json.gz")
+            splign+=(--splign-json "$f")
+          done
+          if (( ${#merged[@]} )); then
+            PYTHONPATH=.. python ../generate_transcript_data/splign_alignments.py check "${merged[@]}" "${splign[@]}" \
+                | tee splign_check.txt
+            { echo "## splign check"; echo '```'; grep -v "^Reading" splign_check.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Assemble release assets and notes
         run: |
           V=${DATA_VERSION}
