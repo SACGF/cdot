@@ -136,7 +136,7 @@ python paper/scripts/resolve_clinvar_pass.py clinvar_submitted_pairs.GRCh38.tsv 
 
 Full head-to-head over 3,245,277 pairs, both sides on the string as submitted (2026-12-10
 pass tables, aggregated 2026-12-11): cdot 99.2% vs UTA 81.9% matched; 560,930 resolve
-through cdot alone, 64 through UTA alone. `fix_hgvs` rescues a further 1,468, and 0 pairs
+through cdot alone, 64 through UTA alone. `clean_hgvs_with_transcripts` rescues a further 1,468, and 0 pairs
 that resolve as written fail after it. Per-era: 2008-2015 cdot 98.6% / UTA 76.2%;
 2016-2020 99.3% / 88.9%; 2021-2026 99.2% / 81.1%.
 
@@ -160,7 +160,7 @@ non-correct buckets or leave `correct` (1).
 The facts CSV is aggregated from the two pass tables by
 `paper/scripts/aggregate_clinvar_submitted.py`, joined row by row on the pairs file. A pair counts for cdot and for UTA when its `bucket` (the string as submitted) is
 `correct`; `rescued_by_fix` is cdot `bucket != correct` with `fixed_bucket == correct`
-(after `fix_hgvs`), `regressions` the reverse. Eras use the earliest SCV
+(after `clean_hgvs_with_transcripts`), `regressions` the reverse. Eras use the earliest SCV
 submission year (2008-2015, 2016-2020, 2021-2026). The version-age columns come from
 `compute_submitted_version_age.py` and `n_scv_tx_strings` from
 `submitter_attribution.py` (`n_versioned_submissions`). Every percentage is rounded once,
@@ -197,8 +197,9 @@ per-submitter table (`--top-out`, which names laboratories) is NOT checked in.
 ## benchmark_clinvar_pairs.csv
 
 R3 full-scale throughput of a single local-JSON process over the whole current ClinVar
-(g.HGVS, c.HGVS) pair set (`clinvar_pairs.GRCh38.tsv` from ClinVar 2026-10, cdot 0.2.40
-from PyPI, the data_v0.2.40 draft's RefSeq GRCh38, local SeqRepo with fd caching), with
+(g.HGVS, c.HGVS) pair set (`clinvar_pairs.GRCh38.tsv` from ClinVar 2026-10, a local install
+of `main` at `f32110d` labelled cdot 0.2.41, data_v0.2.40's RefSeq GRCh38, local SeqRepo with
+fd caching), with
 `paper/scripts/benchmark_clinvar_pairs.py`: 2 passes, each in a fresh process, give
 `mean_tps` and `wall_min` (both the mean of the passes) and `runs_diff_pct` (the percent
 difference between the fastest and the slowest). Run alone on the machine with
@@ -210,17 +211,16 @@ python paper/scripts/benchmark_clinvar_pairs.py clinvar_pairs.GRCh38.tsv \
     --json cdot-0.2.40.refseq.GRCh38.json.gz --out benchmark_clinvar_pairs.csv
 ```
 
-Measured 2026-12-09. That run made 4 passes (661.2, 660.6, 661.7 and 657.2 HGVS/s; wall
-6,932, 6,938, 6,927 and 6,975 s), and the committed rows are its first 2, which is what the
-rule runs: `n_pairs` 4,583,798; `resolved_pct` 99.5; `mean_tps` 661 HGVS/s; `wall_min`
-116; `runs_diff_pct` 0.09. Over all 4 passes the difference is 0.7%. The pass resolves
+Measured 2026-12-10 in the `remeasure` run: passes of 652.5 and 661.0 HGVS/s (wall 7,024
+and 6,935 s), so `n_pairs` 4,583,798; `resolved_pct` 99.5; `mean_tps` 657 HGVS/s;
+`wall_min` 116; `runs_diff_pct` 1.3. The pass resolves
 with SeqRepo as the sequence source; the VCF pass uses `FastaSeqFetcher`. A pass differs
 more between days on this VM than between passes of one run: the 2026-11-05 run (cdot
 0.2.37, data_v0.2.36) gave 629 to 633 HGVS/s. The controlled backend comparison (local
 JSON vs prefetched REST) stays in Table 1 / `benchmark.csv`.
 
 Derived row: `uta_remote_days` (`n_pairs` divided by `benchmark.csv`'s `uta_remote_tps`,
-in days: the same pass against the public remote UTA).
+in days: the same pass against the public remote UTA): 663 at 0.08 HGVS/s.
 `benchmark_clinvar_pairs.py --derive-only --measured <measured rows> --out benchmark_clinvar_pairs.csv
 --benchmark-csv benchmark.csv` adds it to the measured rows (rule `benchmark_clinvar_pairs_facts`).
 

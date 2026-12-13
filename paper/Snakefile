@@ -557,7 +557,7 @@ rule submitted_version_age:
 
 
 rule submitted_pass_cdot:
-    """Resolve every submitted pair through cdot, as written and after fix_hgvs (about
+    """Resolve every submitted pair through cdot, as written and after clean_hgvs_with_transcripts (about
     1.5 hours). Sequence is read as the UTA pass reads it: from SeqRepo, and from the
     genome FASTA for what SeqRepo lacks."""
     input:

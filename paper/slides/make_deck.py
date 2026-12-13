@@ -419,7 +419,7 @@ bullets(s, [
         "the oldest archived release"),
     (1, "Ensembl GTF: 3 GRCh37, 36 GRCh38, 2 T2T (releases 81 to 116)"),
     (1, "UTA fills accessions that predate the oldest archived annotation files"),
-    "Parse with HTSeq, normalise contig names via bioutils, derive CDS from start/stop codons",
+    "Parse the GTF/GFF3, normalise contig names via bioutils, derive CDS from start/stop codons",
     "Merge chronologically, newer release wins",
     (1, "not just recency: early RefSeq GFF3 files omit alignment-gap CIGARs that later ones carry"),
     "Snakemake pipeline, output is gzipped JSON",

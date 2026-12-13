@@ -4,24 +4,24 @@
 Answers the three paper questions over real ClinVar (g.HGVS, c.HGVS) pairs:
 
   1. RESOLUTION  - of real c.HGVS, how many convert to the correct genomic coord?
-  2. RECOVERY    - how many failing strings does fix_hgvs() rescue, and via which mode?
+  2. RECOVERY    - how many failing strings does clean_hgvs_with_transcripts() rescue, and via which mode?
   3. SPEED       - throughput (HGVS/s) and provider load time.
 
 Ground truth: the g.HGVS column (from ClinVar CLNHGVS). A c->g conversion is "correct"
 if it reproduces that g.HGVS.
 
 Recovery (--recovery) routes every string through the single combined entry point
-fix_hgvs() (clean_hgvs -> resolve_gene_hgvs -> version-bump fallback) and attributes
+clean_hgvs_with_transcripts() (clean_hgvs -> resolve_gene_hgvs -> version-bump fallback) and attributes
 each rescue to a failure mode by reading the HGVSFix codes it returns. Two passes:
-  * as-is    - run fix_hgvs() on the pairs unchanged; rescues + false-rescues + a
+  * as-is    - run clean_hgvs_with_transcripts() on the pairs unchanged; rescues + false-rescues + a
                regression guard. This is the production-mode measurement: on clean
                input nothing fires, so feed messy data to see real per-mode numbers.
   * degraded - degrade each clean pair per mode (inject a formatting error / request
-               an absent transcript version), then fix_hgvs() -> resolve and score
+               an absent transcript version), then clean_hgvs_with_transcripts() -> resolve and score
                against ground truth, with a false-rescue count. Exercises the rescue
                path on the (already-clean) committed test data.
 Note: the "more transcripts" (coverage) mode is NOT string cleaning - it needs a
-provider swap (run with --uta vs cdot and compare no_data), not fix_hgvs().
+provider swap (run with --uta vs cdot and compare no_data), not clean_hgvs_with_transcripts().
 
 Provider is pluggable so we isolate the data-layer contribution (the biocommons engine
 is held constant). Defaults to cdot REST (cdotlib.org) so it runs with no local data.
@@ -33,7 +33,7 @@ Usage:
     # local JSON (after downloading a release json.gz)
     python paper/scripts/benchmark_resolution.py pairs.tsv --json cdot-X.refseq.grch38.json.gz
 
-    # add the unified fix_hgvs() recovery passes (as-is + degraded)
+    # add the unified clean_hgvs_with_transcripts() recovery passes (as-is + degraded)
     python paper/scripts/benchmark_resolution.py pairs.tsv --rest --recovery
 
 Input file: TSV with two columns  g.HGVS <TAB> c.HGVS  (one variant per line).
@@ -55,7 +55,7 @@ from hgvs.exceptions import HGVSDataNotAvailableError, HGVSInvalidVariantError
 from cdot.hgvs.dataproviders import ChainedSeqFetcher, FastaSeqFetcher, JSONDataProvider, RESTDataProvider
 from cdot.hgvs.clean import HGVSFixCode, HGVSFixSeverity, VersionStrategy
 from cdot.hgvs.gene_hgvs import UnsafeVersionPolicy
-from cdot.hgvs.gene_hgvs import fix_hgvs
+from cdot.hgvs.gene_hgvs import clean_hgvs_with_transcripts
 
 
 def build_seqfetcher(args):
@@ -270,9 +270,9 @@ def _source_summary(by_source):
     return out
 
 
-# ---- unified recovery via fix_hgvs ------------------------------------------
+# ---- unified recovery via clean_hgvs_with_transcripts ------------------------------------------
 #
-# fix_hgvs() is the single combined entry point: clean_hgvs -> resolve_gene_hgvs
+# clean_hgvs_with_transcripts() is the single combined entry point: clean_hgvs -> resolve_gene_hgvs
 # -> resolve_transcript_version (version bump). It returns the cleaned string
 # plus the list of HGVSFix applied, so we attribute each rescue to a failure
 # mode just by reading the fix codes returned — no separate per-mode pipeline.
@@ -291,11 +291,12 @@ def _mode_of(code):
 
 
 def _fix_and_classify(am, hp, provider, build, g_hgvs, c_input, version_fallback, **fix_kwargs):
-    """Run fix_hgvs() then resolve. Returns (bucket, fixed_string, modes_fired)."""
+    """Run clean_hgvs_with_transcripts() then resolve. Returns (bucket, fixed_string, modes_fired)."""
     try:
-        fixed, fixes = fix_hgvs(c_input, provider, build, version_fallback=version_fallback, **fix_kwargs)
+        fixed, fixes = clean_hgvs_with_transcripts(c_input, provider, build, version_fallback=version_fallback,
+                                                   **fix_kwargs)
     except Exception as e:  # noqa: BLE001 - benchmark keeps going
-        logging.debug("fix_hgvs error on %s: %s", c_input, e)
+        logging.debug("clean_hgvs_with_transcripts error on %s: %s", c_input, e)
         return "error", c_input, set()
     modes = {_mode_of(f.code) for f in fixes if f.severity == HGVSFixSeverity.WARNING}
     bucket, _converted = classify(am, hp, g_hgvs, fixed)
@@ -303,9 +304,9 @@ def _fix_and_classify(am, hp, provider, build, g_hgvs, c_input, version_fallback
 
 
 def run_asis(am, hp, provider, build, pairs, version_fallback):
-    """Production-mode pass: run fix_hgvs() on each pair as-is and read what the
+    """Production-mode pass: run clean_hgvs_with_transcripts() on each pair as-is and read what the
     returned fixes rescued. Also guards against regressions (a string that
-    resolved correctly before fix_hgvs but not after)."""
+    resolved correctly before clean_hgvs_with_transcripts but not after)."""
     agg = {"n": len(pairs), "baseline_correct": 0, "fixed_correct": 0,
            "rescued": 0, "regressed": 0, "false_rescue": 0,
            "by_mode": {}}
@@ -354,7 +355,7 @@ def _degrade(c_hgvs):
 
 
 def run_degraded(am, hp, provider, build, pairs, version_fallback):
-    """Exercise the fix_hgvs() rescue path on (clean) test data by degrading each
+    """Exercise the clean_hgvs_with_transcripts() rescue path on (clean) test data by degrading each
     pair per mode, then scoring the cleaned string against the ground-truth g."""
     cats = {}
     for g_hgvs, c_hgvs in pairs:
@@ -459,20 +460,20 @@ def main():
     if args.recovery:
         vf = VersionStrategy.UP_THEN_DOWN
 
-        print("\n== Recovery (as-is): fix_hgvs() on each pair, attributed by the fixes returned ==")
+        print("\n== Recovery (as-is): clean_hgvs_with_transcripts() on each pair, attributed by the fixes returned ==")
         asis = run_asis(am, hp, provider, args.build, pairs, vf)
         print(f"  baseline correct  : {asis['baseline_correct']:>5}  ({pct(asis['baseline_correct'], asis['n'])})")
-        print(f"  after fix_hgvs    : {asis['fixed_correct']:>5}  ({pct(asis['fixed_correct'], asis['n'])})")
+        print(f"  after cleaning    : {asis['fixed_correct']:>5}  ({pct(asis['fixed_correct'], asis['n'])})")
         print(f"  rescued by fix    : {asis['rescued']:>5}  ({pct(asis['rescued'], asis['n'])})")
         print(f"  false-rescue      : {asis['false_rescue']:>5}  (resolved, but to the wrong g.)")
-        print(f"  regressed         : {asis['regressed']:>5}  (was correct, broken by fix_hgvs)")
+        print(f"  regressed         : {asis['regressed']:>5}  (was correct, broken by clean_hgvs_with_transcripts)")
         for mode, d in sorted(asis["by_mode"].items()):
             print(f"    mode {mode:<16} fired={d['fired']:<4} rescued={d['rescued']:<4} false_rescue={d['false_rescue']}")
         if not asis["by_mode"]:
             print("    (no fixes fired — test pairs are already clean; see the degraded pass below)")
         results["recovery_asis"] = asis
 
-        print("\n== Recovery (degraded): degrade per mode -> fix_hgvs() -> resolve vs ground truth ==")
+        print("\n== Recovery (degraded): degrade per mode -> clean_hgvs_with_transcripts() -> resolve vs ground truth ==")
         degraded = run_degraded(am, hp, provider, args.build, pairs, vf)
         for (mode, cat), d in sorted(degraded.items()):
             print(f"  {mode:<14} {cat:<16} n={d['n']:<4} "

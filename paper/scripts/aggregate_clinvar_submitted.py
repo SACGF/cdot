@@ -9,7 +9,7 @@ pass tables (``resolve_clinvar_pass.py --uta``, with ``UTA_DB_URL`` naming each)
     cdot, UTA and VVTA each count a pair when its ``bucket`` (the string as submitted) is
     ``correct``, so the head-to-head has no cleaning or version substitution on any side
     rescued_by_fix   cdot ``bucket`` not ``correct`` but ``fixed_bucket`` (after
-                     ``fix_hgvs``) ``correct``
+                     ``clean_hgvs_with_transcripts``) ``correct``
     regressions      the reverse
     era_old/mid/recent  earliest SCV submission year 2008-2015 / 2016-2020 / 2021 on
 
@@ -96,7 +96,7 @@ def vvta_diff_row(pair, cdot_row, vvta_row):
 
 def join_passes(pairs_tsv, cdot_csv, uta_csv, vvta_csv, vvta_diff_writer=None):
     """Return (counts, residual): the head-to-head counts, and (c_hgvs, fixed_bucket) for
-    each pair cdot does not match after ``fix_hgvs``."""
+    each pair cdot does not match after ``clean_hgvs_with_transcripts``."""
     counts = Counter()
     residual = []
     with open(pairs_tsv) as fp, open(cdot_csv) as fc, open(uta_csv) as fu, open(vvta_csv) as fv:
