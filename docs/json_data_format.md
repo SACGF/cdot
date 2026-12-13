@@ -77,6 +77,7 @@ A transcript's coordinates on one genome build (e.g. `GRCh38`). `contig`, `stran
 | `strand` | string | yes | `'+'` or `'-'`. |
 | `exons` | array of [Exon](#exon) | yes |  |
 | `url` | string or null | no | Source annotation file the transcript was extracted from. |
+| `aligned_by` | string or null | no | Set when cdot made the primary alignment itself, because no source places this transcript version on a chromosome of the build: the aligner and its version, e.g. `'splign 2.1.0'`. `url` is then the file of these alignments. Data schema >= 0.2.41. |
 | `cds_start` | integer or null | no | 0-based genomic CDS start on the contig (coding transcripts only). |
 | `cds_end` | integer or null | no | 0-based genomic CDS end on the contig (coding transcripts only). |
 | `start` | integer or null | no | 0-based genomic start of the transcript on the contig. Data schema >= 0.2.37, `get_span()` works it out from the exons when absent. |
@@ -108,7 +109,8 @@ alignment fields of `GenomeBuild`, the contig being its key in `alt_alignments`.
 ## GenomeMismatch
 
 Where the source says the transcript differs from this build's genome
-(`GenomeBuild.genome_mismatch`). RefSeq only, Ensembl transcripts match the genome.
+(`GenomeBuild.genome_mismatch`). RefSeq only, Ensembl transcripts match the genome. For an alignment cdot
+made (`GenomeBuild.aligned_by`) only `alignment` is set.
 Data schema >= 0.2.35.
 
 | Field | Type | Required | Description |
@@ -117,7 +119,7 @@ Data schema >= 0.2.35.
 | `exceptions` | array of string or null | no | RefSeq `exception` values on the exon/CDS rows, verbatim, eg `'annotated by transcript or proteomic data'`. |
 | `transcript` | object (integer or number values) or null | no | How the RefSeq transcript differs from this genome, counted from the RefSeq `Note` ('The RefSeq transcript has 1 substitution, 1 non-frameshifting indel compared to this genomic sequence'): kind -> count, eg `{'substitutions': 1, 'non_frameshifting_indels': 1}`. Kinds are as RefSeq words them, in snake_case plural. `'pct_coverage'` is set when the note says the transcript only partly aligns. Data schema >= 0.2.36. |
 | `protein` | object (integer or number values) or null | no | As `transcript`, for the protein ('The RefSeq protein has 1 substitution compared to this genomic sequence'), ie how the protein differs from a translation of the genome. Data schema >= 0.2.36. |
-| `alignment` | object (integer or number values) or null | no | Statistics of the transcript's alignment to this genome (RefSeq `cDNA_match` rows), only present when it isn't perfect: `num_mismatch` (substituted bases), `gap_count` (indels), `pct_identity_gap` and `pct_coverage`. Data schema >= 0.2.36. |
+| `alignment` | object (integer or number values) or null | no | Statistics of the transcript's alignment to this genome (RefSeq `cDNA_match` rows, or worked out by cdot for its own alignments), only present when it isn't perfect: `num_mismatch` (substituted bases), `gap_count` (indels), `pct_identity_gap` and `pct_coverage`. Data schema >= 0.2.36. |
 
 ## Exon
 

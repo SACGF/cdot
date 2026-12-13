@@ -94,6 +94,7 @@ refseq_suppressed_filename = os.path.join("downloads/refseq_removed_records",
                                           f"refseq_suppressed.release{refseq_removed_records_last_release}.tsv")
 
 all_urls = {}
+json_urls = {}  # name -> URL of a cdot JSON made outside the build (eg splign alignments #319), used as is
 name_uta = {}
 multi_urls = {}  # name -> list of URLs, downloaded then concatenated in list order (eg historical #51)
 extra_cdot_args = {}  # name -> extra command line args for cdot_json.py
@@ -114,6 +115,8 @@ for annotation_consortium, builds in config["config"].items():
             elif urls := data.get("urls"):
                 multi_urls[name] = urls
                 url = urls[-1]  # Recorded as the source URL in the JSON
+            elif json_url := data.get("json_url"):
+                json_urls[name] = json_url
             else:
                 url = data.get("url")
 
@@ -151,7 +154,7 @@ def get_build_input_files(wildcards):
     prefix = f"{wildcards.annotation_consortium}/{wildcards.genome_build}/cdot-{cdot_data_version}"
     input_files = []
     for name, val in cdot_file_data.items():
-        if 'url' in val or 'urls' in val:
+        if 'url' in val or 'urls' in val or 'json_url' in val:
             filename = prefix + f".{name}.json.gz"
         elif 'uta' in val:
             filename = prefix + f"_uta.{name}.json.gz"
@@ -276,6 +279,23 @@ rule cdot_gff_json:
                 {params.gene_canonical_transcripts_params} \
                 {params.extra_cdot_args}
         """
+
+
+# A cdot JSON source is downloaded, not converted
+ruleorder: download_cdot_json > cdot_gff_json
+
+
+rule download_cdot_json:
+    resources:
+        connections=1
+    output:
+        "{annotation_consortium}/{genome_build}/cdot-" + cdot_data_version + ".{name}.json.gz"
+    wildcard_constraints:
+        name="|".join(re.escape(name) for name in json_urls) or "(?!)"
+    params:
+        url=lambda wc: json_urls[wc.name]
+    shell:
+        f"{CURL} -o {{output}} {{params.url}}"
 
 
 rule combine_gff_parts:

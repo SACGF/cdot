@@ -115,7 +115,8 @@ class Translation(_DictAccessStruct, forbid_unknown_fields=False):
 
 class GenomeMismatch(_DictAccessStruct, forbid_unknown_fields=False):
     """Where the source says the transcript differs from this build's genome
-    (``GenomeBuild.genome_mismatch``). RefSeq only, Ensembl transcripts match the genome.
+    (``GenomeBuild.genome_mismatch``). RefSeq only, Ensembl transcripts match the genome. For an alignment cdot
+    made (``GenomeBuild.aligned_by``) only ``alignment`` is set.
     Data schema >= 0.2.35."""
     transl_except: Optional[Dict[str, List[int]]] = None
     """Codons RefSeq corrects because this genome differs from the transcript: amino acid -> codon numbers
@@ -134,9 +135,9 @@ class GenomeMismatch(_DictAccessStruct, forbid_unknown_fields=False):
     """As ``transcript``, for the protein ('The RefSeq protein has 1 substitution compared to this genomic
     sequence'), ie how the protein differs from a translation of the genome. Data schema >= 0.2.36."""
     alignment: Optional[Dict[str, Union[int, float]]] = None
-    """Statistics of the transcript's alignment to this genome (RefSeq ``cDNA_match`` rows), only present when
-    it isn't perfect: ``num_mismatch`` (substituted bases), ``gap_count`` (indels), ``pct_identity_gap`` and
-    ``pct_coverage``. Data schema >= 0.2.36."""
+    """Statistics of the transcript's alignment to this genome (RefSeq ``cDNA_match`` rows, or worked out by cdot
+    for its own alignments), only present when it isn't perfect: ``num_mismatch`` (substituted bases),
+    ``gap_count`` (indels), ``pct_identity_gap`` and ``pct_coverage``. Data schema >= 0.2.36."""
 
 
 class AltAlignment(_DictAccessStruct, forbid_unknown_fields=False):
@@ -166,6 +167,10 @@ class GenomeBuild(_DictAccessStruct, forbid_unknown_fields=False):
     exons: List[Exon]
     url: Optional[str] = None
     """Source annotation file the transcript was extracted from."""
+    aligned_by: Optional[str] = None
+    """Set when cdot made the primary alignment itself, because no source places this transcript version on a
+    chromosome of the build: the aligner and its version, e.g. ``'splign 2.1.0'``. ``url`` is then the file of
+    these alignments. Data schema >= 0.2.41."""
     cds_start: Optional[int] = None
     """0-based genomic CDS start on the contig (coding transcripts only)."""
     cds_end: Optional[int] = None

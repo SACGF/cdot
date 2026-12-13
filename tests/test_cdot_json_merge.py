@@ -395,8 +395,8 @@ class TestCdotJsonMerge(unittest.TestCase):
 
     def test_merge_historical_keeps_chromosome_placement(self):
         """ #303 - when a later source has the transcript only on a patch, the earlier source's alignment on
-            the chromosome stays the primary one, on the later source's transcript. The patch alignment goes
-            in alt_alignments, or is dropped when its CDS differs """
+            the chromosome stays the primary one (#319: with aligned_by, for one cdot made), on the later
+            source's transcript. The patch alignment goes in alt_alignments, or is dropped when its CDS differs """
         old_url = "http://example.com/old.gff3"
         new_url = "http://example.com/new.gff3"
         patch = {"strand": "-", "exons": [[10, 110, 1, 0, 100, None]], "start": 10, "stop": 110}
@@ -408,7 +408,7 @@ class TestCdotJsonMerge(unittest.TestCase):
         for accession in ["NM_007294.3", "NM_007300.4"]:
             old_tx = self._transcript(accession, "BRCA1", "672", old_url) | {"start_codon": 10, "stop_codon": 90}
             old_tx["genome_builds"]["GRCh38"] |= {"alt_alignments": {"NC_000017.11": [second]},
-                                                  "note": "old note"}
+                                                  "note": "old note", "aligned_by": "splign 2.1.0"}
             old["transcripts"][accession] = old_tx
             new_tx = self._transcript(accession, "BRCA1", "672", new_url) | {"start_codon": 10, "stop_codon": 90,
                                                                              "description": "new description"}
@@ -421,7 +421,7 @@ class TestCdotJsonMerge(unittest.TestCase):
         self._run("merge_historical", *input_filenames, "--genome-build=GRCh38", "--output", output_filename)
         merged = self._load(output_filename)["transcripts"]
 
-        chromosome = {"url": old_url, "contig": "NC_000017.11", "strand": "-",
+        chromosome = {"url": old_url, "contig": "NC_000017.11", "strand": "-", "aligned_by": "splign 2.1.0",
                       "exons": [[100, 200, 1, 0, 100, None]], "note": "old note", "tag": "RefSeq Select"}
         self.assertEqual(merged["NM_007294.3"]["description"], "new description")
         self.assertEqual(merged["NM_007294.3"]["genome_builds"]["GRCh38"],

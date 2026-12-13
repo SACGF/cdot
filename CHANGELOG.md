@@ -1,5 +1,9 @@
 ## [unreleased]
 
+### Added
+
+- #319 - `models.GenomeBuild.aligned_by`, set on alignments cdot made itself (data schema >= 0.2.41)
+
 ### Changed
 
 - #318 - `fix_hgvs` is renamed `clean_hgvs_with_transcripts`. The old name still works, with a `DeprecationWarning`
