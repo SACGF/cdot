@@ -11,7 +11,8 @@ from inspect import getsourcefile
 from intervaltree import IntervalTree
 
 from generate_transcript_data.splign_alignments import read_splign, choose_alignment, build_alignment, \
-    alignment_stats, check_split_exons, check, read_cdot_alignments, par_copy, find_par_copy, Compartment, SplignExon
+    alignment_stats, check_split_exons, check, read_cdot_alignments, par_copy, find_par_copy, Compartment, \
+    SplignExon, bad_bases, ungapped_alignment_score
 
 THIS_FILE_DIR = os.path.dirname(os.path.abspath(getsourcefile(lambda: 0)))
 SPLIGN_FILENAME = os.path.join(THIS_FILE_DIR, "test_data", "splign", "NM_002983.1__NC_000017.11.splign")
@@ -58,6 +59,7 @@ class TestSplignAlignments(unittest.TestCase):
         # 2 substitutions and 3 indels on the last exon
         expected_stats = {"num_mismatch": 2, "gap_count": 3, "pct_identity_gap": 99.3565, "pct_coverage": 100}
         self.assertEqual(alignment_stats(compartment, 776), expected_stats)
+        self.assertEqual(bad_bases(compartment, 776), 5)
 
     def test_paralogue_at_locus_is_ambiguous(self):
         with self.assertRaises(ValueError) as cm:
@@ -103,6 +105,34 @@ class TestPseudoautosomal(unittest.TestCase):
         self.assertEqual(find_par_copy(contig, best, compartments_by_contig), ("NC_000024.9", chr_y))
 
 
+class TestUngappedAlignmentScore(unittest.TestCase):
+    GENOME = "ACGTACGTACGGA"
+
+    def _score(self, sequence, strand="+", poly_a_length=0):
+        alignment = {"contig": "c", "strand": strand, "exons": [[0, 4, 0, 1, 4, None], [7, 13, 1, 5, 10, None]]}
+        return ungapped_alignment_score(alignment, lambda contig, start, end: self.GENOME[start:end], sequence,
+                                        poly_a_length)
+
+    def test_substitution(self):
+        # The exons place ACGT + TACGGA
+        bad, stats = self._score("ACGTTACGCA")
+        self.assertEqual(bad, 1)
+        self.assertEqual(stats, {"num_mismatch": 1, "gap_count": 0, "pct_identity_gap": 90, "pct_coverage": 100})
+        self.assertEqual(self._score("ACGTTACGGA"), (0, None))
+
+    def test_unaligned_first_base(self):
+        # An ungapped alignment of a transcript with an extra first base is wrong from there on
+        bad, _stats = self._score("GACGTTACGG")
+        self.assertEqual(bad, 8)
+
+    def test_poly_a_and_minus_strand(self):
+        # Reverse complements of ACGT and TACGGA, then a poly-A tail the exons don't cover
+        self.assertEqual(self._score("ACGTTCCGTAAAAA", "-", poly_a_length=4), (0, None))
+        bad, stats = self._score("ACGTTCCGTAAAAA", "-")
+        self.assertEqual(bad, 4)
+        self.assertEqual(stats["pct_coverage"], 71.4286)
+
+
 class TestCheck(unittest.TestCase):
     @staticmethod
     def _write(directory, name, genome_build, transcripts, metadata=None):
@@ -125,14 +155,17 @@ class TestCheck(unittest.TestCase):
                 "NM_000002.1": ("NC_000001.11", {"aligned_by": "splign 2.1.0"}),  # splign aligned it
                 "NM_000003.1": ("NW_025791784.1",),  # splign refused it
                 "NM_000005.1": ("NW_025791784.1",),  # new since the splign file was made
+                # Ungapped, with a genome_mismatch exception: may have lost its gaps
+                "NM_000006.1": ("NC_000001.11", {"genome_mismatch": {"exceptions": ["mismatches in transcription"]}}),
             })
             splign = self._write(d, "splign.json.gz", "GRCh38", {"NM_000002.1": ("NC_000001.11",)},
                                  metadata={"refused": {"NM_000003.1": "ambiguous"}})
             # Alignments cdot made are left out, so jobs gives them to splign again
             _genome_build, transcripts, _genes = read_cdot_alignments(grch38)
-            self.assertEqual(sorted(transcripts), ["NM_000001.1", "NM_000003.1", "NM_000005.1"])
+            self.assertEqual(sorted(transcripts), ["NM_000001.1", "NM_000003.1", "NM_000005.1", "NM_000006.1"])
             output = io.StringIO()
             with redirect_stdout(output):
                 check(Namespace(cdot_json=[grch37, grch38], splign_json=[splign]))
-        self.assertIn("GRCh38: 2 transcript versions", output.getvalue())
-        self.assertIn("{'other_build': 1, 'scaffold': 1}, eg NM_000004.1, NM_000005.1.", output.getvalue())
+        self.assertIn("GRCh38: 3 transcript versions", output.getvalue())
+        self.assertIn("{'other_build': 1, 'scaffold': 1, 'ungapped': 1}, eg NM_000004.1, NM_000005.1, NM_000006.1.",
+                      output.getvalue())

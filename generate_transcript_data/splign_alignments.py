@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
 """
-Aligns RefSeq transcript versions (NM_/NR_) that cdot has no chromosome placement for on a genome build, with
-NCBI splign, and writes the alignments as a cdot JSON file per build. Two kinds are aligned:
+Aligns RefSeq transcript versions (NM_/NR_) with NCBI splign, where cdot has no chromosome placement for them
+on a genome build, or only one that is likely wrong, and writes the alignments as cdot JSON files per build.
+Three kinds are aligned:
 
     scaffold      on the build, but only on a patch or alt locus (NW_/NT_). The region is the scaffold
                   placement projected onto the chromosome (NCBI all_alt_scaffold_placement.txt, every patch)
     other_build   only on another build. The region is the chromosome span of the accession's other versions
                   on the build, or failing that the gene's
+    ungapped      on a chromosome, but every chromosome alignment has no gaps and a genome_mismatch exception,
+                  so may have lost NCBI's gaps (the older GRCh37 GFFs keep them on NT_ match rows, #337). The
+                  region is the alignment's. Only written when splign's alignment is closer to the transcript
 
-The build merges the file first (cdot_transcripts.yaml), so a placement from an annotation or NCBI alignment
-replaces it, and a later scaffold-only one goes to alt_alignments. This is run by hand, rarely, and the output
-uploaded as a build input release. See docs/splign_alignments.md for installing splign and the steps.
+The build merges the scaffold and other_build file first (cdot_transcripts.yaml), so a placement from an
+annotation or NCBI alignment replaces it, and a later scaffold-only one goes to alt_alignments. The ungapped
+file (realignments) is merged after the source it replaces, and keeps that alignment in alt_alignments. This
+is run by hand, rarely, and the output uploaded as a build input release. See docs/splign_alignments.md for
+installing splign and the steps.
 
 Subcommands, run in this order, each reading the work directory the previous one wrote:
 
@@ -70,6 +76,10 @@ PSEUDOAUTOSOMAL_REGIONS = [
     (("NC_000023.11", 10000, 2781479), ("NC_000024.10", 10000, 2781479)),  # GRCh38 PAR1
     (("NC_000023.11", 155701382, 156030895), ("NC_000024.10", 56887902, 57217415)),  # GRCh38 PAR2
 ]
+# Kinds whose alignment replaces the source's, written to their own file (realignments)
+REALIGN_KINDS = {"ungapped"}
+OUTPUT_FILENAMES = {False: "cdot_splign_alignments.{genome_build}.json.gz",
+                    True: "cdot_splign_realignments.{genome_build}.json.gz"}
 JOB_FIELDS = ["transcript", "kind", "contig", "locus_start", "locus_end", "region_start", "region_end"]
 REFUSED_FIELDS = ["transcript", "kind", "reason", "detail"]
 
@@ -87,10 +97,17 @@ def _genome_builds(filename) -> list[str]:
         return next(ijson.items(f, "genome_builds"))
 
 
+def _ungapped_mismatch(alignment) -> bool:
+    """ No gaps, though the source says the transcript differs from the genome: may have lost the source's gaps """
+    return bool((alignment.get("genome_mismatch") or {}).get("exceptions")) and \
+        not any(exon[5] for exon in alignment["exons"])
+
+
 def read_cdot_alignments(filename):
-    """ (genome_build, {transcript_id: (gene_id, [(contig, start, stop), ...])}, {gene_id: [(contig, start, stop)]})
-        from a single build cdot JSON. Only NM_/NR_ transcripts, every alignment (primary and alt) except the ones
-        cdot made (aligned_by), so a file with splign alignments merged in gives the same jobs as one without """
+    """ (genome_build, {transcript_id: (gene_id, [(contig, start, stop, ungapped_mismatch), ...])},
+        {gene_id: [(contig, start, stop)]}) from a single build cdot JSON. Only NM_/NR_ transcripts, every
+        alignment (primary and alt) except the ones cdot made (aligned_by), so a file with splign alignments merged
+        in gives the same jobs as one without """
     genome_builds = _genome_builds(filename)
     if len(genome_builds) != 1:
         raise ValueError(f"{filename}: needs one genome build, has {genome_builds}")
@@ -104,7 +121,7 @@ def read_cdot_alignments(filename):
             build_alignments = [(build_data["contig"], build_data)]
             for contig, contig_alignments in (build_data.get("alt_alignments") or {}).items():
                 build_alignments.extend((contig, a) for a in contig_alignments)
-            alignments = [(contig, a["exons"][0][0], a["exons"][-1][1])
+            alignments = [(contig, a["exons"][0][0], a["exons"][-1][1], _ungapped_mismatch(a))
                           for contig, a in build_alignments if not a.get("aligned_by")]
             if alignments:
                 transcripts[transcript_id] = (transcript.get("gene_version"), alignments)
@@ -184,7 +201,8 @@ def _merge_loci(loci) -> dict[str, tuple[int, int]]:
 
 
 def find_unplaced(genome_build, transcripts_by_build):
-    """ Yields (transcript_id, kind, gene_id, alignments on the build) for versions with no chromosome alignment """
+    """ Yields (transcript_id, kind, gene_id, alignments on the build) for versions with no chromosome alignment,
+        or only ungapped ones that may have lost their gaps (kind ungapped, alignments are those) """
     transcripts = transcripts_by_build[genome_build]
     all_transcripts = {}
     for build_transcripts in transcripts_by_build.values():
@@ -194,8 +212,11 @@ def find_unplaced(genome_build, transcripts_by_build):
     for transcript_id, (gene_id, _alignments) in sorted(all_transcripts.items()):
         if transcript_id in transcripts:
             alignments = transcripts[transcript_id][1]
-            if not any(_on_chromosome(contig) for contig, _, _ in alignments):
+            on_chromosome = [a for a in alignments if _on_chromosome(a[0])]
+            if not on_chromosome:
                 yield transcript_id, "scaffold", gene_id, alignments
+            elif all(ungapped_mismatch for *_, ungapped_mismatch in on_chromosome):
+                yield transcript_id, "ungapped", gene_id, on_chromosome
         else:
             yield transcript_id, "other_build", gene_id, []
 
@@ -204,11 +225,14 @@ def find_jobs(genome_build, transcripts_by_build, genes, placements):
     """ Yields job dicts (JOB_FIELDS) and (transcript_id, kind, reason) for versions with nowhere to look """
     on_chromosome_by_accession = defaultdict(list)
     for transcript_id, (_gene_id, alignments) in transcripts_by_build[genome_build].items():
-        on_chromosome_by_accession[_accession(transcript_id)].extend(a for a in alignments if _on_chromosome(a[0]))
+        on_chromosome_by_accession[_accession(transcript_id)].extend(a[:3] for a in alignments if _on_chromosome(a[0]))
 
     for transcript_id, kind, gene_id, alignments in find_unplaced(genome_build, transcripts_by_build):
-        loci = [(p.contig, *p.project(start, end)) for contig, start, end in alignments
-                if (p := placements.get(contig))]
+        if kind == "ungapped":
+            loci = [a[:3] for a in alignments]
+        else:
+            loci = [(p.contig, *p.project(start, end)) for contig, start, end, _ in alignments
+                    if (p := placements.get(contig))]
         if not loci:
             loci = on_chromosome_by_accession.get(_accession(transcript_id))
         if not loci:
@@ -625,17 +649,60 @@ def _coverage(compartment: Compartment, transcript_length) -> float:
     return aligned / (transcript_length - poly_a)
 
 
-def alignment_stats(compartment: Compartment, transcript_length) -> Optional[dict]:
+def _alignment_stats(num_mismatch, gap_count, matches, alignment_length, coverage) -> Optional[dict]:
     """ RefSeq cDNA_match style stats (GenomeMismatch.alignment), None if the alignment is perfect """
-    ops = [(op, length) for exon in compartment.exons for op, length in exon.ops]
-    matches = sum(length for op, length in ops if op == "M")
-    stats = {"num_mismatch": sum(length for op, length in ops if op == "R"),
-             "gap_count": sum(1 for op, _ in ops if op in "ID"),
-             "pct_identity_gap": round(100 * matches / sum(length for _, length in ops), 4),
-             "pct_coverage": round(100 * _coverage(compartment, transcript_length), 4)}
+    stats = {"num_mismatch": num_mismatch, "gap_count": gap_count,
+             "pct_identity_gap": round(100 * matches / alignment_length, 4), "pct_coverage": round(100 * coverage, 4)}
     if stats["num_mismatch"] or stats["gap_count"] or stats["pct_coverage"] < 100:
         return {k: int(v) if float(v).is_integer() else v for k, v in stats.items()}
     return None
+
+
+def alignment_stats(compartment: Compartment, transcript_length) -> Optional[dict]:
+    """ GenomeMismatch.alignment of a splign compartment, None if it is perfect """
+    ops = [(op, length) for exon in compartment.exons for op, length in exon.ops]
+    return _alignment_stats(sum(length for op, length in ops if op == "R"), sum(1 for op, _ in ops if op in "ID"),
+                            sum(length for op, length in ops if op == "M"), sum(length for _, length in ops),
+                            _coverage(compartment, transcript_length))
+
+
+def _poly_a_length(compartment: Compartment) -> int:
+    return sum(end - start + 1 for gap_type, start, end in compartment.gaps if gap_type == "<poly-A>")
+
+
+def bad_bases(compartment: Compartment, transcript_length) -> int:
+    """ Transcript bases (less any poly-A tail) the alignment doesn't match to the genome: substituted, unaligned,
+        or in an indel (the bases on either side) """
+    ops = [(op, length) for exon in compartment.exons for op, length in exon.ops]
+    aligned = sum(e.transcript_end - e.transcript_start + 1 for e in compartment.exons)
+    return (sum(length for op, length in ops if op in "RID")
+            + transcript_length - _poly_a_length(compartment) - aligned)
+
+
+def ungapped_alignment_score(alignment, genome_sequence, sequence, poly_a_length) -> tuple[int, Optional[dict]]:
+    """ (bad_bases, GenomeMismatch.alignment) of an ungapped cdot alignment, from comparing the transcript with
+        the genome bases its exons place at each position. genome_sequence(contig, start, end) is the forward
+        strand. The last poly_a_length bases of the transcript aren't counted """
+    length = len(sequence) - poly_a_length
+    placed = {}
+    extra = 0  # Genome bases the exons place past the end of the transcript
+    for start, end, _exon_id, transcript_start, _transcript_end, _gap in alignment["exons"]:
+        bases = genome_sequence(alignment["contig"], start, end).upper()
+        if alignment["strand"] == "-":
+            bases = bases[::-1].translate(_COMPLEMENT)
+        for i, base in enumerate(bases, transcript_start - 1):
+            if i < length:
+                placed[i] = base
+            elif i >= len(sequence):
+                extra += 1
+    matches = sum(1 for i, base in placed.items() if base == sequence[i])
+    mismatches = len(placed) - matches
+    unaligned = length - len(placed)
+    stats = _alignment_stats(mismatches + extra, 0, matches, len(placed) + extra, len(placed) / length)
+    return mismatches + extra + unaligned, stats
+
+
+_COMPLEMENT = str.maketrans("ACGTN", "TGCAN")
 
 
 def read_transcripts(filenames, transcript_ids) -> tuple[dict, dict]:
@@ -660,27 +727,69 @@ def read_transcripts(filenames, transcript_ids) -> tuple[dict, dict]:
 _NOT_COPIED = {"genome_builds", "lrg", "lrg_protein", "suppressed"}
 
 
+def _official_ungapped(build_data) -> list[tuple[str, dict]]:
+    """ [(contig, alignment)] of the ungapped_mismatch chromosome alignments (not cdot's) of a build """
+    alignments = [(build_data["contig"], build_data)]
+    for contig, contig_alignments in (build_data.get("alt_alignments") or {}).items():
+        alignments.extend((contig, a) for a in contig_alignments)
+    return [(contig, a) for contig, a in alignments
+            if _on_chromosome(contig) and not a.get("aligned_by") and _ungapped_mismatch(a)]
+
+
+def _realign(build_data, transcript, compartment, sequence, genome_fasta) -> dict:
+    """ alt_alignments of a realigned (ungapped kind) transcript: the source's ungapped alignments, with
+        genome_mismatch.alignment worked out from the genome. Raises ValueError("not_closer") unless splign's
+        alignment has fewer bad_bases than the closest of them """
+    poly_a = _poly_a_length(compartment)
+    splign_bad = bad_bases(compartment, len(sequence))
+    alt_alignments = defaultdict(list)
+    source_bad = []
+    for contig, alignment in _official_ungapped(build_data):
+        alignment = {"contig": contig} | alignment
+        bad, stats = ungapped_alignment_score(alignment, genome_fasta.fetch, sequence, poly_a)
+        source_bad.append(bad)
+        alt = {k: alignment[k] for k in ("strand", "exons", "cds_start", "cds_end") if alignment.get(k) is not None}
+        alt["start"], alt["stop"] = alt["exons"][0][0], alt["exons"][-1][1]
+        genome_mismatch = {k: v for k, v in (alignment.get("genome_mismatch") or {}).items()
+                           if k not in ("alignment", "transl_except")}
+        if stats:
+            genome_mismatch["alignment"] = stats
+        if genome_mismatch:
+            alt["genome_mismatch"] = genome_mismatch
+        alt_alignments[contig].append(alt)
+    if splign_bad >= min(source_bad):
+        raise ValueError("not_closer", f"splign {splign_bad} bad bases, source {min(source_bad)}")
+    return alt_alignments
+
+
 def to_json(args):
     sequences = read_fasta(os.path.join(args.work_dir, "transcripts.fa"))
     cds_by_transcript = read_cds(os.path.join(args.work_dir, "cds.tsv"))
     version = subprocess.run([args.splign, "-version"], capture_output=True, text=True).stdout.strip()
     aligned_by = version.replace(":", "")  # "splign: 2.1.0" -> "splign 2.1.0"
+    genome_fasta = dict(a.split("=", 1) for a in args.genome_fasta or [])
     for genome_build, jobs_filename in _job_files(args.work_dir):
         build_dir = os.path.join(args.work_dir, genome_build)
         jobs_by_transcript = defaultdict(list)
         for job in read_jobs(jobs_filename):
             jobs_by_transcript[job["transcript"]].append(job)
+        if any(jobs[0]["kind"] in REALIGN_KINDS for jobs in jobs_by_transcript.values()):
+            import pysam
+            if genome_build not in genome_fasta:
+                raise ValueError(f"{genome_build} has ungapped jobs, which need --genome-fasta {genome_build}=FASTA")
+            fasta = pysam.FastaFile(genome_fasta[genome_build])
         # The build's own record first, for the scaffold-only ones
         filenames = sorted(args.cdot_json, key=lambda f: _genome_builds(f) != [genome_build])
         transcripts, genes = read_transcripts(filenames, set(jobs_by_transcript))
         transcripts_by_contig = read_transcripts_by_contig(filenames[0], genome_build)
 
-        url = args.url.format(genome_build=genome_build)
-        aligned = {}
-        refused = []
+        aligned = {False: {}, True: {}}  # By realign
+        refused = {False: [], True: []}
         counts = Counter()
         for transcript_id, transcript_jobs in sorted(jobs_by_transcript.items()):
             kind = transcript_jobs[0]["kind"]
+            realign = kind in REALIGN_KINDS
+            url = args.url.format(filename=OUTPUT_FILENAMES[realign].format(genome_build=genome_build))
             try:
                 if (sequence := sequences.get(transcript_id)) is None:
                     raise ValueError("no_sequence", "")
@@ -697,8 +806,14 @@ def to_json(args):
                 paralogue_check = transcripts_by_contig if kind == "scaffold" else None
                 contig, compartment = choose_alignment(transcript_jobs, compartments_by_contig, len(sequence),
                                                        _gene_keys(transcript_id, source), paralogue_check)
-                for build_data in source["genome_builds"].values():
-                    check_split_exons(compartment, build_data["exons"])
+                if realign:
+                    alt_alignments = _realign(source["genome_builds"][genome_build], source, compartment, sequence,
+                                              fasta)
+                else:
+                    # NCBI's exons are the suspect ones for a realignment, so aren't checked against
+                    for build_data in source["genome_builds"].values():
+                        check_split_exons(compartment, build_data["exons"])
+                    alt_alignments = {}
                 transcript = {k: v for k, v in source.items() if k not in _NOT_COPIED}
                 # The CDS of some scaffold-only versions is wrong in the source, eg NM_014751.4
                 if cds := cds_by_transcript.get(transcript_id):
@@ -720,46 +835,59 @@ def to_json(args):
                         copy_alignment["genome_mismatch"] = {"alignment": stats}
                     if start_codon is not None:
                         _add_cds_start_end(copy_alignment, start_codon, transcript["stop_codon"])
-                    _set_alt_alignments(build_data, {copy_contig: [copy_alignment]})
+                    alt_alignments = {copy_contig: [copy_alignment]} | alt_alignments
+                if alt_alignments:
+                    _set_alt_alignments(build_data, alt_alignments)
                 transcript["genome_builds"] = {genome_build: build_data}
-                aligned[transcript_id] = transcript
+                aligned[realign][transcript_id] = transcript
                 counts[(kind, "aligned")] += 1
             except ValueError as e:
                 reason, detail = e.args if len(e.args) == 2 else ("error", str(e))
-                refused.append({"transcript": transcript_id, "kind": kind, "reason": reason, "detail": detail})
+                refused[realign].append({"transcript": transcript_id, "kind": kind, "reason": reason,
+                                         "detail": detail})
                 counts[(kind, reason)] += 1
 
         no_locus = read_jobs(os.path.join(build_dir, "no_locus.tsv"))
         for row in no_locus:
             counts[(row["kind"], row["reason"])] += 1
+            refused[row["kind"] in REALIGN_KINDS].append({**row, "detail": ""})
         with open(os.path.join(build_dir, "refused.tsv"), "w") as f:
             writer = csv.DictWriter(f, REFUSED_FIELDS, delimiter="\t")
             writer.writeheader()
-            writer.writerows(refused)
-            writer.writerows({**row, "detail": ""} for row in no_locus)
+            writer.writerows(refused[False] + refused[True])
         print(f"{genome_build}: {sorted(counts.items())}")
 
-        used_genes = {gene_id: genes[gene_id] for t in aligned.values() if (gene_id := t.get("gene_version")) in genes}
         settings = {"splign_args": " ".join(SPLIGN_ARGS), "region_padding": REGION_PADDING,
                     "min_coverage": MIN_COVERAGE, "ambiguous_fraction": AMBIGUOUS_FRACTION}
-        output = os.path.join(args.output_dir, f"cdot_splign_alignments.{genome_build}.json.gz")
-        write_cdot_json(output, f"splign alignment of transcript versions with no {genome_build} chromosome placement",
-                        args.cdot_json, used_genes, aligned, [genome_build],
-                        extra_metadata={"aligned_by": aligned_by, "settings": settings,
-                                        "counts": {f"{kind} {result}": n for (kind, result), n in counts.items()},
-                                        "refused": {row["transcript"]: row["reason"] for row in refused + no_locus}})
+        methods = {False: f"splign alignment of transcript versions with no {genome_build} chromosome placement",
+                   True: f"splign realignment of transcript versions whose {genome_build} chromosome alignments "
+                         f"may have lost their gaps"}
+        for realign, build_aligned in aligned.items():
+            if not build_aligned and not refused[realign]:
+                continue
+            used_genes = {gene_id: genes[gene_id] for t in build_aligned.values()
+                          if (gene_id := t.get("gene_version")) in genes}
+            kind_counts = {f"{kind} {result}": n for (kind, result), n in counts.items()
+                           if (kind in REALIGN_KINDS) == realign}
+            output = os.path.join(args.output_dir, OUTPUT_FILENAMES[realign].format(genome_build=genome_build))
+            write_cdot_json(output, methods[realign], args.cdot_json, used_genes, build_aligned, [genome_build],
+                            extra_metadata={"aligned_by": aligned_by, "settings": settings, "counts": kind_counts,
+                                            "refused": {row["transcript"]: row["reason"] for row in refused[realign]}})
 
 
 def check(args):
-    """ Prints a warning with the versions find_unplaced gives now that the splign files neither align nor refuse,
-        ie that were placed on a chromosome, or not in the data, when the splign files were made """
+    """ Prints a warning with the versions find_unplaced gives now that the splign files (alignments and
+        realignments) neither align nor refuse, ie that were placed on a chromosome, or not in the data, when the
+        splign files were made """
     transcripts_by_build, _genes = _read_builds(args.cdot_json)
+    done_by_build = defaultdict(set)
     for filename in args.splign_json:
         (genome_build,) = _genome_builds(filename)
         with gzip.open(filename) as f:
-            done = set(next(ijson.items(f, "metadata.refused"), {}))
+            done_by_build[genome_build].update(next(ijson.items(f, "metadata.refused"), {}))
             f.seek(0)
-            done.update(transcript_id for transcript_id, _ in ijson.kvitems(f, "transcripts"))
+            done_by_build[genome_build].update(transcript_id for transcript_id, _ in ijson.kvitems(f, "transcripts"))
+    for genome_build, done in done_by_build.items():
         missing = Counter()
         examples = []
         for transcript_id, kind, _gene_id, _alignments in find_unplaced(genome_build, transcripts_by_build):
@@ -767,11 +895,12 @@ def check(args):
                 missing[kind] += 1
                 examples.append(transcript_id)
         if missing:
-            print(f"WARNING: {genome_build}: {sum(missing.values())} transcript versions with no chromosome "
-                  f"alignment were not given to splign {dict(missing)}, eg {', '.join(examples[:10])}. "
+            print(f"WARNING: {genome_build}: {sum(missing.values())} transcript versions with no (or only an "
+                  f"ungapped) chromosome alignment were not given to splign {dict(missing)}, eg {', '.join(examples[:10])}. "
                   f"To align them, rerun splign (docs/splign_alignments.md)")
         else:
-            print(f"{genome_build}: splign was given every transcript version with no chromosome alignment")
+            print(f"{genome_build}: splign was given every transcript version with no (or only an ungapped) "
+                  "chromosome alignment")
 
 
 def main():
@@ -798,13 +927,16 @@ def main():
     parser_to_json.add_argument("cdot_json", nargs="+", help="The merged RefSeq cdot JSON files given to jobs")
     parser_to_json.add_argument("--splign", required=True, help="splign executable, for its version")
     parser_to_json.add_argument("--url", required=True,
-                                help="Where the output will be published, {genome_build} is replaced")
+                                help="Where the output will be published, {filename} is replaced")
+    parser_to_json.add_argument("--genome-fasta", action="append", metavar="BUILD=FASTA",
+                                help="As for align, for builds with ungapped jobs (to compare with the source)")
     parser_to_json.add_argument("--output-dir", required=True)
     parser_to_json.set_defaults(func=to_json)
 
     parser_check = subparsers.add_parser("check", help="Warn about versions the splign files don't cover")
     parser_check.add_argument("cdot_json", nargs="+", help="Merged RefSeq cdot JSON of each genome build")
-    parser_check.add_argument("--splign-json", required=True, action="append", help="splign output, for each build")
+    parser_check.add_argument("--splign-json", required=True, action="append",
+                              help="splign output (alignments and realignments), for each build")
     parser_check.set_defaults(func=check)
 
     args = parser.parse_args()
