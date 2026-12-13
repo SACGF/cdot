@@ -34,6 +34,7 @@ from typing import Optional
 
 import ijson
 import requests
+from intervaltree import IntervalTree
 
 from generate_transcript_data.cdot_json import write_cdot_json, _cigar_to_gap_and_length, _add_cds_start_end
 from generate_transcript_data.refseqgene import EFETCH_URL
@@ -291,6 +292,8 @@ def fetch(args):
             for header in fetch_ncbi_fasta(batch, "fasta_cds_na"):
                 # eg "lcl|NM_014751.4_cds_NP_055566.3_1 [gene=MTSS1] ... [location=535..2802] [gbkey=CDS]"
                 transcript_id = header.split("|")[1].split("_cds_")[0]
+                if "[pseudo=true]" in header or transcript_id in cds:  # eg NM_001012240.1 has a pseudogene CDS too
+                    continue
                 if location := re.search(r"\[location=([^]]+)]", header):
                     positions = re.findall(r"\d+", location.group(1))  # 1-based, eg "join(1..10,10..20)"
                     cds[transcript_id] = (int(positions[0]) - 1, int(positions[-1]))
@@ -402,6 +405,8 @@ class SplignExon:
     contig_end: int
     strand: str
     ops: list  # [(op, length)], transcript order, splign letters M R D I
+    acceptor: str = ""  # the 2 intron bases before the exon, in transcript orientation
+    donor: str = ""  # the 2 intron bases after it
 
 
 @dataclass
@@ -454,7 +459,8 @@ def read_splign(filename) -> tuple[str, list[Compartment]]:
             else:
                 strand, contig_start, contig_end = "-", region_start + s_end - 1, region_start + s_start
             ops = [(op, int(length) if length else 1) for op, length in _SPLIGN_OP.findall(transcript_ops)]
-            exons.append(SplignExon(int(q_start), int(q_end), contig_start, contig_end, strand, ops))
+            acceptor, donor = (signal.strip() for signal in segment_type.split("<exon>"))
+            exons.append(SplignExon(int(q_start), int(q_end), contig_start, contig_end, strand, ops, acceptor, donor))
         if exons:
             compartments.append(Compartment(exons, gaps))
     return contig, compartments
@@ -481,8 +487,10 @@ def build_alignment(compartment: Compartment) -> dict:
     return {"strand": strand, "exons": exons, "start": exons[0][0], "stop": exons[-1][1]}
 
 
-def choose_alignment(jobs, compartments_by_contig, transcript_length) -> tuple[str, Compartment]:
-    """ The (contig, compartment) to use, raises ValueError(reason, detail) to refuse """
+def choose_alignment(jobs, compartments_by_contig, transcript_length, gene_keys=frozenset(),
+                     transcripts_by_contig=None) -> tuple[str, Compartment]:
+    """ The (contig, compartment) to use, raises ValueError(reason, detail) to refuse.
+        transcripts_by_contig is from read_transcripts_by_contig, to refuse a paralogue (_gene_keys) """
     at_locus = []
     for job in jobs:
         locus_start, locus_end = int(job["locus_start"]), int(job["locus_end"])
@@ -497,6 +505,8 @@ def choose_alignment(jobs, compartments_by_contig, transcript_length) -> tuple[s
         second = at_locus[1]
         raise ValueError("ambiguous", f"{second[1]}:{second[2].start}-{second[2].end} has {second[0]} "
                                       f"matching bases, best {matches}")
+    if other_genes := _other_genes(contig, best, gene_keys, transcripts_by_contig or {}):
+        raise ValueError("other_gene", ",".join(sorted(other_genes)))
     if internal_gaps := [g for g in best.gaps if g[0] == "<M-Gap>"]:
         raise ValueError("unaligned_internal", ",".join(f"{start}-{end}" for _, start, end in internal_gaps))
     if len({exon.strand for exon in best.exons}) != 1:
@@ -504,6 +514,56 @@ def choose_alignment(jobs, compartments_by_contig, transcript_length) -> tuple[s
     if (coverage := _coverage(best, transcript_length)) < MIN_COVERAGE:
         raise ValueError("low_coverage", f"{coverage:.3f}")
     return contig, best
+
+
+def _gene_keys(transcript_id, transcript) -> set:
+    """ What identifies a transcript's gene: GeneIDs and symbols change, so any one of these shared is enough """
+    keys = {("accession", _accession(transcript_id)), ("gene_id", transcript.get("gene_version")),
+            ("gene_name", transcript.get("gene_name")), ("hgnc", transcript.get("hgnc"))}
+    return {(k, v) for k, v in keys if v}
+
+
+CANONICAL_SPLICE_SITES = {("GT", "AG"), ("GC", "AG"), ("AT", "AC")}
+
+
+def check_split_exons(compartment: Compartment, ncbi_exons):
+    """ Refuses an intron with non-canonical splice sites inside an exon of NCBI's alignment of the transcript
+        (ncbi_exons: cdot exons, from any build). Seen where part of an exon is missing from this genome, and
+        splign put the rest of it somewhere else """
+    exons = sorted(compartment.exons, key=lambda e: e.transcript_start)
+    for exon, next_exon in zip(exons, exons[1:]):
+        if (exon.donor, next_exon.acceptor) in CANONICAL_SPLICE_SITES:
+            continue
+        position = exon.transcript_end
+        if any(e[3] <= position < e[4] for e in ncbi_exons):
+            raise ValueError("split_exon", f"{exon.donor}-{next_exon.acceptor} intron after {position}")
+
+
+def _other_genes(contig, compartment: Compartment, gene_keys, transcripts_by_contig) -> set[str]:
+    """ Names of the genes with exons overlapping the compartment's on its strand, if none share gene_keys """
+    gene_names = set()
+    strand = compartment.exons[0].strand
+    for exon in compartment.exons:
+        for interval in transcripts_by_contig.get(contig, IntervalTree()).overlap(exon.contig_start, exon.contig_end):
+            other_keys, other_strand, exons = interval.data
+            if other_strand == strand and any(s < exon.contig_end and exon.contig_start < e for s, e in exons):
+                if other_keys & gene_keys:
+                    return set()
+                gene_names.update(v for k, v in other_keys if k == "gene_name")
+    return gene_names
+
+
+def read_transcripts_by_contig(filename, genome_build) -> dict[str, IntervalTree]:
+    """ {chromosome: IntervalTree of the build's transcripts, data (_gene_keys, strand, exons)} """
+    trees = defaultdict(IntervalTree)
+    with gzip.open(filename) as f:
+        for transcript_id, transcript in ijson.kvitems(f, "transcripts", use_float=True):
+            build_data = transcript["genome_builds"].get(genome_build)
+            if build_data and _on_chromosome(contig := build_data["contig"]):
+                exons = tuple((int(e[0]), int(e[1])) for e in build_data["exons"])
+                start, end = min(e[0] for e in exons), max(e[1] for e in exons)
+                trees[contig].addi(start, end, (_gene_keys(transcript_id, transcript), build_data["strand"], exons))
+    return trees
 
 
 def _coverage(compartment: Compartment, transcript_length) -> float:
@@ -561,6 +621,7 @@ def to_json(args):
         # The build's own record first, for the scaffold-only ones
         filenames = sorted(args.cdot_json, key=lambda f: _genome_builds(f) != [genome_build])
         transcripts, genes = read_transcripts(filenames, set(jobs_by_transcript))
+        transcripts_by_contig = read_transcripts_by_contig(filenames[0], genome_build)
 
         url = args.url.format(genome_build=genome_build)
         aligned = {}
@@ -578,8 +639,15 @@ def to_json(args):
                         raise ValueError("not_aligned", job["contig"])
                     contig, compartments = read_splign(filename)
                     compartments_by_contig[contig] = compartments
-                contig, compartment = choose_alignment(transcript_jobs, compartments_by_contig, len(sequence))
-                transcript = {k: v for k, v in transcripts[transcript_id].items() if k not in _NOT_COPIED}
+                source = transcripts[transcript_id]
+                # The locus of a scaffold-only version is a projection of the scaffold, where a paralogue on the
+                # chromosome is the risk. Other loci come from the gene's own transcripts on the build.
+                paralogue_check = transcripts_by_contig if kind == "scaffold" else None
+                contig, compartment = choose_alignment(transcript_jobs, compartments_by_contig, len(sequence),
+                                                       _gene_keys(transcript_id, source), paralogue_check)
+                for build_data in source["genome_builds"].values():
+                    check_split_exons(compartment, build_data["exons"])
+                transcript = {k: v for k, v in source.items() if k not in _NOT_COPIED}
                 # The CDS of some scaffold-only versions is wrong in the source, eg NM_014751.4
                 if cds := cds_by_transcript.get(transcript_id):
                     if cds != (transcript.get("start_codon"), transcript.get("stop_codon")):

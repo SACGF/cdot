@@ -2,8 +2,10 @@ import os
 import unittest
 from inspect import getsourcefile
 
+from intervaltree import IntervalTree
+
 from generate_transcript_data.splign_alignments import read_splign, choose_alignment, build_alignment, \
-    alignment_stats
+    alignment_stats, check_split_exons
 
 THIS_FILE_DIR = os.path.dirname(os.path.abspath(getsourcefile(lambda: 0)))
 SPLIGN_FILENAME = os.path.join(THIS_FILE_DIR, "test_data", "splign", "NM_002983.1__NC_000017.11.splign")
@@ -16,9 +18,27 @@ class TestSplignAlignments(unittest.TestCase):
         contig, compartments = read_splign(SPLIGN_FILENAME)
         self.compartments_by_contig = {contig: compartments}
 
-    def _choose(self, locus_start, locus_end):
+    def _choose(self, locus_start, locus_end, gene_id=None, transcripts_by_contig=None):
         job = {"contig": "NC_000017.11", "locus_start": locus_start, "locus_end": locus_end}
-        return choose_alignment([job], self.compartments_by_contig, 776)
+        return choose_alignment([job], self.compartments_by_contig, 776, gene_id, transcripts_by_contig)
+
+    @staticmethod
+    def _transcripts_by_contig(gene_name, strand):
+        # An exon overlapping CCL3's first exon
+        tree = IntervalTree()
+        tree.addi(36089900, 36090200, ({("gene_name", gene_name)}, strand, ((36089900, 36090200),)))
+        return {"NC_000017.11": tree}
+
+    def test_other_gene_at_alignment(self):
+        with self.assertRaises(ValueError) as cm:
+            self._choose(36080000, 36100000, {("gene_name", "CCL3")}, self._transcripts_by_contig("CCL3L3", "-"))
+        self.assertEqual(cm.exception.args, ("other_gene", "CCL3L3"))
+
+    def test_same_gene_or_other_strand_at_alignment(self):
+        for gene_name, strand in [("CCL3", "-"), ("CCL3L3", "+")]:
+            contig, _ = self._choose(36080000, 36100000, {("gene_name", "CCL3")},
+                                     self._transcripts_by_contig(gene_name, strand))
+            self.assertEqual(contig, "NC_000017.11")
 
     def test_alignment_at_locus(self):
         contig, compartment = self._choose(36080000, 36100000)
@@ -42,3 +62,13 @@ class TestSplignAlignments(unittest.TestCase):
         with self.assertRaises(ValueError) as cm:
             self._choose(30000000, 30100000)
         self.assertEqual(cm.exception.args[0], "not_at_locus")
+
+    def test_split_exon(self):
+        _, compartment = self._choose(36080000, 36100000)
+        # CCL3's introns are canonical, so even an NCBI alignment with one exon doesn't refuse it
+        check_split_exons(compartment, [[0, 0, 0, 1, 776, None]])
+        compartment.exons[1].donor = "TT"
+        check_split_exons(compartment, [[0, 0, 0, 1, 271, None], [0, 0, 1, 272, 776, None]])
+        with self.assertRaises(ValueError) as cm:
+            check_split_exons(compartment, [[0, 0, 0, 1, 776, None]])
+        self.assertEqual(cm.exception.args[0], "split_exon")

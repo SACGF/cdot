@@ -67,7 +67,13 @@ generate_transcript_data/splign_alignments.py --work-dir $WORK to_json \
   - nothing aligns at the locus (`not_at_locus`),
   - a second alignment at the locus has at least 90% of the best one's matching bases, eg a paralogue
     (`ambiguous`),
+  - for a scaffold-only version, transcripts of the build overlap its exons on the same strand and none is of
+    its gene (accession, GeneID, symbol or HGNC), eg a paralogue when the gene is only on an alt locus
+    (`other_gene`),
   - part of the transcript between its ends doesn't align (`unaligned_internal`),
+  - an intron with non-canonical splice sites is inside an exon of NCBI's alignment of the version, on
+    either build, eg where part of an exon is missing from the genome and splign put the rest elsewhere
+    (`split_exon`),
   - less than 95% of the transcript (less any poly-A tail) aligns (`low_coverage`),
   - the CDS ends don't align (`cds_not_aligned`).
 
