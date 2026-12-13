@@ -1,11 +1,17 @@
+import gzip
+import io
+import json
 import os
+import tempfile
 import unittest
+from argparse import Namespace
+from contextlib import redirect_stdout
 from inspect import getsourcefile
 
 from intervaltree import IntervalTree
 
 from generate_transcript_data.splign_alignments import read_splign, choose_alignment, build_alignment, \
-    alignment_stats, check_split_exons
+    alignment_stats, check_split_exons, check, read_cdot_alignments
 
 THIS_FILE_DIR = os.path.dirname(os.path.abspath(getsourcefile(lambda: 0)))
 SPLIGN_FILENAME = os.path.join(THIS_FILE_DIR, "test_data", "splign", "NM_002983.1__NC_000017.11.splign")
@@ -72,3 +78,38 @@ class TestSplignAlignments(unittest.TestCase):
         with self.assertRaises(ValueError) as cm:
             check_split_exons(compartment, [[0, 0, 0, 1, 776, None]])
         self.assertEqual(cm.exception.args[0], "split_exon")
+
+
+class TestCheck(unittest.TestCase):
+    @staticmethod
+    def _write(directory, name, genome_build, transcripts, metadata=None):
+        def build(contig, extra=None):
+            return {"genome_builds": {genome_build: {"contig": contig, "exons": [[100, 200, 0, 1, 100, None]],
+                                                     **(extra or {})}}}
+        data = {"genome_builds": [genome_build], "genes": {}, "metadata": metadata or {},
+                "transcripts": {t: build(*args) for t, args in transcripts.items()}}
+        filename = os.path.join(directory, name)
+        with gzip.open(filename, "wt") as f:
+            json.dump(data, f)
+        return filename
+
+    def test_check(self):
+        with tempfile.TemporaryDirectory() as d:
+            grch37 = self._write(d, "37.json.gz", "GRCh37", {
+                "NM_000001.1": ("NC_000001.10",), "NM_000002.1": ("NC_000001.10",), "NM_000004.1": ("NC_000001.10",)})
+            grch38 = self._write(d, "38.json.gz", "GRCh38", {
+                "NM_000001.1": ("NC_000001.11",),
+                "NM_000002.1": ("NC_000001.11", {"aligned_by": "splign 2.1.0"}),  # splign aligned it
+                "NM_000003.1": ("NW_025791784.1",),  # splign refused it
+                "NM_000005.1": ("NW_025791784.1",),  # new since the splign file was made
+            })
+            splign = self._write(d, "splign.json.gz", "GRCh38", {"NM_000002.1": ("NC_000001.11",)},
+                                 metadata={"refused": {"NM_000003.1": "ambiguous"}})
+            # Alignments cdot made are left out, so jobs gives them to splign again
+            _genome_build, transcripts, _genes = read_cdot_alignments(grch38)
+            self.assertEqual(sorted(transcripts), ["NM_000001.1", "NM_000003.1", "NM_000005.1"])
+            output = io.StringIO()
+            with redirect_stdout(output):
+                check(Namespace(cdot_json=[grch37, grch38], splign_json=[splign]))
+        self.assertIn("GRCh38: 2 transcript versions", output.getvalue())
+        self.assertIn("{'other_build': 1, 'scaffold': 1}, eg NM_000004.1, NM_000005.1.", output.getvalue())

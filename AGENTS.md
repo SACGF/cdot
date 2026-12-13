@@ -135,6 +135,8 @@ Adding a source touches more than the yaml. Checklist:
 
 **Releases are done manually by the maintainer.** You may start the data-release workflow to build a draft data release, eg to check data changes. Do not tag, publish to PyPI, or publish a GitHub release (including taking the data-release draft out of draft) unless the user explicitly asks for that specific step in that message. Preparing a release (version bumps, changelog headings, building to check) is fine when asked; answering a question about release tooling is not permission to release.
 
+After a data-release run, look at the merge job's "Check splign alignments" step (`gh run view <run-id> --log | grep "WARNING: GRCh"`). If it warns that RefSeq versions with no chromosome alignment were not given to splign, tell the user how many, and ask whether to regenerate the splign alignments (`docs/splign_alignments.md`).
+
 To check for new upstream annotation releases (Ensembl, RefSeq, UTA, GENCODE) and add them, follow `docs/checking_for_new_sources.md`.
 
 `cdot/data_release.py` queries the GitHub API for the latest compatible data release (filtered by schema version), returning download URLs for RefSeq/Ensembl JSON.gz files across GRCh37, GRCh38, and T2T-CHM13v2.0.
