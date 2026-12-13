@@ -19,6 +19,10 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 - #331 - `alt_alignments` have their own `genome_mismatch` (eg `alignment` stats), and `aligned_by` for one cdot made
 - #323 - T2T-CHM13v2.0 RefSeq versions no source places are aligned by cdot with splign: 100,111
 
+### Changed
+
+- #332 - UTA is no longer a RefSeq source. The versions only UTA had are aligned by cdot with splign
+
 ### Fixed
 
 - #319 - The CDS of 291 GRCh38 versions only on a patch or alt scaffold is NCBI's (eg `NM_014751.4`), not one from a partial alignment
