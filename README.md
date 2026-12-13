@@ -169,6 +169,8 @@ on 500 variants). Reproduce with `paper/scripts/benchmark_resolution.py`.
 
 Details on what the files contain [here](https://github.com/SACGF/cdot/blob/main/docs/release_files.md)
 
+The data is released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) ([LICENSE-data](https://github.com/SACGF/cdot/blob/main/LICENSE-data)), so you can use and redistribute it freely. The code is MIT ([LICENSE](https://github.com/SACGF/cdot/blob/main/LICENSE)).
+
 ### Finding the latest data programmatically
 
 `cdot.data_release` asks the GitHub API for the newest data release compatible with your installed cdot,

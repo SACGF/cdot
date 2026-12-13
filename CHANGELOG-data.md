@@ -13,6 +13,7 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ### Added
 
+- #333 - The data is released under CC0 1.0 (`LICENSE-data`)
 - #319 - RefSeq versions no source places on a chromosome are aligned by cdot with splign (`aligned_by`, imperfect ones have `genome_mismatch.alignment`): 2,507 on GRCh38, 38,167 on GRCh37
 
 ### Fixed
