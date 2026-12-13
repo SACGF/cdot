@@ -11,7 +11,6 @@ you need a checkout of the repo.
 git clone https://github.com/SACGF/cdot
 cd cdot
 python3 -m pip install -e ".[build]" "snakemake>=8,<9"
-sudo apt -y install postgresql-client   # psql, only needed for the UTA sources
 ```
 
 ## Convert a single GTF/GFF3
@@ -43,7 +42,7 @@ genome builds without a biocommons bioutils assembly (the output then won't work
 
 The [Snakemake pipeline](../generate_transcript_data/Snakefile) downloads every source in
 [`cdot_transcripts.yaml`](../generate_transcript_data/cdot_transcripts.yaml) (Ensembl GTF, RefSeq
-GFF3, UTA and T2T-CHM13v2.0), converts each, then merges them into the per-build and all-builds
+GFF3, splign alignments and T2T-CHM13v2.0), converts each, then merges them into the per-build and all-builds
 files that are published as data releases. It needs roughly 15 GB of disk and 6 GB of RAM, and a
 full run takes hours (the official releases are built on GitHub Actions, see
 [building a data release](data_release_workflow.md)).

@@ -121,7 +121,7 @@ The typed models are in `cdot/models.py`. `docs/json_data_format.md` and `docs/c
 
 ### Data Sources
 
-`generate_transcript_data/cdot_transcripts.yaml` defines all transcript sources: Ensembl GTF (releases 81–116, GRCh37/GRCh38), RefSeq GFF3, UTA, and T2T-CHM13v2.0. When sources are merged, newer entries override older ones.
+`generate_transcript_data/cdot_transcripts.yaml` defines all transcript sources: Ensembl GTF (releases 81–116, GRCh37/GRCh38), RefSeq GFF3, cdot's own splign alignments, and T2T-CHM13v2.0. When sources are merged, newer entries override older ones.
 
 Adding a source touches more than the yaml. Checklist:
 
@@ -139,7 +139,7 @@ Adding a source touches more than the yaml. Checklist:
 
 After a data-release run, look at the merge job's "Check splign alignments" step (`gh run view <run-id> --log | grep "WARNING: GRCh"`). If it warns that RefSeq versions with no chromosome alignment were not given to splign, tell the user how many, and ask whether to regenerate the splign alignments (`docs/splign_alignments.md`).
 
-To check for new upstream annotation releases (Ensembl, RefSeq, UTA, GENCODE) and add them, follow `docs/checking_for_new_sources.md`.
+To check for new upstream annotation releases (Ensembl, RefSeq, GENCODE) and add them, follow `docs/checking_for_new_sources.md`.
 
 `cdot/data_release.py` queries the GitHub API for the latest compatible data release (filtered by schema version), returning download URLs for RefSeq/Ensembl JSON.gz files across GRCh37, GRCh38, and T2T-CHM13v2.0.
 

@@ -7,7 +7,6 @@ See docs/checking_for_new_sources.md for what to do with the output.
 """
 
 import csv
-import json
 import os
 import re
 import sys
@@ -23,7 +22,6 @@ NCBI_HISTORICAL_GRCH38 = "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/historic
 ENSEMBL_T2T_GENESETS = f"{ENSEMBL_FTP}/rapid-release/species/Homo_sapiens/GCA_009914755.4/ensembl/geneset/"
 GENCODE_FTP = "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/"
 NCBI_REFSEQ_RELEASE_NUMBER = "https://ftp.ncbi.nlm.nih.gov/refseq/release/RELEASE_NUMBER"
-UTA_DOCKER_TAGS = "https://hub.docker.com/v2/repositories/biocommons/uta/tags?page_size=100"
 
 # RefSeq annotation release directories are named <assembly accession>-RS_<yyyy>_<mm>
 REFSEQ_ASSEMBLIES = {
@@ -160,16 +158,6 @@ def check_refseq_removed_records(_config):
     return report("RefSeq removed-records", str(have), str(latest), newer)
 
 
-def check_uta(config):
-    have = sorted({s["uta"]["schema"] for c in config.values() for b in c.values() if b
-                   for s in b.values() if s and "uta" in s})
-    have_latest = latest_configured(have)
-    tags = [t["name"] for t in json.loads(fetch(UTA_DOCKER_TAGS))["results"]]
-    schemas = sorted(t for t in tags if re.fullmatch(r"uta_\d{8}[a-z]?", t))
-    newer = [s for s in schemas if s[:12] > have_latest[:12]]
-    return report("UTA", have_latest, schemas[-1], newer)
-
-
 def check_gencode_mapping(config):
     """ Every Ensembl release used needs a row in ensembl_gencode.csv, or its HGNC IDs are silently
         skipped (the Snakefile only prints a warning). Also report the latest GENCODE release. """
@@ -189,8 +177,7 @@ def main():
     parser.parse_args()
     config = load_config()
     checks = [check_ensembl_grch38, check_ensembl_grch37, check_ensembl_t2t, check_refseq, check_refseq_historical,
-              check_refseq_removed_records, check_uta,
-              check_gencode_mapping]
+              check_refseq_removed_records, check_gencode_mapping]
     found_new = False
     for check in checks:
         try:

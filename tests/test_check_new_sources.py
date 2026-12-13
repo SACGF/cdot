@@ -32,8 +32,7 @@ class TestCheckNewSources(unittest.TestCase):
     def test_checks_without_sources(self):
         """ Each check reports the configuration problem before looking upstream """
         checks = [check_new_sources.check_ensembl_grch38, check_new_sources.check_ensembl_grch37,
-                  check_new_sources.check_ensembl_t2t, check_new_sources.check_refseq_historical,
-                  check_new_sources.check_uta]
+                  check_new_sources.check_ensembl_t2t, check_new_sources.check_refseq_historical]
         for check in checks:
             with self.subTest(check=check.__name__), self.assertRaises(NoSourcesConfigured):
                 check(EMPTY_CONFIG)
@@ -47,8 +46,8 @@ class TestCheckNewSources(unittest.TestCase):
                 check_new_sources.main()
         self.assertEqual(cm.exception.code, 1)
         output = stdout.getvalue()
-        for check in ["check_ensembl_grch38", "check_ensembl_grch37", "check_ensembl_t2t", "check_refseq_historical",
-                      "check_uta"]:
+        for check in ["check_ensembl_grch38", "check_ensembl_grch37", "check_ensembl_t2t",
+                      "check_refseq_historical"]:
             self.assertRegex(output, rf"(?m)^{check}\s+no sources configured in cdot_transcripts\.yaml$")
         # A failed upstream listing (here, no network) is a different problem and still reported as such
         self.assertRegex(output, r"(?m)^check_refseq\s+ERROR .*\(check the listing by hand\)$")
@@ -63,7 +62,7 @@ class TestCheckNewSources(unittest.TestCase):
                     self.assertTrue(check_new_sources.source_urls(config, consortium, build))
         for check in [check_new_sources.check_ensembl_grch38, check_new_sources.check_ensembl_grch37,
                       check_new_sources.check_ensembl_t2t, check_new_sources.check_refseq_historical,
-                      check_new_sources.check_refseq_removed_records, check_new_sources.check_uta]:
+                      check_new_sources.check_refseq_removed_records]:
             with self.subTest(check=check.__name__), self.assertRaises(AssertionError) as cm:
                 check(config)  # Gets as far as the (patched) network
             self.assertEqual(str(cm.exception), "no network in tests")
