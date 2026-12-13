@@ -233,6 +233,8 @@ jobs:
           mkdir -p ../release_assets
           echo "Data release ${V}, built by the data-release workflow (run ${GITHUB_RUN_ID})." > ../release_assets/notes.md
           echo >> ../release_assets/notes.md
+          echo "The data is released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) ([LICENSE-data](https://github.com/SACGF/cdot/blob/main/LICENSE-data))." >> ../release_assets/notes.md
+          echo >> ../release_assets/notes.md
           for f in "${files[@]}"; do
             cp "$f" ../release_assets/
             {
