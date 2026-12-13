@@ -40,7 +40,8 @@ import ijson
 import requests
 from intervaltree import IntervalTree
 
-from generate_transcript_data.cdot_json import write_cdot_json, _cigar_to_gap_and_length, _add_cds_start_end
+from generate_transcript_data.cdot_json import write_cdot_json, _cigar_to_gap_and_length, _add_cds_start_end, \
+    _set_alt_alignments
 from generate_transcript_data.refseqgene import EFETCH_URL
 
 SPLIGN_ARGS = ["-direction", "sense", "-min_hole_len", "300"]
@@ -62,6 +63,13 @@ ASSEMBLIES = {
                "GCF_000001405.21_GRCh37.p9", "GCF_000001405.22_GRCh37.p10", "GCF_000001405.25_GRCh37.p13"],
     "GRCh38": [f"GCF_000001405.{26 + p}_GRCh38" + (f".p{p}" if p else "") for p in range(15)],
 }
+# Pseudoautosomal regions, 0-based half open: the chrX region and the chrY region with the same sequence
+PSEUDOAUTOSOMAL_REGIONS = [
+    (("NC_000023.10", 60000, 2699520), ("NC_000024.9", 10000, 2649520)),  # GRCh37 PAR1
+    (("NC_000023.10", 154931043, 155260560), ("NC_000024.9", 59034049, 59363566)),  # GRCh37 PAR2
+    (("NC_000023.11", 10000, 2781479), ("NC_000024.10", 10000, 2781479)),  # GRCh38 PAR1
+    (("NC_000023.11", 155701382, 156030895), ("NC_000024.10", 56887902, 57217415)),  # GRCh38 PAR2
+]
 JOB_FIELDS = ["transcript", "kind", "contig", "locus_start", "locus_end", "region_start", "region_end"]
 REFUSED_FIELDS = ["transcript", "kind", "reason", "detail"]
 
@@ -153,6 +161,18 @@ def read_scaffold_placements(filenames) -> dict[str, ScaffoldPlacement]:
     return placements
 
 
+def par_copy(contig, start, end) -> Optional[tuple[str, int, int]]:
+    """ (contig, start, end) on the other sex chromosome of a 0-based half open interval inside a pseudoautosomal
+        region, None when it isn't inside one """
+    for x_region, y_region in PSEUDOAUTOSOMAL_REGIONS:
+        for (par_contig, par_start, par_end), (copy_contig, copy_start, _) in [(x_region, y_region),
+                                                                               (y_region, x_region)]:
+            if contig == par_contig and par_start <= start and end <= par_end:
+                offset = copy_start - par_start
+                return copy_contig, start + offset, end + offset
+    return None
+
+
 def _merge_loci(loci) -> dict[str, tuple[int, int]]:
     """ [(contig, start, end)] -> {contig: (min start, max end)} """
     merged = {}
@@ -196,6 +216,8 @@ def find_jobs(genome_build, transcripts_by_build, genes, placements):
         if not loci:
             yield transcript_id, kind, "no_locus"
             continue
+        # Also align at the chrY copy of a pseudoautosomal locus, and the other way round
+        loci = [*loci, *filter(None, (par_copy(*locus) for locus in loci))]
         for contig, (start, end) in _merge_loci(loci).items():
             yield {"transcript": transcript_id, "kind": kind, "contig": contig,
                    "locus_start": max(0, start), "locus_end": end,
@@ -516,10 +538,13 @@ def choose_alignment(jobs, compartments_by_contig, transcript_length, gene_keys=
                 at_locus.append((compartment.matches, job["contig"], compartment))
     if not at_locus:
         raise ValueError("not_at_locus", "")
-    at_locus.sort(key=lambda c: -c[0])
+    # On a tie chrX (NC_000023) comes before chrY (NC_000024), so is primary for a pseudoautosomal transcript
+    at_locus.sort(key=lambda c: (-c[0], c[1]))
     matches, contig, best = at_locus[0]
-    if len(at_locus) > 1 and at_locus[1][0] >= AMBIGUOUS_FRACTION * matches:
-        second = at_locus[1]
+    copy = find_par_copy(contig, best, compartments_by_contig)
+    others = [c for c in at_locus[1:] if copy is None or c[2] is not copy[1]]
+    if others and others[0][0] >= AMBIGUOUS_FRACTION * matches:
+        second = others[0]
         raise ValueError("ambiguous", f"{second[1]}:{second[2].start}-{second[2].end} has {second[0]} "
                                       f"matching bases, best {matches}")
     if other_genes := _other_genes(contig, best, gene_keys, transcripts_by_contig or {}):
@@ -531,6 +556,16 @@ def choose_alignment(jobs, compartments_by_contig, transcript_length, gene_keys=
     if (coverage := _coverage(best, transcript_length)) < MIN_COVERAGE:
         raise ValueError("low_coverage", f"{coverage:.3f}")
     return contig, best
+
+
+def find_par_copy(contig, compartment: Compartment, compartments_by_contig) -> Optional[tuple[str, Compartment]]:
+    """ (contig, compartment) of the best alignment on the other sex chromosome's copy of a compartment inside a
+        pseudoautosomal region """
+    if copy := par_copy(contig, compartment.start, compartment.end):
+        copy_contig, start, end = copy
+        if at_copy := [c for c in compartments_by_contig.get(copy_contig, []) if c.overlaps(start, end)]:
+            return copy_contig, max(at_copy, key=lambda c: c.matches)
+    return None
 
 
 def _gene_keys(transcript_id, transcript) -> set:
@@ -678,6 +713,12 @@ def to_json(args):
                         _add_cds_start_end(build_data, start_codon, transcript["stop_codon"])
                     except ValueError as e:
                         raise ValueError("cds_not_aligned", str(e))
+                if par := find_par_copy(contig, compartment, compartments_by_contig):
+                    copy_contig, copy_compartment = par
+                    copy_alignment = build_alignment(copy_compartment)
+                    if start_codon is not None:
+                        _add_cds_start_end(copy_alignment, start_codon, transcript["stop_codon"])
+                    _set_alt_alignments(build_data, {copy_contig: [copy_alignment]})
                 transcript["genome_builds"] = {genome_build: build_data}
                 aligned[transcript_id] = transcript
                 counts[(kind, "aligned")] += 1
