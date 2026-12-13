@@ -126,6 +126,11 @@
           null
          ]
         ],
+        "genome_mismatch": {
+         "exceptions": [
+          "annotated by transcript or proteomic data"
+         ]
+        },
         "start": 223609152,
         "stop": 223665734,
         "strand": "-"

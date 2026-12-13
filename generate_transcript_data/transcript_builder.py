@@ -262,6 +262,8 @@ class TranscriptBuilder:
                     data = {STRAND: alignment.strand}
                     alt_alignments[alignment.contig].append(data)
                 exons_stranded_order = self._build_alignment(alignment, data)
+                if alignment is not primary and (genome_mismatch := self._get_genome_mismatch(alignment)):
+                    data["genome_mismatch"] = genome_mismatch
                 if alignment is primary:
                     primary_exons_stranded_order = exons_stranded_order
                 if "cds_start" in data:
@@ -388,14 +390,21 @@ class TranscriptBuilder:
 
         if features.translation_exceptions:
             translation["exceptions"] = sorted(set(features.translation_exceptions))
-        if features.genome_mismatch_exceptions:
-            genome_mismatch["exceptions"] = sorted(set(features.genome_mismatch_exceptions))
-        genome_mismatch.update(features.genome_mismatch)
+        genome_mismatch.update(self._get_genome_mismatch(features))
 
         if translation:
             transcript_data["translation"] = translation
         if genome_mismatch:
             transcript_data["genome_mismatch"] = genome_mismatch
+
+    @staticmethod
+    def _get_genome_mismatch(features: AlignmentFeatures) -> dict:
+        """ The alignment's genome_mismatch, besides transl_except """
+        genome_mismatch = {}
+        if features.genome_mismatch_exceptions:
+            genome_mismatch["exceptions"] = sorted(set(features.genome_mismatch_exceptions))
+        genome_mismatch.update(features.genome_mismatch)
+        return genome_mismatch
 
     @staticmethod
     def _get_transl_except_codons(transcript_accession, transcript_data, forward_strand, exons_stranded_order,

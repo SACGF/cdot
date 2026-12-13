@@ -396,10 +396,12 @@ class TestCdotJsonMerge(unittest.TestCase):
     def test_merge_historical_keeps_chromosome_placement(self):
         """ #303 - when a later source has the transcript only on a patch, the earlier source's alignment on
             the chromosome stays the primary one (#319: with aligned_by, for one cdot made), on the later
-            source's transcript. The patch alignment goes in alt_alignments, or is dropped when its CDS differs """
+            source's transcript. The patch alignment goes in alt_alignments (#331: with its genome_mismatch), or is
+            dropped when its CDS differs """
         old_url = "http://example.com/old.gff3"
         new_url = "http://example.com/new.gff3"
-        patch = {"strand": "-", "exons": [[10, 110, 1, 0, 100, None]], "start": 10, "stop": 110}
+        patch = {"strand": "-", "exons": [[10, 110, 1, 0, 100, None]], "start": 10, "stop": 110,
+                 "genome_mismatch": {"alignment": {"num_mismatch": 1}}}
         second = {"strand": "-", "exons": [[300, 400, 1, 0, 100, None]], "start": 300, "stop": 400}
         old = {"genome_builds": ["GRCh38"], "genes": {"672": {"gene_symbol": "BRCA1", "url": old_url}},
                "transcripts": {}}

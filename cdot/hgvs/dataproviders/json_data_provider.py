@@ -58,38 +58,75 @@ def _replace(record, **changes):
     return msgspec.structs.replace(record, **changes)
 
 
-def _official_alignment(build):
-    """ The build with its first alt_alignment that isn't on a RefSeqGene (NG_) as the primary alignment, in
-        place of one cdot made (aligned_by), which isn't from an official release. None if there is no such
-        alt_alignment """
-    alt_alignments = list(models.get_alignments(build))[1:]
-    contig, alignment = next(((c, a) for c, a in alt_alignments if not c.startswith("NG_")), (None, None))
-    if alignment is None:
+_ALIGNMENT_FIELDS = ("strand", "exons", "cds_start", "cds_end", "start", "stop", "aligned_by", "genome_mismatch")
+# First data with aligned_by and genome_mismatch on alt_alignments
+_BEST_ALIGNMENT_DATA_VERSION = (0, 2, 41)
+
+
+def _alignment_score(alignment):
+    """ Sort key, lowest for the alignment closest to the genome. From genome_mismatch.alignment, which is only
+        there when the alignment isn't perfect """
+    stats = (alignment.get("genome_mismatch") or {}).get("alignment") or {}
+    return (-stats.get("pct_coverage", 100), -stats.get("pct_identity_gap", 100),
+            stats.get("gap_count", 0), stats.get("num_mismatch", 0))
+
+
+def _with_primary_alignment(build, contig, primary, alignments):
+    """ The build with (contig, primary) as its primary alignment and the rest of alignments [(contig,
+        alignment)] in alt_alignments. url is kept when the primary alignment comes from the same source """
+    alt_alignments = defaultdict(list)
+    for c, alignment in alignments:
+        if alignment is primary:
+            continue
+        if alignment is build:  # The old primary alignment
+            fields = {k: v for k in _ALIGNMENT_FIELDS if (v := build.get(k)) is not None}
+            alignment = fields if isinstance(build, dict) else models.AltAlignment(**fields)
+        alt_alignments[c].append(alignment)
+    for contig_alignments in alt_alignments.values():
+        contig_alignments.sort(key=lambda a: models.get_span(a)[0])
+    url = build.get("url") if primary.get("aligned_by") == build.get("aligned_by") else None
+    return _replace(build, contig=contig, url=url, alt_alignments=dict(sorted(alt_alignments.items())) or None,
+                    other_chroms=sorted(set(alt_alignments) - {contig}) or None,
+                    **{k: primary.get(k) for k in _ALIGNMENT_FIELDS})
+
+
+def _choose_alignment(build, official_alignments_only, best_alignment):
+    """ The build with the primary alignment chosen as JSONDataProvider's options say, None if it has no
+        alignment left. Alignments on a RefSeqGene (NG_) stay in alt_alignments """
+    alignments = list(models.get_alignments(build))
+    num_alignments = len(alignments)
+    if official_alignments_only:
+        alignments = [(c, a) for c, a in alignments if not a.get("aligned_by")]
+    if not (candidates := [(c, a) for c, a in alignments if not c.startswith("NG_")]):
         return None
-    others = defaultdict(list)
-    for c, a in alt_alignments:
-        if a is not alignment:
-            others[c].append(a)
-    return _replace(build, contig=contig, aligned_by=None, url=None, genome_mismatch=None,
-                    alt_alignments=dict(others) or None, other_chroms=sorted(set(others) - {contig}) or None,
-                    **{k: alignment.get(k) for k in ("strand", "exons", "cds_start", "cds_end", "start", "stop")})
+    contig, primary = candidates[0]
+    if best_alignment:
+        contig, primary = min(candidates, key=lambda c_a: _alignment_score(c_a[1]))  # First of equals
+    if primary is build and len(alignments) == num_alignments:
+        return build
+    return _with_primary_alignment(build, contig, primary, alignments)
 
 
-def _official_alignments_only(transcript):
-    """ The transcript with only alignments from official releases (no GenomeBuild.aligned_by): see
-        _official_alignment. None if it has no build left """
-    if not transcript or not any(b.get("aligned_by") for b in transcript["genome_builds"].values()):
+def _check_best_alignment_data_version(data_version: str):
+    if tuple(int(v) for v in data_version.split(".")) < _BEST_ALIGNMENT_DATA_VERSION:
+        raise ValueError(f"best_alignment needs cdot data >= {'.'.join(map(str, _BEST_ALIGNMENT_DATA_VERSION))} "
+                         f"(alt_alignments with genome_mismatch), this is {data_version}")
+
+
+def _choose_alignments(transcript, official_alignments_only, best_alignment):
+    """ The transcript with each build's primary alignment chosen (see _choose_alignment). None if it has no
+        build left """
+    if not transcript:
         return transcript
     genome_builds = {}
     for genome_build, build in transcript["genome_builds"].items():
-        if build.get("aligned_by"):
-            build = _official_alignment(build)
-        if build:
-            genome_builds[genome_build] = build
+        if new_build := _choose_alignment(build, official_alignments_only, best_alignment):
+            genome_builds[genome_build] = new_build
     if not genome_builds:
         return None
+    if all(genome_builds.get(b) is build for b, build in transcript["genome_builds"].items()):
+        return transcript
     return _replace(transcript, genome_builds=genome_builds)
-
 
 
 class AbstractJSONDataProvider(Interface):
@@ -761,9 +798,14 @@ class JSONDataProvider(LocalDataProvider):
         :param official_alignments_only: use only alignments from official releases (RefSeq, Ensembl, UTA), not
             those cdot made itself (``aligned_by``, see :class:`cdot.models.GenomeBuild`). A build cdot aligned
             uses its first ``alt_alignments`` (eg a patch scaffold) instead, or is left out if it has none
+        :param best_alignment: on each build, make the alignment closest to the genome (fewest differences in
+            its ``genome_mismatch.alignment``) the primary one, even if it is on a patch or alt locus scaffold.
+            Of equally close alignments the first is used. By default the primary alignment is the data's,
+            which is on a chromosome whenever the transcript has an alignment on one. Needs data >= 0.2.41
     """
     def __init__(self, file_or_filename_list: Iterable[Union[str, IO[bytes]]], mode: Optional[str] = None,
-                 cache: Optional[str] = None, seqfetcher=None, official_alignments_only: bool = False):
+                 cache: Optional[str] = None, seqfetcher=None, official_alignments_only: bool = False,
+                 best_alignment: bool = False):
         assemblies = set()
         self.transcripts = {}
         self.genes = {}
@@ -784,9 +826,11 @@ class JSONDataProvider(LocalDataProvider):
             cdot_data_version_str = data.cdot_version
             self._validate_schema_compatibility(cdot_data_version_str)
             self.cdot_data_version = tuple(int(v) for v in cdot_data_version_str.split("."))
-        if official_alignments_only:
+            if best_alignment and data.transcripts:
+                _check_best_alignment_data_version(cdot_data_version_str)
+        if official_alignments_only or best_alignment:
             self.transcripts = {tx_ac: t for tx_ac, transcript in self.transcripts.items()
-                                if (t := _official_alignments_only(transcript))}
+                                if (t := _choose_alignments(transcript, official_alignments_only, best_alignment))}
         self._add_refseqgene_alignments()
 
         super().__init__(assemblies=assemblies, mode=mode, cache=cache, seqfetcher=seqfetcher)
@@ -913,6 +957,7 @@ class RESTDataProvider(AbstractJSONDataProvider):
         :param official_alignments_only: as for :class:`JSONDataProvider`, applied to the transcripts the
             server returns. :meth:`get_tx_for_gene` and :meth:`get_tx_for_region` are answered by the server
             and still include the alignments cdot made
+        :param best_alignment: as for :class:`JSONDataProvider`, applied to the transcripts the server returns
     """
     # Genome builds served by cdotlib.org
     DEFAULT_ASSEMBLIES = ["GRCh37", "GRCh38", "T2T-CHM13v2.0"]
@@ -924,7 +969,7 @@ class RESTDataProvider(AbstractJSONDataProvider):
     def __init__(self, url: Optional[str] = None, secure: bool = True, mode: Optional[str] = None,
                  cache: Optional[str] = None, seqfetcher=None, assemblies: Optional[list[str]] = None,
                  timeout: Optional[float] = DEFAULT_TIMEOUT, session: Optional[requests.Session] = None,
-                 official_alignments_only: bool = False):
+                 official_alignments_only: bool = False, best_alignment: bool = False):
         if assemblies is None:
             assemblies = self.DEFAULT_ASSEMBLIES
         super().__init__(assemblies=assemblies, mode=mode, cache=cache, seqfetcher=seqfetcher)
@@ -939,6 +984,7 @@ class RESTDataProvider(AbstractJSONDataProvider):
             session = requests.Session()
         self.session = session
         self.official_alignments_only = official_alignments_only
+        self.best_alignment = best_alignment
         self.transcripts = {}
         self.genes = {}
         self.refseqgene_by_lrg = {}
@@ -991,8 +1037,10 @@ class RESTDataProvider(AbstractJSONDataProvider):
 
     def _cache_transcript(self, tx_ac, transcript):
         """ Stores (and returns) a transcript from the server, None for a 404 """
-        if self.official_alignments_only:
-            transcript = _official_alignments_only(transcript)
+        if self.official_alignments_only or self.best_alignment:
+            if self.best_alignment and (data_version := self.capabilities.get("data_version")):
+                _check_best_alignment_data_version(data_version)
+            transcript = _choose_alignments(transcript, self.official_alignments_only, self.best_alignment)
         self.transcripts[tx_ac] = transcript
         return transcript
 

@@ -105,6 +105,8 @@ alignment fields of `GenomeBuild`, the contig being its key in `alt_alignments`.
 | `cds_end` | integer or null | no | 0-based genomic CDS end on the contig (coding transcripts only). |
 | `start` | integer or null | no | 0-based genomic start of the alignment on the contig. |
 | `stop` | integer or null | no | 0-based genomic end of the alignment on the contig (exclusive). |
+| `aligned_by` | string or null | no | As `GenomeBuild.aligned_by`, for this alignment, eg the chrY copy of a PAR transcript cdot aligned. Data schema >= 0.2.41. |
+| `genome_mismatch` | [GenomeMismatch](#genomemismatch) or null | no | As `GenomeBuild.genome_mismatch`, for this alignment, without `transl_except`. Data schema >= 0.2.41. |
 
 ## GenomeMismatch
 
