@@ -3,6 +3,7 @@
 ### Added
 
 - #319 - `models.GenomeBuild.aligned_by`, set on alignments cdot made itself (data schema >= 0.2.41)
+- #324 - `official_alignments_only` option on `JSONDataProvider` and `RESTDataProvider`, to skip alignments cdot made (`aligned_by`)
 
 ### Changed
 
