@@ -8,7 +8,7 @@ from inspect import getsourcefile
 import unittest
 from generate_transcript_data.cdot_json import add_gencode_hgnc, combine_builds, write_cdot_json
 from generate_transcript_data.annotation_consortium import RefSeq, detect_annotation_consortium
-from generate_transcript_data.gff_parser import GTFParser, GFF3Parser
+from generate_transcript_data.gff_parser import GTFParser, GFF3Parser, read_genbank_cds
 from generate_transcript_data.transcript_builder import TranscriptBuilder, AlignmentFeatures
 from generate_transcript_data.transcript_coordinates import get_transcript_range_start, get_transcript_range_end, \
     transcript_position_to_genomic
@@ -30,6 +30,11 @@ class Test(unittest.TestCase):
     # Contains ACADM NM_000016.2/.3, gapped NM_000028.1 and NM_000066.1, partial-start NM_002521.1,
     # plus an alignment-only NM_001005277.1 (annotation deliberately omitted) to exercise skip_missing_parents
     REFSEQ_GFF3_FILENAME_HISTORICAL = os.path.join(test_data_dir, "refseq_test.historical_RS_2024_08.gff")
+    # NCBI historical: MTSS1 NM_014751.4 aligns from transcript base 993, so its CDS rows start there, and
+    # SGSH NM_000199.1 has no CDS rows. The GenBank records give their CDS (issue #322)
+    REFSEQ_GFF3_FILENAME_HISTORICAL_PARTIAL_CDS = os.path.join(test_data_dir,
+                                                               "refseq_test.historical_RS_2024_08.partial_cds.gff")
+    GENBANK_HISTORICAL_PARTIAL_CDS = os.path.join(test_data_dir, "refseq_test.historical_RS_2024_08.partial_cds.gbff")
     REFSEQ_GFF3_FILENAME_GRCH37_MT = os.path.join(test_data_dir, "refseq_grch37_mt.gff")
     REFSEQ_GFF3_FILENAME_GRCH38_MT = os.path.join(test_data_dir, "refseq_grch38.p14_mt.gff")
     REFSEQ_GFF3_FILENAME_GRCH37_103_MT = os.path.join(test_data_dir, "refseq_grch37_103_mt.gff")
@@ -186,6 +191,32 @@ class Test(unittest.TestCase):
         parser = GFF3Parser(self.REFSEQ_GFF3_FILENAME_HISTORICAL, genome_build, self.FAKE_URL)
         with self.assertRaises(ValueError):
             parser.get_genes_and_transcripts()
+
+    def test_refseq_gff3_historical_genbank_cds(self):
+        """ Codons from the GenBank CDS rather than the CDS rows clipped to the alignment, issue #322 """
+        # The pseudo CDS of NM_001012240.1 has no protein_id
+        self.assertEqual(read_genbank_cds(self.GENBANK_HISTORICAL_PARTIAL_CDS),
+                         {"NM_014751.4": (534, 2802, "NP_055566.3"),
+                          "NM_000199.1": (12, 1521, "NP_000190.1"),
+                          "NM_001012240.1": (421, 778, "NP_001012240.1")})
+
+        genome_build = "GRCh38"
+        parser = GFF3Parser(self.REFSEQ_GFF3_FILENAME_HISTORICAL_PARTIAL_CDS, genome_build, self.FAKE_URL)
+        _, transcripts = parser.get_genes_and_transcripts()
+        self.assertEqual(transcripts["NM_014751.4"]["start_codon"], 992)
+        self.assertNotIn("start_codon", transcripts["NM_000199.1"])
+
+        parser = GFF3Parser(self.REFSEQ_GFF3_FILENAME_HISTORICAL_PARTIAL_CDS, genome_build, self.FAKE_URL,
+                            genbank_cds=self.GENBANK_HISTORICAL_PARTIAL_CDS)
+        _, transcripts = parser.get_genes_and_transcripts()
+        mtss1 = transcripts["NM_014751.4"]
+        self.assertEqual((mtss1["start_codon"], mtss1["stop_codon"]), (534, 2802))
+        # Genomic CDS stays within the alignment
+        build_data = mtss1["genome_builds"][genome_build]
+        self.assertEqual((build_data["cds_start"], build_data["cds_end"]), (87941, 103488))
+        sgsh = transcripts["NM_000199.1"]
+        self.assertEqual((sgsh["start_codon"], sgsh["stop_codon"], sgsh["protein"]), (12, 1521, "NP_000190.1"))
+        self.assertNotIn("ncRNA", sgsh["biotype"])
 
     def test_exons_in_genomic_order(self):
         genome_build = "GRCh38"

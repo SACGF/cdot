@@ -58,6 +58,8 @@ def _setup_arg_parser():
         p.add_argument('--gene-info-json', required=True, help="'JSON of gene info, produced by cdot_gene_info.py")
         p.add_argument('--gencode-hgnc-metadata', required=False, help="GENCODE HGNC metadata for adding HGNC to Ensembl")
         p.add_argument('--gene-canonical-transcripts-csv', required=False, help="Manually provide canonical transcripts (for Ensembl GRCh37)")
+        p.add_argument('--genbank-cds', help="GenBank flat file of the transcripts (eg NCBI's knownrefseq_rna.gbff), "
+                                             "its CDS gives the start/stop codons rather than the CDS rows")
 
     parser_uta = subparsers.add_parser("uta_to_json", help="Convert UTA to JSON")
     parser_uta.add_argument("uta_csv_filename", help="UTA SQL CSV to convert to JSON")
@@ -228,7 +230,8 @@ def _gff_to_json(args, parser_class, filename, method):
                           discard_contigs_with_underscores=not args.keep_contigs_with_underscores,
                           no_contig_conversion=args.no_contig_conversion,
                           skip_missing_parents=args.skip_missing_parents,
-                          annotation_consortium=args.annotation_consortium)
+                          annotation_consortium=args.annotation_consortium,
+                          genbank_cds=args.genbank_cds)
     print(f"Using {parser.consortium.name} annotation conventions")
     genes, transcripts = parser.get_genes_and_transcripts()
     refseq_gene_summary_api_retrieval_date = add_gene_info(args.gene_info_json, genes)

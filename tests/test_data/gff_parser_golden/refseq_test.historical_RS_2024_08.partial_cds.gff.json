@@ -1,0 +1,190 @@
+{
+ "genes": {
+  "6448": {
+   "biotype": [
+    "mRNA",
+    "misc_RNA"
+   ],
+   "description": "N-sulfoglucosamine sulfohydrolase",
+   "gene_symbol": "SGSH",
+   "source": [
+    "BestRefSeq"
+   ],
+   "url": "http://fake.url"
+  },
+  "9788": {
+   "biotype": [
+    "mRNA",
+    "protein_coding"
+   ],
+   "description": "MTSS I-BAR domain containing 1",
+   "gene_symbol": "MTSS1",
+   "hgnc": "20443",
+   "source": [
+    "BestRefSeq"
+   ],
+   "url": "http://fake.url"
+  }
+ },
+ "transcripts": {
+  "NM_000199.1": {
+   "biotype": [
+    "mRNA"
+   ],
+   "description": "N-sulfoglucosamine sulfohydrolase (sulfamidase)",
+   "gene_name": "SGSH",
+   "gene_version": "6448",
+   "genome_builds": {
+    "GRCh38": {
+     "contig": "NW_025791802.1",
+     "exons": [
+      [
+       234020,
+       234878,
+       0,
+       1801,
+       2657,
+       "M305 D1 M552"
+      ]
+     ],
+     "genome_mismatch": {
+      "alignment": {
+       "gap_count": 1,
+       "num_mismatch": 2,
+       "pct_coverage": 32.2544,
+       "pct_identity_gap": 99.6503
+      },
+      "exceptions": [
+       "annotated by transcript or proteomic data"
+      ],
+      "transcript": {
+       "non_frameshifting_indels": 1,
+       "pct_coverage": 32,
+       "substitutions": 2
+      }
+     },
+     "note": "The RefSeq transcript has 2 substitutions%2C 1 non-frameshifting indel and aligns at 32%25 coverage compared to this genomic sequence",
+     "source": [
+      "BestRefSeq"
+     ],
+     "start": 234020,
+     "stop": 234878,
+     "strand": "-",
+     "url": "http://fake.url"
+    }
+   },
+   "id": "NM_000199.1",
+   "partial": 1,
+   "protein": "NP_000190.1",
+   "start_codon": 12,
+   "stop_codon": 1521
+  },
+  "NM_014751.4": {
+   "biotype": [
+    "mRNA"
+   ],
+   "description": "metastasis suppressor 1",
+   "gene_name": "MTSS1",
+   "gene_version": "9788",
+   "genome_builds": {
+    "GRCh38": {
+     "ccds": "CCDS6353.1",
+     "cds_end": 103488,
+     "cds_start": 87941,
+     "contig": "NW_025791784.1",
+     "exons": [
+      [
+       85733,
+       88642,
+       7,
+       2102,
+       5010,
+       null
+      ],
+      [
+       90691,
+       90854,
+       6,
+       1939,
+       2101,
+       null
+      ],
+      [
+       91181,
+       91355,
+       5,
+       1765,
+       1938,
+       null
+      ],
+      [
+       92630,
+       92825,
+       4,
+       1570,
+       1764,
+       null
+      ],
+      [
+       97731,
+       97942,
+       3,
+       1359,
+       1569,
+       null
+      ],
+      [
+       100611,
+       100709,
+       2,
+       1261,
+       1358,
+       null
+      ],
+      [
+       102020,
+       102128,
+       1,
+       1153,
+       1260,
+       null
+      ],
+      [
+       103328,
+       103488,
+       0,
+       993,
+       1152,
+       null
+      ]
+     ],
+     "genome_mismatch": {
+      "alignment": {
+       "gap_count": 0,
+       "num_mismatch": 0,
+       "pct_coverage": 80.1996,
+       "pct_identity_gap": 100
+      },
+      "exceptions": [
+       "annotated by transcript or proteomic data"
+      ]
+     },
+     "note": "The RefSeq protein aligns at 79%25 coverage compared to this genomic sequence",
+     "source": [
+      "BestRefSeq"
+     ],
+     "start": 85733,
+     "stop": 103488,
+     "strand": "-",
+     "url": "http://fake.url"
+    }
+   },
+   "hgnc": "20443",
+   "id": "NM_014751.4",
+   "partial": 1,
+   "protein": "NP_055566.3",
+   "start_codon": 534,
+   "stop_codon": 2802
+  }
+ }
+}

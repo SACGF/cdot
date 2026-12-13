@@ -110,6 +110,7 @@ These are rarer and less mechanical, so talk them over before changing anything:
 
 - **Historical alignments**: these sit low in the merge order on purpose (after UTA, before the
   official releases). Decide whether the new set replaces the old one or is added alongside it.
+  Its `genbank_cds_url` is the `knownrefseq_rna.gbff.gz` in the same directory, which gives the codons.
 - **UTA**: the schema name appears in both the GRCh37 and GRCh38 `uta` entries (and in their keys).
   UTA sources are the lowest priority, so a new schema mostly adds old transcript versions. Compare
   per-source counts with the previous data release afterwards (step 4 of the
