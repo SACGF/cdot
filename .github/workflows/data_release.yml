@@ -215,7 +215,8 @@ jobs:
           merged=()
           splign=()
           for f in refseq/*/cdot-*_RefSeq_splign_*.json.gz; do
-            merged+=("refseq/cdot-${DATA_VERSION}.refseq.$(basename "$(dirname "$f")").json.gz")
+            m="refseq/cdot-${DATA_VERSION}.refseq.$(basename "$(dirname "$f")").json.gz"
+            [[ " ${merged[*]} " == *" $m "* ]] || merged+=("$m")  # a build can have alignments and realignments
             splign+=(--splign-json "$f")
           done
           if (( ${#merged[@]} )); then
