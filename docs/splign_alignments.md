@@ -91,3 +91,11 @@ generate_transcript_data/splign_alignments.py --work-dir $WORK to_json \
 Upload the two files to a new build input release (eg tag `splign_alignments_2026_12`, the tag in `--url`),
 then point the `json_url` of the two `..._RefSeq_splign_...` sources in `cdot_transcripts.yaml` at them.
 The next data release merges them.
+
+## Keeping them up to date
+
+A new source can bring versions that have no chromosome alignment. The data release workflow runs
+`splign_alignments.py check` on the merged files, which prints a warning (in the "Check splign alignments" step
+and the run summary) with the number of these versions that the splign files neither align nor refuse. To
+cover them, rerun all the steps above on the merged files of the new release and replace the build input
+release. `jobs` ignores the alignments cdot made, so the new files have every version, not only the new ones.
