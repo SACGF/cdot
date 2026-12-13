@@ -7,12 +7,13 @@ source cdot is built from:
   (`NW_`/`NT_`), so a `c.` HGVS on them can't be converted to a chromosome coordinate.
 - **Other build only.** A version annotated on GRCh38 and never on GRCh37, or the other way round.
 
-It also realigns versions whose chromosome alignment is likely wrong:
+On GRCh37 it also realigns versions whose chromosome alignment is likely wrong:
 
 - **Ungapped.** Every chromosome alignment of the version has no gaps, though NCBI flags it as differing from
   the genome (`genome_mismatch.exceptions`). The older GRCh37 GFFs (p5 to 105) have only `exon` rows on the
   chromosomes, and keep NCBI's gaps on `match` rows on the `NT_` contigs, which cdot doesn't read. An unaligned
-  base or an indel there shifts every later `c.` position (#337).
+  base or an indel there shifts every later `c.` position (#337). On GRCh38 and T2T, where NCBI's GFFs keep
+  the gaps, splign was closer for about 1% of these, so they are not realigned.
 
 cdot aligns these itself with NCBI [splign](https://www.ncbi.nlm.nih.gov/sutils/splign/), the aligner UTA
 uses. This is done by hand, rarely, outside the data release build: the output is one cdot JSON file per

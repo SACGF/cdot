@@ -22,7 +22,7 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 - #319 - The CDS of 291 GRCh38 versions only on a patch or alt scaffold is NCBI's (eg `NM_014751.4`), not one from a partial alignment
 - #322 - The CDS of 601 GRCh38 versions from NCBI's historical alignments is NCBI's (271 on chromosomes)
-- #337 - GRCh37 RefSeq versions whose chromosome alignments are ungapped with a `genome_mismatch` exception (so may have lost NCBI's gaps) are realigned by cdot with splign when that is closer. NCBI's alignment is kept in `alt_alignments`
+- #337 - GRCh37 RefSeq versions whose chromosome alignments are ungapped with a `genome_mismatch` exception (so may have lost NCBI's gaps) are realigned by cdot with splign when that is closer: 182, eg `NM_000075.2`. NCBI's alignment is kept in `alt_alignments`
 
 ## [0.2.40] - 2026-12-10
 

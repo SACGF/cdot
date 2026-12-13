@@ -12,7 +12,7 @@ from intervaltree import IntervalTree
 
 from generate_transcript_data.splign_alignments import read_splign, choose_alignment, build_alignment, \
     alignment_stats, check_split_exons, check, read_cdot_alignments, par_copy, find_par_copy, Compartment, \
-    SplignExon, bad_bases, ungapped_alignment_score
+    SplignExon, bad_bases, ungapped_alignment_score, find_unplaced
 
 THIS_FILE_DIR = os.path.dirname(os.path.abspath(getsourcefile(lambda: 0)))
 SPLIGN_FILENAME = os.path.join(THIS_FILE_DIR, "test_data", "splign", "NM_002983.1__NC_000017.11.splign")
@@ -149,13 +149,15 @@ class TestCheck(unittest.TestCase):
     def test_check(self):
         with tempfile.TemporaryDirectory() as d:
             grch37 = self._write(d, "37.json.gz", "GRCh37", {
-                "NM_000001.1": ("NC_000001.10",), "NM_000002.1": ("NC_000001.10",), "NM_000004.1": ("NC_000001.10",)})
+                "NM_000001.1": ("NC_000001.10",), "NM_000002.1": ("NC_000001.10",), "NM_000004.1": ("NC_000001.10",),
+                # Ungapped, with a genome_mismatch exception: may have lost its gaps
+                "NM_000006.1": ("NC_000001.10", {"genome_mismatch": {"exceptions": ["mismatches in transcription"]}})})
             grch38 = self._write(d, "38.json.gz", "GRCh38", {
                 "NM_000001.1": ("NC_000001.11",),
                 "NM_000002.1": ("NC_000001.11", {"aligned_by": "splign 2.1.0"}),  # splign aligned it
                 "NM_000003.1": ("NW_025791784.1",),  # splign refused it
                 "NM_000005.1": ("NW_025791784.1",),  # new since the splign file was made
-                # Ungapped, with a genome_mismatch exception: may have lost its gaps
+                # Not a job: only GRCh37 is realigned
                 "NM_000006.1": ("NC_000001.11", {"genome_mismatch": {"exceptions": ["mismatches in transcription"]}}),
             })
             splign = self._write(d, "splign.json.gz", "GRCh38", {"NM_000002.1": ("NC_000001.11",)},
@@ -166,6 +168,8 @@ class TestCheck(unittest.TestCase):
             output = io.StringIO()
             with redirect_stdout(output):
                 check(Namespace(cdot_json=[grch37, grch38], splign_json=[splign]))
-        self.assertIn("GRCh38: 3 transcript versions", output.getvalue())
-        self.assertIn("{'other_build': 1, 'scaffold': 1, 'ungapped': 1}, eg NM_000004.1, NM_000005.1, NM_000006.1.",
-                      output.getvalue())
+            transcripts_by_build = {b: read_cdot_alignments(f)[1] for b, f in [("GRCh37", grch37), ("GRCh38", grch38)]}
+            unplaced = {t: kind for t, kind, *_ in find_unplaced("GRCh37", transcripts_by_build)}
+        self.assertEqual(unplaced, {"NM_000003.1": "other_build", "NM_000005.1": "other_build", "NM_000006.1": "ungapped"})
+        self.assertIn("GRCh38: 2 transcript versions", output.getvalue())
+        self.assertIn("{'other_build': 1, 'scaffold': 1}, eg NM_000004.1, NM_000005.1.", output.getvalue())

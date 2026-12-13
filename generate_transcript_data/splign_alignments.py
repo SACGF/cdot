@@ -8,7 +8,7 @@ Three kinds are aligned:
                   placement projected onto the chromosome (NCBI all_alt_scaffold_placement.txt, every patch)
     other_build   only on another build. The region is the chromosome span of the accession's other versions
                   on the build, or failing that the gene's
-    ungapped      on a chromosome, but every chromosome alignment has no gaps and a genome_mismatch exception,
+    ungapped      GRCh37 only: on a chromosome, but every chromosome alignment has no gaps and a genome_mismatch exception,
                   so may have lost NCBI's gaps (the older GRCh37 GFFs keep them on NT_ match rows, #337). The
                   region is the alignment's. Only written when splign's alignment is closer to the transcript
 
@@ -78,6 +78,8 @@ PSEUDOAUTOSOMAL_REGIONS = [
 ]
 # Kinds whose alignment replaces the source's, written to their own file (realignments)
 REALIGN_KINDS = {"ungapped"}
+# Builds with ungapped jobs. On GRCh38 and T2T splign is closer for about 1% of them, so NCBI's are kept
+REALIGN_BUILDS = {"GRCh37"}
 OUTPUT_FILENAMES = {False: "cdot_splign_alignments.{genome_build}.json.gz",
                     True: "cdot_splign_realignments.{genome_build}.json.gz"}
 JOB_FIELDS = ["transcript", "kind", "contig", "locus_start", "locus_end", "region_start", "region_end"]
@@ -215,7 +217,7 @@ def find_unplaced(genome_build, transcripts_by_build):
             on_chromosome = [a for a in alignments if _on_chromosome(a[0])]
             if not on_chromosome:
                 yield transcript_id, "scaffold", gene_id, alignments
-            elif all(ungapped_mismatch for *_, ungapped_mismatch in on_chromosome):
+            elif genome_build in REALIGN_BUILDS and all(ungapped_mismatch for *_, ungapped_mismatch in on_chromosome):
                 yield transcript_id, "ungapped", gene_id, on_chromosome
         else:
             yield transcript_id, "other_build", gene_id, []
