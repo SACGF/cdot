@@ -7,6 +7,7 @@
     the base for providers holding the data themselves (JSON, or the Redis store in cdot_rest).
 """
 import abc
+import msgspec
 import requests
 import warnings
 
@@ -48,6 +49,45 @@ def get_ac_name_map(assembly_name):
 
 def get_name_ac_map(assembly_name):
     return make_name_ac_map(_get_patch_assembly_name(assembly_name))
+
+
+def _replace(record, **changes):
+    """ Copy of a cdot record (dict or models struct) with changes """
+    if isinstance(record, dict):
+        return record | changes
+    return msgspec.structs.replace(record, **changes)
+
+
+def _without_cdot_alignment(build):
+    """ The build with its first alt_alignment that isn't on a RefSeqGene (NG_) as the primary alignment, in
+        place of the one cdot made (aligned_by). None if there is no such alt_alignment """
+    alt_alignments = list(models.get_alignments(build))[1:]
+    contig, alignment = next(((c, a) for c, a in alt_alignments if not c.startswith("NG_")), (None, None))
+    if alignment is None:
+        return None
+    others = defaultdict(list)
+    for c, a in alt_alignments:
+        if a is not alignment:
+            others[c].append(a)
+    return _replace(build, contig=contig, aligned_by=None, url=None, genome_mismatch=None,
+                    alt_alignments=dict(others) or None, other_chroms=sorted(set(others) - {contig}) or None,
+                    **{k: alignment.get(k) for k in ("strand", "exons", "cds_start", "cds_end", "start", "stop")})
+
+
+def _without_cdot_alignments(transcript):
+    """ The transcript as if cdot hadn't made alignments (GenomeBuild.aligned_by): see _without_cdot_alignment.
+        None if it has no build left """
+    if not transcript or not any(b.get("aligned_by") for b in transcript["genome_builds"].values()):
+        return transcript
+    genome_builds = {}
+    for genome_build, build in transcript["genome_builds"].items():
+        if build.get("aligned_by"):
+            build = _without_cdot_alignment(build)
+        if build:
+            genome_builds[genome_build] = build
+    if not genome_builds:
+        return None
+    return _replace(transcript, genome_builds=genome_builds)
 
 
 
@@ -717,9 +757,12 @@ class JSONDataProvider(LocalDataProvider):
             :class:`FastaSeqFetcher` (a local genome FASTA) or :class:`ChainedSeqFetcher`. If it
             has ``set_data_provider`` that is called with this provider, which cdot's
             transcript-building fetchers need
+        :param ignore_cdot_alignments: leave out the alignments cdot made itself (``aligned_by``, see
+            :class:`cdot.models.GenomeBuild`), using only those from the annotation sources. A build cdot
+            aligned uses its first ``alt_alignments`` (eg a patch scaffold) instead, or is left out if it has none
     """
     def __init__(self, file_or_filename_list: Iterable[Union[str, IO[bytes]]], mode: Optional[str] = None,
-                 cache: Optional[str] = None, seqfetcher=None):
+                 cache: Optional[str] = None, seqfetcher=None, ignore_cdot_alignments: bool = False):
         assemblies = set()
         self.transcripts = {}
         self.genes = {}
@@ -740,6 +783,9 @@ class JSONDataProvider(LocalDataProvider):
             cdot_data_version_str = data.cdot_version
             self._validate_schema_compatibility(cdot_data_version_str)
             self.cdot_data_version = tuple(int(v) for v in cdot_data_version_str.split("."))
+        if ignore_cdot_alignments:
+            self.transcripts = {tx_ac: t for tx_ac, transcript in self.transcripts.items()
+                                if (t := _without_cdot_alignments(transcript))}
         self._add_refseqgene_alignments()
 
         super().__init__(assemblies=assemblies, mode=mode, cache=cache, seqfetcher=seqfetcher)
@@ -863,6 +909,9 @@ class RESTDataProvider(AbstractJSONDataProvider):
             :class:`requests.Timeout`; ``None`` waits forever. Default :attr:`DEFAULT_TIMEOUT`
         :param session: :class:`requests.Session` to use (eg to set headers, proxies or retries);
             default creates one
+        :param ignore_cdot_alignments: as for :class:`JSONDataProvider`, applied to the transcripts the
+            server returns. :meth:`get_tx_for_gene` and :meth:`get_tx_for_region` are answered by the server
+            and still include those alignments
     """
     # Genome builds served by cdotlib.org
     DEFAULT_ASSEMBLIES = ["GRCh37", "GRCh38", "T2T-CHM13v2.0"]
@@ -873,7 +922,8 @@ class RESTDataProvider(AbstractJSONDataProvider):
 
     def __init__(self, url: Optional[str] = None, secure: bool = True, mode: Optional[str] = None,
                  cache: Optional[str] = None, seqfetcher=None, assemblies: Optional[list[str]] = None,
-                 timeout: Optional[float] = DEFAULT_TIMEOUT, session: Optional[requests.Session] = None):
+                 timeout: Optional[float] = DEFAULT_TIMEOUT, session: Optional[requests.Session] = None,
+                 ignore_cdot_alignments: bool = False):
         if assemblies is None:
             assemblies = self.DEFAULT_ASSEMBLIES
         super().__init__(assemblies=assemblies, mode=mode, cache=cache, seqfetcher=seqfetcher)
@@ -887,6 +937,7 @@ class RESTDataProvider(AbstractJSONDataProvider):
         if session is None:
             session = requests.Session()
         self.session = session
+        self.ignore_cdot_alignments = ignore_cdot_alignments
         self.transcripts = {}
         self.genes = {}
         self.refseqgene_by_lrg = {}
@@ -937,6 +988,13 @@ class RESTDataProvider(AbstractJSONDataProvider):
                 f"cdot REST server '{self.url}' does not support LRGs (needs the 'lrg' feature and data "
                 f">= {'.'.join(map(str, self.LRG_DATA_VERSION))}, server has {self.capabilities})")
 
+    def _cache_transcript(self, tx_ac, transcript):
+        """ Stores (and returns) a transcript from the server, None for a 404 """
+        if self.ignore_cdot_alignments:
+            transcript = _without_cdot_alignments(transcript)
+        self.transcripts[tx_ac] = transcript
+        return transcript
+
     def _get_transcript(self, tx_ac):
         # We store None for 404 on REST (_get_from_url raises for other errors, so they aren't cached)
         if tx_ac in self.transcripts:
@@ -944,9 +1002,7 @@ class RESTDataProvider(AbstractJSONDataProvider):
 
         if tx_ac.startswith("LRG_"):
             self._check_lrg_supported()
-        transcript = self._get_from_url(self.url + "/transcript/" + tx_ac)
-        self.transcripts[tx_ac] = transcript
-        return transcript
+        return self._cache_transcript(tx_ac, self._get_from_url(self.url + "/transcript/" + tx_ac))
 
     def _get_refseqgene_for_lrg(self, lrg):
         # We store None for 404, like _get_transcript
@@ -970,12 +1026,11 @@ class RESTDataProvider(AbstractJSONDataProvider):
         versions = []
         if data := self._get_from_url(self.url + "/transcript/" + accession):
             for full_ac, transcript in data.items():
-                self.transcripts[full_ac] = transcript  # warm cache
+                transcript = self._cache_transcript(full_ac, transcript)  # warm cache
                 _base, _dot, version = full_ac.rpartition(".")
                 if not version.isdigit():
                     continue
-                if genome_build is not None and (
-                        transcript is None or genome_build not in transcript["genome_builds"]):
+                if transcript is None or (genome_build is not None and genome_build not in transcript["genome_builds"]):
                     continue
                 versions.append(int(version))
         return sorted(versions)
@@ -1035,7 +1090,7 @@ class RESTDataProvider(AbstractJSONDataProvider):
             # Keyed by full accession: versionless ids expand to all their versions,
             # versioned misses come back as null. Drop straight into the cache.
             for tx_ac, transcript in data.items():
-                self.transcripts[tx_ac] = transcript
+                self._cache_transcript(tx_ac, transcript)
             added += len(data)
             i += len(chunk)
         return added
@@ -1063,7 +1118,7 @@ class RESTDataProvider(AbstractJSONDataProvider):
             for tx_ac, transcript in executor.map(_fetch, to_fetch):
                 if transcript is _failed:
                     continue
-                self.transcripts[tx_ac] = transcript
+                self._cache_transcript(tx_ac, transcript)
                 added += 1
         return added
 
