@@ -40,6 +40,7 @@ Requires: hgvs, cdot, a local SeqRepo (HGVS_SEQREPO_DIR).
 """
 
 import argparse
+import functools
 import os
 import socket
 import statistics
@@ -67,6 +68,12 @@ UTA_REMOTE_N = 25   # public remote UTA is ~0.1 HGVS/s; a 500-pair pass is impra
 UTA_REMOTE_FACTS = ["uta_remote_tps", "uta_remote_tps_q1", "uta_remote_tps_q3", "uta_remote_n",
                     "uta_remote_queries_per_hgvs", "uta_remote_round_trip_ms",
                     "uta_remote_tcp_connect_ms"]
+# The connection to the public UTA has gone silent mid-run and never come back. TCP keepalives and a
+# user timeout make a dead socket fail within about a minute, and statement_timeout bounds a query, so a
+# stuck query raises (hgvs reconnects and retries it once) and the pair counts as an error
+UTA_REMOTE_CONNECT_ARGS = {"keepalives": 1, "keepalives_idle": 30, "keepalives_interval": 10,
+                           "keepalives_count": 3, "tcp_user_timeout": 60_000,
+                           "options": "-c statement_timeout=120000"}
 N_ROUND_TRIPS = 20
 
 
@@ -379,6 +386,11 @@ def main():
         remote_pairs = pairs[:UTA_REMOTE_N]
 
         calls = [0]
+
+        # hgvs passes no connection options, and reconnects through psycopg2.connect after a
+        # failure. The remote rows run last, so later connections in this process get them too
+        import psycopg2
+        psycopg2.connect = functools.partial(psycopg2.connect, **UTA_REMOTE_CONNECT_ARGS)
 
         def make_uta_remote():
             hdp = uta.connect(db_url=UTA_REMOTE_URL)

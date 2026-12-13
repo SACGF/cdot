@@ -56,8 +56,9 @@ Running or owed on the agent VM:
   Its public UTA row is on `uta_20210129b` (the library default), not `uta_20241220` as
   Methods says. 2 `benchmark` runs with the public row on `uta_20241220` both hung: about
   20 minutes in, the connection to the public server went silent and never came back.
-  The script needs a per-query timeout and keepalives (a stuck query counted as a failure)
-  before it is tried again. If he would sooner keep the library default for the public
+  The script now sets TCP keepalives, a user timeout and a 2 minute `statement_timeout` on
+  the public connection, so a stuck query fails and the pair counts as an error (branch
+  `paper-uta-remote-timeout`, not yet tried on a full run). If he would sooner keep the library default for the public
   row, revert `UTA_REMOTE_URL` in `compute_benchmark.py` and have Methods say so.
 - The network share of cdot REST (his Methods sentence, "the network accounts for {pct} of
   the time") is fragile. The round trip is the median of 20 trips timed apart from the
