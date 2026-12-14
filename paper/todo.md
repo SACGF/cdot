@@ -7,8 +7,12 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
 
 - Abstract over 150 words (about 161 counted roughly, `{{ }}` as one word, after adding
   "and VariantValidator's VVTA {vvta}"): he cuts about 10 words once the rehearsal numbers are in.
-- Results: the "UTA and VVTA also produce ..." comparison sentence, to retype, no longer follows
-  "our own alignments" since the gain sentence moved; settle its position when he retypes it.
+- Results: the "UTA and VVTA also produce ..." comparison sentence, to retype with the rehearsal's
+  `splign_comparison` numbers (only the splign alignments that ship, against UTA's NCBI alignments
+  and VVTA's own; not against knownrefseq, his decision: that needs splign records we throw away,
+  and the versions NCBI aligned may differ from those nobody released). The UTA count should drop
+  a lot after #345; if tiny, VVTA only. Fix its first clause (UTA's are NCBI's) and its position
+  (no longer follows "our own alignments" since the gain sentence moved).
 - VVTA's throughput is not measured: it is UTA's schema and code, so its speed is UTA's (his
   decision, 2026-12-14). Removed from the benchmark rule, `compute_benchmark.py` and `benchmark.csv`.
 
