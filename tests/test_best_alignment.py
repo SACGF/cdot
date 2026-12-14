@@ -3,8 +3,10 @@ import io
 import json
 
 import pytest
+from typing import Callable, Optional
 
 from cdot.hgvs.dataproviders import JSONDataProvider, RESTDataProvider
+from cdot.hgvs.dataproviders.json_data_provider import AbstractJSONDataProvider
 
 CHR1, PATCH, ALT_LOCUS = "NC_000001.11", "NW_009646194.1", "NT_187361.1"
 SCAFFOLD_ONLY = "NM_900001.1"  # cdot aligned chr1 with a mismatch, NCBI perfectly on a patch
@@ -12,7 +14,7 @@ CHROMOSOME_BEST = "NM_900002.1"  # Perfect on chr1, a gap on the alt locus
 BOTH_CDOT = "NM_900003.1"  # cdot aligned both, the alt locus copy is perfect
 
 
-def _alignment(start, num_mismatch=None, **kwargs):
+def _alignment(start: int, num_mismatch: Optional[int] = None, **kwargs) -> dict:
     alignment = {"strand": "+", "exons": [[start, start + 100, 0, 1, 100, None]], "start": start,
                  "stop": start + 100, **kwargs}
     if num_mismatch:
@@ -20,7 +22,7 @@ def _alignment(start, num_mismatch=None, **kwargs):
     return alignment
 
 
-def _build(contig, primary, **alt_alignments):
+def _build(contig: str, primary: dict, **alt_alignments: dict) -> dict:
     return {"url": "source.gff", "contig": contig, **primary, "other_chroms": sorted(alt_alignments),
             "alt_alignments": {c: [a] for c, a in alt_alignments.items()}}
 
@@ -38,12 +40,12 @@ for tx_ac, tx in TRANSCRIPTS.items():
     tx.update({"id": tx_ac, "gene_name": "GENE"})
 
 
-def _json_provider(cdot_version="0.2.41", **kwargs):
+def _json_provider(cdot_version: str = "0.2.41", **kwargs) -> JSONDataProvider:
     data = {"cdot_version": cdot_version, "genome_builds": ["GRCh38"], "transcripts": TRANSCRIPTS, "genes": {}}
     return JSONDataProvider([io.BytesIO(json.dumps(data).encode())], **kwargs)
 
 
-def _rest_provider(**kwargs):
+def _rest_provider(**kwargs) -> RESTDataProvider:
     hdp = RESTDataProvider(url="https://example.org", **kwargs)
     hdp._get_from_url = lambda url: json.loads(json.dumps(TRANSCRIPTS.get(url.rsplit("/", 1)[1])))
     hdp.capabilities = {"data_version": "0.2.41"}
@@ -51,11 +53,11 @@ def _rest_provider(**kwargs):
 
 
 @pytest.fixture(params=[_json_provider, _rest_provider], ids=["json", "rest"])
-def make_provider(request):
+def make_provider(request) -> Callable[..., AbstractJSONDataProvider]:
     return request.param
 
 
-def _mapping_contigs(hdp, tx_ac):
+def _mapping_contigs(hdp: AbstractJSONDataProvider, tx_ac: str) -> list[str]:
     return [mo["alt_ac"] for mo in hdp.get_tx_mapping_options(tx_ac)]
 
 
