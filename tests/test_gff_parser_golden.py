@@ -47,6 +47,9 @@ FIXTURES = [
     # Codons from the transcripts' GenBank records (#322)
     ("refseq_test.historical_RS_2024_08.partial_cds.gff", GFF3Parser, "GRCh38",
      {"genbank_cds": os.path.join(TEST_DATA_DIR, "refseq_test.historical_RS_2024_08.partial_cds.gbff")}),
+    # Only cDNA_match rows (NCBI's knownrefseq_alignments), gene and codons from a transcript table (#345)
+    ("knownrefseq_alignments.gff3", GFF3Parser, "GRCh37",
+     {"skip_missing_parents": True, "transcript_table": os.path.join(TEST_DATA_DIR, "knownrefseq_transcripts.tsv")}),
     ("refseq_grch37_mt.gff", GFF3Parser, "GRCh37", {}),
     ("refseq_grch37_103_mt.gff", GFF3Parser, "GRCh37", {}),
     ("refseq_grch38.p14_mt.gff", GFF3Parser, "GRCh38", {}),

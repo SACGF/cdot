@@ -1,0 +1,94 @@
+{
+ "genes": {
+  "675": {
+   "biotype": [
+    "mRNA"
+   ],
+   "description": null,
+   "gene_symbol": "BRCA2",
+   "hgnc": "1101",
+   "source": [
+    "RefSeq"
+   ],
+   "url": "http://fake.url"
+  }
+ },
+ "transcripts": {
+  "NM_900001.1": {
+   "biotype": [
+    "mRNA"
+   ],
+   "gene_name": "BRCA2",
+   "gene_version": "675",
+   "genome_builds": {
+    "GRCh37": {
+     "contig": "NC_000013.10",
+     "exons": [
+      [
+       500,
+       547,
+       1,
+       101,
+       150,
+       "M20 I3 M27"
+      ],
+      [
+       1000,
+       1100,
+       0,
+       1,
+       100,
+       null
+      ]
+     ],
+     "source": [
+      "RefSeq"
+     ],
+     "start": 500,
+     "stop": 1100,
+     "strand": "-",
+     "url": "http://fake.url"
+    }
+   },
+   "hgnc": "1101",
+   "id": "NM_900001.1",
+   "protein": "NP_900001.1",
+   "start_codon": 10,
+   "stop_codon": 130
+  },
+  "NM_900002.1": {
+   "biotype": [
+    "mRNA"
+   ],
+   "gene_name": "BRCA2",
+   "gene_version": "675",
+   "genome_builds": {
+    "GRCh37": {
+     "contig": "NC_000013.10",
+     "exons": [
+      [
+       2000,
+       2100,
+       0,
+       1,
+       100,
+       null
+      ]
+     ],
+     "source": [
+      "RefSeq"
+     ],
+     "start": 2000,
+     "stop": 2100,
+     "strand": "+",
+     "url": "http://fake.url"
+    }
+   },
+   "hgnc": "1101",
+   "id": "NM_900002.1",
+   "protein": "NP_900002.1",
+   "start_codon": 10,
+   "stop_codon": 130
+  }
+ }
+}
