@@ -667,12 +667,12 @@ NC_EXONS_MINUS_MOVED = [[1100, 1105, 2, 31, 35, None], [1200, 1220, 1, 11, 30, N
 
 def test_intrinsic_exon_structure():
     rec = _nc_tx("NR_003051.3", {"GRCh38": NC_EXONS})
-    assert intrinsic_exon_structure(rec) == ("+", (10, 20, 5))
+    assert intrinsic_exon_structure(rec) == ("+", ((1, 10), (11, 30), (31, 35)))
 
 
 def test_intrinsic_exon_structure_minus_strand_in_transcript_order():
     rec = _nc_tx("NR_003051.3", {"GRCh38": NC_EXONS_MINUS}, strand="-")
-    assert intrinsic_exon_structure(rec) == ("-", (10, 20, 5))
+    assert intrinsic_exon_structure(rec) == ("-", ((1, 10), (11, 30), (31, 35)))
 
 
 def test_exon_alignment_gaps():
@@ -710,6 +710,18 @@ def test_noncoding_exon_structure_changed_unsafe():
     assert not safe
     assert "exon structure changed" in reason
     assert "absent" not in reason
+
+
+def test_noncoding_unaligned_start_differs_unsafe():
+    # Same genomic exons and exon lengths, but .1's first transcript base is unaligned,
+    # so every n. coordinate shifts by 1.
+    transcript = _nc_tx("NR_003142.2", {"GRCh38": [[1964995, 1965129, 0, 1, 134, None],
+                                                    [1965405, 1965504, 1, 135, 233, None]]})
+    substitute_transcript = _nc_tx("NR_003142.1", {"GRCh38": [[1964995, 1965129, 0, 2, 135, None],
+                                                              [1965405, 1965504, 1, 136, 234, None]]})
+    safe, reason = is_version_substitution_safe(transcript, substitute_transcript, "GRCh38")
+    assert not safe
+    assert "exon structure changed" in reason
 
 
 def test_noncoding_gap_differs_unsafe():

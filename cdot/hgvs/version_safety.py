@@ -49,7 +49,7 @@ non-coding exon structure changes between versions.
 
 Non-coding transcripts (``NR_``, n. positions) have no CDS, so they are compared on
 their whole exon structure instead (:func:`intrinsic_exon_structure`: strand plus
-per-exon transcript lengths), with the same alignment-gap and same-build placement
+per-exon transcript coordinates), with the same alignment-gap and same-build placement
 checks (:func:`exon_alignment_gaps`, :func:`exon_genomic_spans`).
 """
 
@@ -267,12 +267,13 @@ def intrinsic_exon_structure(transcript, genome_build: Optional[str] = None):
     """Return a version's build-independent exon structure, or ``None``.
 
     The n. analogue of :func:`intrinsic_cds_structure`, for non-coding transcripts.
-    The structure is ``(strand, exon_lengths)`` where ``exon_lengths`` is the tuple
-    of per-exon lengths *in transcript coordinates*, in transcript order. An n.
-    position (exonic, intronic as an offset from an exon boundary, or ``n.-N`` /
-    ``n.*N`` outside the transcript) is counted from the transcript start and the
-    exon boundaries, so it depends only on these lengths plus the genomic placement
-    and alignment gaps of the exons. Equal structure is therefore necessary for an
+    The structure is ``(strand, exon_tx_coords)`` where ``exon_tx_coords`` is the
+    tuple of per-exon ``(tx_start, tx_end)`` transcript coordinates, in transcript
+    order. These give the exon lengths and any unaligned transcript bases before
+    each exon. An n. position (exonic, intronic as an offset from an exon boundary,
+    or ``n.-N`` / ``n.*N`` outside the transcript) is counted from the transcript
+    start and the exon boundaries, so it depends only on these coordinates plus the
+    genomic placement and alignment gaps of the exons. Equal structure is therefore necessary for an
     n. substitution to be coordinate-safe, and is paired with
     :func:`exon_alignment_gaps` (and, when both versions are placed in the target
     build, :func:`exon_genomic_spans`) exactly like the coding check.
@@ -287,7 +288,7 @@ def intrinsic_exon_structure(transcript, genome_build: Optional[str] = None):
     if not exons:
         return None
     exons = sorted(exons, key=lambda e: e[0])
-    return (gb["strand"], tuple(tx_end - tx_start + 1 for tx_start, tx_end, _gap in exons))
+    return (gb["strand"], tuple((tx_start, tx_end) for tx_start, tx_end, _gap in exons))
 
 
 def exon_alignment_gaps(transcript, genome_build: Optional[str] = None):
@@ -567,7 +568,7 @@ def is_version_substitution_safe(transcript, substitute_transcript, genome_build
 
     Non-coding transcripts (both versions without a CDS, eg ``NR_``) are compared
     on their whole exon structure instead: the same strand and per-exon transcript
-    lengths, matching alignment gaps, and (when both are placed in
+    coordinates, matching alignment gaps, and (when both are placed in
     ``genome_build``) the same genomic exon spans.  An n. coordinate depends only
     on those, so this is exact.  A version pair where one is coding and the other
     is not is never safe.  A malformed record (an exon missing its transcript
@@ -590,8 +591,8 @@ def is_version_substitution_safe(transcript, substitute_transcript, genome_build
         coding = transcript_label if transcript_coding else substitute_label
         return False, f"only {coding} is coding (c. and n. coordinates differ)"
     if not transcript_coding:
-        # Non-coding (n.): an n. coordinate depends only on the exon lengths in
-        # transcript order, the alignment gaps and the genomic exon placement.
+        # Non-coding (n.): an n. coordinate depends only on the exon transcript
+        # coordinates, the alignment gaps and the genomic exon placement.
         transcript_exons = intrinsic_exon_structure(transcript, genome_build)
         substitute_exons = intrinsic_exon_structure(substitute_transcript, genome_build)
         if transcript_exons is None or substitute_exons is None:
