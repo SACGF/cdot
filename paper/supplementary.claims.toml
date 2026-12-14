@@ -93,9 +93,9 @@ assert = "clinvar_submitted.era_old_uta_pct < clinvar_submitted.era_recent_uta_p
 message = "UTA by era: 'lowest on the oldest submissions ... and lower on the newest than on 2016-2020'"
 
 [[claim]]
-quote = "dominated by historical-version effects: … or an accession absent entirely"
-assert = "clinvar_submitted_residual.version_refused + clinvar_submitted_residual.coordinate_drift > clinvar_submitted_residual.n_residual / 2"
-message = "'The residual ... is dominated by historical-version effects'"
+quote = "is mostly descriptions that do not fit the cited version"
+assert = "clinvar_submitted_residual.position_out_of_bounds + clinvar_submitted_residual.reference_mismatch + clinvar_submitted_residual.grammar_unsupported > clinvar_submitted_residual.n_residual / 2"
+message = "'The residual ... is mostly descriptions that do not fit the cited version' (position, base or notation)"
 
 [[ok]]
 quote = "which UTA holds no GRCh38 alignment and"
@@ -144,3 +144,15 @@ reason = "'over' is a method term: the count is taken across the timed passes"
 [[ok]]
 quote = "a larger batch is slowed less"
 reason = "arithmetic, not a measurement: a batch makes one request, so the added round trip is spread over more HGVS"
+
+[[ok]]
+quote = "some RefSeq transcript versions have no alignment to a chromosome … annotated them on another build only"
+reason = "method wording: which versions cdot aligns itself ('no', 'only' describe the sources)"
+
+[[ok]]
+quote = "scores within 90% of the best one, … or when less than 95% of it aligns"
+reason = "the splign_alignments.py refusal thresholds (90% ambiguous, 95% low coverage), design values"
+
+[[ok]]
+quote = "Of the rest, … cite an accession absent entirely"
+reason = "method wording: the Table S8 classes ('no chromosome alignment', 'absent entirely' are their definitions)"

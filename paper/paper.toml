@@ -71,6 +71,9 @@ unused_ok = [
     "vvta_alignments.*",
     # the bars of Figure 2; its caption cites 2 of them
     "clinvar_submitted_by_year.*",
+    # alignments cdot made with splign, all builds: the author's Methods and Results
+    # sentences on them are still to come (todo.md)
+    "coverage.splign_count",
     # version-removal ablation, kept in the pipeline for the author to look at after the
     # next full run (SACGF/cdot_private#4 task 8); nothing in the paper cites it
     "version_removal.*",

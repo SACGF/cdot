@@ -71,17 +71,18 @@ def count_in_release(transcripts: dict, latest_json_gz_path: str, latest_url: st
     return sum(len(tx.get("genome_builds", {})) for tx in latest_transcripts.values())
 
 
-def count_transcript_build_pairs(json_gz_path: str, latest_json_gz_path: str = "") -> tuple[int, set, int, str]:
-    """Return (alignment_count, accessions, latest_release_count, latest_release_url) from a
+def count_transcript_build_pairs(json_gz_path: str, latest_json_gz_path: str = "") -> tuple[int, set, int, int]:
+    """Return (alignment_count, accessions, latest_release_count, cdot_aligned_count) from a
     cdot JSON.gz file.
 
-    Each transcript × genome_build pair is one alignment. latest_release_count is how many
+    Each transcript × genome_build pair is one alignment. cdot_aligned_count is how many of
+    them cdot made itself (``aligned_by``, eg splign). latest_release_count is how many
     of them are in the file's newest annotation release: the transcripts of
     ``latest_json_gz_path`` (that release's own cdot file) when it is given, otherwise those
     whose primary alignment is from that release.
     """
     if not json_gz_path:
-        return 0, set(), 0, ""
+        return 0, set(), 0, 0
     transcripts = load_transcripts(json_gz_path)
     url_counts = Counter(
         build_data["url"]
@@ -97,7 +98,9 @@ def count_transcript_build_pairs(json_gz_path: str, latest_json_gz_path: str = "
         latest_count = in_release
     else:
         print(f"  {name}: latest release {latest_url}")
-    return sum(url_counts.values()), set(transcripts), latest_count, latest_url
+    cdot_aligned = sum(1 for tx in transcripts.values()
+                       for build_data in tx.get("genome_builds", {}).values() if build_data.get("aligned_by"))
+    return sum(url_counts.values()), set(transcripts), latest_count, cdot_aligned
 
 
 def main():
@@ -115,11 +118,11 @@ def main():
     parser.add_argument("--vvta-facts",     required=True)
     args = parser.parse_args()
 
-    refseq_grch37_count, refseq_grch37_ids, refseq_grch37_latest, _ = count_transcript_build_pairs(
+    refseq_grch37_count, refseq_grch37_ids, refseq_grch37_latest, refseq_grch37_splign = count_transcript_build_pairs(
         args.refseq_grch37, args.refseq_grch37_latest)
-    refseq_grch38_count, refseq_grch38_ids, refseq_grch38_latest, _ = count_transcript_build_pairs(
+    refseq_grch38_count, refseq_grch38_ids, refseq_grch38_latest, refseq_grch38_splign = count_transcript_build_pairs(
         args.refseq_grch38, args.refseq_grch38_latest)
-    t2t_count, t2t_ids, t2t_latest, _ = count_transcript_build_pairs(args.refseq_t2t, args.refseq_t2t_latest)
+    t2t_count, t2t_ids, t2t_latest, t2t_splign = count_transcript_build_pairs(args.refseq_t2t, args.refseq_t2t_latest)
     ensembl_grch37_count, ensembl_grch37_ids, ensembl_grch37_latest, _ = count_transcript_build_pairs(
         args.ensembl_grch37, args.ensembl_grch37_latest)
     ensembl_grch38_count, ensembl_grch38_ids, ensembl_grch38_latest, _ = count_transcript_build_pairs(
@@ -167,6 +170,11 @@ def main():
         "vvta_refseq_grch37_grch38_count": vvta_facts["refseq_grch37_grch38_count"],
         "refseq_grch37_grch38_vvta_fold":
             round(refseq_grch37_grch38_count / vvta_facts["refseq_grch37_grch38_count"], 1),
+        # Alignments cdot made itself with splign (aligned_by), for versions no source places on a chromosome
+        "refseq_grch37_splign_count": refseq_grch37_splign,
+        "refseq_grch38_splign_count": refseq_grch38_splign,
+        "t2t_splign_count":           t2t_splign,
+        "splign_count":               refseq_grch37_splign + refseq_grch38_splign + t2t_splign,
     }
 
     # How much of each file is in its newest annotation release
