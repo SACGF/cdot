@@ -12,7 +12,7 @@ from intervaltree import IntervalTree
 
 from generate_transcript_data.splign_alignments import read_splign, choose_alignment, build_alignment, \
     alignment_stats, check_split_exons, check, read_cdot_alignments, par_copy, find_par_copy, Compartment, \
-    SplignExon, bad_bases, ungapped_alignment_score, find_unplaced
+    SplignExon, bad_bases, ungapped_alignment_score, find_unplaced, _realign
 
 THIS_FILE_DIR = os.path.dirname(os.path.abspath(getsourcefile(lambda: 0)))
 SPLIGN_FILENAME = os.path.join(THIS_FILE_DIR, "test_data", "splign", "NM_002983.1__NC_000017.11.splign")
@@ -109,8 +109,8 @@ class TestUngappedAlignmentScore(unittest.TestCase):
     GENOME = "ACGTACGTACGGA"
 
     def _score(self, sequence, strand="+", poly_a_length=0):
-        alignment = {"contig": "c", "strand": strand, "exons": [[0, 4, 0, 1, 4, None], [7, 13, 1, 5, 10, None]]}
-        return ungapped_alignment_score(alignment, lambda contig, start, end: self.GENOME[start:end], sequence,
+        alignment = {"strand": strand, "exons": [[0, 4, 0, 1, 4, None], [7, 13, 1, 5, 10, None]]}
+        return ungapped_alignment_score("c", alignment, lambda contig, start, end: self.GENOME[start:end], sequence,
                                         poly_a_length)
 
     def test_substitution(self):
@@ -131,6 +131,40 @@ class TestUngappedAlignmentScore(unittest.TestCase):
         bad, stats = self._score("ACGTTCCGTAAAAA", "-")
         self.assertEqual(bad, 4)
         self.assertEqual(stats["pct_coverage"], 71.4286)
+
+
+class TestRealign(unittest.TestCase):
+    GENOME = "ACGTACGTACGGA"
+    SEQUENCE = "ACGTTACGCA"  # NCBI's ungapped exons place ACGT + TACGGA: 1 mismatch
+
+    def _build_data(self, exons=None, exceptions=("mismatches in transcription",)):
+        exons = exons or [[0, 4, 0, 1, 4, None], [7, 13, 1, 5, 10, None]]
+        return {"contig": "NC_000001.10", "strand": "+", "exons": exons, "cds_start": 1, "cds_end": 12,
+                "genome_mismatch": {"exceptions": list(exceptions), "transl_except": {"Lys": [2]}}}
+
+    def _realign(self, build_data, ops):
+        compartment = Compartment([SplignExon(1, 10, 0, 10, "+", ops)], [])
+        return _realign(build_data, compartment, self.SEQUENCE, lambda contig, start, end: self.GENOME[start:end])
+
+    def test_closer(self):
+        alt_alignments = self._realign(self._build_data(), [("M", 10)])
+        stats = {"num_mismatch": 1, "gap_count": 0, "pct_identity_gap": 90, "pct_coverage": 100}
+        expected = {"strand": "+", "exons": [[0, 4, 0, 1, 4, None], [7, 13, 1, 5, 10, None]], "cds_start": 1,
+                    "cds_end": 12, "start": 0, "stop": 13,
+                    "genome_mismatch": {"exceptions": ["mismatches in transcription"], "alignment": stats}}
+        self.assertEqual(alt_alignments, {"NC_000001.10": [expected]})
+
+    def test_not_closer(self):
+        with self.assertRaises(ValueError) as cm:
+            self._realign(self._build_data(), [("M", 4), ("R", 1), ("M", 5)])
+        self.assertEqual(cm.exception.args, ("not_closer", "splign 1 bad bases, source 1"))
+
+    def test_no_ungapped(self):
+        for build_data in [self._build_data(exceptions=()),
+                           self._build_data(exons=[[0, 4, 0, 1, 4, None], [7, 13, 1, 5, 10, "M3 I1 M2"]])]:
+            with self.assertRaises(ValueError) as cm:
+                self._realign(build_data, [("M", 10)])
+            self.assertEqual(cm.exception.args[0], "no_ungapped")
 
 
 class TestCheck(unittest.TestCase):

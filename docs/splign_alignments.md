@@ -94,6 +94,8 @@ generate_transcript_data/splign_alignments.py --work-dir $WORK to_json \
     Bad bases are the transcript bases, less any poly-A tail, that are substituted, unaligned or in an indel. The
     source's are counted from the genome FASTA (`--genome-fasta`). Its exons are the suspect ones, so aren't
     used for `split_exon`.
+  - for an ungapped version, the source no longer has an ungapped chromosome alignment to compare with, ie it
+    changed after `jobs` was run (`no_ungapped`).
 
   It writes `cdot_splign_alignments.<build>.json.gz`, the realignments to `cdot_splign_realignments.<build>.json.gz`
   (with the source's ungapped alignments in `alt_alignments`, with `genome_mismatch.alignment` worked out from the
