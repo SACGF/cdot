@@ -44,7 +44,10 @@ from typing import Optional
 
 import ijson
 import requests
+from bioutils.sequences import reverse_complement
 from intervaltree import IntervalTree
+
+from cdot import models
 
 from generate_transcript_data.cdot_json import write_cdot_json, _cigar_to_gap_and_length, _add_cds_start_end, \
     _set_alt_alignments
@@ -120,11 +123,8 @@ def read_cdot_alignments(filename):
             if not transcript_id.startswith(("NM_", "NR_")):
                 continue
             build_data = transcript["genome_builds"][genome_build]
-            build_alignments = [(build_data["contig"], build_data)]
-            for contig, contig_alignments in (build_data.get("alt_alignments") or {}).items():
-                build_alignments.extend((contig, a) for a in contig_alignments)
             alignments = [(contig, a["exons"][0][0], a["exons"][-1][1], _ungapped_mismatch(a))
-                          for contig, a in build_alignments if not a.get("aligned_by")]
+                          for contig, a in models.get_alignments(build_data) if not a.get("aligned_by")]
             if alignments:
                 transcripts[transcript_id] = (transcript.get("gene_version"), alignments)
         f.seek(0)
@@ -691,7 +691,7 @@ def ungapped_alignment_score(alignment, genome_sequence, sequence, poly_a_length
     for start, end, _exon_id, transcript_start, _transcript_end, _gap in alignment["exons"]:
         bases = genome_sequence(alignment["contig"], start, end).upper()
         if alignment["strand"] == "-":
-            bases = bases[::-1].translate(_COMPLEMENT)
+            bases = reverse_complement(bases)
         for i, base in enumerate(bases, transcript_start - 1):
             if i < length:
                 placed[i] = base
@@ -702,9 +702,6 @@ def ungapped_alignment_score(alignment, genome_sequence, sequence, poly_a_length
     unaligned = length - len(placed)
     stats = _alignment_stats(mismatches + extra, 0, matches, len(placed) + extra, len(placed) / length)
     return mismatches + extra + unaligned, stats
-
-
-_COMPLEMENT = str.maketrans("ACGTN", "TGCAN")
 
 
 def read_transcripts(filenames, transcript_ids) -> tuple[dict, dict]:
@@ -731,10 +728,7 @@ _NOT_COPIED = {"genome_builds", "lrg", "lrg_protein", "suppressed"}
 
 def _official_ungapped(build_data) -> list[tuple[str, dict]]:
     """ [(contig, alignment)] of the ungapped_mismatch chromosome alignments (not cdot's) of a build """
-    alignments = [(build_data["contig"], build_data)]
-    for contig, contig_alignments in (build_data.get("alt_alignments") or {}).items():
-        alignments.extend((contig, a) for a in contig_alignments)
-    return [(contig, a) for contig, a in alignments
+    return [(contig, a) for contig, a in models.get_alignments(build_data)
             if _on_chromosome(contig) and not a.get("aligned_by") and _ungapped_mismatch(a)]
 
 
