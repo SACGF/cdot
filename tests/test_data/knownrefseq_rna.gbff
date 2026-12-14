@@ -1,0 +1,79 @@
+LOCUS       NM_000059              11954 bp    mRNA    linear   PRI 10-SEP-2026
+DEFINITION  Homo sapiens BRCA2 DNA repair associated (BRCA2), transcript
+            variant 1, mRNA.
+ACCESSION   NM_000059
+VERSION     NM_000059.4
+FEATURES             Location/Qualifiers
+     source          1..11954
+                     /organism="Homo sapiens"
+                     /mol_type="mRNA"
+                     /db_xref="taxon:9606"
+                     /chromosome="13"
+                     /map="13q13.1"
+     gene            1..11954
+                     /gene="BRCA2"
+                     /gene_synonym="BRCC2; BROVCA2; FACD; FAD; FAD1; FANCD;
+                     FANCD1; GLM3; PNCA2; XRCC11"
+                     /note="BRCA2 DNA repair associated"
+                     /db_xref="GeneID:675"
+                     /db_xref="HGNC:HGNC:1101"
+                     /db_xref="MIM:600185"
+     exon            1..160
+                     /gene="BRCA2"
+                     /gene_synonym="BRCC2; BROVCA2; FACD; FAD; FAD1; FANCD;
+                     FANCD1; GLM3; PNCA2; XRCC11"
+                     /inference="alignment:Splign:2.1.0"
+     CDS             200..10456
+                     /gene="BRCA2"
+                     /gene_synonym="BRCC2; BROVCA2; FACD; FAD; FAD1; FANCD;
+                     FANCD1; GLM3; PNCA2; XRCC11"
+                     /note="isoform 1 is encoded by transcript variant 1;
+                     BRCA1/BRCA2-containing complex, subunit 2; breast cancer
+                     type 2 susceptibility protein; DNA repair-associated
+                     BRCA2; breast cancer 2 tumor suppressor; breast and
+                     ovarian cancer susceptibility gene, early onset; Fanconi
+                     anemia group D1 protein; breast and ovarian cancer
+                     susceptibility protein 2; breast cancer 2, early onset;
+                     mutant BRCA2; mutant DNA repair-associated protein 2;
+                     BRCA2 DNA repair associated protein"
+                     /codon_start=1
+                     /product="breast cancer type 2 susceptibility protein
+                     isoform 1"
+                     /protein_id="NP_000050.3"
+                     /db_xref="CCDS:CCDS9344.1"
+                     /db_xref="GeneID:675"
+                     /db_xref="HGNC:HGNC:1101"
+                     /db_xref="MIM:600185"
+ORIGIN      
+//
+
+LOCUS       NR_046018               1652 bp    RNA     linear   PRI 03-SEP-2020
+DEFINITION  Homo sapiens DEAD/H-box helicase 11 like 1 (pseudogene) (DDX11L1),
+            non-coding RNA.
+ACCESSION   NR_046018 XM_003403543
+VERSION     NR_046018.2
+FEATURES             Location/Qualifiers
+     source          1..1652
+                     /organism="Homo sapiens"
+                     /mol_type="transcribed RNA"
+                     /db_xref="taxon:9606"
+                     /chromosome="1"
+                     /map="1p36.33"
+     gene            1..1652
+                     /gene="DDX11L1"
+                     /note="DEAD/H-box helicase 11 like 1 (pseudogene)"
+                     /pseudo
+                     /db_xref="GeneID:100287102"
+                     /db_xref="HGNC:HGNC:37102"
+     misc_RNA        1..1652
+                     /gene="DDX11L1"
+                     /product="DEAD/H-box helicase 11 like 1 (pseudogene)"
+                     /pseudo
+                     /db_xref="GeneID:100287102"
+                     /db_xref="HGNC:HGNC:37102"
+     exon            1..354
+                     /gene="DDX11L1"
+                     /inference="alignment:Splign:2.1.0"
+                     /pseudo
+ORIGIN      
+//

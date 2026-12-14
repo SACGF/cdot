@@ -173,8 +173,8 @@ requested version is in no build at all.
   UTR-intronic position; covering that needs full non-coding exon structure, not just length.
   Uncertain ranges are handled too (`c.(-30_5)del` touches the 5'UTR).
 - Non-coding transcripts (`NR_`, `n.` positions) have no CDS, so they are compared on their
-  whole exon structure instead (`intrinsic_exon_structure`: strand plus per-exon lengths in
-  transcript coordinates), with matching alignment gaps across all exons and, when both
+  whole exon structure instead (`intrinsic_exon_structure`: strand plus per-exon transcript
+  coordinates), with matching alignment gaps across all exons and, when both
   versions are placed in the target build, the same genomic exon spans. A pair where one
   version is coding and the other is not is never safe. This path has not been measured
   against real releases the way the coding check has.

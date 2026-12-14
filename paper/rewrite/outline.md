@@ -2506,3 +2506,5 @@ its own alignments were wrong.
   "... latest UTA {uta} and VVTA {vvta_version}.", both as suggested, his OK (2026-12-14 night); "and latest UTA" to ", latest UTA".
 - Results, Shariant sentence: "... vs UTA {uta} and VVTA {historical.vvta_resolved_pct}", the
   abstract's form, his OK (2026-12-14 night).
+- Methods, merge order, as typed (2026-12-14 night): "using our alignments first, NCBI's archived
+  knownrefseq_alignments files, then official releases chronologically".

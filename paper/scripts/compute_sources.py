@@ -42,9 +42,11 @@ def main():
     row = {}
     for key, (consortium, build) in BUILDS.items():
         entries = cfg.get(consortium, {}).get(build, {}) or {}
-        # An annotation release is an entry with one url. UTA and NCBI's historical
-        # alignment file are sources too, but not annotation releases.
-        row[f"{key}_releases"] = sum(1 for v in entries.values() if "url" in v)
+        # An annotation release is an entry with one url. cdot's splign alignments and NCBI's
+        # archived knownrefseq_alignments (which need a transcript table) are sources too,
+        # but not annotation releases.
+        row[f"{key}_releases"] = sum(1 for v in entries.values()
+                                     if "url" in v and "transcript_table_url" not in v)
     refseq_urls = [v["url"] for entries in cfg["refseq"].values() for v in entries.values() if "url" in v]
     row["refseq_latest_release"] = max(tag for url in refseq_urls for tag in re.findall(r"RS_\d{4}_\d{2}", url))
     row["grch38_first_release_year"] = GRCH38_FIRST_RELEASE_YEAR

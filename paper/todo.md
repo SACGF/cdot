@@ -12,43 +12,76 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
 - VVTA's throughput is not measured: it is UTA's schema and code, so its speed is UTA's (his
   decision, 2026-12-14). Removed from the benchmark rule, `compute_benchmark.py` and `benchmark.csv`.
 
-## Next steps (written 2026-12-14)
+## Next steps (updated 2026-12-14, evening)
 
-1. Check the 2026-12-14 rehearsal (Numbers) has finished (`REMEASURE_DONE` at the end of its
-   log) and run `vibepaper check` on its facts in its worktree. Report what fails. Commit
-   nothing from it.
-2. While data runs: list what has changed in cdot since his last edits to the paper text (the
-   "as the author typed them" commits of 2026-12-11 and the review items of 2026-12-12 in
-   "Where we are" below). Since then: #319 splign alignments (`aligned_by`), #323 T2T splign,
-   #325 PAR chrY copies, #322 historical CDS, #324 `official_alignments_only`, #331
-   `best_alignment`, #332 UTA no longer a source, #337/#342 GFF `match` rows give NCBI's
-   GRCh37 gaps, #318 `clean_hgvs_with_transcripts`, #333 CC0 data licence (check
-   `CHANGELOG.md`, `CHANGELOG-data.md` and the closed issues for anything missed). For each,
-   say what he needs to write, in which file and section, and which supplement section it
-   points to. The agent writes the supplement text itself (it is AI text); he writes the
-   main text sentences. Never polish his sentences.
-3. Data 0.2.41 draft from `main`. The draft of 2026-12-14 came from the test branch
-   `data-draft-0.2.41-splign-test`, which still has the splign GRCh37 realignments of the
-   closed PR #338, so its GRCh37 numbers are not what `main` builds (#342 replaced it).
-   Before a run from `main`: (a) `JSON_SCHEMA_VERSION` is still 0.2.40 on `main`, bump it;
-   (b) the yaml's splign `json_url`s point at the build input release
-   `splign_alignments_2026_12`, still a draft, so the download 404s until he publishes it
-   (his step), or rebase the test branch onto `main` without the realign source and run that;
-   (c) the GRCh37 splign file was made from a GRCh37 merge before #342, so look at the
-   "Check splign alignments" warnings: if many GRCh37 versions are not given to splign,
-   rerun `jobs`/`to_json` (`docs/splign_alignments.md`, work dir
-   `/data/cdot/splign_2026_12_14/work` has every sequence fetched) and re-upload.
-   Then delete the test branch.
-4. One more rehearsal on that draft with local `main` as cdot 0.2.42 (he wants one more
-   run to catch new bugs before the code release). Same config and driver as the
-   2026-12-14 rehearsal with a new worktree.
-5. He releases cdot 0.2.42 and data 0.2.41 (his steps, never ours), then the final
-   re-measure on PyPI 0.2.42 (Numbers).
+Done on 2026-12-14 (afternoon and evening):
 
-Not decided yet (2026-12-14), my suggestion is after 0.2.41: #335 (moves 10 submitted pairs), #283 (about 2 to 3
-days; step 1, measuring how many transcripts differ, is cheap and could run first). The
-673 `no_data` pairs on versions splign refused as `ambiguous` (Numbers) may be worth a
-look before 0.2.41.
+- Rebuild run 49206805278 of the draft from `main` passed; its splign check says every version
+  with no chromosome alignment was given to splign on all 3 builds. The full draft is in
+  `/data/cdot/data_v0.2.41-draft-main` (21 files). `data-draft-0.2.41-splign-test` is deleted.
+- His sentences on the paper branch `paper-data-0.2.41-112` (e978fe3, pushed; what he typed is in
+  `rewrite/outline.md`, "Methods edits of 2026-12-14" and after):
+  - Methods, Data sources: UTA cut; "We also produce our own alignments ..." and "The merged
+    historical cdot releases are created using our alignments first ..." (with the "newer copy,
+    which contains corrections ..." clause joined back on at his request).
+  - Introduction cdot paragraph: "... as well as produces additional alignments with splign, then
+    converts them ...".
+  - Results coverage: the "gain" sentence names our own alignments; a new sentence comparing them
+    with UTA and VVTA (facts `splign_comparison.*`, below). Its first clause, "UTA and VVTA also
+    produce some of their own alignments", is wrong for UTA (UTA's are NCBI's): he is to retype it.
+  - Abstract: "Data files (JSON.gz) are published under CC0 on the GitHub releases page".
+  - Methods sequence paragraph: "... from the original GTF/GFF or our own splign alignments."
+  - Discussion limitations, after the "Version substitution is off by default" sentence: "Performing
+    our own alignments involves a number of choices and thresholds ..." and the
+    `official_alignments_only=True` sentence.
+- Table 1 lists "cdot (splign)" rows per build; the RefSeq rows count official alignments only
+  (`coverage.*_official_count`, new in `compute_coverage.py`), and their "In latest release" is out
+  of those.
+- New rule `splign_comparison` (`scripts/compare_splign_alignments.py`, in `COMPUTED_FACTS`):
+  cdot's own alignments against UTA's and VVTA's of the same version and contig, exact
+  (`uta_agree_pct`, `vvta_agree_pct`) and same exons with the indel allowed to move
+  (`*_same_exons_pct`). On the splign files before #345: UTA 17,751 compared, 97.9% / 99.8%; VVTA
+  19,205, 97.6% / 99.3%. The UTA set is almost all GRCh37 (17,726), and is NCBI's alignments.
+- That comparison found NCBI's archived `knownrefseq_alignments` snapshots
+  (`refseq/H_sapiens/alignments/ARCHIVE/all/`, daily until Feb 2024; UTA loaded them 2015 to 2018).
+  He wants them in 0.2.41: issue #345, PR #346 (`ncbi-alignments-345`, not merged),
+  `generate_transcript_data/ncbi_alignments.py`. Converted on the draft's merged files
+  (`/data/cdot/ncbi_alignments_2026_12/`, snapshots in `work/`): GRCh37 51,883 versions on a
+  chromosome, GRCh38 2,383; identical to our splign alignment for 98.8% and 98.9% where both exist;
+  720 and 263 that splign refused. Uploaded to the draft build input release
+  `ncbi_alignments_2026_12` (unpublished: his step, before the data release).
+- Draft rebuild from the test branch `data-draft-0.2.41-ncbi-test` (PR #346 plus the
+  download-from-draft commit; not for merging): run 49213506701 (`reuse_run_id` 49206805278), was
+  still running when this was written.
+
+Next:
+
+1. When run 49213506701 has finished: check its "Check splign alignments" step, download the draft
+   to `/data/cdot/data_v0.2.41-draft-main` (replacing the files there).
+2. Rehearsal on that draft from a worktree of `paper-data-0.2.41-112` (same setup as before: rename
+   the old pass tables `remeasure-2026-12-09/cdot-0.2.42_data-0.2.41` to `...-draft-2026-12-14`;
+   rebuild `/data/cdot/venv-cdot-0.2.42-local` from `main`; config
+   `/data/clinvar/2026-10/remeasure-data-0.2.41-draft-client-0.2.42-local.yaml`; driver
+   `/data/cdot/splign_2026_12_14/run_rehearsal.sh`; symlink `.venv`). `/data` has about 9 GB free:
+   the snapshots in `/data/cdot/ncbi_alignments_2026_12/work` (about 400 MB) can go once #346 merges.
+   Run nothing else large at the same time.
+3. Then with him, one at a time, on the rehearsal's numbers: #345 shrinks the splign alignments
+   (GRCh37 from about 56k to about 4k), so Table 1's splign rows, the Results comparison sentence
+   (its first clause to retype; most of what it compared is now NCBI's own alignment) and the
+   "gain" sentence move. Introduction and Methods may want NCBI's archived alignment files named as
+   a source; the supplement's Data sources list needs them (AI text). Whether the 673 `no_data`
+   pairs on `ambiguous` versions are fixed by the 720 GRCh37 versions NCBI has.
+4. Still owed from the list of 2026-12-14: the VVTA sentences (review item 5: cdot now about 99.8%
+   against VVTA 99.5%, VVTA-only pairs 17,252 to 754); his yes/no on moving "This gain comes
+   from ..." after the first comparison (it follows the RefSeq-only one, where Ensembl adds
+   nothing) and on using `refseq_grch38_official_count` in "just over a third"; the abstract's
+   sources sentence was left without splign (over 150 words).
+5. He merges #344 and #346, publishes `splign_alignments_2026_12` and `ncbi_alignments_2026_12`,
+   releases cdot 0.2.42 and data 0.2.41, then the final re-measure on PyPI 0.2.42 (Numbers), then
+   the paper branch merges with its facts.
+
+Not decided yet (2026-12-14), my suggestion is after 0.2.41: #335 (moves 10 submitted pairs), #283
+(about 2 to 3 days; step 1, measuring how many transcripts differ, is cheap and could run first).
 
 ## Where we are (2026-12-12, end of the session on the review sentences)
 

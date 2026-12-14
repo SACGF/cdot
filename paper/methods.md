@@ -8,7 +8,7 @@ GFF3 [@OLeary2016] and Ensembl GTF [@Martin2023] releases for GRCh37, GRCh38, an
 the official releases.
 We also provide a cdot download which includes all of the historical releases RefSeq or
 Ensembl have made for a particular genome build. The merged historical cdot releases are created
-using our alignments first, then official releases chronologically, so official and more
+using our alignments first, NCBI's archived knownrefseq_alignments files, then official releases chronologically, so official and more
 recent releases will overwrite any custom or older alignments with a newer copy, which contains corrections or
 new information such as alignment gaps. Updating
 a data release involves adding a new GTF/GFF to a YAML file then triggering a workflow on

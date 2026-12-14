@@ -359,8 +359,8 @@ def read_cds(filename) -> dict[str, Optional[tuple[int, int]]]:
     return cds
 
 
-def fetch_ncbi_fasta(accessions, rettype, retries=5) -> dict[str, str]:
-    """ {FASTA header: sequence} from NCBI E-utilities efetch, for a batch of nuccore accession versions """
+def efetch_text(accessions, rettype, retries=5) -> str:
+    """ NCBI E-utilities efetch text (eg rettype "fasta" or "ft") for a batch of nuccore accession versions """
     data = {"db": "nuccore", "id": ",".join(accessions), "rettype": rettype, "retmode": "text", "tool": "cdot"}
     for attempt in range(retries):
         time.sleep(0.4)  # NCBI allows 3 requests a second without an API key
@@ -368,20 +368,25 @@ def fetch_ncbi_fasta(accessions, rettype, retries=5) -> dict[str, str]:
             response = requests.post(EFETCH_URL, data=data, timeout=300)
             if response.status_code != 429 and response.status_code < 500:
                 response.raise_for_status()
-                sequences = {}
-                header = None
-                for line in response.text.splitlines():
-                    if line.startswith(">"):
-                        header = line[1:]
-                        sequences[header] = []
-                    elif header and line:
-                        sequences[header].append(line.strip().upper())
-                return {header: "".join(lines) for header, lines in sequences.items()}
-        except (requests.ConnectionError, requests.Timeout):
+                return response.text
+        except (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError):
             if attempt == retries - 1:
                 raise
         time.sleep(2 ** attempt)
     raise RuntimeError(f"efetch failed after {retries} attempts")
+
+
+def fetch_ncbi_fasta(accessions, rettype) -> dict[str, str]:
+    """ {FASTA header: sequence} from NCBI E-utilities efetch, for a batch of nuccore accession versions """
+    sequences = {}
+    header = None
+    for line in efetch_text(accessions, rettype).splitlines():
+        if line.startswith(">"):
+            header = line[1:]
+            sequences[header] = []
+        elif header and line:
+            sequences[header].append(line.strip().upper())
+    return {header: "".join(lines) for header, lines in sequences.items()}
 
 
 def _splign_filename(align_dir, job):

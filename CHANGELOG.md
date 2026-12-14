@@ -13,6 +13,10 @@
 - #331 - `FastaSeqFetcher` checks the `genome_mismatch` of the alignment it builds the sequence from, including `alt_alignments`
 - #331 - `RESTDataProvider` holds the transcripts and genes it fetches as `cdot.models` structs, as `JSONDataProvider` does, so `get_transcript()` returns a `models.Transcript` instead of a dict. Reads with `record["key"]` and `record.get("key")` work as before
 
+### Fixed
+
+- #343 - Transcript version substitution for an `n.` position is refused when the versions have different unaligned transcript bases
+
 ## [0.2.41] - 2026-12-10
 
 ### Fixed

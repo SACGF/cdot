@@ -2,6 +2,7 @@
     and feed it to a TranscriptBuilder, asking the AnnotationConsortium (RefSeq/Ensembl) for anything
     the two consortia write differently. See issue #101 """
 import abc
+import csv
 import logging
 import re
 from bioutils.assemblies import get_assembly
@@ -14,7 +15,7 @@ from generate_transcript_data.alt_scaffold_placement import ENSEMBL_PATCH_PREFIX
 from generate_transcript_data.annotation_consortium import get_annotation_consortium, detect_annotation_consortium
 from generate_transcript_data.file_utils import open_text
 from generate_transcript_data.gff_reader import Feature, GFFReader
-from generate_transcript_data.transcript_builder import TranscriptBuilder, CODING_FEATURES
+from generate_transcript_data.transcript_builder import TranscriptBuilder, CODING_FEATURES, GENE_SYMBOL
 
 EXCLUDE_BIOTYPES = {"transcript"}  # feature.type we won't put into biotype
 
@@ -33,27 +34,56 @@ def get_name_ac_map(assembly_name):
     return name_ac_map
 
 
-def read_genbank_cds(filename) -> dict[str, tuple[int, int, str]]:
-    """ {transcript accession: (start_codon, stop_codon, protein)} from the CDS features with a protein_id in a
-        GenBank flat file, eg NCBI's knownrefseq_rna.gbff (a pseudo CDS has no protein_id). Codons are 0-based
-        half-open transcript positions. Read a line at a time, as the file is large """
-    transcript_cds = {}
-    accession = None
-    location = None  # Of the CDS feature being read
-    with open_text(filename) as f:
-        for line in f:
-            if line.startswith("VERSION"):
-                accession = line.split()[1]
-            elif line.startswith("     CDS "):
-                location = line.split()[1]
-            elif location is not None:
-                if not line.startswith(" " * 21):  # Next feature or section
-                    location = None
-                elif m := re.match(r'/protein_id="(.+)"', line.strip()):
+def read_genbank_records(lines) -> dict[str, dict]:
+    """ {transcript accession: row of TRANSCRIPT_TABLE_COLUMNS} from the lines of a GenBank flat file, eg NCBI's
+        knownrefseq_rna.gbff: the gene of the gene feature, and the codons and protein of the first CDS with a
+        protein_id (a pseudo CDS has none). Codons are 0-based half-open transcript positions """
+    records = {}
+    row = None
+    feature_type = location = None  # Of the feature being read
+    for line in lines:
+        if line.startswith("VERSION"):
+            accession = line.split()[1]
+            row = records[accession] = {"transcript": accession}
+            feature_type = None
+        elif line.startswith("     ") and line[5] != " ":  # Next feature
+            feature_type, location = line.split()[:2]
+        elif feature_type and line.startswith(" " * 21):
+            qualifier = line.strip()
+            if feature_type == "gene":
+                if m := re.match(r'/gene="(.+)"', qualifier):
+                    row.setdefault("gene_symbol", m.group(1))
+                elif m := re.match(r'/db_xref="GeneID:(.+)"', qualifier):
+                    row.setdefault("gene_id", m.group(1))
+                elif m := re.match(r'/db_xref="HGNC:HGNC:(.+)"', qualifier):
+                    row.setdefault("hgnc", m.group(1))
+            elif feature_type == "CDS" and "protein" not in row:
+                if m := re.match(r'/protein_id="(.+)"', qualifier):
                     positions = [int(p) for p in re.findall(r"\d+", location)]
-                    transcript_cds[accession] = (min(positions) - 1, max(positions), m.group(1))
-                    location = None
-    return transcript_cds
+                    row.update(start_codon=min(positions) - 1, stop_codon=max(positions), protein=m.group(1))
+        else:
+            feature_type = None  # Next section
+    return records
+
+
+def read_genbank_cds(filename) -> dict[str, tuple[int, int, str]]:
+    """ {transcript accession: (start_codon, stop_codon, protein)} of the GenBank flat file, see
+        read_genbank_records. Read a line at a time, as the file is large """
+    with open_text(filename) as f:
+        return {accession: (row["start_codon"], row["stop_codon"], row["protein"])
+                for accession, row in read_genbank_records(f).items() if "protein" in row}
+
+
+# NCBI's gene, CDS and protein of transcript versions, made by ncbi_alignments.py. Codons are 0-based half-open
+# transcript positions, all but transcript can be empty
+TRANSCRIPT_TABLE_COLUMNS = ["transcript", "gene_id", "gene_symbol", "hgnc", "start_codon", "stop_codon", "protein"]
+
+
+def read_transcript_table(filename) -> dict[str, dict]:
+    """ {transcript accession: row} of the transcript table, without the empty values """
+    with open_text(filename) as f:
+        return {row["transcript"]: {k: v for k, v in row.items() if v}
+                for row in csv.DictReader(f, delimiter="\t")}
 
 
 class GFFParser(abc.ABC):
@@ -64,9 +94,11 @@ class GFFParser(abc.ABC):
     def __init__(self, filename, genome_build, url,
                  discard_contigs_with_underscores=True, no_contig_conversion=False,
                  skip_missing_parents=False, annotation_consortium: Optional[str] = None,
-                 genbank_cds: Optional[str] = None):
+                 genbank_cds: Optional[str] = None, transcript_table: Optional[str] = None):
         """ annotation_consortium: 'refseq', 'ensembl' or 'generic', detected from the file if not given
-            genbank_cds: GenBank flat file of the transcripts, whose CDS gives the codons (see read_genbank_cds) """
+            genbank_cds: GenBank flat file of the transcripts, whose CDS gives the codons (see read_genbank_cds)
+            transcript_table: TSV (see read_transcript_table) of the gene, codons and protein of transcripts that
+            have only cDNA_match rows (eg NCBI's knownrefseq_alignments) """
         self.filename = filename
         self.genome_build = genome_build
         self.url = url
@@ -96,7 +128,15 @@ class GFFParser(abc.ABC):
         if annotation_consortium is None:
             annotation_consortium = detect_annotation_consortium(filename)
         self.consortium = get_annotation_consortium(annotation_consortium)
-        transcript_cds = read_genbank_cds(genbank_cds) if genbank_cds else None
+        transcript_cds = read_genbank_cds(genbank_cds) if genbank_cds else {}
+        self.transcript_table = {}
+        if transcript_table:
+            for transcript_accession, row in read_transcript_table(transcript_table).items():
+                if "gene_id" in row:
+                    self.transcript_table[transcript_accession] = row
+                    if "protein" in row:
+                        transcript_cds[transcript_accession] = (int(row["start_codon"]), int(row["stop_codon"]),
+                                                                row["protein"])
         self.builder = TranscriptBuilder(genome_build, url, name_ac_map, transcript_cds)
 
     @abc.abstractmethod
@@ -365,6 +405,8 @@ class GFF3Parser(GFFParser):
     def _handle_transcript_data(self, transcript_accession, feature, parent_id):
         """ An exon/CDS/UTR/cDNA_match row of a transcript, part of the alignment of its parent transcript row """
         transcript = self.builder.transcripts.get(transcript_accession)
+        if not transcript and feature.type == "cDNA_match" and transcript_accession in self.transcript_table:
+            transcript = self._create_transcript_from_table(transcript_accession, feature)
         if not transcript:
             # cDNA_match rows name their transcript in Target, which can be absent from the annotation
             msg = f"Couldn't find transcript data for accession '{transcript_accession}'"
@@ -379,6 +421,18 @@ class GFF3Parser(GFFParser):
         else:
             alignment = self.builder.get_alignment(transcript_accession, parent_id, feature)
         self._gff_handle_transcript_data(alignment, transcript, feature)
+
+    def _create_transcript_from_table(self, transcript_accession, feature):
+        """ A transcript with only cDNA_match rows, its gene from the transcript table """
+        row = self.transcript_table[transcript_accession]
+        gene_data = self.builder.get_or_create_gene(feature, row["gene_id"])
+        gene_data[GENE_SYMBOL] = row.get("gene_symbol")
+        if hgnc := row.get("hgnc"):
+            gene_data["hgnc"] = hgnc
+        transcript = self.builder.create_transcript(feature, transcript_accession, gene_data)
+        if feature.source:
+            transcript["source"].add(feature.source)
+        return transcript
 
     def _handle_transcript_row(self, feature, parent_id):
         """ A row that creates a transcript. There are so many different transcript ontology terms that this
