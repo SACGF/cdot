@@ -51,52 +51,58 @@ def get_name_ac_map(assembly_name):
     return make_name_ac_map(_get_patch_assembly_name(assembly_name))
 
 
-def _replace(record, **changes):
-    """ Copy of a cdot record (dict or models struct) with changes """
-    if isinstance(record, dict):
-        return record | changes
-    return msgspec.structs.replace(record, **changes)
+# The primary alignment is the GenomeBuild itself, the others are its alt_alignments
+_Alignment = Union[models.GenomeBuild, models.AltAlignment]
+_ContigAlignment = tuple[str, _Alignment]
 
-
-_ALIGNMENT_FIELDS = ("strand", "exons", "cds_start", "cds_end", "start", "stop", "aligned_by", "genome_mismatch")
+# The fields of one alignment. GenomeBuild has them for its primary alignment
+_ALIGNMENT_FIELDS: tuple[str, ...] = models.AltAlignment.__struct_fields__
 # First data with aligned_by and genome_mismatch on alt_alignments
 _BEST_ALIGNMENT_DATA_VERSION = (0, 2, 41)
 
 
-def _alignment_score(alignment):
-    """ Sort key, lowest for the alignment closest to the genome. From genome_mismatch.alignment, which is only
-        there when the alignment isn't perfect """
-    stats = (alignment.get("genome_mismatch") or {}).get("alignment") or {}
-    return (-stats.get("pct_coverage", 100), -stats.get("pct_identity_gap", 100),
-            stats.get("gap_count", 0), stats.get("num_mismatch", 0))
+def _alignment_score(alignment: _Alignment) -> tuple[float, float, int, int]:
+    """ Sort key, lowest for the alignment closest to the genome: highest coverage, then highest identity, then
+        fewest gaps, then fewest mismatches. From genome_mismatch.alignment, which is only there when the
+        alignment isn't perfect """
+    genome_mismatch = alignment.genome_mismatch
+    stats = (genome_mismatch and genome_mismatch.alignment) or {}
+    pct_coverage = stats.get("pct_coverage", 100)
+    pct_identity_gap = stats.get("pct_identity_gap", 100)
+    gap_count = stats.get("gap_count", 0)
+    num_mismatch = stats.get("num_mismatch", 0)
+    # Percentages are negated so that higher sorts first
+    return -pct_coverage, -pct_identity_gap, gap_count, num_mismatch
 
 
-def _with_primary_alignment(build, contig, primary, alignments):
-    """ The build with (contig, primary) as its primary alignment and the rest of alignments [(contig,
-        alignment)] in alt_alignments. url is kept when the primary alignment comes from the same source """
-    alt_alignments = defaultdict(list)
-    for c, alignment in alignments:
+def _with_primary_alignment(build: models.GenomeBuild, contig: str, primary: _Alignment,
+                            alignments: list[_ContigAlignment]) -> models.GenomeBuild:
+    """ The build with primary (on contig) as its primary alignment, and every other alignment in alignments in
+        alt_alignments. url is kept when the primary alignment comes from the same source """
+    alt_alignments: dict[str, list[_Alignment]] = defaultdict(list)
+    for alignment_contig, alignment in alignments:
         if alignment is primary:
             continue
         if alignment is build:  # The old primary alignment
-            fields = {k: v for k in _ALIGNMENT_FIELDS if (v := build.get(k)) is not None}
-            alignment = fields if isinstance(build, dict) else models.AltAlignment(**fields)
-        alt_alignments[c].append(alignment)
+            alignment = models.AltAlignment(**{k: getattr(build, k) for k in _ALIGNMENT_FIELDS})
+        alt_alignments[alignment_contig].append(alignment)
     for contig_alignments in alt_alignments.values():
         contig_alignments.sort(key=lambda a: models.get_span(a)[0])
-    url = build.get("url") if primary.get("aligned_by") == build.get("aligned_by") else None
-    return _replace(build, contig=contig, url=url, alt_alignments=dict(sorted(alt_alignments.items())) or None,
-                    other_chroms=sorted(set(alt_alignments) - {contig}) or None,
-                    **{k: primary.get(k) for k in _ALIGNMENT_FIELDS})
+    url = build.url if primary.aligned_by == build.aligned_by else None
+    return msgspec.structs.replace(build, contig=contig, url=url,
+                                   alt_alignments=dict(sorted(alt_alignments.items())) or None,
+                                   other_chroms=sorted(set(alt_alignments) - {contig}) or None,
+                                   **{k: getattr(primary, k) for k in _ALIGNMENT_FIELDS})
 
 
-def _choose_alignment(build, official_alignments_only, best_alignment):
+def _choose_alignment(build: models.GenomeBuild, official_alignments_only: bool,
+                      best_alignment: bool) -> Optional[models.GenomeBuild]:
     """ The build with the primary alignment chosen as JSONDataProvider's options say, None if it has no
         alignment left. Alignments on a RefSeqGene (NG_) stay in alt_alignments """
-    alignments = list(models.get_alignments(build))
+    alignments: list[_ContigAlignment] = list(models.get_alignments(build))
     num_alignments = len(alignments)
     if official_alignments_only:
-        alignments = [(c, a) for c, a in alignments if not a.get("aligned_by")]
+        alignments = [(c, a) for c, a in alignments if not a.aligned_by]
     if not (candidates := [(c, a) for c, a in alignments if not c.startswith("NG_")]):
         return None
     contig, primary = candidates[0]
@@ -107,26 +113,28 @@ def _choose_alignment(build, official_alignments_only, best_alignment):
     return _with_primary_alignment(build, contig, primary, alignments)
 
 
-def _check_best_alignment_data_version(data_version: str):
+def _check_best_alignment_data_version(data_version: str) -> None:
+    """ Raises ValueError if data_version (eg "0.2.41") is too old for best_alignment """
     if tuple(int(v) for v in data_version.split(".")) < _BEST_ALIGNMENT_DATA_VERSION:
         raise ValueError(f"best_alignment needs cdot data >= {'.'.join(map(str, _BEST_ALIGNMENT_DATA_VERSION))} "
                          f"(alt_alignments with genome_mismatch), this is {data_version}")
 
 
-def _choose_alignments(transcript, official_alignments_only, best_alignment):
+def _choose_alignments(transcript: Optional[models.Transcript], official_alignments_only: bool,
+                       best_alignment: bool) -> Optional[models.Transcript]:
     """ The transcript with each build's primary alignment chosen (see _choose_alignment). None if it has no
         build left """
     if not transcript:
         return transcript
-    genome_builds = {}
-    for genome_build, build in transcript["genome_builds"].items():
+    genome_builds: dict[str, models.GenomeBuild] = {}
+    for genome_build, build in transcript.genome_builds.items():
         if new_build := _choose_alignment(build, official_alignments_only, best_alignment):
             genome_builds[genome_build] = new_build
     if not genome_builds:
         return None
-    if all(genome_builds.get(b) is build for b, build in transcript["genome_builds"].items()):
+    if all(genome_builds.get(b) is build for b, build in transcript.genome_builds.items()):
         return transcript
-    return _replace(transcript, genome_builds=genome_builds)
+    return msgspec.structs.replace(transcript, genome_builds=genome_builds)
 
 
 class AbstractJSONDataProvider(Interface):
@@ -191,7 +199,9 @@ class AbstractJSONDataProvider(Interface):
     def get_transcript(self, tx_ac):
         """
         Return cdot's transcript record for a versioned accession (eg ``"NM_000059.4"``),
-        a dict in the cdot JSON data format, or None if the provider doesn't hold it.
+        or None if the provider doesn't hold it. :class:`JSONDataProvider` and :class:`RESTDataProvider`
+        return a :class:`cdot.models.Transcript`. Read fields with ``record["key"]`` or
+        ``record.get("key")``, which also work on the plain dict another provider may return.
 
         The public way for code outside the provider (eg :func:`cdot.hgvs.fix_c_to_p`)
         to read a record's fields, such as ``translation`` and ``genome_builds``.
@@ -1035,8 +1045,10 @@ class RESTDataProvider(AbstractJSONDataProvider):
                 f"cdot REST server '{self.url}' does not support LRGs (needs the 'lrg' feature and data "
                 f">= {'.'.join(map(str, self.LRG_DATA_VERSION))}, server has {self.capabilities})")
 
-    def _cache_transcript(self, tx_ac, transcript):
-        """ Stores (and returns) a transcript from the server, None for a 404 """
+    def _cache_transcript(self, tx_ac: str, transcript_dict: Optional[dict]) -> Optional[models.Transcript]:
+        """ Stores (and returns) a transcript from the server as a models.Transcript, like JSONDataProvider
+            holds, None for a 404 """
+        transcript = transcript_dict and models.transcript_from_dict(transcript_dict)
         if self.official_alignments_only or self.best_alignment:
             if self.best_alignment and (data_version := self.capabilities.get("data_version")):
                 _check_best_alignment_data_version(data_version)
@@ -1216,7 +1228,8 @@ class RESTDataProvider(AbstractJSONDataProvider):
         if gene_name in self.genes:
             return self.genes[gene_name]
 
-        gene = self._get_from_url(self.url + "/gene/" + gene_name)
+        gene_dict = self._get_from_url(self.url + "/gene/" + gene_name)
+        gene = gene_dict and models.gene_from_dict(gene_dict)
         self.genes[gene_name] = gene
         return gene
 

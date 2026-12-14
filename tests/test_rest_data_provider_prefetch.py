@@ -27,8 +27,8 @@ def test_prefetch_batch_populates_cache(dp, monkeypatch):
     def fake_post(url, json_body):
         captured["url"] = url
         captured["ids"] = json_body["ids"]
-        return {"NM_000059.3": {"id": "NM_000059.3"},
-                "NM_007294.3": {"id": "NM_007294.3"}}
+        return {"NM_000059.3": {"id": "NM_000059.3", "genome_builds": {}},
+                "NM_007294.3": {"id": "NM_007294.3", "genome_builds": {}}}
 
     monkeypatch.setattr(dp, "_post_to_url", fake_post)
 
@@ -38,14 +38,14 @@ def test_prefetch_batch_populates_cache(dp, monkeypatch):
     assert sorted(captured["ids"]) == ["NM_000059.3", "NM_007294.3"]
     assert n == 2
     # Every accession is now a cache hit
-    assert dp._get_transcript("NM_000059.3") == {"id": "NM_000059.3"}
-    assert dp._get_transcript("NM_007294.3") == {"id": "NM_007294.3"}
+    assert dp._get_transcript("NM_000059.3")["id"] == "NM_000059.3"
+    assert dp._get_transcript("NM_007294.3")["id"] == "NM_007294.3"
 
 
 def test_prefetch_batch_missing_stored_as_none(dp, monkeypatch):
     # Server returns null for versioned misses (matches the "store None" cache behaviour)
     monkeypatch.setattr(dp, "_post_to_url",
-                        lambda url, json_body: {"NM_000059.3": {"id": "NM_000059.3"},
+                        lambda url, json_body: {"NM_000059.3": {"id": "NM_000059.3", "genome_builds": {}},
                                                 "NM_999999.9": None})
     n = dp.prefetch(["NM_000059.3", "NM_999999.9"])
     assert n == 2
@@ -59,21 +59,21 @@ def test_prefetch_batch_missing_stored_as_none(dp, monkeypatch):
 def test_prefetch_batch_versionless_expands(dp, monkeypatch):
     # Versionless id expands server-side to all versions, keyed by full accession
     monkeypatch.setattr(dp, "_post_to_url",
-                        lambda url, json_body: {"NM_000059.3": {"id": "NM_000059.3"},
-                                                "NM_000059.4": {"id": "NM_000059.4"}})
+                        lambda url, json_body: {"NM_000059.3": {"id": "NM_000059.3", "genome_builds": {}},
+                                                "NM_000059.4": {"id": "NM_000059.4", "genome_builds": {}}})
     n = dp.prefetch(["NM_000059"])
     assert n == 2  # both versions cached from one request
-    assert dp._get_transcript("NM_000059.4") == {"id": "NM_000059.4"}
+    assert dp._get_transcript("NM_000059.4")["id"] == "NM_000059.4"
 
 
 def test_prefetch_skips_already_cached(dp, monkeypatch):
-    dp.transcripts["NM_000059.3"] = {"id": "NM_000059.3"}  # pre-cached
+    dp.transcripts["NM_000059.3"] = {"id": "NM_000059.3", "genome_builds": {}}  # pre-cached
 
     captured = {}
 
     def fake_post(url, json_body):
         captured["ids"] = json_body["ids"]
-        return {"NM_007294.3": {"id": "NM_007294.3"}}
+        return {"NM_007294.3": {"id": "NM_007294.3", "genome_builds": {}}}
 
     monkeypatch.setattr(dp, "_post_to_url", fake_post)
 
@@ -89,7 +89,7 @@ def test_prefetch_empty_input_no_request(dp, monkeypatch):
 
 
 def test_prefetch_all_cached_no_request(dp, monkeypatch):
-    dp.transcripts["NM_000059.3"] = {"id": "NM_000059.3"}
+    dp.transcripts["NM_000059.3"] = {"id": "NM_000059.3", "genome_builds": {}}
     monkeypatch.setattr(dp, "_post_to_url",
                         lambda url, json_body: pytest.fail("no request when all cached"))
     assert dp.prefetch(["NM_000059.3"]) == 0
@@ -108,7 +108,7 @@ def test_prefetch_falls_back_when_no_batch_endpoint(dp, monkeypatch):
     def fake_get(url):
         requested.append(url)
         ac = url.rsplit("/", 1)[1]
-        return {"id": ac}
+        return {"id": ac, "genome_builds": {}}
 
     monkeypatch.setattr(dp, "_get_from_url", fake_get)
 
@@ -116,16 +116,16 @@ def test_prefetch_falls_back_when_no_batch_endpoint(dp, monkeypatch):
     assert n == 2
     assert sorted(requested) == ["https://example.org/transcript/NM_000059.3",
                                  "https://example.org/transcript/NM_007294.3"]
-    assert dp._get_transcript("NM_000059.3") == {"id": "NM_000059.3"}
+    assert dp._get_transcript("NM_000059.3")["id"] == "NM_000059.3"
 
 
 def test_prefetch_batch_false_uses_concurrent(dp, monkeypatch):
     monkeypatch.setattr(dp, "_post_to_url",
                         lambda url, json_body: pytest.fail("batch=False must not POST"))
-    monkeypatch.setattr(dp, "_get_from_url", lambda url: {"id": url.rsplit("/", 1)[1]})
+    monkeypatch.setattr(dp, "_get_from_url", lambda url: {"id": url.rsplit("/", 1)[1], "genome_builds": {}})
     n = dp.prefetch(["NM_000059.3"], batch=False)
     assert n == 1
-    assert dp.transcripts["NM_000059.3"] == {"id": "NM_000059.3"}
+    assert dp.transcripts["NM_000059.3"]["id"] == "NM_000059.3"
 
 
 def test_prefetch_concurrent_failure_not_cached(dp, monkeypatch):
@@ -140,8 +140,8 @@ def test_prefetch_concurrent_failure_not_cached(dp, monkeypatch):
     assert n == 0
     assert "NM_000059.3" not in dp.transcripts
     # A later lookup retries
-    monkeypatch.setattr(dp, "_get_from_url", lambda url: {"id": "NM_000059.3"})
-    assert dp._get_transcript("NM_000059.3") == {"id": "NM_000059.3"}
+    monkeypatch.setattr(dp, "_get_from_url", lambda url: {"id": "NM_000059.3", "genome_builds": {}})
+    assert dp._get_transcript("NM_000059.3")["id"] == "NM_000059.3"
 
 
 # ---------------------------------------------------------------------------
@@ -156,13 +156,13 @@ def test_prefetch_chunks_to_respect_server_limit(dp, monkeypatch):
     def fake_post(url, json_body):
         ids = json_body["ids"]
         sizes.append(len(ids))
-        return {ac: {"id": ac} for ac in ids}
+        return {ac: {"id": ac, "genome_builds": {}} for ac in ids}
 
     monkeypatch.setattr(dp, "_post_to_url", fake_post)
     n = dp.prefetch(accs, batch_size=10)
     assert sizes == [10, 10, 5]      # chunked, not one giant request
     assert n == 25
-    assert dp._get_transcript("NM_000024.1") == {"id": "NM_000024.1"}
+    assert dp._get_transcript("NM_000024.1")["id"] == "NM_000024.1"
 
 
 def test_prefetch_halves_chunk_on_payload_too_large(dp, monkeypatch):
@@ -175,13 +175,13 @@ def test_prefetch_halves_chunk_on_payload_too_large(dp, monkeypatch):
             resp = requests.Response()
             resp.status_code = 413
             raise requests.HTTPError("Payload Too Large", response=resp)
-        return {ac: {"id": ac} for ac in ids}
+        return {ac: {"id": ac, "genome_builds": {}} for ac in ids}
 
     monkeypatch.setattr(dp, "_post_to_url", fake_post)
     accs = [f"NM_{i:06d}.1" for i in range(10)]
     n = dp.prefetch(accs, batch_size=8)   # 8 -> 413 -> shrink to 4 -> succeeds
     assert n == 10
-    assert all(dp.transcripts[ac] == {"id": ac} for ac in accs)
+    assert all(dp.transcripts[ac]["id"] == ac for ac in accs)
 
 
 def test_prefetch_chunked_missing_endpoint_falls_back_for_remainder(dp, monkeypatch):
@@ -192,14 +192,14 @@ def test_prefetch_chunked_missing_endpoint_falls_back_for_remainder(dp, monkeypa
     def fake_post(url, json_body):
         calls["post"] += 1
         if calls["post"] == 1:
-            return {ac: {"id": ac} for ac in json_body["ids"]}
+            return {ac: {"id": ac, "genome_builds": {}} for ac in json_body["ids"]}
         return None  # endpoint gone
 
     monkeypatch.setattr(dp, "_post_to_url", fake_post)
-    monkeypatch.setattr(dp, "_get_from_url", lambda url: {"id": url.rsplit("/", 1)[1]})
+    monkeypatch.setattr(dp, "_get_from_url", lambda url: {"id": url.rsplit("/", 1)[1], "genome_builds": {}})
     n = dp.prefetch(accs, batch_size=10)
     assert n == 15  # 10 via batch + 5 via concurrent singles
-    assert all(dp.transcripts[ac] == {"id": ac} for ac in accs)
+    assert all(dp.transcripts[ac]["id"] == ac for ac in accs)
 
 
 # ---------------------------------------------------------------------------

@@ -11,6 +11,7 @@
 
 - #318 - `fix_hgvs` is renamed `clean_hgvs_with_transcripts`. The old name still works, with a `DeprecationWarning`
 - #331 - `FastaSeqFetcher` checks the `genome_mismatch` of the alignment it builds the sequence from, including `alt_alignments`
+- #331 - `RESTDataProvider` holds the transcripts and genes it fetches as `cdot.models` structs, as `JSONDataProvider` does, so `get_transcript()` returns a `models.Transcript` instead of a dict. Reads with `record["key"]` and `record.get("key")` work as before
 
 ## [0.2.41] - 2026-12-10
 

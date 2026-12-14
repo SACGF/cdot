@@ -1359,14 +1359,14 @@ def test_rest_provider_get_tx_versions(monkeypatch):
     def fake_get(url):
         captured["url"] = url
         # versionless lookup returns every version keyed by full accession
-        return {"NM_000059.3": {"id": "NM_000059.3"}, "NM_000059.4": {"id": "NM_000059.4"}}
+        return {"NM_000059.3": {"id": "NM_000059.3", "genome_builds": {}}, "NM_000059.4": {"id": "NM_000059.4", "genome_builds": {}}}
 
     monkeypatch.setattr(dp, "_get_from_url", fake_get)
 
     assert dp.get_tx_versions("NM_000059") == [3, 4]
     assert captured["url"] == "https://example.org/transcript/NM_000059"
     # versioned transcripts are warmed into the cache as a bonus
-    assert dp.transcripts["NM_000059.4"] == {"id": "NM_000059.4"}
+    assert dp.transcripts["NM_000059.4"]["id"] == "NM_000059.4"
 
 
 def test_rest_provider_get_tx_versions_unknown(monkeypatch):
