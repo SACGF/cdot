@@ -38,8 +38,9 @@ There are many transcript versions which have no official alignments released fo
 build. RefSeq and Ensembl only provide new transcript version alignments to the current builds,
 and many older ones that were obsolete before newer builds were never aligned there. The last
 GRCh37 alignments from RefSeq were in {{ sources.refseq_grch37_last_release_year }} and Ensembl
-in {{ sources.ensembl_grch37_last_release_year }}. NCBI released a
-historical alignments file (RS_2024_08) which cdot uses, but it is incomplete. Some RefSeq
+in {{ sources.ensembl_grch37_last_release_year }}. NCBI released
+historical alignments (RS_2024_08) and daily knownrefseq_alignments until 2024, which cdot
+uses, but they are incomplete. Some RefSeq
 transcript versions are also only placed on patch / alt scaffolds where they have the best
 alignments, but not to the transcript's locus on the main chromosomal contigs.
 

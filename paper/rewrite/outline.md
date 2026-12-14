@@ -2508,3 +2508,6 @@ its own alignments were wrong.
   abstract's form, his OK (2026-12-14 night).
 - Methods, merge order, as typed (2026-12-14 night): "using our alignments first, NCBI's archived
   knownrefseq_alignments files, then official releases chronologically".
+- Introduction, as typed (2026-12-14 night): "NCBI released historical alignments (RS_2024_08)
+  and daily knownrefseq_alignments until 2024" in place of "NCBI released a historical alignments
+  file (RS_2024_08)"; kept ", which cdot uses, but they are incomplete" ("it is" to "they are").
