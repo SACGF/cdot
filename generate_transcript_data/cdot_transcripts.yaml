@@ -111,14 +111,6 @@ config:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/archive/old_refseq/Homo_sapiens/ARCHIVE/ANNOTATION_RELEASE.104/GFF/ref_GRCh37.p10_top_level.gff3.gz"
       Homo_sapiens_GRCh37_RefSeq_105.gff3:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/archive/old_refseq/Homo_sapiens/ARCHIVE/ANNOTATION_RELEASE.105/GFF/ref_GRCh37.p13_top_level.gff3.gz"
-      # UTA transcripts have gaps, so they should overwrite the earlier refseq transcripts (without gaps)
-      # But will be overwritten by newer (post p13) official transcripts
-      Homo_sapiens_GRCh37_UTA_20241220:
-        uta:
-          schema: "uta_20241220"
-          template: "uta.template"
-          # Mirror of the query output, so we don't depend on the public UTA DB being up
-          csv_url: "https://github.com/SACGF/cdot/releases/download/uta_20241220/UTA_20241220.csv.gz"
       Homo_sapiens_GRCh37_RefSeq_105.20190906.gff:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/105.20190906/GCF_000001405.25_GRCh37.p13/GCF_000001405.25_GRCh37.p13_genomic.gff.gz"
       Homo_sapiens_GRCh37_RefSeq_105.20201022.gff:
@@ -134,18 +126,11 @@ config:
       # chromosome placement replaces them, and a later patch or alt locus one goes to alt_alignments
       Homo_sapiens_GRCh38_RefSeq_splign_2026_12:
         json_url: "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12/cdot_splign_alignments.GRCh38.json.gz"
-      # All GRCh38 transcripts have alignments gaps, so use UTA first (and override with official releases)
-      Homo_sapiens_GRCh38_UTA_20241220:
-        uta:
-          schema: "uta_20241220"
-          template: "uta.template"
-          # Mirror of the query output, so we don't depend on the public UTA DB being up
-          csv_url: "https://github.com/SACGF/cdot/releases/download/uta_20241220/UTA_20241220.csv.gz"
       # NCBI historical transcript alignments (#51) - replaced/suppressed RefSeq versions aligned to GRCh38.
       # Annotation and alignments come as separate files, concatenated (annotation first) before parsing.
       # Some alignments are partial (transcript ends that don't align to the genome), and a few alignments
       # reference transcripts absent from the annotation file, hence --skip-missing-parents.
-      # Placed after UTA and before the official releases, so anything from an official annotation wins.
+      # Placed before the official releases, so anything from an official annotation wins.
       # The CDS rows stop where the alignment does, so the codons come from the transcripts' GenBank records (#322)
       Homo_sapiens_GRCh38_RefSeq_historical_RS_2024_08.gff:
         urls:

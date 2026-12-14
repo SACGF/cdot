@@ -1,6 +1,6 @@
 # Checking for new annotation sources (maintainers)
 
-Ensembl, RefSeq and UTA publish new annotation releases on their own schedules. Every source cdot
+Ensembl and RefSeq publish new annotation releases on their own schedules. Every source cdot
 ingests is listed in [`cdot_transcripts.yaml`](../generate_transcript_data/cdot_transcripts.yaml),
 so checking for new data means comparing that file against the upstream directory listings. Do this
 every couple of months, and always before a [data release](data_release_workflow.md).
@@ -15,7 +15,7 @@ Point the agent at this file, eg "follow docs/checking_for_new_sources.md". It s
    [Adding a new source](#adding-a-new-source), run the [parse check](#parse-check) and compare with
    the expected numbers, then run `python -m pytest tests/`. Work on a branch, not main, and ask
    before pushing or starting the data-release workflow.
-4. For new historical alignments, a new UTA schema, a new Ensembl T2T geneset or an unknown RefSeq
+4. For new historical alignments, a new Ensembl T2T geneset or an unknown RefSeq
    assembly accession, report it and ask before changing anything.
 5. If anything here turned out to be wrong (a listing moved, the parse check numbers changed), fix
    this file and the script.
@@ -39,7 +39,6 @@ RefSeq GRCh38                yaml has RS_2025_08     upstream latest RS_2025_08 
 RefSeq T2T-CHM13v2.0         yaml has RS_2025_08     upstream latest RS_2025_08     up to date
 RefSeq GRCh38 historical     yaml has RS_2024_08     upstream latest RS_2024_08     up to date
 RefSeq removed-records       yaml has 238            upstream latest 238            up to date
-UTA                          yaml has uta_20241220   upstream latest uta_20241220   up to date
 GENCODE (for HGNC IDs)       yaml has 50             upstream latest 50             up to date
 ```
 
@@ -55,7 +54,6 @@ If the script errors (a site changed its layout), check these by hand:
 | RefSeq (all builds) | <https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/> | a new `<assembly>-RS_YYYY_MM/`. `GCF_000001405.25` is GRCh37, `GCF_000001405.40` is GRCh38, `GCF_009914755.1` is T2T-CHM13v2.0 |
 | RefSeq GRCh38 historical alignments (#51) | <https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/historical/GRCh38/> | a new `GCF_000001405.40-RS_YYYY_MM_historical/` |
 | RefSeq removed-records (#266) | <https://ftp.ncbi.nlm.nih.gov/refseq/release/RELEASE_NUMBER> | a higher number. Each release's `release<N>.removed-records.gz` is in <https://ftp.ncbi.nlm.nih.gov/refseq/release/release-catalog/> |
-| UTA | <https://hub.docker.com/r/biocommons/uta/tags> | a new `uta_YYYYMMDD` tag |
 | GENCODE | <https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/> | a new `release_N/` (only used to look up HGNC IDs for an Ensembl release) |
 
 The script also flags a RefSeq `RS_` directory under an assembly accession it doesn't know (eg
@@ -104,17 +102,13 @@ transcripts from every release's removed-records file, so:
    to `mirror_last_release` come from a mirror of their human rows (a cdot build input release), and the
    pipeline downloads each release listed after that from NCBI.
 
-### New historical alignments, UTA schema, or Ensembl T2T geneset
+### New historical alignments or Ensembl T2T geneset
 
 These are rarer and less mechanical, so talk them over before changing anything:
 
-- **Historical alignments**: these sit low in the merge order on purpose (after UTA, before the
-  official releases). Decide whether the new set replaces the old one or is added alongside it.
+- **Historical alignments**: these sit low in the merge order on purpose (before the official
+  releases). Decide whether the new set replaces the old one or is added alongside it.
   Its `genbank_cds_url` is the `knownrefseq_rna.gbff.gz` in the same directory, which gives the codons.
-- **UTA**: the schema name appears in both the GRCh37 and GRCh38 `uta` entries (and in their keys).
-  UTA sources are the lowest priority, so a new schema mostly adds old transcript versions. Compare
-  per-source counts with the previous data release afterwards (step 4 of the
-  [release workflow](data_release_workflow.md)).
 - **Ensembl T2T**: add the new geneset to `ensembl: T2T-CHM13v2.0`.
 
 ## Parse check
