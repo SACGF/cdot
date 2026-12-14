@@ -11,14 +11,16 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ## [unreleased]
 
+## [0.2.41] - 2026-12-15
+
 ### Added
 
 - #333 - The data is released under CC0 1.0 (`LICENSE-data`)
-- #319 - RefSeq versions no source places on a chromosome are aligned by cdot with splign (`aligned_by`, imperfect ones have `genome_mismatch.alignment`): 2,507 on GRCh38, 38,204 on GRCh37
-- #325 - splign-aligned PAR versions have their chrY copy in `alt_alignments`: 41 on GRCh37 (37 were refused), 4 on GRCh38
+- #319 - RefSeq versions no source places on a chromosome are aligned by cdot with splign (`aligned_by`, imperfect ones have `genome_mismatch.alignment`): 657 on GRCh38, 4,737 on GRCh37
+- #325 - splign-aligned PAR versions have their chrY copy in `alt_alignments`: 6 on GRCh37, 2 on GRCh38
 - #331 - `alt_alignments` have their own `genome_mismatch` (eg `alignment` stats), and `aligned_by` for one cdot made
-- #323 - T2T-CHM13v2.0 RefSeq versions no source places are aligned by cdot with splign: 100,111
-- #345 - RefSeq alignments from NCBI's archived `knownrefseq_alignments` files, which replace cdot's splign alignments of those versions
+- #323 - T2T-CHM13v2.0 RefSeq versions no source places are aligned by cdot with splign: 105,927
+- #345 - RefSeq alignments from NCBI's archived `knownrefseq_alignments` files (59,505 on GRCh37, 9,531 on GRCh38), which replace cdot's splign alignments of those versions
 
 ### Changed
 
@@ -26,7 +28,7 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ### Fixed
 
-- #319 - The CDS of 291 GRCh38 versions only on a patch or alt scaffold is NCBI's (eg `NM_014751.4`), not one from a partial alignment
+- #319 - The CDS of GRCh38 versions only on a patch or alt scaffold is NCBI's (eg `NM_014751.4`), not one from a partial alignment
 - #322 - The CDS of 601 GRCh38 versions from NCBI's historical alignments is NCBI's (271 on chromosomes)
 - #337 - RefSeq versions from the GRCh37 p5, 103, 104 and 105 GFFs and the GRCh38 106, 107 and 108 GFFs have NCBI's alignment, from the GFFs' `match` rows: the transcript coordinates of each exon, unaligned bases and gaps. They were numbered from the first exon without gaps, so `c.` positions after an unaligned base or an indel mapped to the wrong place (eg `NM_000075.2`, whose first base is unaligned)
 
