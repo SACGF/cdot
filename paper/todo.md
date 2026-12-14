@@ -3,18 +3,56 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`.
 
-## Owed after the 0.2.41 rehearsal (2026-12-14, night)
+## What's left (2026-12-15, after the release)
 
-- Abstract over 150 words (about 161 counted roughly, `{{ }}` as one word, after adding
-  "and VariantValidator's VVTA {vvta}"): he cuts about 10 words once the rehearsal numbers are in.
-- Results: the "UTA and VVTA also produce ..." comparison sentence, to retype with the rehearsal's
-  `splign_comparison` numbers (only the splign alignments that ship, against UTA's NCBI alignments
-  and VVTA's own; not against knownrefseq, his decision: that needs splign records we throw away,
-  and the versions NCBI aligned may differ from those nobody released). The UTA count should drop
-  a lot after #345; if tiny, VVTA only. Fix its first clause (UTA's are NCBI's) and its position
-  (no longer follows "our own alignments" since the gain sentence moved).
-- VVTA's throughput is not measured: it is UTA's schema and code, so its speed is UTA's (his
-  decision, 2026-12-14). Removed from the benchmark rule, `compute_benchmark.py` and `benchmark.csv`.
+Released: cdot 0.2.42 on PyPI (tag v0.2.42), data_v0.2.41 published (Latest), build inputs
+`splign_alignments_2026_12` and `ncbi_alignments_2026_12` published, cdot_rest on cdot 0.2.42 and
+Django 6.0.11, deployed. The data in the release is byte-identical (uncompressed) to the draft the
+second rehearsal measured.
+
+### 1. Final re-measure (on PyPI cdot 0.2.42 and the published data_v0.2.41)
+
+- Make a venv with `pip install cdot==0.2.42` from PyPI (plus what
+  `/data/cdot/venv-cdot-0.2.42-local` has), and a config from
+  `/data/clinvar/2026-10/remeasure-data-0.2.41-draft-ncbi-splign-client-0.2.42-local.yaml` with that
+  `python:` and `data_dir:` a download of the published release (the files are identical to
+  `/data/cdot/data_v0.2.41-draft-ncbi-splign`, so a symlinked dir is enough).
+- First rename the rehearsal 2 pass tables `remeasure-2026-12-09/cdot-0.2.42_data-0.2.41` (eg
+  `...-draft-ncbi-splign-2026-12-14`), or the run reuses them. /data has about 6.5 GB free; each set
+  of pass tables is about 0.75 GB.
+- Run `remeasure` (about 5.5 h, `--cores 1`, nothing else large at the same time) in a worktree at
+  this branch's HEAD, then commit the refreshed `paper/empirical_results/` and PROVENANCE.md
+  (README "remeasure"), and check `vibepaper diff` against rehearsal 2's facts
+  (`/data/cdot/paper-remeasure-worktree-2026-12-14-ncbi-splign/output/facts`): only timings and
+  the remote round trips should move.
+- Rehearsal 2 result: 48/48 claims pass, lint clean except the unused `splign_comparison` facts
+  (they go once item 2 is typed). `uta_remote_round_trip_pct` was 3.0 (claim says under 5%; it was
+  5.4 in an earlier run, network noise, so check it again).
+
+### 2. Decisions for the author (one at a time)
+
+- Results: retype the "UTA and VVTA also produce ..." comparison sentence with the
+  `splign_comparison` numbers (rehearsal 2: UTA agrees on 96 of 108, 88.9%, same exons 94.4%;
+  VVTA 301 of 324, 92.9%, same exons 93.5%). Only the splign alignments that ship, against UTA's
+  (NCBI's) and VVTA's own; not against knownrefseq (his decision). Fix its first clause (UTA's are
+  NCBI's) and its position (no longer follows "our own alignments" since the gain sentence moved).
+- Abstract: over 150 words (about 161, `{{ }}` as one word); he cuts about 10.
+- Table 1: check the new NCBI knownrefseq rows (GRCh37 59,505 from 3 files, GRCh38 9,531 from 11)
+  and the official counts (184,174 and 539,674) in the print.
+- The 672 ClinVar pairs still `no_data` (rehearsal 2): mostly versions splign refuses as
+  `ambiguous` (a paralogue scores close, eg `NM_004138.2`). NCBI's knownrefseq did not place them.
+  Decide whether the paper just reports them, or a code change is wanted (would mean a new data
+  release, so probably the former).
+
+VVTA throughput is not measured: it is UTA's schema and code (his decision, 2026-12-14).
+
+### 3. Then
+
+- Rebuild the print (dated filename) for a final read.
+- Open the PR for this branch (`paper-data-0.2.41-112`, no PR yet) and merge.
+- Not paper: PR #348 (splign work dir reuse) to review; test branch `data-draft-0.2.41-ncbi-test`
+  can be deleted; old drafts and pass tables under /data can be cleared once the final re-measure is
+  committed.
 
 ## Next steps (updated 2026-12-14, evening)
 
