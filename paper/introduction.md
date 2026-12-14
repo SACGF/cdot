@@ -49,7 +49,7 @@ liftover, or resolve historical c.HGVS from one build onto another. A small frac
 {{ clinvar_submitted.no_official_alignment_pct | pct(1) }}) of ClinVar submissions were
 against transcript version/genome build combinations with no official release.
 
-VariantValidator extends UTA and adds an extra
+VariantValidator extends UTA (VVTA) and adds an extra
 {{ coverage.vvta_scaffold_only_chrom_count | commas }} alignments. These were transcript versions
 that NCBI only placed on a scaffold and VariantValidator aligned to the chromosomes. cdot uses
 the official alignments where available, then aligns those that don't exist on a build or on

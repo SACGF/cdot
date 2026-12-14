@@ -697,13 +697,12 @@ rule benchmark:
     output: f"{GEN_FACTS}/benchmark.csv"
     params:
         uta = lambda wc: need("uta_uri"),
-        vvta = lambda wc: need("vvta_uri"),
         remote = (f"--skip-uta-remote --uta-remote-from {EMPIRICAL}/benchmark.csv"
                   if config.get("skip_uta_remote") else ""),
     threads: ALL_CORES
     shell:
         "env -u UTA_DB_URL {SEQREPO_ENV} {PYTHON} {SCRIPTS}/compute_benchmark.py"
-        " --refseq-grch38 {input.json} --uta-uri {params.uta} --vvta-uri {params.vvta} {params.remote} --out {output}"
+        " --refseq-grch38 {input.json} --uta-uri {params.uta} {params.remote} --out {output}"
 
 
 rule benchmark_clinvar_pairs:

@@ -3,6 +3,15 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`.
 
+## Owed after the 0.2.41 rehearsal (2026-12-14, night)
+
+- Abstract over 150 words (about 161 counted roughly, `{{ }}` as one word, after adding
+  "and VariantValidator's VVTA {vvta}"): he cuts about 10 words once the rehearsal numbers are in.
+- Results: the "UTA and VVTA also produce ..." comparison sentence, to retype, no longer follows
+  "our own alignments" since the gain sentence moved; settle its position when he retypes it.
+- VVTA's throughput is not measured: it is UTA's schema and code, so its speed is UTA's (his
+  decision, 2026-12-14). Removed from the benchmark rule, `compute_benchmark.py` and `benchmark.csv`.
+
 ## Next steps (written 2026-12-14)
 
 1. Check the 2026-12-14 rehearsal (Numbers) has finished (`REMEASURE_DONE` at the end of its
@@ -196,8 +205,7 @@ digit, so the sentences use facts and can be typed before it:
 5. VVTA is benchmarked beside UTA (his decision, 2026-12-12). The scripts and rules are in:
    `submitted_pass_vvta`, `vvta_grch38_acs`, `--vvta-pass` in the aggregate (facts
    `clinvar_submitted.vvta_resolved_pct`, `not_current_in_vvta_pct`, `era_*_vvta_pct`, and
-   `y*_vvta_pct` for Figure 2's third series), `--vvta-uri` in `compute_benchmark.py`
-   (`vvta_local_tps`, `cdot_local_vs_vvta_local_ratio`) and `benchmark_historical.py`
+   `y*_vvta_pct` for Figure 2's third series), `benchmark_historical.py`
    (`historical.vvta_resolved_pct`), `coverage.vvta_*`, `versions.vvta_version`, config key
    `vvta_uri`. The pipeline was run end to end on the first 3,000 submitted pairs. The full
    VVTA submitted pass was started on 2026-12-12 into

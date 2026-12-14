@@ -28,7 +28,8 @@ Ensembl GTFs, which is {{ coverage.improvement_fold | dp(1) }}x the size of UTA.
 ({{ clinvar_submitted.version_not_current_pct | pct(1) }} using versions no longer current).
 cdot matched ClinVar for
 {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} vs UTA's
-{{ clinvar_submitted.uta_resolved_pct | pct(1) }}.
+{{ clinvar_submitted.uta_resolved_pct | pct(1) }} and VariantValidator's VVTA
+{{ clinvar_submitted.vvta_resolved_pct | pct(1) }}.
 
 cdot REST was {{ benchmark.cdot_rest_vs_uta_remote_ratio | int | commas }}x faster than the public UTA.
 

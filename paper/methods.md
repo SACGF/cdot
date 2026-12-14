@@ -81,7 +81,7 @@ FASTA file.
 Results from this paper that involve public data can be reproduced from a pipeline in this
 repository (`paper/scripts`, described in the Supplementary Methods). We used cdot code
 version {{ versions.cdot_version }}, data release {{ versions.cdot_data_version }},
-biocommons HGVS {{ versions.hgvs_version }} and latest UTA {{ versions.uta_version }}.
+biocommons HGVS {{ versions.hgvs_version }}, latest UTA {{ versions.uta_version }} and VVTA {{ versions.vvta_version }}.
 
 For HGVS resolution,
 we used ClinVar {{ versions.clinvar_version }} ({{ versions.build }} coordinate version) and the VCV XML as historical
@@ -96,7 +96,8 @@ also used as a benchmark.
 
 For a performance benchmark, we ran
 {{ benchmark.n_pairs | int }} ClinVar pairs through the cdot local JSON, REST and the UTA
-local. We ran only {{ benchmark.uta_remote_n | int }} pairs on the public UTA instance
+local. We did not benchmark VVTA performance as it is the same Postgres database, with some
+extra alignments. We ran only {{ benchmark.uta_remote_n | int }} pairs on the public UTA instance
 for performance reasons. For the internet servers, the round trip between client and
 server takes part of the time, and will vary based on location. The client and cdotlib.org
 are in the ARDC Nectar Research Cloud in Adelaide (routed through Cloudflare), while UTA is

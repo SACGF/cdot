@@ -104,8 +104,6 @@ def derived(tps):
             100 * extra_ms * tps["cdot_rest_prefetch_requests_per_hgvs"] * tps["cdot_rest_prefetch_tps"] / 1000)
     if "cdot_local_tps" in tps and "uta_local_tps" in tps:
         out["cdot_local_vs_uta_local_ratio"] = tps["cdot_local_tps"] / tps["uta_local_tps"]
-    if "cdot_local_tps" in tps and "vvta_local_tps" in tps:
-        out["cdot_local_vs_vvta_local_ratio"] = tps["cdot_local_tps"] / tps["vvta_local_tps"]
     if "cdot_rest_tps" in tps and "uta_remote_tps" in tps:
         out["cdot_rest_vs_uta_remote_ratio"] = tps["cdot_rest_tps"] / tps["uta_remote_tps"]
     if "cdot_rest_prefetch_tps" in tps and "uta_remote_tps" in tps:
@@ -280,7 +278,6 @@ def main():
     parser = argparse.ArgumentParser(description="Benchmark HGVS resolution throughput by backend.")
     parser.add_argument("--refseq-grch38", help="cdot GRCh38 RefSeq JSON.gz")
     parser.add_argument("--uta-uri", default=None, help="local UTA PostgreSQL URI")
-    parser.add_argument("--vvta-uri", default=None, help="local VVTA PostgreSQL URI")
     parser.add_argument("--pairs", default=str(DEFAULT_PAIRS), help="fixed (g.HGVS, c.HGVS) pair set")
     parser.add_argument("--repeats", type=int, default=N_REPEATS)
     parser.add_argument("--skip-uta-remote", action="store_true",
@@ -363,23 +360,20 @@ def main():
 
     # --- UTA local -------------------------------------------------------------
     import hgvs.dataproviders.uta as uta
-    for row, label, uri in (("uta_local", "UTA local PostgreSQL", args.uta_uri),
-                            ("vvta_local", "VVTA local PostgreSQL", args.vvta_uri)):
-        if not uri:
-            continue
+    if args.uta_uri:
         calls = [0]
 
-        def make_local(uri=uri, calls=calls):
-            hdp = uta.connect(db_url=uri)
+        def make_local():
+            hdp = uta.connect(db_url=args.uta_uri)
             hdp.seqfetcher = shared_seqfetcher  # identical sequence layer
             count_calls(hdp, ["_fetchone", "_fetchall"], calls)
             return hdp
 
-        r = run_config(label, make_local, hp, pairs, args.repeats, calls=calls)
-        medians[f"{row}_tps"] = r["median"]
-        facts.update({f"{row}_tps": round(r["median"]), f"{row}_tps_q1": round(r["q1"]),
-                      f"{row}_tps_q3": round(r["q3"]),
-                      f"{row}_queries_per_hgvs": r["round_trips_per_hgvs"]})
+        r = run_config("UTA local PostgreSQL", make_local, hp, pairs, args.repeats, calls=calls)
+        medians["uta_local_tps"] = r["median"]
+        facts.update(uta_local_tps=round(r["median"]), uta_local_tps_q1=round(r["q1"]),
+                     uta_local_tps_q3=round(r["q3"]),
+                     uta_local_queries_per_hgvs=r["round_trips_per_hgvs"])
 
     # --- UTA public remote (subset: ~0.1 HGVS/s) -------------------------------
     if not args.skip_uta_remote:

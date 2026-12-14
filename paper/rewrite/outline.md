@@ -2497,3 +2497,12 @@ its own alignments were wrong.
   and there is no way to be certain of the right answer. If users wish to only use official
   alignments they can pass `official_alignments_only=True` (default False - use cdot's own
   alignments)." ("involve" to "involves", `official_only` to the real option name.)
+- **Methods, performance paragraph, as typed on 2026-12-14 (night):** "We did not benchmark VVTA
+  performance as it is the same Postgres database, with some extra alignments." (after "... and
+  the UTA local."). Abstract: "and VVTA {fact}" added to the accuracy sentence, then "VVTA" to
+  "VariantValidator's VVTA" at his request. Results ClinVar parentheses: "VVTA: {fact}" added
+  to both, his OK.
+- Introduction: "VariantValidator extends UTA (VVTA) and ..." and Methods versions sentence
+  "... latest UTA {uta} and VVTA {vvta_version}.", both as suggested, his OK (2026-12-14 night); "and latest UTA" to ", latest UTA".
+- Results, Shariant sentence: "... vs UTA {uta} and VVTA {historical.vvta_resolved_pct}", the
+  abstract's form, his OK (2026-12-14 night).
