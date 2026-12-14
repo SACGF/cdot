@@ -39,7 +39,13 @@ Running or owed on the agent VM:
   matched 7,700 that VVTA did not (VVTA has no data for 4,781, a different coordinate for
   2,689, an error for 230), over 239 transcripts. With chromosome alignments for those 232
   transcripts cdot would match about 99.8%. Not looked at: the 2,689 where VVTA gives a
-  different coordinate, and the 55 where cdot does.
+  different coordinate.
+- The 55 where cdot gives a different coordinate and VVTA matches (checked 2026-12-13) are on 5
+  transcripts: `NM_015120.4` 39, `NM_030582.3` 7, `NM_002111.8` 5, `NM_032790.3` 3,
+  `NM_001288954.1` 1. On the first 4, cdot's alignment (NCBI's current GFF) puts an indel in a
+  repeat at a different place than VVTA's splign alignment, and ClinVar's coordinates follow
+  VVTA's. Eg `NM_015120.4`: GFF `M185 I3 M250`, VVTA `146=3D289=`, so `c.48G>A` (transcript
+  base 159, between the 2) is 3 bases apart. Not a cdot conversion bug.
 - Still owed for VVTA: the `historical` (Shariant) run, the Table 2 row and the supplement
   text (passes, by-era), which are AI text, and his sentences (item 5: 2 Introduction
   sentences and its last paragraph, the Methods versions sentence and performance
@@ -56,8 +62,9 @@ Running or owed on the agent VM:
   Its public UTA row is on `uta_20210129b` (the library default), not `uta_20241220` as
   Methods says. 2 `benchmark` runs with the public row on `uta_20241220` both hung: about
   20 minutes in, the connection to the public server went silent and never came back.
-  The script needs a per-query timeout and keepalives (a stuck query counted as a failure)
-  before it is tried again. If he would sooner keep the library default for the public
+  The script now sets TCP keepalives, a user timeout and a 2 minute `statement_timeout` on
+  the public connection, so a stuck query fails and the pair counts as an error (branch
+  `paper-uta-remote-timeout`, not yet tried on a full run). If he would sooner keep the library default for the public
   row, revert `UTA_REMOTE_URL` in `compute_benchmark.py` and have Methods say so.
 - The network share of cdot REST (his Methods sentence, "the network accounts for {pct} of
   the time") is fragile. The round trip is the median of 20 trips timed apart from the
