@@ -22,6 +22,11 @@ pass tables (``resolve_clinvar_pass.py --uta``, with ``UTA_DB_URL`` naming each)
 or a different coordinate), with both results, for investigation: ``which`` is
 ``vvta_only`` (VVTA matches ClinVar, cdot does not), ``cdot_only`` or ``both_fail``.
 
+``n_no_official_alignment`` (and ``no_official_alignment_pct``) counts the pairs whose
+cited version has no official alignment to a GRCh38 chromosome in the cdot data: cdot
+aligned it itself (``aligned_by``), its alignment is on a patch or alt scaffold only, or
+cdot does not hold it.
+
 The version-age facts come from ``compute_submitted_version_age.py`` and
 ``n_scv_tx_strings`` from ``submitter_attribution.py``. Every percentage is rounded once,
 from the counts.
@@ -95,10 +100,12 @@ def vvta_diff_row(pair, cdot_row, vvta_row):
 
 
 def join_passes(pairs_tsv, cdot_csv, uta_csv, vvta_csv, vvta_diff_writer=None):
-    """Return (counts, residual): the head-to-head counts, and (c_hgvs, fixed_bucket) for
-    each pair cdot does not match after ``clean_hgvs_with_transcripts``."""
+    """Return (counts, residual, cited): the head-to-head counts, (c_hgvs, fixed_bucket) for
+    each pair cdot does not match after ``clean_hgvs_with_transcripts``, and the number of
+    pairs citing each transcript accession.version."""
     counts = Counter()
     residual = []
+    cited = Counter()
     with open(pairs_tsv) as fp, open(cdot_csv) as fc, open(uta_csv) as fu, open(vvta_csv) as fv:
         pairs = csv.DictReader(fp, delimiter="\t")
         passes = {"cdot": csv.DictReader(fc), "uta": csv.DictReader(fu), "vvta": csv.DictReader(fv)}
@@ -112,6 +119,9 @@ def join_passes(pairs_tsv, cdot_csv, uta_csv, vvta_csv, vvta_diff_writer=None):
             era = era_of(pair["submit_date"])
             year = year_bucket_of(pair["submit_date"])
             counts["n"] += 1
+            accession, version = parse_tx_version(pair["c_hgvs"])
+            if version is not None:
+                cited[f"{accession}.{version}"] += 1
             counts["ensembl"] += pair["c_hgvs"].startswith("ENST")
             counts["rescued_by_fix"] += fixed_ok and not cdot_ok
             counts["regressions"] += cdot_ok and not fixed_ok
@@ -128,13 +138,23 @@ def join_passes(pairs_tsv, cdot_csv, uta_csv, vvta_csv, vvta_diff_writer=None):
                 vvta_diff_writer.writerow(diff)
             if not fixed_ok:
                 residual.append((pair["c_hgvs"], cdot_row["fixed_bucket"]))
-    return counts, residual
+    return counts, residual, cited
 
 
-def classify_residual(residual, json_file, fasta):
+def count_no_official_alignment(cited, provider):
+    """Pairs whose cited version has no official alignment to a GRCh38 chromosome."""
+    n = 0
+    for tx_ac, n_pairs in cited.items():
+        transcript = provider.transcripts.get(tx_ac)
+        build = transcript.genome_builds.get("GRCh38") if transcript else None
+        if not build or build.aligned_by or not build.contig.startswith("NC_"):
+            n += n_pairs
+    return n
+
+
+def classify_residual(residual, provider):
     """Return (classes, unclassified): a Counter of RESIDUAL_CLASSES, and a Counter of the
     exception names of error rows that fit none of them."""
-    provider = JSONDataProvider([json_file], seqfetcher=FastaSeqFetcher(fasta))
     am = AssemblyMapper(provider, assembly_name="GRCh38", alt_aln_method="splign",
                         replace_reference=False)
     hp = hgvs.parser.Parser()
@@ -183,9 +203,11 @@ def main():
     with open(args.vvta_diff_out or "/dev/null", "w", newline="") as f:
         diff_writer = csv.writer(f, lineterminator="\n")
         diff_writer.writerow(VVTA_DIFF_FIELDS)
-        counts, residual = join_passes(args.pairs_file, args.cdot_pass, args.uta_pass, args.vvta_pass,
+        counts, residual, cited = join_passes(args.pairs_file, args.cdot_pass, args.uta_pass, args.vvta_pass,
                                        diff_writer)
-    classes, unclassified = classify_residual(residual, args.json, args.fasta)
+    provider = JSONDataProvider([args.json], seqfetcher=FastaSeqFetcher(args.fasta))
+    classes, unclassified = classify_residual(residual, provider)
+    n_no_official = count_no_official_alignment(cited, provider)
     age = read_facts(args.version_age)
     n = counts["n"]
 
@@ -218,6 +240,8 @@ def main():
         "regressions": counts["regressions"],
         "residual_n": len(residual),
         "residual_pct": pct(len(residual), n),
+        "n_no_official_alignment": n_no_official,
+        "no_official_alignment_pct": pct(n_no_official, n),
     }
     for era in [*ERAS, "recent"]:
         era_n = counts[f"era_{era}_n"]

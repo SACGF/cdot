@@ -2412,3 +2412,19 @@ applied that day was a cut, a move or a word swap he approved (`todo.md` had the
   stay as they are (the liftover is in genomic coordinates, which is why there is something
   to compare against).
 
+
+## Introduction edits of 2026-12-14 (data 0.2.41: cdot's own splign alignments, UTA's alignments)
+
+UTA does not compute its own alignments: its build parses NCBI's GFF `cDNA_match` rows
+(`sbin/uta-extract` in biocommons/uta), plus Ensembl `genebuild` and old UCSC `blat`
+alignments; it ran splign itself only for `splign-manual` (15 exon sets in uta_20241220).
+Releases are manual (README "UTA update procedure", biocommons/uta#261) and each load reads
+only the current GFF of each assembly. The 2 Introduction sentences that said UTA performs
+its own alignments were wrong.
+
+- **I2a (paragraph 4), as typed, replacing "This works by performing its own
+  transcript-to-genome alignments and storing them in a Postgres database.":**
+  "The default implementation of the biocommons HGVS data provider is UTA, the Universal
+  Transcript Archive [@Hart2020], which stores its transcript version alignments in a
+  Postgres database. Adding new transcripts is a complex manual process that typically only
+  ingests one new release at a time, so some historical releases are not present."
