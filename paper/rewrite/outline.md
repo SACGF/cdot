@@ -2428,3 +2428,24 @@ its own alignments were wrong.
   Transcript Archive [@Hart2020], which stores its transcript version alignments in a
   Postgres database. Adding new transcripts is a complex manual process that typically only
   ingests one new release at a time, so some historical releases are not present."
+- **I2b (paragraph 5), 2026-12-14:** cut at his word: "Performing its own alignments means
+  that the process is lengthy and complex, and many legacy RefSeq transcripts are missing."
+- **New paragraphs after I2b (why versions lack official alignments, why labs want them,
+  aligning them), as typed on 2026-12-14, with his edits of the same day:**
+  - "There are many transcript versions which have no official alignments released for a
+    genome build. RefSeq and Ensembl only provide new transcript version alignments to the
+    current builds (GRCh37 stopped receiving updates in {year}), and many older ones that
+    were obsolete before newer builds were never aligned there. NCBI released a historical
+    alignments file (RS_2024_08) which cdot uses, but it is incomplete. Some RefSeq
+    transcript versions are also only placed on patch / alt scaffolds where they have the
+    best alignments, but not to the transcript's locus on the main chromosomal contigs."
+    ({year} is `sources.refseq_grch37_last_release_year`, RefSeq 105.20220307.)
+  - "Labs may have a need for these alignments, for instance to use the same transcript after
+    a liftover, or resolve historical c.HGVS from one build onto another. A small fraction
+    ({pairs}, {pct}) of ClinVar submissions were against transcript version/genome build
+    combinations with no official release." (`clinvar_submitted.n_no_official_alignment`,
+    `no_official_alignment_pct`.)
+  - "VariantValidator extends UTA and adds their own transcripts to create VVTA. cdot uses
+    the official alignments where available, then aligns those that don't exist on a build
+    or on the main chromosomal contigs with splign." ("VVUTA" to "VVTA", "add" to "adds",
+    `[@Freeman2018]` and `[@Kapustin2008]` added.)

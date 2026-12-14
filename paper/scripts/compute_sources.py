@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Count the annotation releases ingested per consortium/build, name the newest RefSeq
-one and give the year of the first GRCh38 one, in output/facts/sources.csv (the `sources.*` facts used in Supplementary Methods).
+one and give the year of the first GRCh38 one and of RefSeq's last GRCh37 one, in output/facts/sources.csv (the `sources.*` facts used in Supplementary Methods).
 
 Source of truth is generate_transcript_data/cdot_transcripts.yaml — the committed
 list of every RefSeq GFF3 / Ensembl GTF release cdot merges, per genome build.
@@ -45,6 +45,9 @@ def main():
     refseq_urls = [v["url"] for entries in cfg["refseq"].values() for v in entries.values() if "url" in v]
     row["refseq_latest_release"] = max(tag for url in refseq_urls for tag in re.findall(r"RS_\d{4}_\d{2}", url))
     row["grch38_first_release_year"] = GRCH38_FIRST_RELEASE_YEAR
+    # RefSeq's last GRCh37 annotation is an update of release 105, dated in its url (105.20220307)
+    grch37_urls = [v["url"] for v in cfg["refseq"]["GRCh37"].values() if "url" in v]
+    row["refseq_grch37_last_release_year"] = max(m[:4] for url in grch37_urls for m in re.findall(r"/105\.(\d{8})/", url))
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     FACTS.write(OUT, row)

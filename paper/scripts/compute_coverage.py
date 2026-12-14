@@ -71,18 +71,33 @@ def count_in_release(transcripts: dict, latest_json_gz_path: str, latest_url: st
     return sum(len(tx.get("genome_builds", {})) for tx in latest_transcripts.values())
 
 
-def count_transcript_build_pairs(json_gz_path: str, latest_json_gz_path: str = "") -> tuple[int, set, int, int]:
-    """Return (alignment_count, accessions, latest_release_count, cdot_aligned_count) from a
-    cdot JSON.gz file.
+def alignment_sources(transcripts: dict) -> Counter:
+    """Where the alignments of a merged RefSeq file come from: ``cdot_aligned`` (made by cdot,
+    ``aligned_by``), and for curated NM_/NR_ versions ``historical`` (a chromosome alignment
+    from NCBI's historical alignments file) and ``no_official_chromosome`` (no official
+    alignment to a chromosome: cdot aligned it, or it is on a patch or alt scaffold only)."""
+    counts = Counter()
+    for tx_id, tx in transcripts.items():
+        for build_data in tx.get("genome_builds", {}).values():
+            counts["cdot_aligned"] += bool(build_data.get("aligned_by"))
+            if tx_id.startswith(("NM_", "NR_")):
+                on_chromosome = build_data["contig"].startswith("NC_") and not build_data.get("aligned_by")
+                counts["historical"] += on_chromosome and "_historical/" in build_data["url"]
+                counts["no_official_chromosome"] += not on_chromosome
+    return counts
 
-    Each transcript × genome_build pair is one alignment. cdot_aligned_count is how many of
-    them cdot made itself (``aligned_by``, eg splign). latest_release_count is how many
+
+def count_transcript_build_pairs(json_gz_path: str, latest_json_gz_path: str = "") -> tuple[int, set, int, Counter]:
+    """Return (alignment_count, accessions, latest_release_count, sources) from a cdot JSON.gz
+    file, where sources is :func:`alignment_sources`.
+
+    Each transcript × genome_build pair is one alignment. latest_release_count is how many
     of them are in the file's newest annotation release: the transcripts of
     ``latest_json_gz_path`` (that release's own cdot file) when it is given, otherwise those
     whose primary alignment is from that release.
     """
     if not json_gz_path:
-        return 0, set(), 0, 0
+        return 0, set(), 0, Counter()
     transcripts = load_transcripts(json_gz_path)
     url_counts = Counter(
         build_data["url"]
@@ -98,9 +113,7 @@ def count_transcript_build_pairs(json_gz_path: str, latest_json_gz_path: str = "
         latest_count = in_release
     else:
         print(f"  {name}: latest release {latest_url}")
-    cdot_aligned = sum(1 for tx in transcripts.values()
-                       for build_data in tx.get("genome_builds", {}).values() if build_data.get("aligned_by"))
-    return sum(url_counts.values()), set(transcripts), latest_count, cdot_aligned
+    return sum(url_counts.values()), set(transcripts), latest_count, alignment_sources(transcripts)
 
 
 def main():
@@ -171,10 +184,14 @@ def main():
         "refseq_grch37_grch38_vvta_fold":
             round(refseq_grch37_grch38_count / vvta_facts["refseq_grch37_grch38_count"], 1),
         # Alignments cdot made itself with splign (aligned_by), for versions no source places on a chromosome
-        "refseq_grch37_splign_count": refseq_grch37_splign,
-        "refseq_grch38_splign_count": refseq_grch38_splign,
-        "t2t_splign_count":           t2t_splign,
-        "splign_count":               refseq_grch37_splign + refseq_grch38_splign + t2t_splign,
+        "refseq_grch37_splign_count": refseq_grch37_splign["cdot_aligned"],
+        "refseq_grch38_splign_count": refseq_grch38_splign["cdot_aligned"],
+        "t2t_splign_count":           t2t_splign["cdot_aligned"],
+        "splign_count":               sum(c["cdot_aligned"] for c in (refseq_grch37_splign, refseq_grch38_splign, t2t_splign)),
+        # Curated (NM_/NR_) GRCh38 versions: chromosome alignments from NCBI's historical file,
+        # and versions with no official chromosome alignment
+        "refseq_grch38_historical_count":         refseq_grch38_splign["historical"],
+        "refseq_grch38_no_official_chrom_count": refseq_grch38_splign["no_official_chromosome"],
     }
 
     # How much of each file is in its newest annotation release

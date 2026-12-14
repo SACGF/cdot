@@ -19,3 +19,12 @@ message = "'all of the' versioned alignments describes what is ingested, every R
 [[ok]]
 quote = "so this is a lower bound"
 reason = "a GitHub search only finds public repositories, so the count can only be too low"
+
+[[claim]]
+quote = "A small fraction (…) of ClinVar submissions were against … with no official release"
+assert = "clinvar_submitted.no_official_alignment_pct < 5"
+message = "'A small fraction' of submitted pairs cite a version with no official GRCh38 chromosome alignment"
+
+[[ok]]
+quote = "RefSeq and Ensembl only provide new transcript version alignments … were never aligned there"
+reason = "describes the annotation sources ('only', 'never'); the year is a fact from the yaml"

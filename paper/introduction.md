@@ -24,8 +24,7 @@ database. Adding new transcripts is a complex manual process that typically only
 new release at a time, so some historical releases are not present.
 
 UTA's popularity demonstrates it is an excellent resource, though the implementation has a
-number of drawbacks. Performing its own alignments means that the process is lengthy and
-complex, and many legacy RefSeq transcripts are missing. Ensembl transcripts (widely used
+number of drawbacks. Ensembl transcripts (widely used
 in Europe) are stored in UTA without versions, so cannot be safely used for HGVS resolution.
 The total number of transcript alignments usable for HGVS resolution is
 {{ coverage.uta_count | commas }}. A drawback of a Postgres database is that setting up a
@@ -34,6 +33,24 @@ hospitals firewall off all connections other than HTTPS, which means that they a
 to connect to the public Postgres instance. The protocol for communication with UTA requires
 several round trips to perform the conversion, which means the performance is
 {{ benchmark.uta_remote_tps | dp(2) }} HGVS/s.
+
+There are many transcript versions which have no official alignments released for a genome
+build. RefSeq and Ensembl only provide new transcript version alignments to the current builds
+(GRCh37 stopped receiving updates in {{ sources.refseq_grch37_last_release_year }}), and many
+older ones that were obsolete before newer builds were never aligned there. NCBI released a
+historical alignments file (RS_2024_08) which cdot uses, but it is incomplete. Some RefSeq
+transcript versions are also only placed on patch / alt scaffolds where they have the best
+alignments, but not to the transcript's locus on the main chromosomal contigs.
+
+Labs may have a need for these alignments, for instance to use the same transcript after a
+liftover, or resolve historical c.HGVS from one build onto another. A small fraction
+({{ clinvar_submitted.n_no_official_alignment | commas }},
+{{ clinvar_submitted.no_official_alignment_pct | pct(1) }}) of ClinVar submissions were
+against transcript version/genome build combinations with no official release.
+
+VariantValidator extends UTA and adds their own transcripts to create VVTA [@Freeman2018].
+cdot uses the official alignments where available, then aligns those that don't exist on a
+build or on the main chromosomal contigs with splign [@Kapustin2008].
 
 cdot was split out of the Australian Genomics Shariant project [@Tudini2022]. The goal of
 Shariant is to collect variant classifications from different labs. We
