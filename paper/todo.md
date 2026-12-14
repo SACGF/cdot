@@ -3,38 +3,98 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`.
 
-## Next steps (written 2026-12-14)
+## Next steps (updated 2026-12-14, afternoon)
 
-1. Check the 2026-12-14 rehearsal (Numbers) has finished (`REMEASURE_DONE` at the end of its
-   log) and run `vibepaper check` on its facts in its worktree. Report what fails. Commit
-   nothing from it.
-2. While data runs: list what has changed in cdot since his last edits to the paper text (the
-   "as the author typed them" commits of 2026-12-11 and the review items of 2026-12-12 in
-   "Where we are" below). Since then: #319 splign alignments (`aligned_by`), #323 T2T splign,
-   #325 PAR chrY copies, #322 historical CDS, #324 `official_alignments_only`, #331
-   `best_alignment`, #332 UTA no longer a source, #337/#342 GFF `match` rows give NCBI's
-   GRCh37 gaps, #318 `clean_hgvs_with_transcripts`, #333 CC0 data licence (check
-   `CHANGELOG.md`, `CHANGELOG-data.md` and the closed issues for anything missed). For each,
-   say what he needs to write, in which file and section, and which supplement section it
-   points to. The agent writes the supplement text itself (it is AI text); he writes the
-   main text sentences. Never polish his sentences.
-3. Data 0.2.41 draft from `main`. The draft of 2026-12-14 came from the test branch
-   `data-draft-0.2.41-splign-test`, which still has the splign GRCh37 realignments of the
-   closed PR #338, so its GRCh37 numbers are not what `main` builds (#342 replaced it).
-   Before a run from `main`: (a) `JSON_SCHEMA_VERSION` is still 0.2.40 on `main`, bump it;
-   (b) the yaml's splign `json_url`s point at the build input release
-   `splign_alignments_2026_12`, still a draft, so the download 404s until he publishes it
-   (his step), or rebase the test branch onto `main` without the realign source and run that;
-   (c) the GRCh37 splign file was made from a GRCh37 merge before #342, so look at the
-   "Check splign alignments" warnings: if many GRCh37 versions are not given to splign,
-   rerun `jobs`/`to_json` (`docs/splign_alignments.md`, work dir
-   `/data/cdot/splign_2026_12_14/work` has every sequence fetched) and re-upload.
-   Then delete the test branch.
-4. One more rehearsal on that draft with local `main` as cdot 0.2.42 (he wants one more
-   run to catch new bugs before the code release). Same config and driver as the
-   2026-12-14 rehearsal with a new worktree.
-5. He releases cdot 0.2.42 and data 0.2.41 (his steps, never ours), then the final
-   re-measure on PyPI 0.2.42 (Numbers).
+Done on 2026-12-14:
+
+- The 2026-12-14 rehearsal (data 0.2.41 draft from the old test branch, local `main` as cdot
+  0.2.42) finished every measurement; only its last step (`vibepaper build`) failed, as the
+  worktree has no `.venv` (symlink one into the next worktree). Nothing committed. `vibepaper
+  check`: 44 of 47 pass. Fails: (1) `results.claims.toml:82`, 2 accepted substitutions moved
+  (`NR_003142` .2 to .1, a splign alignment with an unaligned first base): client bug #343,
+  fix in PR #344 (not merged); (2) `methods.claims.toml:13`, public UTA round trips 5.4% of
+  its time against the claim's 5% (network); (3) the supplement's residual claim (rewritten,
+  below). `benchmark_clinvar_pairs`: 656 HGVS/s, 116 min, 2 passes 0.08% apart.
+- `JSON_SCHEMA_VERSION` is 0.2.41 on `main` (c5a9c76). Drafts are built from the test branch
+  `data-draft-0.2.41-main-test` (`main` plus one commit that downloads the draft build input
+  release with `gh release download`; not for merging). The old test branch
+  `data-draft-0.2.41-splign-test` can be deleted.
+- Splign check on the first draft from `main` (run 49194473480): no new GRCh37 warnings after
+  #342, but 27 versions (the same on all 3 builds, eg `NM_000500.8`, new scaffold-only
+  versions in RS_2026_11) were not given to splign. He asked to align them: rerun of all
+  steps with `main`'s code in `/data/cdot/splign_2026_12_14_rerun/` (work dir
+  `/data/cdot/splign_2026_12_14/work`, outputs in `out/`, check passes on all 3 builds;
+  against the previous files +30 GRCh37, +22 GRCh38, +30 T2T, 9 now refused `ambiguous`, 7
+  GRCh38 with only protein/biotype changed). Uploaded to the `splign_alignments_2026_12`
+  draft (still unpublished: his step). Rebuild run 49204489272 failed on an EBI download;
+  rerun 49206805278 (`reuse_run_id` 49204489272) was still running when this was written.
+  Check its "Check splign alignments" step says every version was given to splign.
+- UTA does not make its own alignments: `sbin/uta-extract` parses NCBI's GFF `cDNA_match`
+  rows; `splign-manual` is 15 exon sets; Ensembl `genebuild` and old UCSC `blat` too. Each load
+  reads only the current GFF of each assembly and keeps earlier loads; older RefSeq versions
+  came once from `RS_2023_03_historical`. Releases are manual (README, biocommons/uta#261),
+  slowed by funding and a build broken from about 2020 to 2024 (#221, #223, #225, #261).
+- Paper branch `paper-data-0.2.41-112` (pushed, worktree `/data/cdot/paper-data-0.2.41-worktree`).
+  It describes data 0.2.41 and fails `vibepaper check` on the committed 0.2.40 facts (the
+  residual claim), so it merges with the facts of the final re-measure. It has:
+  - Supplement (AI text): Data sources item 3 is cdot's splign alignments in place of UTA
+    (`[@Kapustin2008]` added to `references.bib`), the old GFFs' `match` rows, the CDS of
+    NCBI's historical alignments; `aligned_by` in Table S3; `official_alignments_only` and
+    `best_alignment` under Access and client libraries; the residual paragraph is now
+    "mostly descriptions that do not fit the cited version" with a new claim; Figure 1
+    caption no longer names UTA as a source (the SVG still shows UTA: his to redraw).
+  - His Introduction text (recorded in `rewrite/outline.md`): paragraph 4 retyped (UTA
+    stores alignments, loads one release at a time); paragraph 5's "Performing its own
+    alignments..." sentence cut; 3 new paragraphs after it: versions with no official
+    alignment (last GRCh37 releases RefSeq 2022, Ensembl 2016; NCBI's historical file is
+    incomplete), why labs want them (ClinVar pairs with no official alignment), and
+    VariantValidator's 1,754 own alignments then cdot's splign alignments.
+  - New facts: `coverage.{refseq_grch37,refseq_grch38,t2t}_splign_count`, `splign_count`,
+    `refseq_grch38_historical_count` (37,970 on the draft), `refseq_grch38_no_official_chrom_count`
+    (3,140), `vvta_scaffold_only_chrom_count` (1,754; the coverage rule now reads
+    `VVTA_GRCH38_ACS` and UTA's GRCh38 dump); `sources.refseq_grch37_last_release_year` (2022),
+    `ensembl_grch37_last_release_year` (2016); `clinvar_submitted.n_no_official_alignment`,
+    `no_official_alignment_pct` (about 17,000, 0.5%, by the rehearsal's no_data drop). Not yet
+    measured on a full run: the next rehearsal makes them. The historical-file counts are
+    under `unused_ok` until he decides whether paragraph A gives them.
+
+Next:
+
+1. When run 49206805278 has finished: check the splign step, download the draft to
+   `/data/cdot/data_v0.2.41-draft-main` (has only the 3 merged RefSeq files so far; replace
+   them, they predate the splign rerun), and delete `data-draft-0.2.41-splign-test`.
+2. His sentences, one at a time (bold-bracket notes on his text, he retypes):
+   - Methods, Data sources and generation: "We also download UTA..." and "loaded with UTA
+     first ... custom alignments performed by UTA" are wrong. Now shorter, as the
+     Introduction gives the why: cdot's own alignments are loaded first so official
+     placements override them, marked `aligned_by`, left out with
+     `official_alignments_only`. Facts `coverage.*splign_count`. Points to Supplementary
+     Methods, Data sources item 3.
+   - Introduction cdot paragraph ("cdot reads the official GFF or GTF releases ... all of
+     the {total_count}"): leaves out cdot's own alignments.
+   - Results, Transcript coverage: "This gain comes from ingesting every archived RefSeq
+     release, and also from ... Ensembl" leaves out splign (GRCh37 202,189 to 240,124 and
+     T2T 188,546 to 288,657 on the 12-14 draft); Table 1's T2T "In latest release" falls from
+     96% to 63%; distinct versions unchanged (splign adds alignments, not versions).
+   - Abstract: "MIT licence" (data is CC0, #333); optionally the splign alignments in the
+     sources sentence (abstract already over 150 words).
+   - Methods, sequence paragraph: "cdot data records if transcript/genome mismatches from
+     the original GTF/GFF" (splign alignments carry their own statistics).
+   - Discussion limitations (optional): cdot's alignments are not NCBI's,
+     `official_alignments_only` leaves them out.
+   - VVTA sentences (review item 5): cdot now 99.8% against VVTA 99.5%, VVTA-only pairs
+     17,252 to 754. The Introduction names VVTA nowhere now; "(VVTA)" was offered.
+3. One more rehearsal on the new draft (step 4 below), from a worktree of
+   `paper-data-0.2.41-112` so its new claims and facts are checked: rename the old pass
+   tables `remeasure-2026-12-09/cdot-0.2.42_data-0.2.41` to `...-draft-2026-12-14`; rebuild
+   `/data/cdot/venv-cdot-0.2.42-local` from `main` (lacks the last #331 commits, and #344
+   once merged); download the full draft to `/data/cdot/data_v0.2.41-draft-main`; config as
+   `/data/clinvar/2026-10/remeasure-data-0.2.41-draft-client-0.2.42-local.yaml` with that
+   `data_dir`; driver as `/data/cdot/splign_2026_12_14/run_rehearsal.sh`; symlink `.venv`.
+   Run nothing else large at the same time. `/data` has about 12 GB free.
+4. He releases cdot 0.2.42 and data 0.2.41 (publishing the splign build input release
+   first), then the final re-measure on PyPI 0.2.42 (Numbers), then the paper branch merges
+   with its facts.
 
 Not decided yet (2026-12-14), my suggestion is after 0.2.41: #335 (moves 10 submitted pairs), #283 (about 2 to 3
 days; step 1, measuring how many transcripts differ, is cheap and could run first). The
