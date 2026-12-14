@@ -38,8 +38,8 @@ def test_transient_error_raises_and_is_not_cached(dp):
     assert "NM_000059.4" not in dp.transcripts
 
     # Server recovers - the next call goes back to the server
-    dp.session.get.return_value = _response(200, {"id": "NM_000059.4"})
-    assert dp._get_transcript("NM_000059.4") == {"id": "NM_000059.4"}
+    dp.session.get.return_value = _response(200, {"id": "NM_000059.4", "genome_builds": {}})
+    assert dp._get_transcript("NM_000059.4")["id"] == "NM_000059.4"
     assert dp.session.get.call_count == 2
 
 
@@ -71,18 +71,18 @@ def test_post_missing_content_type_raises_value_error(dp):
 
 
 def test_default_timeout_passed_through(dp):
-    dp.session.get.return_value = _response(200, {"id": "NM_000059.4"})
+    dp.session.get.return_value = _response(200, {"id": "NM_000059.4", "genome_builds": {}})
     dp._get_transcript("NM_000059.4")
     assert dp.session.get.call_args.kwargs["timeout"] == RESTDataProvider.DEFAULT_TIMEOUT
 
-    dp.session.post.return_value = _response(200, {"NM_007294.4": {"id": "NM_007294.4"}})
+    dp.session.post.return_value = _response(200, {"NM_007294.4": {"id": "NM_007294.4", "genome_builds": {}}})
     dp.prefetch(["NM_007294.4"])
     assert dp.session.post.call_args.kwargs["timeout"] == RESTDataProvider.DEFAULT_TIMEOUT
 
 
 def test_custom_timeout_passed_through():
     session = mock.Mock(spec=requests.Session)
-    session.get.return_value = _response(200, {"id": "NM_000059.4"})
+    session.get.return_value = _response(200, {"id": "NM_000059.4", "genome_builds": {}})
     dp = RESTDataProvider(url="https://example.org", timeout=5, session=session)
     dp._get_transcript("NM_000059.4")
     assert session.get.call_args.kwargs["timeout"] == 5
@@ -97,12 +97,12 @@ def test_prefetch_413_still_shrinks_and_retries(dp):
     def fake_post(url, json=None, timeout=None):
         if len(json["ids"]) > 2:
             return _response(413)
-        return _response(200, {ac: {"id": ac} for ac in json["ids"]})
+        return _response(200, {ac: {"id": ac, "genome_builds": {}} for ac in json["ids"]})
 
     dp.session.post.side_effect = fake_post
     accs = ["NM_000059.4", "NM_001754.5", "NM_007294.4", "NM_000546.6"]
     assert dp.prefetch(accs, batch_size=4) == 4
-    assert all(dp.transcripts[ac] == {"id": ac} for ac in accs)
+    assert all(dp.transcripts[ac]["id"] == ac for ac in accs)
 
 
 def test_prefetch_404_endpoint_falls_back_to_singles(dp):
@@ -114,12 +114,12 @@ def test_prefetch_404_endpoint_falls_back_to_singles(dp):
             return _response(404)
         if ac == "NM_001754.5":
             return _response(503)
-        return _response(200, {"id": ac})
+        return _response(200, {"id": ac, "genome_builds": {}})
 
     dp.session.get.side_effect = fake_get
     n = dp.prefetch(["NM_000059.4", "NM_999999.9", "NM_001754.5"])
     assert n == 2
-    assert dp.transcripts["NM_000059.4"] == {"id": "NM_000059.4"}
+    assert dp.transcripts["NM_000059.4"]["id"] == "NM_000059.4"
     assert dp.transcripts["NM_999999.9"] is None  # 404 cached as missing
     assert "NM_001754.5" not in dp.transcripts     # 503 not cached
 
@@ -152,8 +152,8 @@ def test_timeout_propagates_and_is_not_cached(dp):
 
     # The next call goes back to the server
     dp.session.get.side_effect = None
-    dp.session.get.return_value = _response(200, {"id": "NM_000059.4"})
-    assert dp._get_transcript("NM_000059.4") == {"id": "NM_000059.4"}
+    dp.session.get.return_value = _response(200, {"id": "NM_000059.4", "genome_builds": {}})
+    assert dp._get_transcript("NM_000059.4")["id"] == "NM_000059.4"
 
 
 def test_connection_error_on_gene_propagates_and_is_not_cached(dp):
@@ -172,7 +172,7 @@ def test_server_error_on_get_tx_versions_raises(dp):
 
 @pytest.mark.parametrize("content_type", ["text/html; charset=utf-8", "text/plain", ""])
 def test_non_json_content_type_raises_value_error(dp, content_type):
-    dp.session.get.return_value = _response(200, {"id": "NM_000059.4"}, content_type=content_type)
+    dp.session.get.return_value = _response(200, {"id": "NM_000059.4", "genome_builds": {}}, content_type=content_type)
     with pytest.raises(ValueError, match="Non-json response"):
         dp._get_transcript("NM_000059.4")
     assert "NM_000059.4" not in dp.transcripts
@@ -185,9 +185,9 @@ def test_post_non_json_content_type_raises_value_error(dp):
 
 
 def test_json_content_type_with_charset_accepted(dp):
-    dp.session.get.return_value = _response(200, {"id": "NM_000059.4"},
+    dp.session.get.return_value = _response(200, {"id": "NM_000059.4", "genome_builds": {}},
                                             content_type="application/json; charset=utf-8")
-    assert dp._get_transcript("NM_000059.4") == {"id": "NM_000059.4"}
+    assert dp._get_transcript("NM_000059.4")["id"] == "NM_000059.4"
 
 
 def test_post_405_means_endpoint_absent(dp):

@@ -4,10 +4,14 @@
 
 - #319 - `models.GenomeBuild.aligned_by`, set on alignments cdot made itself (data schema >= 0.2.41)
 - #324 - `official_alignments_only` option on `JSONDataProvider` and `RESTDataProvider`, to skip alignments cdot made (`aligned_by`)
+- #331 - `best_alignment` option on `JSONDataProvider` and `RESTDataProvider`, to make the alignment closest to the genome the primary one (data >= 0.2.41)
+- #331 - `models.AltAlignment.aligned_by` and `genome_mismatch`
 
 ### Changed
 
 - #318 - `fix_hgvs` is renamed `clean_hgvs_with_transcripts`. The old name still works, with a `DeprecationWarning`
+- #331 - `FastaSeqFetcher` checks the `genome_mismatch` of the alignment it builds the sequence from, including `alt_alignments`
+- #331 - `RESTDataProvider` holds the transcripts and genes it fetches as `cdot.models` structs, as `JSONDataProvider` does, so `get_transcript()` returns a `models.Transcript` instead of a dict. Reads with `record["key"]` and `record.get("key")` work as before
 
 ## [0.2.41] - 2026-12-10
 

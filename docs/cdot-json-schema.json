@@ -603,6 +603,30 @@
           ],
           "default": null,
           "description": "0-based genomic end of the alignment on the contig (exclusive)."
+        },
+        "aligned_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "As `GenomeBuild.aligned_by`, for this alignment, eg the chrY copy of a PAR transcript cdot aligned. Data schema >= 0.2.41."
+        },
+        "genome_mismatch": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GenomeMismatch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "As `GenomeBuild.genome_mismatch`, for this alignment, without `transl_except`. Data schema >= 0.2.41."
         }
       },
       "required": [

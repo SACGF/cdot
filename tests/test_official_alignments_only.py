@@ -9,9 +9,11 @@ from cdot.hgvs.dataproviders import JSONDataProvider, RESTDataProvider
 from generate_transcript_data.json_schema_version import JSON_SCHEMA_VERSION
 
 CHR1_37, CHR1_38, PATCH_38 = "NC_000001.10", "NC_000001.11", "NW_009646194.1"
+CHRX_38, CHRY_38 = "NC_000023.11", "NC_000024.10"
 SCAFFOLD_ONLY = "NM_900001.1"  # cdot aligned GRCh38 chr1, NCBI only on a patch
 OTHER_BUILD = "NM_900002.1"  # cdot aligned GRCh37, NCBI on GRCh38
 CDOT_ONLY = "NM_900003.1"  # Only cdot's alignment
+CDOT_PAR = "NM_900004.1"  # cdot aligned chrX and the chrY copy
 
 
 def _build(contig, start, **kwargs):
@@ -26,6 +28,8 @@ TRANSCRIPTS = {
                                                        alt_alignments={PATCH_38: [_build(PATCH_38, 500)]})}},
     OTHER_BUILD: {"genome_builds": {"GRCh37": _build(CHR1_37, 1000, **SPLIGN), "GRCh38": _build(CHR1_38, 5000)}},
     CDOT_ONLY: {"genome_builds": {"GRCh38": _build(CHR1_38, 1000, **SPLIGN)}},
+    CDOT_PAR: {"genome_builds": {"GRCh38": _build(CHRX_38, 1000, **SPLIGN, other_chroms=[CHRY_38], alt_alignments={
+        CHRY_38: [_build(CHRY_38, 500, aligned_by="splign 2.1.0")]})}},
 }
 for tx_ac, tx in TRANSCRIPTS.items():
     tx.update({"id": tx_ac, "gene_name": "GENE"})
@@ -82,6 +86,7 @@ def test_build_without_alt_alignment_left_out(make_provider):
     assert hdp.get_tx_versions("NM_900002", "GRCh37") == []
     assert hdp.get_tx_versions("NM_900002", "GRCh38") == [1]
     assert hdp.get_transcript(CDOT_ONLY) is None
+    assert hdp.get_transcript(CDOT_PAR) is None
     assert hdp.get_tx_versions("NM_900003") == []
 
 

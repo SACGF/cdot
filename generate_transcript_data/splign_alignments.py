@@ -715,7 +715,9 @@ def to_json(args):
                         raise ValueError("cds_not_aligned", str(e))
                 if par := find_par_copy(contig, compartment, compartments_by_contig):
                     copy_contig, copy_compartment = par
-                    copy_alignment = build_alignment(copy_compartment)
+                    copy_alignment = {"aligned_by": aligned_by} | build_alignment(copy_compartment)
+                    if stats := alignment_stats(copy_compartment, len(sequence)):
+                        copy_alignment["genome_mismatch"] = {"alignment": stats}
                     if start_codon is not None:
                         _add_cds_start_end(copy_alignment, start_codon, transcript["stop_codon"])
                     _set_alt_alignments(build_data, {copy_contig: [copy_alignment]})

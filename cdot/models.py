@@ -154,6 +154,11 @@ class AltAlignment(_DictAccessStruct, forbid_unknown_fields=False):
     """0-based genomic start of the alignment on the contig."""
     stop: Optional[int] = None
     """0-based genomic end of the alignment on the contig (exclusive)."""
+    aligned_by: Optional[str] = None
+    """As ``GenomeBuild.aligned_by``, for this alignment, eg the chrY copy of a PAR transcript cdot aligned.
+    Data schema >= 0.2.41."""
+    genome_mismatch: Optional[GenomeMismatch] = None
+    """As ``GenomeBuild.genome_mismatch``, for this alignment, without ``transl_except``. Data schema >= 0.2.41."""
 
 
 class GenomeBuild(_DictAccessStruct, forbid_unknown_fields=False):

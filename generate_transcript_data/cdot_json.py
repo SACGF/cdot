@@ -592,7 +592,7 @@ _CODONS = ("start_codon", "stop_codon")
 
 def _all_alignments(build_data) -> dict:
     """ The primary alignment and alt_alignments, by contig, primary first on its contig """
-    primary = {k: build_data[k] for k in _ALIGNMENT_FIELDS if k in build_data}
+    primary = {k: build_data[k] for k in (*_ALIGNMENT_FIELDS, "aligned_by", "genome_mismatch") if k in build_data}
     alignments = dict(build_data.get("alt_alignments") or {})
     alignments[build_data["contig"]] = [primary] + alignments.get(build_data["contig"], [])
     return alignments

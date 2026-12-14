@@ -13,6 +13,7 @@ from pysam.libcfaidx import FastaFile
 from hgvs.exceptions import HGVSDataNotAvailableError
 from bioutils.sequences import reverse_complement
 
+from cdot import models
 from cdot.hgvs.dataproviders.seqfetcher import AbstractTranscriptSeqFetcher, PrefixSeqFetcher
 
 __all__ = [
@@ -130,12 +131,13 @@ class ExonsFromGenomeFastaSeqFetcher(AbstractTranscriptSeqFetcher):
         raise HGVSDataNotAvailableError(f"{msg} Transcript '{ac}' not found.")
 
     def _get_genome_mismatch(self, ac, alt_ac):
-        """ The transcript's genome_mismatch on the build with contig alt_ac, if the data provider has it """
+        """ The genome_mismatch of the transcript's alignment on alt_ac, if the data provider has it """
         if get_transcript := getattr(self.hdp, "_get_transcript", None):
             if transcript := get_transcript(ac):
                 for build_data in transcript["genome_builds"].values():
-                    if build_data["contig"] == alt_ac:
-                        return build_data.get("genome_mismatch")
+                    for contig, alignment in models.get_alignments(build_data):
+                        if contig == alt_ac:  # The first, as get_tx_exons uses
+                            return alignment.get("genome_mismatch")
         return None
 
     def _check_genome_mismatch(self, ac, alt_ac):
