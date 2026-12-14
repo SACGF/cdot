@@ -63,8 +63,9 @@ Running or owed on the agent VM:
   Methods says. 2 `benchmark` runs with the public row on `uta_20241220` both hung: about
   20 minutes in, the connection to the public server went silent and never came back.
   The script now sets TCP keepalives, a user timeout and a 2 minute `statement_timeout` on
-  the public connection, so a stuck query fails and the pair counts as an error (branch
-  `paper-uta-remote-timeout`, not yet tried on a full run). If he would sooner keep the library default for the public
+  the public connection, so a stuck query fails and the pair counts as an error. In the
+  rehearsal of 2026-12-14 (Numbers) the public row on `uta_20241220` ran to the end (25
+  pairs, 0.09 HGVS/s). If he would sooner keep the library default for the public
   row, revert `UTA_REMOTE_URL` in `compute_benchmark.py` and have Methods say so.
 - The network share of cdot REST (his Methods sentence, "the network accounts for {pct} of
   the time") is fragile. The round trip is the median of 20 trips timed apart from the
@@ -236,7 +237,10 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   2026-12-07 tables. Update them from the 2026-12-10 run.
 - The final re-measure is on cdot 0.2.42 from PyPI and data 0.2.41, not 0.2.40 (his decision,
   2026-12-13). Data 0.2.41 is released once nothing else needs adding to it; it has the
-  splign alignments of #319 (PR #321). Make `/data/cdot/venv-cdot-0.2.42`, download
+  splign alignments of #319 (PR #321), the T2T ones (#323) and the GRCh37 realignments (#337),
+  and no UTA source (#332). All are merged into `main` (2026-12-14), but the `data_v0.2.41`
+  draft was built from the test branch `data-draft-0.2.41-splign-test` (run 49134257885).
+  Build the draft again from `main` before the release. Make `/data/cdot/venv-cdot-0.2.42`, download
   `data_v0.2.41`, and make a config with `expect_cdot: 0.2.42` and the 0.2.41 files from
   `remeasure-data-0.2.40-client-0.2.41.yaml`, and run `remeasure` from a new worktree.
   Facts that move with the data, checked locally with the splign GRCh38 file merged into
@@ -265,8 +269,22 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   `/data/clinvar/2026-10/remeasure-2026-12-12-client-0.2.42-local.facts.diff`. Its first
   attempt hung when a worker was killed for memory: run nothing else large during a
   re-measure.
+- A rehearsal on the `data_v0.2.41` draft ran on 2026-12-14 (local `main` as cdot 0.2.42,
+  public UTA row included; `benchmark_clinvar_pairs` was still running when this was written). Driver `/data/cdot/splign_2026_12_14/run_rehearsal.sh`, config
+  `/data/clinvar/2026-10/remeasure-data-0.2.41-draft-client-0.2.42-local.yaml`, worktree
+  `/data/cdot/paper-remeasure-worktree-2026-12-14` (facts in its `output/facts/`), log
+  `/data/clinvar/2026-10/remeasure-2026-12-14-data-0.2.41-draft.log`, pass tables in
+  `remeasure-2026-12-09/cdot-0.2.42_data-0.2.41/`. Not committed. What moved against the
+  committed facts: cdot's submitted pass 99.2% to 99.8% (`no_data` 17,845 to 874, incorrect
+  889 to 896), residual 23,421 to 6,424, pairs VVTA matched and cdot did not 17,252 to 754,
+  cdot and not VVTA 7,700 to 8,198. Coverage: RefSeq GRCh37 202,189 to 240,124, T2T 188,546
+  to 288,657 (`t2t_latest_pct` 95.9 to 62.6, `refseq_grch37_latest_pct` 44.8 to 37.7), total
+  2,258,107 to 2,396,231, fold over UTA 5.8 to 6.1. Of the 846 `no_data` pairs left after
+  cleaning (48 versions), 673 are on versions splign refused as `ambiguous` (a paralogue
+  scored close, eg `NM_004138.2`), 104 `not_at_locus` and 10 `no_locus` (#335).
 - UTA's 391,352 includes 89,126 T2T alignments. Its GRCh37 + GRCh38 count is 302,226, so
-  the RefSeq-only sentence of review item 2 is 744,570 vs 302,226, 2.5x
+  the RefSeq-only sentence of review item 2 is 744,570 vs 302,226, 2.5x (782,583 and 2.6x
+  on the 0.2.41 draft)
   (`coverage.refseq_grch37_grch38_count`, `uta_grch37_grch38_count`,
   `refseq_grch37_grch38_fold`), not 391,352 and 1.9x.
 - Both submitted passes were run again on 2026-12-12 with sequence from SeqRepo, then the
