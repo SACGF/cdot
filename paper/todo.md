@@ -256,10 +256,9 @@ digit, so the sentences use facts and can be typed before it:
    parentheses and the Shariant sentence, a Throughput sentence, and whether the abstract
    and Discussion name it. How VVTA is built is in SACGF/cdot_private#1. VVTA resolves
    through `splign` only here, so its Ensembl (`genebuild`) alignments are not exercised.
-8. Figure 2 is in `figures.md` (grouped bars by first-submission year, from
-   `clinvar_submitted_by_year.csv`), with an AI caption for him to read. The Results
-   pointer "see Supplementary Results for submissions by date range" changes to Figure 2
-   with his say on the wording. The explanation of the UTA dip changed when it was checked
+8. The by-year figure is Figure S2 in the supplement (his decision, 2026-12-14: not useful
+   enough for the main text), after Figure S1, pointed to from the by-era paragraph. The
+   Results pointer "see Supplementary Results for submissions by date range" stays. The explanation of the UTA dip changed when it was checked
    on the new tables: about 77% of the pairs UTA misses in 2024 and 2025 cite a version UTA
    holds but aligns to GRCh37 only, and about 22% a version it does not hold. "Old versions
    it never had" (item 1 above, for the supplement) is true of the 22% only. One laboratory

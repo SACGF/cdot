@@ -399,7 +399,7 @@ submissions, {{ clinvar_submitted.era_mid_cdot_pct | pct(1) }} of 2016-2020 and
 {{ clinvar_submitted.era_old_uta_pct | pct(1) }},
 {{ clinvar_submitted.era_mid_uta_pct | pct(1) }} and
 {{ clinvar_submitted.era_recent_uta_pct | pct(1) }}: lowest on the oldest submissions,
-which cite the most superseded versions, and lower on the newest than on 2016-2020.
+which cite the most superseded versions, and lower on the newest than on 2016-2020 (Figure S2 has each year).
 
 Cleaning had little to rescue on these strings. `clean_hgvs_with_transcripts()` fixed
 {{ clinvar_submitted.rescued_by_fix | commas }} of the
@@ -701,6 +701,23 @@ essentially flat (RefSeq {{ positional_drift.refseq_all_decile1_pct | pct(1) }} 
 CDS, whatever the position, and is refused by the CDS structure step of the check
 (Results, Transcript version substitution). Facts are from
 `compute_version_stability.py` and the figure from `make_positional_figure.py`.
+
+### Figure S2: ClinVar submitted strings matched by year of first submission
+
+![](paper/figures/figure2_submitted_by_year.svg)
+
+**Figure S2. ClinVar submitted strings matched by cdot, by UTA and by VVTA, by year of
+first submission.** VVTA is VariantValidator's transcript archive, release
+{{ versions.vvta_version }}. Each bar is the share of the
+{{ clinvar_submitted.full_n | commas }} unique submitted pairs whose transcript HGVS,
+exactly as submitted, resolved to ClinVar's GRCh38 coordinate, grouped by the year the
+pair was first submitted (n pairs under each group). From 2016 on, UTA is lowest for 2024
+({{ clinvar_submitted_by_year.y2024_uta_pct | pct(1) }}) and 2025
+({{ clinvar_submitted_by_year.y2025_uta_pct | pct(1) }}), the 2 years that hold the most
+pairs. The pairs UTA does not match in those years cite older transcript versions: about
+three quarters of them a version UTA aligns to GRCh37 but not to GRCh38, and nearly all
+of the rest a version UTA does not hold. None cites a version newer than UTA's newest for
+that transcript.
 
 ### Table S7: `clean_hgvs()` operation catalogue
 
