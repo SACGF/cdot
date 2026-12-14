@@ -2449,3 +2449,14 @@ its own alignments were wrong.
     the official alignments where available, then aligns those that don't exist on a build
     or on the main chromosomal contigs with splign." ("VVUTA" to "VVTA", "add" to "adds",
     `[@Freeman2018]` and `[@Kapustin2008]` added.)
+- **Same paragraphs, his edits later on 2026-12-14:** "(GRCh37 stopped receiving updates in
+  {year})" replaced by his "The last GRCh37 alignments from RefSeq were in X and Ensembl in
+  Y." (X `sources.refseq_grch37_last_release_year`, 2022, RefSeq 105.20220307; Y
+  `sources.ensembl_grch37_last_release_year`, 2016, Ensembl 87), placed after the "many older
+  ones" sentence, which he kept. The VariantValidator sentence is now his: "VariantValidator
+  extends UTA and adds an extra {1754} alignments. These were transcript versions that NCBI
+  only placed on a scaffold and VV aligned to the chromosomes." ("VV" written out;
+  `[@Freeman2018]` not repeated, it is cited at first mention in the paragraph on the
+  libraries; the count is `coverage.vvta_scaffold_only_chrom_count`: versions whose only
+  official GRCh38 alignments are on a scaffold, that VVTA aligns to a chromosome and UTA
+  does not, 1,754 on data 0.2.40 and 0.2.41.)

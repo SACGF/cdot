@@ -35,9 +35,10 @@ several round trips to perform the conversion, which means the performance is
 {{ benchmark.uta_remote_tps | dp(2) }} HGVS/s.
 
 There are many transcript versions which have no official alignments released for a genome
-build. RefSeq and Ensembl only provide new transcript version alignments to the current builds
-(GRCh37 stopped receiving updates in {{ sources.refseq_grch37_last_release_year }}), and many
-older ones that were obsolete before newer builds were never aligned there. NCBI released a
+build. RefSeq and Ensembl only provide new transcript version alignments to the current builds,
+and many older ones that were obsolete before newer builds were never aligned there. The last
+GRCh37 alignments from RefSeq were in {{ sources.refseq_grch37_last_release_year }} and Ensembl
+in {{ sources.ensembl_grch37_last_release_year }}. NCBI released a
 historical alignments file (RS_2024_08) which cdot uses, but it is incomplete. Some RefSeq
 transcript versions are also only placed on patch / alt scaffolds where they have the best
 alignments, but not to the transcript's locus on the main chromosomal contigs.
@@ -48,9 +49,11 @@ liftover, or resolve historical c.HGVS from one build onto another. A small frac
 {{ clinvar_submitted.no_official_alignment_pct | pct(1) }}) of ClinVar submissions were
 against transcript version/genome build combinations with no official release.
 
-VariantValidator extends UTA and adds their own transcripts to create VVTA [@Freeman2018].
-cdot uses the official alignments where available, then aligns those that don't exist on a
-build or on the main chromosomal contigs with splign [@Kapustin2008].
+VariantValidator extends UTA and adds an extra
+{{ coverage.vvta_scaffold_only_chrom_count | commas }} alignments. These were transcript versions
+that NCBI only placed on a scaffold and VariantValidator aligned to the chromosomes. cdot uses
+the official alignments where available, then aligns those that don't exist on a build or on
+the main chromosomal contigs with splign [@Kapustin2008].
 
 cdot was split out of the Australian Genomics Shariant project [@Tudini2022]. The goal of
 Shariant is to collect variant classifications from different labs. We

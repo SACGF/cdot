@@ -283,6 +283,8 @@ rule coverage:
         **LATEST_RELEASE,
         uta_facts = f"{EMPIRICAL}/uta_alignments.csv",
         vvta_facts = f"{EMPIRICAL}/vvta_alignments.csv",
+        vvta_grch38_acs = VVTA_GRCH38_ACS,
+        uta_grch38_csv = UTA_DUMP["GRCh38"],
     output: f"{GEN_FACTS}/coverage.csv"
     params:
         flags = lambda wc, input: " ".join(f"--{k.replace('_', '-')} {v}" for k, v in input.items()),
