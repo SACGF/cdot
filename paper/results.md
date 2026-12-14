@@ -12,7 +12,12 @@ cdot has {{ coverage.total_count | commas }} total alignments compared to
 {{ coverage.refseq_grch37_grch38_fold | dp(1) }}x as many. This gain comes from ingesting every
 archived RefSeq release, bringing in Ensembl transcript versions (UTA only has unversioned
 Ensembl transcripts), and systematically performing our own alignments for transcript
-version / build combinations that were not officially released.
+version / build combinations that were not officially released. UTA and VVTA also produce
+some of their own alignments, comparing against cdot's exon/gaps UTA's
+{{ splign_comparison.n_uta_compared | commas }} alignments agree
+{{ splign_comparison.uta_agree_pct | pct(1) }} of the time, VVTA's
+{{ splign_comparison.n_vvta_compared | commas }} alignments agree
+{{ splign_comparison.vvta_agree_pct | pct(1) }}.
 GRCh38 has had many releases since {{ sources.grch38_first_release_year }}, so transcript
 versions have churned.
 Of the {{ coverage.refseq_grch38_count | commas }} RefSeq GRCh38 transcript versions, just

@@ -2488,3 +2488,12 @@ its own alignments were wrong.
 - **M5 (sequence paragraph), as typed:** "cdot data records if transcript/genome mismatches
   from the original GTF/GFF or our own splign alignments." (splign alignments write the same
   `genome_mismatch` record, `alignment_stats` in `splign_alignments.py`).
+- **R1a, new sentence after the "gain" sentence, as typed:** "UTA and VVTA also produce some
+  of their own alignments, comparing against cdot's exon/gaps UTA's {num} alignments agree
+  x% of the time, VVTA's {num2} alignments agree y%." (`splign_comparison.n_uta_compared`,
+  `uta_agree_pct`, `n_vvta_compared`, `vvta_agree_pct`: identical exons and gaps.)
+- **D4 (limitations), as typed, placed after the "Version substitution is off by default"
+  sentence:** "Performing our own alignments involves a number of choices and thresholds,
+  and there is no way to be certain of the right answer. If users wish to only use official
+  alignments they can pass `official_alignments_only=True` (default False - use cdot's own
+  alignments)." ("involve" to "involves", `official_only` to the real option name.)
