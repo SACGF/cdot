@@ -99,6 +99,7 @@ name_uta = {}
 multi_urls = {}  # name -> list of URLs, downloaded then concatenated in list order (eg historical #51)
 extra_cdot_args = {}  # name -> extra command line args for cdot_json.py
 genbank_cds_urls = {}  # name -> GenBank flat file of the transcripts, for their CDS (eg historical #322)
+transcript_table_urls = {}  # name -> gene/CDS table of transcripts with only cDNA_match rows (eg knownrefseq #345)
 gencode_metadata_paths = {}  # name -> GENCODE HGNC metadata file (Ensembl GRCh37/GRCh38 only)
 
 annotation_consortium_list = []
@@ -129,6 +130,9 @@ for annotation_consortium, builds in config["config"].items():
 
             if genbank_cds_url := data.get("genbank_cds_url"):
                 genbank_cds_urls[name] = genbank_cds_url
+
+            if transcript_table_url := data.get("transcript_table_url"):
+                transcript_table_urls[name] = transcript_table_url
 
             if annotation_consortium.lower() == "ensembl" and gb in gencode_genome_builds and name not in name_uta:
                 gencode_metadata_paths[name] = _gencode_metadata_path(name, url)
@@ -168,10 +172,20 @@ def get_build_input_files(wildcards):
     return input_files
 
 
+def get_transcript_table_path(name):
+    """ Several sources share a table, so it is downloaded once, by file name """
+    if url := transcript_table_urls.get(name):
+        return f"downloads/transcript_tables/{os.path.basename(url)}"
+    return []
+
+
 def get_gff_download_path(wildcards):
-    """ Multi-URL sources are concatenated into downloads/combined/ """
+    """ Multi-URL sources are concatenated into downloads/combined/, ones that are not gzipped are gzipped into
+        downloads/gzipped/ """
     if wildcards.name in multi_urls:
         return f"downloads/combined/{wildcards.name}.gz"
+    if not all_urls[wildcards.name].endswith(".gz"):
+        return f"downloads/gzipped/{wildcards.name}.gz"
     return f"downloads/{wildcards.name}.gz"
 
 
@@ -254,7 +268,8 @@ rule cdot_gff_json:
         gene_info_json=gene_info_json_filename,
         gff_file=get_gff_download_path,
         gencode_metadata=lambda wc: gencode_metadata_paths.get(wc.name, []),  # Ensembl GRCh37/GRCh38 only
-        genbank_cds=lambda wc: f"downloads/genbank/{wc.name}.gbff.gz" if wc.name in genbank_cds_urls else []
+        genbank_cds=lambda wc: f"downloads/genbank/{wc.name}.gbff.gz" if wc.name in genbank_cds_urls else [],
+        transcript_table=lambda wc: get_transcript_table_path(wc.name)
     output:
         "{annotation_consortium}/{genome_build}/cdot-" + cdot_data_version + ".{name}.json.gz"
     params:
@@ -265,6 +280,9 @@ rule cdot_gff_json:
             f'--gencode-hgnc-metadata "{input.gencode_metadata}"' if input.gencode_metadata else ""
         ),
         genbank_cds_param=lambda wc, input: f'--genbank-cds "{input.genbank_cds}"' if input.genbank_cds else "",
+        transcript_table_param=lambda wc, input: (
+            f'--transcript-table "{input.transcript_table}"' if input.transcript_table else ""
+        ),
         gene_canonical_transcripts_params=lambda wc: (
             (f'--gene-canonical-transcripts-csv "{ensembl_grch37_canonical_transcripts_csv}"')
             if (wc.annotation_consortium.lower() == "ensembl" and wc.genome_build == "GRCh37")
@@ -283,6 +301,7 @@ rule cdot_gff_json:
                 --gene-info-json="{input.gene_info_json}" \
                 {params.gencode_param} \
                 {params.genbank_cds_param} \
+                {params.transcript_table_param} \
                 {params.gene_canonical_transcripts_params} \
                 {params.extra_cdot_args}
         """
@@ -339,6 +358,18 @@ rule download_gff_files:
         f"{CURL} -o {{output}} {{params.url}}"
 
 
+rule download_gzip_gff_files:
+    # Sources that are not gzipped (eg NCBI's archived knownrefseq_alignments) are gzipped as they download
+    resources:
+        connections=1
+    output:
+        protected("downloads/gzipped/{name,[^/]+}.gz")
+    params:
+        url=lambda wc: all_urls[wc.name]
+    shell:
+        f"{CURL} {{params.url}} | gzip > {{output}}.tmp && mv {{output}}.tmp {{output}}"
+
+
 rule download_genbank_cds:
     resources:
         connections=1
@@ -346,6 +377,17 @@ rule download_genbank_cds:
         protected("downloads/genbank/{name,[^/]+}.gbff.gz")
     params:
         url=lambda wc: genbank_cds_urls[wc.name]
+    shell:
+        f"{CURL} -o {{output}} {{params.url}}"
+
+
+rule download_transcript_table:
+    resources:
+        connections=1
+    output:
+        protected("downloads/transcript_tables/{filename,[^/]+}")
+    params:
+        url=lambda wc: next(url for url in transcript_table_urls.values() if os.path.basename(url) == wc.filename)
     shell:
         f"{CURL} -o {{output}} {{params.url}}"
 

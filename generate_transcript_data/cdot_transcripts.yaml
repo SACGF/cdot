@@ -103,10 +103,22 @@ config:
       # chromosome placement replaces them, and a later patch or alt locus one goes to alt_alignments
       Homo_sapiens_GRCh37_RefSeq_splign_2026_12:
         json_url: "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12/cdot_splign_alignments.GRCh37.json.gz"
-      # NCBI's archived knownrefseq_alignments of the same versions (#345, generate_transcript_data/ncbi_alignments.py).
-      # After the splign alignments, so these official ones replace cdot's own
-      Homo_sapiens_GRCh37_RefSeq_ncbi_alignments_2026_12:
-        json_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/cdot_ncbi_alignments.GRCh37.json.gz"
+      # NCBI's archived knownrefseq_alignments (#345), daily alignments of every current known RefSeq, apart
+      # from the annotation releases. Only cDNA_match rows, so the gene, codons and protein come from a table of
+      # NCBI's records (generate_transcript_data/ncbi_alignments.py). After the splign alignments, so these
+      # official ones replace cdot's own, and before the annotation releases, whose records are more complete
+      Homo_sapiens_GRCh37_RefSeq_knownrefseq_GCF_000001405.25_105.20170113:
+        url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.25_105.20170113_knownrefseq_alignments.gff3"
+        transcript_table_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/knownrefseq_transcripts.tsv.gz"
+        cdot_args: "--skip-missing-parents"  # Versions NCBI has no record of
+      Homo_sapiens_GRCh37_RefSeq_knownrefseq_GCF_000001405.25_105.20190906:
+        url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.25_105.20190906_knownrefseq_alignments.gff3"
+        transcript_table_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/knownrefseq_transcripts.tsv.gz"
+        cdot_args: "--skip-missing-parents"  # Versions NCBI has no record of
+      Homo_sapiens_GRCh37_RefSeq_knownrefseq_GCF_000001405.25_105.20201022:
+        url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.25_105.20201022_knownrefseq_alignments.gff3"
+        transcript_table_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/knownrefseq_transcripts.tsv.gz"
+        cdot_args: "--skip-missing-parents"  # Versions NCBI has no record of
       Homo_sapiens_GRCh37_RefSeq_p5.gff3:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/archive/old_refseq/Homo_sapiens/ARCHIVE/BUILD.37.3/GFF/ref_GRCh37.p5_top_level.gff3.gz"
       Homo_sapiens_GRCh37_RefSeq_103.gff3:
@@ -130,10 +142,54 @@ config:
       # chromosome placement replaces them, and a later patch or alt locus one goes to alt_alignments
       Homo_sapiens_GRCh38_RefSeq_splign_2026_12:
         json_url: "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12/cdot_splign_alignments.GRCh38.json.gz"
-      # NCBI's archived knownrefseq_alignments of the same versions (#345, generate_transcript_data/ncbi_alignments.py).
-      # After the splign alignments, so these official ones replace cdot's own
-      Homo_sapiens_GRCh38_RefSeq_ncbi_alignments_2026_12:
-        json_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/cdot_ncbi_alignments.GRCh38.json.gz"
+      # NCBI's archived knownrefseq_alignments (#345), daily alignments of every current known RefSeq, apart
+      # from the annotation releases. Only cDNA_match rows, so the gene, codons and protein come from a table of
+      # NCBI's records (generate_transcript_data/ncbi_alignments.py). After the splign alignments, so these
+      # official ones replace cdot's own, and before the annotation releases, whose records are more complete
+      Homo_sapiens_GRCh38_RefSeq_knownrefseq_GCF_000001405.28:
+        url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.28_knownrefseq_alignments.gff3"
+        transcript_table_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/knownrefseq_transcripts.tsv.gz"
+        cdot_args: "--skip-missing-parents"  # Versions NCBI has no record of
+      Homo_sapiens_GRCh38_RefSeq_knownrefseq_GCF_000001405.33:
+        url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.33_knownrefseq_alignments.gff3"
+        transcript_table_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/knownrefseq_transcripts.tsv.gz"
+        cdot_args: "--skip-missing-parents"  # Versions NCBI has no record of
+      Homo_sapiens_GRCh38_RefSeq_knownrefseq_GCF_000001405.38:
+        url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.38_knownrefseq_alignments.gff3"
+        transcript_table_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/knownrefseq_transcripts.tsv.gz"
+        cdot_args: "--skip-missing-parents"  # Versions NCBI has no record of
+      Homo_sapiens_GRCh38_RefSeq_knownrefseq_GCF_000001405.39_109.20190905:
+        url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20190905_knownrefseq_alignments.gff3"
+        transcript_table_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/knownrefseq_transcripts.tsv.gz"
+        cdot_args: "--skip-missing-parents"  # Versions NCBI has no record of
+      Homo_sapiens_GRCh38_RefSeq_knownrefseq_GCF_000001405.39_109.20191205:
+        url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20191205_knownrefseq_alignments.gff3"
+        transcript_table_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/knownrefseq_transcripts.tsv.gz"
+        cdot_args: "--skip-missing-parents"  # Versions NCBI has no record of
+      Homo_sapiens_GRCh38_RefSeq_knownrefseq_GCF_000001405.39_109.20200522:
+        url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20200522_knownrefseq_alignments.gff3"
+        transcript_table_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/knownrefseq_transcripts.tsv.gz"
+        cdot_args: "--skip-missing-parents"  # Versions NCBI has no record of
+      Homo_sapiens_GRCh38_RefSeq_knownrefseq_GCF_000001405.39_109.20200815:
+        url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20200815_knownrefseq_alignments.gff3"
+        transcript_table_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/knownrefseq_transcripts.tsv.gz"
+        cdot_args: "--skip-missing-parents"  # Versions NCBI has no record of
+      Homo_sapiens_GRCh38_RefSeq_knownrefseq_GCF_000001405.39_109.20201120:
+        url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20201120_knownrefseq_alignments.gff3"
+        transcript_table_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/knownrefseq_transcripts.tsv.gz"
+        cdot_args: "--skip-missing-parents"  # Versions NCBI has no record of
+      Homo_sapiens_GRCh38_RefSeq_knownrefseq_GCF_000001405.39_109.20210226:
+        url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20210226_knownrefseq_alignments.gff3"
+        transcript_table_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/knownrefseq_transcripts.tsv.gz"
+        cdot_args: "--skip-missing-parents"  # Versions NCBI has no record of
+      Homo_sapiens_GRCh38_RefSeq_knownrefseq_GCF_000001405.39_109.20210514:
+        url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20210514_knownrefseq_alignments.gff3"
+        transcript_table_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/knownrefseq_transcripts.tsv.gz"
+        cdot_args: "--skip-missing-parents"  # Versions NCBI has no record of
+      Homo_sapiens_GRCh38_RefSeq_knownrefseq_GCF_000001405.39_109.20211119:
+        url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/GCF_000001405.39_109.20211119_knownrefseq_alignments.gff3"
+        transcript_table_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/knownrefseq_transcripts.tsv.gz"
+        cdot_args: "--skip-missing-parents"  # Versions NCBI has no record of
       # NCBI historical transcript alignments (#51) - replaced/suppressed RefSeq versions aligned to GRCh38.
       # Annotation and alignments come as separate files, concatenated (annotation first) before parsing.
       # Some alignments are partial (transcript ends that don't align to the genome), and a few alignments

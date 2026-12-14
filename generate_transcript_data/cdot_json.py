@@ -60,6 +60,8 @@ def _setup_arg_parser():
         p.add_argument('--gene-canonical-transcripts-csv', required=False, help="Manually provide canonical transcripts (for Ensembl GRCh37)")
         p.add_argument('--genbank-cds', help="GenBank flat file of the transcripts (eg NCBI's knownrefseq_rna.gbff), "
                                              "its CDS gives the start/stop codons rather than the CDS rows")
+        p.add_argument('--transcript-table', help="Gene, codons and protein of transcripts with only cDNA_match rows "
+                                                  "(eg NCBI's knownrefseq_alignments), made by ncbi_alignments.py")
 
     parser_uta = subparsers.add_parser("uta_to_json", help="Convert UTA to JSON")
     parser_uta.add_argument("uta_csv_filename", help="UTA SQL CSV to convert to JSON")
@@ -231,9 +233,11 @@ def _gff_to_json(args, parser_class, filename, method):
                           no_contig_conversion=args.no_contig_conversion,
                           skip_missing_parents=args.skip_missing_parents,
                           annotation_consortium=args.annotation_consortium,
-                          genbank_cds=args.genbank_cds)
+                          genbank_cds=args.genbank_cds, transcript_table=args.transcript_table)
     print(f"Using {parser.consortium.name} annotation conventions")
     genes, transcripts = parser.get_genes_and_transcripts()
+    if cds_not_aligned := _add_cds_from_codons(args.genome_build, transcripts):
+        print(f"Skipped {len(cds_not_aligned)} transcripts with a CDS outside the alignment: {cds_not_aligned[:20]}")
     refseq_gene_summary_api_retrieval_date = add_gene_info(args.gene_info_json, genes)
     add_gencode_hgnc(args.gencode_hgnc_metadata, genes, transcripts)
     add_canonical_transcripts(args.gene_canonical_transcripts_csv, args.genome_build, transcripts)
@@ -256,6 +260,24 @@ def _add_cds_start_end(alignment, start_codon, stop_codon):
 
     alignment["cds_start"] = first_cds_base
     alignment["cds_end"] = last_cds_base + 1
+
+
+def _add_cds_from_codons(genome_build, transcripts) -> list[str]:
+    """ cds_start/cds_end of transcripts with codons but no CDS rows (only cDNA_match rows, with the codons from
+        --transcript-table). Those whose CDS is outside an alignment are removed, and returned """
+    cds_not_aligned = []
+    for transcript_accession, transcript in list(transcripts.items()):
+        build_data = transcript["genome_builds"][genome_build]
+        if "start_codon" not in transcript or "cds_start" in build_data:
+            continue
+        alignments = [build_data, *chain.from_iterable((build_data.get("alt_alignments") or {}).values())]
+        try:
+            for alignment in alignments:
+                _add_cds_start_end(alignment, transcript["start_codon"], transcript["stop_codon"])
+        except ValueError:
+            del transcripts[transcript_accession]
+            cds_not_aligned.append(transcript_accession)
+    return cds_not_aligned
 
 
 def _uta_alignment(data) -> dict:
