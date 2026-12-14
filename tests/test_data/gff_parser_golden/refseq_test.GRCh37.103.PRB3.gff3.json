@@ -1,0 +1,92 @@
+{
+ "genes": {
+  "5544": {
+   "biotype": [
+    "mRNA"
+   ],
+   "description": "proline-rich protein BstNI subfamily 3",
+   "gene_symbol": "PRB3",
+   "hgnc": "9339",
+   "source": [
+    "RefSeq"
+   ],
+   "url": "http://fake.url"
+  }
+ },
+ "transcripts": {
+  "NM_006249.4": {
+   "biotype": [
+    "mRNA"
+   ],
+   "description": "proline-rich protein BstNI subfamily 3",
+   "gene_name": "PRB3",
+   "gene_version": "5544",
+   "genome_builds": {
+    "GRCh37": {
+     "cds_end": 11422603,
+     "cds_start": 11420125,
+     "contig": "NC_000012.11",
+     "exons": [
+      [
+       11418856,
+       11418962,
+       4,
+       986,
+       1091,
+       null
+      ],
+      [
+       11420108,
+       11420407,
+       3,
+       688,
+       985,
+       "M73 D1 M225"
+      ],
+      [
+       11420533,
+       11421082,
+       2,
+       139,
+       687,
+       null
+      ],
+      [
+       11421566,
+       11421602,
+       1,
+       103,
+       138,
+       null
+      ],
+      [
+       11422539,
+       11422641,
+       0,
+       1,
+       102,
+       null
+      ]
+     ],
+     "genome_mismatch": {
+      "exceptions": [
+       "annotated by transcript or proteomic data"
+      ]
+     },
+     "source": [
+      "RefSeq"
+     ],
+     "start": 11418856,
+     "stop": 11422641,
+     "strand": "-",
+     "url": "http://fake.url"
+    }
+   },
+   "hgnc": "9339",
+   "id": "NM_006249.4",
+   "protein": "NP_006240.4",
+   "start_codon": 38,
+   "stop_codon": 968
+  }
+ }
+}

@@ -1,0 +1,26 @@
+##gff-version 3
+NC_000012.11	RefSeq	gene	58142003	58146164	.	-	.	ID=gene21890;Name=CDK4;Dbxref=GeneID:1019,HGNC:1773,HPRD:00447,MIM:123829;gbkey=Gene;gene=CDK4;gene_synonym=CMM3,MGC14458,PSK-J3
+NC_000012.11	RefSeq	mRNA	58142003	58146164	.	-	.	ID=rna24469;Name=NM_000075.2;Parent=gene21890;Dbxref=GeneID:1019,HGNC:1773,HPRD:00447,MIM:123829,Genbank:NM_000075.2;exception=unclassified transcription discrepancy;gbkey=mRNA;gene=CDK4;product=cyclin-dependent kinase 4;transcript_id=NM_000075.2
+NC_000012.11	RefSeq	exon	58145958	58146164	.	-	.	ID=id424403;Parent=rna24469;Dbxref=GeneID:1019,HGNC:1773,HPRD:00447,MIM:123829,Genbank:NM_000075.2;exception=unclassified transcription discrepancy;gbkey=mRNA;gene=CDK4;product=cyclin-dependent kinase 4;transcript_id=NM_000075.2
+NC_000012.11	RefSeq	exon	58145283	58145519	.	-	.	ID=id424404;Parent=rna24469;Dbxref=GeneID:1019,HGNC:1773,HPRD:00447,MIM:123829,Genbank:NM_000075.2;exception=unclassified transcription discrepancy;gbkey=mRNA;gene=CDK4;product=cyclin-dependent kinase 4;transcript_id=NM_000075.2
+NC_000012.11	RefSeq	exon	58144990	58145125	.	-	.	ID=id424405;Parent=rna24469;Dbxref=GeneID:1019,HGNC:1773,HPRD:00447,MIM:123829,Genbank:NM_000075.2;exception=unclassified transcription discrepancy;gbkey=mRNA;gene=CDK4;product=cyclin-dependent kinase 4;transcript_id=NM_000075.2
+NC_000012.11	RefSeq	exon	58144706	58144873	.	-	.	ID=id424406;Parent=rna24469;Dbxref=GeneID:1019,HGNC:1773,HPRD:00447,MIM:123829,Genbank:NM_000075.2;exception=unclassified transcription discrepancy;gbkey=mRNA;gene=CDK4;product=cyclin-dependent kinase 4;transcript_id=NM_000075.2
+NC_000012.11	RefSeq	exon	58144439	58144548	.	-	.	ID=id424407;Parent=rna24469;Dbxref=GeneID:1019,HGNC:1773,HPRD:00447,MIM:123829,Genbank:NM_000075.2;exception=unclassified transcription discrepancy;gbkey=mRNA;gene=CDK4;product=cyclin-dependent kinase 4;transcript_id=NM_000075.2
+NC_000012.11	RefSeq	exon	58143237	58143287	.	-	.	ID=id424408;Parent=rna24469;Dbxref=GeneID:1019,HGNC:1773,HPRD:00447,MIM:123829,Genbank:NM_000075.2;exception=unclassified transcription discrepancy;gbkey=mRNA;gene=CDK4;product=cyclin-dependent kinase 4;transcript_id=NM_000075.2
+NC_000012.11	RefSeq	exon	58142965	58143100	.	-	.	ID=id424409;Parent=rna24469;Dbxref=GeneID:1019,HGNC:1773,HPRD:00447,MIM:123829,Genbank:NM_000075.2;exception=unclassified transcription discrepancy;gbkey=mRNA;gene=CDK4;product=cyclin-dependent kinase 4;transcript_id=NM_000075.2
+NC_000012.11	RefSeq	exon	58142003	58142400	.	-	.	ID=id424410;Parent=rna24469;Dbxref=GeneID:1019,HGNC:1773,HPRD:00447,MIM:123829,Genbank:NM_000075.2;exception=unclassified transcription discrepancy;gbkey=mRNA;gene=CDK4;product=cyclin-dependent kinase 4;transcript_id=NM_000075.2
+NC_000012.11	RefSeq	CDS	58145283	58145500	.	-	0	ID=cds19837;Name=NP_000066.1;Parent=rna24469;Dbxref=CCDS:CCDS8953.1,GeneID:1019,Genbank:NP_000066.1,HGNC:1773,HPRD:00447,MIM:123829;gbkey=CDS;product=cyclin-dependent kinase 4;protein_id=NP_000066.1
+NC_000012.11	RefSeq	CDS	58144990	58145125	.	-	1	ID=cds19837;Name=NP_000066.1;Parent=rna24469;Dbxref=CCDS:CCDS8953.1,GeneID:1019,Genbank:NP_000066.1,HGNC:1773,HPRD:00447,MIM:123829;gbkey=CDS;product=cyclin-dependent kinase 4;protein_id=NP_000066.1
+NC_000012.11	RefSeq	CDS	58144706	58144873	.	-	0	ID=cds19837;Name=NP_000066.1;Parent=rna24469;Dbxref=CCDS:CCDS8953.1,GeneID:1019,Genbank:NP_000066.1,HGNC:1773,HPRD:00447,MIM:123829;gbkey=CDS;product=cyclin-dependent kinase 4;protein_id=NP_000066.1
+NC_000012.11	RefSeq	CDS	58144439	58144548	.	-	0	ID=cds19837;Name=NP_000066.1;Parent=rna24469;Dbxref=CCDS:CCDS8953.1,GeneID:1019,Genbank:NP_000066.1,HGNC:1773,HPRD:00447,MIM:123829;gbkey=CDS;product=cyclin-dependent kinase 4;protein_id=NP_000066.1
+NC_000012.11	RefSeq	CDS	58143237	58143287	.	-	1	ID=cds19837;Name=NP_000066.1;Parent=rna24469;Dbxref=CCDS:CCDS8953.1,GeneID:1019,Genbank:NP_000066.1,HGNC:1773,HPRD:00447,MIM:123829;gbkey=CDS;product=cyclin-dependent kinase 4;protein_id=NP_000066.1
+NC_000012.11	RefSeq	CDS	58142965	58143100	.	-	1	ID=cds19837;Name=NP_000066.1;Parent=rna24469;Dbxref=CCDS:CCDS8953.1,GeneID:1019,Genbank:NP_000066.1,HGNC:1773,HPRD:00447,MIM:123829;gbkey=CDS;product=cyclin-dependent kinase 4;protein_id=NP_000066.1
+NC_000012.11	RefSeq	CDS	58142308	58142400	.	-	0	ID=cds19837;Name=NP_000066.1;Parent=rna24469;Dbxref=CCDS:CCDS8953.1,GeneID:1019,Genbank:NP_000066.1,HGNC:1773,HPRD:00447,MIM:123829;gbkey=CDS;product=cyclin-dependent kinase 4;protein_id=NP_000066.1
+NT_029419.12	RefSeq	match	20289264	20289470	.	-	.	ID=479;Target=NM_000075.2 2 208 +;splign=207;idty=1
+NT_029419.12	RefSeq	match	20288589	20288825	.	-	.	ID=479;Target=NM_000075.2 209 445 +;splign=237;idty=1
+NT_029419.12	RefSeq	match	20288296	20288431	.	-	.	ID=479;Target=NM_000075.2 446 581 +;splign=136;idty=1
+NT_029419.12	RefSeq	match	20288012	20288179	.	-	.	ID=479;Target=NM_000075.2 582 749 +;splign=168;idty=1
+NT_029419.12	RefSeq	match	20287745	20287854	.	-	.	ID=479;Target=NM_000075.2 750 859 +;splign=110;idty=1
+NT_029419.12	RefSeq	match	20286543	20286593	.	-	.	ID=479;Target=NM_000075.2 860 910 +;splign=51;idty=1
+NT_029419.12	RefSeq	match	20286271	20286406	.	-	.	ID=479;Target=NM_000075.2 911 1046 +;splign=136;idty=1
+NT_029419.12	RefSeq	match	20285309	20285706	.	-	.	ID=479;Target=NM_000075.2 1047 1444 +;splign=398;idty=1

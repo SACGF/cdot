@@ -22,6 +22,7 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 - #319 - The CDS of 291 GRCh38 versions only on a patch or alt scaffold is NCBI's (eg `NM_014751.4`), not one from a partial alignment
 - #322 - The CDS of 601 GRCh38 versions from NCBI's historical alignments is NCBI's (271 on chromosomes)
+- #337 - RefSeq versions from the GRCh37 p5, 103, 104 and 105 GFFs and the GRCh38 106, 107 and 108 GFFs have NCBI's alignment, from the GFFs' `match` rows: the transcript coordinates of each exon, unaligned bases and gaps. They were numbered from the first exon without gaps, so `c.` positions after an unaligned base or an indel mapped to the wrong place (eg `NM_000075.2`, whose first base is unaligned)
 
 ## [0.2.40] - 2026-12-10
 

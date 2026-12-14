@@ -90,3 +90,38 @@ def get_ensembl_patch_placements(genome_build) -> dict[str, ScaffoldPlacement]:
         for ensembl_name, grc_name in ENSEMBL_GRCH37_HAPLOTYPE_NAMES.items():
             placements[ensembl_name] = placements[grc_name]
     return placements
+
+
+# The scaffolds (NT_) the chromosomes of the primary assembly are built from. Old RefSeq GFFs put NCBI's alignment
+# of a transcript (match rows) on these, while its exon rows are on the chromosome (#337)
+CHROMOSOME_SCAFFOLD_FILES = {
+    "GRCh37": "GCF_000001405.13_GRCh37_placed_scaffolds.agp",
+}
+
+
+@dataclass(frozen=True)
+class ChromosomeScaffold:
+    chromosome: str  # RefSeq accession
+    offset: int  # Add to a scaffold coordinate to get the chromosome coordinate
+
+    def to_chromosome(self, start: int, end: int) -> tuple[int, int]:
+        return start + self.offset, end + self.offset
+
+
+def get_chromosome_scaffolds(genome_build: str) -> dict[str, ChromosomeScaffold]:
+    """ Scaffold accession (NT_) -> where it is in its chromosome, empty if the genome build has no AGP file """
+    filename = CHROMOSOME_SCAFFOLD_FILES.get(genome_build)
+    if filename is None:
+        return {}
+
+    scaffolds = {}
+    with open(os.path.join(PLACEMENT_DIR, filename)) as f:
+        for row in csv.reader((line for line in f if not line.startswith("#")), delimiter="\t"):
+            (chromosome, chromosome_beg, chromosome_end, _part_number, _component_type, scaffold, scaffold_beg,
+             scaffold_end, orientation) = row
+            # GRCh37 has every scaffold whole and forward, so the move is an offset
+            whole = int(scaffold_beg) == 1 and int(scaffold_end) == int(chromosome_end) - int(chromosome_beg) + 1
+            if orientation != "+" or not whole:
+                raise ValueError(f"{filename}: {scaffold} isn't placed whole and forward on {chromosome}")
+            scaffolds[scaffold] = ChromosomeScaffold(chromosome, int(chromosome_beg) - 1)
+    return scaffolds
