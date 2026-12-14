@@ -10,7 +10,39 @@ Released: cdot 0.2.42 on PyPI (tag v0.2.42), data_v0.2.41 published (Latest), bu
 Django 6.0.11, deployed. The data in the release is byte-identical (uncompressed) to the draft the
 second rehearsal measured.
 
-### 1. Final re-measure (on PyPI cdot 0.2.42 and the published data_v0.2.41)
+The author's order (2026-12-15): edit the paper, then print it and send it to the co-authors,
+then merge to main, then the full re-measure (again if the co-authors change anything).
+
+### 1. Edits: decisions for the author (one at a time), and any new sentences
+
+- Results: retype the "UTA and VVTA also produce ..." comparison sentence with the
+  `splign_comparison` numbers (rehearsal 2: UTA agrees on 96 of 108, 88.9%, same exons 94.4%;
+  VVTA 301 of 324, 92.9%, same exons 93.5%). Only the splign alignments that ship, against UTA's
+  (NCBI's) and VVTA's own; not against knownrefseq (his decision). Fix its first clause (UTA's are
+  NCBI's) and its position (no longer follows "our own alignments" since the gain sentence moved).
+- Abstract: over 150 words (about 161, `{{ }}` as one word); he cuts about 10.
+- Table 1: check the new NCBI knownrefseq rows (GRCh37 59,505 from 3 files, GRCh38 9,531 from 11)
+  and the official counts (184,174 and 539,674) in the print.
+- The 672 ClinVar pairs still `no_data` (rehearsal 2): mostly versions splign refuses as
+  `ambiguous` (a paralogue scores close, eg `NM_004138.2`). NCBI's knownrefseq did not place them.
+  Decide whether the paper just reports them, or a code change is wanted (would mean a new data
+  release, so probably the former).
+
+VVTA throughput is not measured: it is UTA's schema and code (his decision, 2026-12-14).
+
+### 2. Print and send to the co-authors
+
+- Build the print (dated filename) from rehearsal 2's facts
+  (`/data/cdot/paper-remeasure-worktree-2026-12-14-ncbi-splign/output/facts`, the same data as the
+  release) and send it.
+
+### 3. Merge to main
+
+- Open the PR for this branch (`paper-data-0.2.41-112`, no PR yet); the author merges.
+
+### 4. Final re-measure (on PyPI cdot 0.2.42 and the published data_v0.2.41)
+
+After the merge to main. Run it again if the co-authors' changes need new or different facts.
 
 - Make a venv with `pip install cdot==0.2.42` from PyPI (plus what
   `/data/cdot/venv-cdot-0.2.42-local` has), and a config from
@@ -29,27 +61,9 @@ second rehearsal measured.
   (they go once item 2 is typed). `uta_remote_round_trip_pct` was 3.0 (claim says under 5%; it was
   5.4 in an earlier run, network noise, so check it again).
 
-### 2. Decisions for the author (one at a time)
+### 5. Then
 
-- Results: retype the "UTA and VVTA also produce ..." comparison sentence with the
-  `splign_comparison` numbers (rehearsal 2: UTA agrees on 96 of 108, 88.9%, same exons 94.4%;
-  VVTA 301 of 324, 92.9%, same exons 93.5%). Only the splign alignments that ship, against UTA's
-  (NCBI's) and VVTA's own; not against knownrefseq (his decision). Fix its first clause (UTA's are
-  NCBI's) and its position (no longer follows "our own alignments" since the gain sentence moved).
-- Abstract: over 150 words (about 161, `{{ }}` as one word); he cuts about 10.
-- Table 1: check the new NCBI knownrefseq rows (GRCh37 59,505 from 3 files, GRCh38 9,531 from 11)
-  and the official counts (184,174 and 539,674) in the print.
-- The 672 ClinVar pairs still `no_data` (rehearsal 2): mostly versions splign refuses as
-  `ambiguous` (a paralogue scores close, eg `NM_004138.2`). NCBI's knownrefseq did not place them.
-  Decide whether the paper just reports them, or a code change is wanted (would mean a new data
-  release, so probably the former).
-
-VVTA throughput is not measured: it is UTA's schema and code (his decision, 2026-12-14).
-
-### 3. Then
-
-- Rebuild the print (dated filename) for a final read.
-- Open the PR for this branch (`paper-data-0.2.41-112`, no PR yet) and merge.
+- Fold in the co-authors' comments (back to 1), print, merge, re-measure.
 - Not paper: PR #348 (splign work dir reuse) to review; test branch `data-draft-0.2.41-ncbi-test`
   can be deleted; old drafts and pass tables under /data can be cleared once the final re-measure is
   committed.
