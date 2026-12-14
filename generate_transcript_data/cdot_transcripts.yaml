@@ -103,6 +103,10 @@ config:
       # chromosome placement replaces them, and a later patch or alt locus one goes to alt_alignments
       Homo_sapiens_GRCh37_RefSeq_splign_2026_12:
         json_url: "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12/cdot_splign_alignments.GRCh37.json.gz"
+      # NCBI's archived knownrefseq_alignments of the same versions (#345, generate_transcript_data/ncbi_alignments.py).
+      # After the splign alignments, so these official ones replace cdot's own
+      Homo_sapiens_GRCh37_RefSeq_ncbi_alignments_2026_12:
+        json_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/cdot_ncbi_alignments.GRCh37.json.gz"
       Homo_sapiens_GRCh37_RefSeq_p5.gff3:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/archive/old_refseq/Homo_sapiens/ARCHIVE/BUILD.37.3/GFF/ref_GRCh37.p5_top_level.gff3.gz"
       Homo_sapiens_GRCh37_RefSeq_103.gff3:
@@ -126,6 +130,10 @@ config:
       # chromosome placement replaces them, and a later patch or alt locus one goes to alt_alignments
       Homo_sapiens_GRCh38_RefSeq_splign_2026_12:
         json_url: "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12/cdot_splign_alignments.GRCh38.json.gz"
+      # NCBI's archived knownrefseq_alignments of the same versions (#345, generate_transcript_data/ncbi_alignments.py).
+      # After the splign alignments, so these official ones replace cdot's own
+      Homo_sapiens_GRCh38_RefSeq_ncbi_alignments_2026_12:
+        json_url: "https://github.com/SACGF/cdot/releases/download/ncbi_alignments_2026_12/cdot_ncbi_alignments.GRCh38.json.gz"
       # NCBI historical transcript alignments (#51) - replaced/suppressed RefSeq versions aligned to GRCh38.
       # Annotation and alignments come as separate files, concatenated (annotation first) before parsing.
       # Some alignments are partial (transcript ends that don't align to the genome), and a few alignments

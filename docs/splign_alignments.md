@@ -15,6 +15,10 @@ it is merged first, a chromosome placement from any annotation or NCBI alignment
 source that has the version only on a scaffold keeps it as the primary alignment, with the scaffold one in
 `alt_alignments`. Alignments cdot made have `aligned_by` (eg `"splign 2.1.0"`) on their genome build.
 
+Some of these versions have an official alignment after all, in NCBI's archived `knownrefseq_alignments`
+files (see [NCBI's archived alignments](#ncbi-archived-alignments)), which are merged after the splign files
+and replace cdot's own.
+
 ## Install
 
 NCBI's prebuilt Linux binaries run as downloaded. Pairwise mode needs no BLAST database or `compart`.
@@ -101,3 +105,24 @@ A new source can bring versions that have no chromosome alignment. The data rele
 and the run summary) with the number of these versions that the splign files neither align nor refuse. To
 cover them, rerun all the steps above on the merged files of the new release and replace the build input
 release. `jobs` ignores the alignments cdot made, so the new files have every version, not only the new ones.
+When the splign files are remade, remake the NCBI alignments files from the same merged files (below), so they
+cover the same versions.
+
+## NCBI archived alignments
+
+Until February 2024 NCBI published alignments of every current known RefSeq transcript to GRCh37 and GRCh38,
+updated daily and apart from the annotation releases. The snapshots kept, in
+<https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/>, have versions no annotation release
+places on a chromosome (#345). They are only `cDNA_match` rows, so
+[`ncbi_alignments.py`](../generate_transcript_data/ncbi_alignments.py) converts the alignments of the versions
+`splign_alignments.py jobs` would align, with the other fields copied from the merged files as `to_json` does:
+
+```bash
+python3 -m generate_transcript_data.ncbi_alignments --work-dir ncbi_work --cds work/cds.tsv --output-dir out \
+    cdot-0.2.41.refseq.GRCh37.json.gz cdot-0.2.41.refseq.GRCh38.json.gz cdot-0.2.41.refseq.T2T-CHM13v2.0.json.gz
+```
+
+`--cds` is the splign work directory's `cds.tsv`, NCBI's CDS of the versions. Upload the two files
+(`cdot_ncbi_alignments.GRCh37.json.gz`, `...GRCh38...`) to a build input release (eg tag
+`ncbi_alignments_2026_12`) and point the `..._RefSeq_ncbi_alignments_...` sources in `cdot_transcripts.yaml`
+at them. Their `url` is the NCBI snapshot each alignment came from.

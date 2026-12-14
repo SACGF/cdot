@@ -18,6 +18,7 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 - #325 - splign-aligned PAR versions have their chrY copy in `alt_alignments`: 41 on GRCh37 (37 were refused), 4 on GRCh38
 - #331 - `alt_alignments` have their own `genome_mismatch` (eg `alignment` stats), and `aligned_by` for one cdot made
 - #323 - T2T-CHM13v2.0 RefSeq versions no source places are aligned by cdot with splign: 100,111
+- #345 - RefSeq alignments from NCBI's archived `knownrefseq_alignments` files, which replace cdot's splign alignments of those versions
 
 ### Changed
 
