@@ -11,7 +11,8 @@ from inspect import getsourcefile
 from intervaltree import IntervalTree
 
 from generate_transcript_data.splign_alignments import read_splign, choose_alignment, build_alignment, \
-    alignment_stats, check_split_exons, check, read_cdot_alignments, par_copy, find_par_copy, Compartment, SplignExon
+    alignment_stats, check_split_exons, check, read_cdot_alignments, par_copy, find_par_copy, Compartment, SplignExon, \
+    _splign_filename
 
 THIS_FILE_DIR = os.path.dirname(os.path.abspath(getsourcefile(lambda: 0)))
 SPLIGN_FILENAME = os.path.join(THIS_FILE_DIR, "test_data", "splign", "NM_002983.1__NC_000017.11.splign")
@@ -115,6 +116,11 @@ class TestCheck(unittest.TestCase):
         with gzip.open(filename, "wt") as f:
             json.dump(data, f)
         return filename
+
+    def test_splign_filename_has_region(self):
+        job = {"transcript": "NM_002983.1", "contig": "NC_000017.11", "region_start": "100", "region_end": "200"}
+        moved = job | {"region_start": "150"}
+        self.assertNotEqual(_splign_filename("d", job), _splign_filename("d", moved))
 
     def test_check(self):
         with tempfile.TemporaryDirectory() as d:

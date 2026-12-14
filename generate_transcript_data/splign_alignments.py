@@ -390,7 +390,8 @@ def fetch_ncbi_fasta(accessions, rettype) -> dict[str, str]:
 
 
 def _splign_filename(align_dir, job):
-    return os.path.join(align_dir, f"{job['transcript']}__{job['contig']}.splign")
+    """ Named by the region too, so a rerun in the same work directory realigns a job whose region moved """
+    return os.path.join(align_dir, f"{job['transcript']}__{job['contig']}_{job['region_start']}-{job['region_end']}.splign")
 
 
 _worker = {}

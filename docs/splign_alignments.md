@@ -99,5 +99,8 @@ The next data release merges them.
 A new source can bring versions that have no chromosome alignment. The data release workflow runs
 `splign_alignments.py check` on the merged files, which prints a warning (in the "Check splign alignments" step
 and the run summary) with the number of these versions that the splign files neither align nor refuse. To
-cover them, rerun all the steps above on the merged files of the new release and replace the build input
-release. `jobs` ignores the alignments cdot made, so the new files have every version, not only the new ones.
+cover them, rerun all the steps above in the same work directory, on the merged files of the new release, and
+replace the build input release. `jobs` ignores the alignments cdot made, so the new files have every version
+that still has no chromosome alignment, and none that a source now places on one. `fetch` and `align` only do
+the versions they haven't done before (or whose region moved), so keep the work directory between runs: without
+it, a rerun fetches and aligns everything again (about 2 hours).
