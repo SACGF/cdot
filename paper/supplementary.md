@@ -4,7 +4,8 @@
 
 ### Data sources and generation
 
-cdot merges the annotation releases of RefSeq and Ensembl, and alignments it makes itself,
+cdot merges the annotation releases of RefSeq and Ensembl, NCBI's archived alignments and
+alignments it makes itself,
 into one dataset per genome build (Figure 1A). It downloads every historical release that
 RefSeq and Ensembl keep on their FTP sites.
 
@@ -19,13 +20,25 @@ RefSeq and Ensembl keep on their FTP sites.
    NCBI's alignment of the transcript (the transcript coordinates of each exon, unaligned
    bases and gaps) in separate `match` rows, which cdot reads.
 
-2. **Ensembl GTF** [@Martin2023]: {{ sources.ensembl_grch37_releases | int }} GRCh37,
+2. **NCBI's archived knownrefseq alignments**: until February 2024 NCBI published daily
+   alignments of every current known RefSeq transcript (NM_/NR_) to GRCh37 and GRCh38,
+   apart from the annotation releases. cdot uses
+   {{ sources.refseq_grch37_knownrefseq_files | int }} GRCh37 and
+   {{ sources.refseq_grch38_knownrefseq_files | int }} GRCh38 of the snapshots kept in NCBI's
+   archive, for the versions no annotation release places on a chromosome
+   ({{ coverage.refseq_grch37_knownrefseq_count | commas }} alignments on GRCh37 and
+   {{ coverage.refseq_grch38_knownrefseq_count | commas }} on GRCh38). The files hold only
+   the alignment (`cDNA_match` rows), so each version's gene, coding sequence and protein come
+   from NCBI's GenBank record of that version. They are merged after cdot's own alignments
+   and before the annotation releases.
+
+3. **Ensembl GTF** [@Martin2023]: {{ sources.ensembl_grch37_releases | int }} GRCh37,
    {{ sources.ensembl_grch38_releases | int }} GRCh38 and
    {{ sources.ensembl_t2t_releases | int }} T2T-CHM13v2.0 releases (Supplementary
    Table S2). The GRCh38 releases run from 81 to 116, and the GRCh37 releases are 82, 85
    and 87. GTF is used because Ensembl's GFF3 files leave out the protein version.
 
-3. **cdot's own alignments**: some RefSeq transcript versions have no alignment to a
+4. **cdot's own alignments**: some RefSeq transcript versions have no alignment to a
    chromosome of a build in any of these files, because NCBI placed them only on a patch
    or alt locus scaffold, or annotated them on another build only. cdot aligns these
    itself with splign [@Kapustin2008], the aligner UTA uses, against the chromosome
@@ -39,8 +52,8 @@ RefSeq and Ensembl keep on their FTP sites.
    ends does not align, or when less than 95% of it aligns. A transcript in a
    pseudoautosomal region is also aligned to its copy on chrY, which is kept as an
    alternative alignment. The alignments are made outside the release build, stored as
-   cdot JSON and merged before the annotation releases, so a chromosome placement from any
-   annotation release replaces them. Each records the aligner in `aligned_by` (eg
+   cdot JSON and merged first, so a chromosome placement from NCBI's knownrefseq alignments
+   or any annotation release replaces them. Each records the aligner in `aligned_by` (eg
    `splign 2.1.0`), and the alignment statistics where it differs from the genome.
 
 Releases are merged in date order, and a newer entry replaces an older one for the same

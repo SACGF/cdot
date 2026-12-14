@@ -156,3 +156,11 @@ reason = "the splign_alignments.py refusal thresholds (90% ambiguous, 95% low co
 [[ok]]
 quote = "Of the rest, … cite an accession absent entirely"
 reason = "method wording: the Table S8 classes ('no chromosome alignment', 'absent entirely' are their definitions)"
+
+[[ok]]
+quote = "until February 2024 NCBI published daily alignments of every current known RefSeq transcript"
+reason = "'every' describes NCBI's knownrefseq_alignments files, not a measured fact"
+
+[[ok]]
+quote = "for the versions no annotation release places on a chromosome"
+reason = "how the merge works: annotation releases are merged after the knownrefseq alignments and replace them, so the counts are of the alignments left"

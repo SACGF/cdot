@@ -74,7 +74,7 @@ def count_in_release(transcripts: dict, latest_json_gz_path: str, latest_url: st
 
 def alignment_sources(transcripts: dict) -> tuple[Counter, set]:
     """Where the alignments of a merged RefSeq file come from: ``cdot_aligned`` (made by cdot,
-    ``aligned_by``), and for curated NM_/NR_ versions ``historical`` (a chromosome alignment
+    ``aligned_by``), ``knownrefseq`` (from NCBI's archived knownrefseq_alignments), and for curated NM_/NR_ versions ``historical`` (a chromosome alignment
     from NCBI's historical alignments file) and ``no_official_chromosome`` (no official
     alignment to a chromosome: cdot aligned it, or it is on a patch or alt scaffold only).
     Also returns the NM_/NR_ versions whose only official alignments are on a patch or alt
@@ -84,6 +84,7 @@ def alignment_sources(transcripts: dict) -> tuple[Counter, set]:
     for tx_id, tx in transcripts.items():
         for build_data in tx.get("genome_builds", {}).values():
             counts["cdot_aligned"] += bool(build_data.get("aligned_by"))
+            counts["knownrefseq"] += "_knownrefseq_alignments" in build_data["url"]
             if tx_id.startswith(("NM_", "NR_")):
                 on_chromosome = build_data["contig"].startswith("NC_") and not build_data.get("aligned_by")
                 counts["historical"] += on_chromosome and "_historical/" in build_data["url"]
@@ -207,9 +208,12 @@ def main():
         "refseq_grch38_splign_count": refseq_grch38_splign[0]["cdot_aligned"],
         "t2t_splign_count":           t2t_splign[0]["cdot_aligned"],
         "splign_count":               sum(c["cdot_aligned"] for c, _ in (refseq_grch37_splign, refseq_grch38_splign, t2t_splign)),
-        # RefSeq alignments from the official releases (Table 1 lists cdot's own apart)
-        "refseq_grch37_official_count": refseq_grch37_count - refseq_grch37_splign[0]["cdot_aligned"],
-        "refseq_grch38_official_count": refseq_grch38_count - refseq_grch38_splign[0]["cdot_aligned"],
+        # Alignments from NCBI's archived knownrefseq_alignments, for versions no annotation release places
+        "refseq_grch37_knownrefseq_count": refseq_grch37_splign[0]["knownrefseq"],
+        "refseq_grch38_knownrefseq_count": refseq_grch38_splign[0]["knownrefseq"],
+        # RefSeq alignments from the annotation releases (Table 1 lists cdot's own and knownrefseq apart)
+        "refseq_grch37_official_count": refseq_grch37_count - sum(refseq_grch37_splign[0][k] for k in ("cdot_aligned", "knownrefseq")),
+        "refseq_grch38_official_count": refseq_grch38_count - sum(refseq_grch38_splign[0][k] for k in ("cdot_aligned", "knownrefseq")),
         "t2t_official_count":           t2t_count - t2t_splign[0]["cdot_aligned"],
         # Curated (NM_/NR_) GRCh38 versions: chromosome alignments from NCBI's historical file,
         # and versions with no official chromosome alignment
@@ -222,7 +226,7 @@ def main():
     }
 
     # How much of each source's alignments are in its newest annotation release (RefSeq's
-    # official ones: a release never holds cdot's own alignments)
+    # annotation release ones: a release never holds cdot's own or knownrefseq alignments)
     for name, count, latest in [
         ("refseq_grch37", facts["refseq_grch37_official_count"], refseq_grch37_latest),
         ("refseq_grch38", facts["refseq_grch38_official_count"], refseq_grch38_latest),

@@ -36,6 +36,8 @@ versions. T2T brings in {{ coverage.t2t_unique_count | commas }} additional alig
 | Ensembl | GRCh37 | {{ sources.ensembl_grch37_releases | int }} | {{ coverage.ensembl_grch37_count | commas }} | {{ coverage.ensembl_grch37_latest_count | commas }} ({{ coverage.ensembl_grch37_latest_pct | pct(0) }}) |
 | Ensembl | GRCh38 | {{ sources.ensembl_grch38_releases | int }} | {{ coverage.ensembl_grch38_count | commas }} | {{ coverage.ensembl_grch38_latest_count | commas }} ({{ coverage.ensembl_grch38_latest_pct | pct(0) }}) |
 | Ensembl | T2T-CHM13v2.0 | {{ sources.ensembl_t2t_releases | int }} | {{ coverage.ensembl_t2t_count | commas }} | {{ coverage.ensembl_t2t_latest_count | commas }} ({{ coverage.ensembl_t2t_latest_pct | pct(0) }}) |
+| NCBI knownrefseq | GRCh37 | {{ sources.refseq_grch37_knownrefseq_files | int }} | {{ coverage.refseq_grch37_knownrefseq_count | commas }} | |
+| NCBI knownrefseq | GRCh38 | {{ sources.refseq_grch38_knownrefseq_files | int }} | {{ coverage.refseq_grch38_knownrefseq_count | commas }} | |
 | cdot (splign) | GRCh37 | | {{ coverage.refseq_grch37_splign_count | commas }} | |
 | cdot (splign) | GRCh38 | | {{ coverage.refseq_grch38_splign_count | commas }} | |
 | cdot (splign) | T2T-CHM13v2.0 | | {{ coverage.t2t_splign_count | commas }} | |

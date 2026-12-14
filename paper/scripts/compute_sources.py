@@ -47,6 +47,8 @@ def main():
         # but not annotation releases.
         row[f"{key}_releases"] = sum(1 for v in entries.values()
                                      if "url" in v and "transcript_table_url" not in v)
+        if key in ("refseq_grch37", "refseq_grch38"):
+            row[f"{key}_knownrefseq_files"] = sum(1 for v in entries.values() if "transcript_table_url" in v)
     refseq_urls = [v["url"] for entries in cfg["refseq"].values() for v in entries.values() if "url" in v]
     row["refseq_latest_release"] = max(tag for url in refseq_urls for tag in re.findall(r"RS_\d{4}_\d{2}", url))
     row["grch38_first_release_year"] = GRCH38_FIRST_RELEASE_YEAR
