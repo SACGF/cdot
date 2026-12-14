@@ -3,6 +3,44 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`.
 
+## Next steps (written 2026-12-14)
+
+1. Check the 2026-12-14 rehearsal (Numbers) has finished (`REMEASURE_DONE` at the end of its
+   log) and run `vibepaper check` on its facts in its worktree. Report what fails. Commit
+   nothing from it.
+2. While data runs: list what has changed in cdot since his last edits to the paper text (the
+   "as the author typed them" commits of 2026-12-11 and the review items of 2026-12-12 in
+   "Where we are" below). Since then: #319 splign alignments (`aligned_by`), #323 T2T splign,
+   #325 PAR chrY copies, #322 historical CDS, #324 `official_alignments_only`, #331
+   `best_alignment`, #332 UTA no longer a source, #337/#342 GFF `match` rows give NCBI's
+   GRCh37 gaps, #318 `clean_hgvs_with_transcripts`, #333 CC0 data licence (check
+   `CHANGELOG.md`, `CHANGELOG-data.md` and the closed issues for anything missed). For each,
+   say what he needs to write, in which file and section, and which supplement section it
+   points to. The agent writes the supplement text itself (it is AI text); he writes the
+   main text sentences. Never polish his sentences.
+3. Data 0.2.41 draft from `main`. The draft of 2026-12-14 came from the test branch
+   `data-draft-0.2.41-splign-test`, which still has the splign GRCh37 realignments of the
+   closed PR #338, so its GRCh37 numbers are not what `main` builds (#342 replaced it).
+   Before a run from `main`: (a) `JSON_SCHEMA_VERSION` is still 0.2.40 on `main`, bump it;
+   (b) the yaml's splign `json_url`s point at the build input release
+   `splign_alignments_2026_12`, still a draft, so the download 404s until he publishes it
+   (his step), or rebase the test branch onto `main` without the realign source and run that;
+   (c) the GRCh37 splign file was made from a GRCh37 merge before #342, so look at the
+   "Check splign alignments" warnings: if many GRCh37 versions are not given to splign,
+   rerun `jobs`/`to_json` (`docs/splign_alignments.md`, work dir
+   `/data/cdot/splign_2026_12_14/work` has every sequence fetched) and re-upload.
+   Then delete the test branch.
+4. One more rehearsal on that draft with local `main` as cdot 0.2.42 (he wants one more
+   run to catch new bugs before the code release). Same config and driver as the
+   2026-12-14 rehearsal with a new worktree.
+5. He releases cdot 0.2.42 and data 0.2.41 (his steps, never ours), then the final
+   re-measure on PyPI 0.2.42 (Numbers).
+
+Not decided yet (2026-12-14), my suggestion is after 0.2.41: #335 (moves 10 submitted pairs), #283 (about 2 to 3
+days; step 1, measuring how many transcripts differ, is cheap and could run first). The
+673 `no_data` pairs on versions splign refused as `ambiguous` (Numbers) may be worth a
+look before 0.2.41.
+
 ## Where we are (2026-12-12, end of the session on the review sentences)
 
 Done with him, one at a time (what he typed is in `rewrite/outline.md`):
@@ -270,7 +308,9 @@ The config for the next run, on the released package (`/data/cdot/venv-cdot-0.2.
   attempt hung when a worker was killed for memory: run nothing else large during a
   re-measure.
 - A rehearsal on the `data_v0.2.41` draft ran on 2026-12-14 (local `main` as cdot 0.2.42,
-  public UTA row included; `benchmark_clinvar_pairs` was still running when this was written). Driver `/data/cdot/splign_2026_12_14/run_rehearsal.sh`, config
+  public UTA row included; `benchmark_clinvar_pairs` was still running when this was written).
+  The draft had splign realignments on GRCh37 (closed PR #338), which `main` does not have,
+  so its GRCh37 numbers will move a little on a draft from `main`. Driver `/data/cdot/splign_2026_12_14/run_rehearsal.sh`, config
   `/data/clinvar/2026-10/remeasure-data-0.2.41-draft-client-0.2.42-local.yaml`, worktree
   `/data/cdot/paper-remeasure-worktree-2026-12-14` (facts in its `output/facts/`), log
   `/data/clinvar/2026-10/remeasure-2026-12-14-data-0.2.41-draft.log`, pass tables in
