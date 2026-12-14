@@ -10,8 +10,9 @@ cdot has {{ coverage.total_count | commas }} total alignments compared to
 {{ coverage.refseq_grch37_grch38_count | commas }} compared to UTA with
 {{ coverage.uta_grch37_grch38_count | commas }},
 {{ coverage.refseq_grch37_grch38_fold | dp(1) }}x as many. This gain comes from ingesting every
-archived RefSeq release, and also from bringing in Ensembl transcript versions (UTA only has
-unversioned Ensembl transcripts).
+archived RefSeq release, bringing in Ensembl transcript versions (UTA only has unversioned
+Ensembl transcripts), and systematically performing our own alignments for transcript
+version / build combinations that were not officially released.
 GRCh38 has had many releases since {{ sources.grch38_first_release_year }}, so transcript
 versions have churned.
 Of the {{ coverage.refseq_grch38_count | commas }} RefSeq GRCh38 transcript versions, just
@@ -23,12 +24,15 @@ versions. T2T brings in {{ coverage.t2t_unique_count | commas }} additional alig
 
 | Source | Genome build | Number of releases | Alignments | In latest release |
 |---|---|---|---|---|
-| RefSeq | GRCh37 | {{ sources.refseq_grch37_releases | int }} | {{ coverage.refseq_grch37_count | commas }} | {{ coverage.refseq_grch37_latest_count | commas }} ({{ coverage.refseq_grch37_latest_pct | pct(0) }}) |
-| RefSeq | GRCh38 | {{ sources.refseq_grch38_releases | int }} | {{ coverage.refseq_grch38_count | commas }} | {{ coverage.refseq_grch38_latest_count | commas }} ({{ coverage.refseq_grch38_latest_pct | pct(0) }}) |
-| RefSeq | T2T-CHM13v2.0 | {{ sources.refseq_t2t_releases | int }} | {{ coverage.t2t_count | commas }} | {{ coverage.t2t_latest_count | commas }} ({{ coverage.t2t_latest_pct | pct(0) }}) |
+| RefSeq | GRCh37 | {{ sources.refseq_grch37_releases | int }} | {{ coverage.refseq_grch37_official_count | commas }} | {{ coverage.refseq_grch37_latest_count | commas }} ({{ coverage.refseq_grch37_latest_pct | pct(0) }}) |
+| RefSeq | GRCh38 | {{ sources.refseq_grch38_releases | int }} | {{ coverage.refseq_grch38_official_count | commas }} | {{ coverage.refseq_grch38_latest_count | commas }} ({{ coverage.refseq_grch38_latest_pct | pct(0) }}) |
+| RefSeq | T2T-CHM13v2.0 | {{ sources.refseq_t2t_releases | int }} | {{ coverage.t2t_official_count | commas }} | {{ coverage.t2t_latest_count | commas }} ({{ coverage.t2t_latest_pct | pct(0) }}) |
 | Ensembl | GRCh37 | {{ sources.ensembl_grch37_releases | int }} | {{ coverage.ensembl_grch37_count | commas }} | {{ coverage.ensembl_grch37_latest_count | commas }} ({{ coverage.ensembl_grch37_latest_pct | pct(0) }}) |
 | Ensembl | GRCh38 | {{ sources.ensembl_grch38_releases | int }} | {{ coverage.ensembl_grch38_count | commas }} | {{ coverage.ensembl_grch38_latest_count | commas }} ({{ coverage.ensembl_grch38_latest_pct | pct(0) }}) |
 | Ensembl | T2T-CHM13v2.0 | {{ sources.ensembl_t2t_releases | int }} | {{ coverage.ensembl_t2t_count | commas }} | {{ coverage.ensembl_t2t_latest_count | commas }} ({{ coverage.ensembl_t2t_latest_pct | pct(0) }}) |
+| cdot (splign) | GRCh37 | | {{ coverage.refseq_grch37_splign_count | commas }} | |
+| cdot (splign) | GRCh38 | | {{ coverage.refseq_grch38_splign_count | commas }} | |
+| cdot (splign) | T2T-CHM13v2.0 | | {{ coverage.t2t_splign_count | commas }} | |
 | Total alignments | | | {{ coverage.total_count | commas }} | |
 | Distinct transcript versions | | | {{ coverage.distinct_count | commas }} | |
 

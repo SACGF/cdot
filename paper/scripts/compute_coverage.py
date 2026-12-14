@@ -207,6 +207,10 @@ def main():
         "refseq_grch38_splign_count": refseq_grch38_splign[0]["cdot_aligned"],
         "t2t_splign_count":           t2t_splign[0]["cdot_aligned"],
         "splign_count":               sum(c["cdot_aligned"] for c, _ in (refseq_grch37_splign, refseq_grch38_splign, t2t_splign)),
+        # RefSeq alignments from the official releases (Table 1 lists cdot's own apart)
+        "refseq_grch37_official_count": refseq_grch37_count - refseq_grch37_splign[0]["cdot_aligned"],
+        "refseq_grch38_official_count": refseq_grch38_count - refseq_grch38_splign[0]["cdot_aligned"],
+        "t2t_official_count":           t2t_count - t2t_splign[0]["cdot_aligned"],
         # Curated (NM_/NR_) GRCh38 versions: chromosome alignments from NCBI's historical file,
         # and versions with no official chromosome alignment
         "refseq_grch38_historical_count":         refseq_grch38_splign[0]["historical"],
@@ -217,11 +221,12 @@ def main():
             (refseq_grch38_splign[1] & read_acs(args.vvta_grch38_acs)) - read_acs(args.uta_grch38_csv)),
     }
 
-    # How much of each file is in its newest annotation release
+    # How much of each source's alignments are in its newest annotation release (RefSeq's
+    # official ones: a release never holds cdot's own alignments)
     for name, count, latest in [
-        ("refseq_grch37", refseq_grch37_count, refseq_grch37_latest),
-        ("refseq_grch38", refseq_grch38_count, refseq_grch38_latest),
-        ("t2t", t2t_count, t2t_latest),
+        ("refseq_grch37", facts["refseq_grch37_official_count"], refseq_grch37_latest),
+        ("refseq_grch38", facts["refseq_grch38_official_count"], refseq_grch38_latest),
+        ("t2t", facts["t2t_official_count"], t2t_latest),
         ("ensembl_grch37", ensembl_grch37_count, ensembl_grch37_latest),
         ("ensembl_grch38", ensembl_grch38_count, ensembl_grch38_latest),
         ("ensembl_t2t", ensembl_t2t_count, ensembl_t2t_latest),

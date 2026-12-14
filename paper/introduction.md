@@ -82,7 +82,8 @@ by substituting consecutive versions, and recording whether coordinates change.
 
 cdot does not perform its own HGVS resolution, but instead extends existing libraries, by
 providing transcript resources or as a cleaning pre-processor. cdot reads the official GFF
-or GTF releases from RefSeq and Ensembl, and then converts them into a widely supported JSON
+or GTF releases from RefSeq and Ensembl as well as produces additional alignments with
+splign, then converts them into a widely supported JSON
 format that allows us to collect all of the {{ coverage.total_count | commas }} versioned
 transcript alignments across GRCh37, GRCh38, and T2T-CHM13v2.0 (T2T) genome builds [@Nurk2022]. Almost all
 languages have JSON libraries that have been highly optimized. JSON is also the standard

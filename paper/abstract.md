@@ -38,7 +38,7 @@ After cleaning free text HGVS entered by users in a search box, parsing improved
 **Availability and Implementation:**
 
 https://github.com/SACGF/cdot; `pip install cdot`; MIT licence. Data files (JSON.gz) are
-published on the GitHub releases page and archived at [Zenodo DOI]; a REST API is served
+published under CC0 on the GitHub releases page and archived at [Zenodo DOI]; a REST API is served
 at cdotlib.org.
 
 **Contact:** david.lawrence@sa.gov.au

@@ -2460,3 +2460,31 @@ its own alignments were wrong.
   libraries; the count is `coverage.vvta_scaffold_only_chrom_count`: versions whose only
   official GRCh38 alignments are on a scaffold, that VVTA aligns to a chromosome and UTA
   does not, 1,754 on data 0.2.40 and 0.2.41.)
+
+## Methods edits of 2026-12-14 (data 0.2.41: no UTA source)
+
+- **M1 (Data sources and generation), as typed:** "We also download UTA, which, as it
+  computes its own alignments, has a few accessions that were never in any of the official
+  releases." replaced by "We also produce our own alignments to genome builds or main
+  chromosomes that were never in the official releases." The loading-order sentence
+  ("The individual cdot files are loaded with UTA first ... such as alignment gaps.")
+  replaced by "The merged historical cdot releases are created using our alignments first,
+  then official releases chronologically, so official and more recent releases will
+  overwrite any custom or older alignments." ("release" to "releases".)
+  Then, at his request, the dropped reason joined back on from his old sentence: "... any
+  custom or older alignments with a newer copy, which contains corrections or new
+  information such as alignment gaps." ("with" is the join word.)
+- **I4 (cdot paragraph), as typed:** "cdot reads the official GFF or GTF releases from
+  RefSeq and Ensembl, and then converts them into ..." now "... from RefSeq and Ensembl as
+  well as produces additional alignments with splign, then converts them into ..." (he
+  typed "produce" and "convert"; made to agree with "cdot reads").
+- **R1a (Transcript coverage), as typed:** "This gain comes from ingesting every archived
+  RefSeq release, bringing in Ensembl transcript versions (UTA only has unversioned Ensembl
+  transcripts), and systematically performing our own alignments for transcript version /
+  build combinations that were not officially released." (closing parenthesis added after
+  "transcripts").
+- **Abstract, Availability, as typed:** "Data files (JSON.gz) are published under CC0 on the
+  GitHub releases page" (#333; "MIT licence" stays, for the code).
+- **M5 (sequence paragraph), as typed:** "cdot data records if transcript/genome mismatches
+  from the original GTF/GFF or our own splign alignments." (splign alignments write the same
+  `genome_mismatch` record, `alignment_stats` in `splign_alignments.py`).
