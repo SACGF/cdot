@@ -27,8 +27,8 @@ tar xzf splign.tar.gz
 ```
 
 You also need a genome FASTA for each build with RefSeq contig names (`NC_000001.11`...), indexed with
-`samtools faidx`, eg NCBI's `GCF_000001405.39_GRCh38.p13_genomic.fna.gz` and
-`GCF_000001405.25_GRCh37.p13_genomic.fna.gz`, and the `build` extra (`pip install -e ".[build]" pysam`).
+`samtools faidx`, eg NCBI's `GCF_000001405.39_GRCh38.p13_genomic.fna.gz`,
+`GCF_000001405.25_GRCh37.p13_genomic.fna.gz` and `GCF_009914755.1_T2T-CHM13v2.0_genomic.fna.gz`, and the `build` extra (`pip install -e ".[build]" pysam`).
 
 ## Run
 
@@ -39,13 +39,14 @@ done, so can be rerun after a failure.
 ```bash
 WORK=splign_work
 generate_transcript_data/splign_alignments.py --work-dir $WORK jobs \
-    cdot-0.2.40.refseq.GRCh37.json.gz cdot-0.2.40.refseq.GRCh38.json.gz
+    cdot-0.2.40.refseq.GRCh37.json.gz cdot-0.2.40.refseq.GRCh38.json.gz cdot-0.2.40.refseq.T2T-CHM13v2.0.json.gz
 generate_transcript_data/splign_alignments.py --work-dir $WORK fetch
 generate_transcript_data/splign_alignments.py --work-dir $WORK align --splign splign/splign \
     --genome-fasta GRCh37=GCF_000001405.25_GRCh37.p13_genomic.fna.gz \
-    --genome-fasta GRCh38=GCF_000001405.39_GRCh38.p13_genomic.fna.gz
+    --genome-fasta GRCh38=GCF_000001405.39_GRCh38.p13_genomic.fna.gz \
+    --genome-fasta T2T-CHM13v2.0=GCF_009914755.1_T2T-CHM13v2.0_genomic.fna.gz
 generate_transcript_data/splign_alignments.py --work-dir $WORK to_json \
-    cdot-0.2.40.refseq.GRCh37.json.gz cdot-0.2.40.refseq.GRCh38.json.gz \
+    cdot-0.2.40.refseq.GRCh37.json.gz cdot-0.2.40.refseq.GRCh38.json.gz cdot-0.2.40.refseq.T2T-CHM13v2.0.json.gz \
     --splign splign/splign --output-dir . \
     --url "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12/cdot_splign_alignments.{genome_build}.json.gz"
 ```
@@ -57,7 +58,8 @@ generate_transcript_data/splign_alignments.py --work-dir $WORK to_json \
   the rest, the chromosome span of the accession's other versions on the build, or the gene's. Versions
   with neither are listed in `<build>/no_locus.tsv`. The region aligned against is that locus with 1 Mb
   either side. A locus inside a pseudoautosomal region (PAR) is also aligned against at its copy on the other
-  sex chromosome.
+  sex chromosome (GRCh37 and GRCh38 only). T2T-CHM13v2.0 has no patches or alt loci, so has no scaffold-only
+  versions.
 - `fetch` downloads the transcript sequences and the CDS of each `NM_` from NCBI E-utilities (SeqRepo
   lacks most retired versions). The CDS is NCBI's, as the merged data has the wrong one for some versions
   whose only alignment is partial (eg `NM_014751.4`).
