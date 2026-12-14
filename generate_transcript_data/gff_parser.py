@@ -9,10 +9,11 @@ from collections import Counter
 from typing import Optional
 
 from cdot.hgvs.dataproviders.json_data_provider import _get_patch_assembly_name
-from generate_transcript_data.alt_scaffold_placement import ENSEMBL_PATCH_PREFIX, get_ensembl_patch_placements
+from generate_transcript_data.alt_scaffold_placement import ENSEMBL_PATCH_PREFIX, ChromosomeScaffold, \
+    get_chromosome_scaffolds, get_ensembl_patch_placements
 from generate_transcript_data.annotation_consortium import get_annotation_consortium, detect_annotation_consortium
 from generate_transcript_data.file_utils import open_text
-from generate_transcript_data.gff_reader import GFFReader
+from generate_transcript_data.gff_reader import Feature, GFFReader
 from generate_transcript_data.transcript_builder import TranscriptBuilder, CODING_FEATURES
 
 EXCLUDE_BIOTYPES = {"transcript"}  # feature.type we won't put into biotype
@@ -76,11 +77,14 @@ class GFFParser(abc.ABC):
         self.discarded_contigs = Counter()
         self.off_scaffold_alignments = Counter()  # Ensembl patch alignments not within their scaffold
         self.skipped_features_no_parents = Counter()  # if skip_missing_parents
+        self.skipped_match_rows: Counter[str] = Counter()  # GFF3 match rows of a transcript not added, by reason
 
         name_ac_map = {}
         self.patch_placements = {}
+        self.chromosome_scaffolds: dict[str, ChromosomeScaffold] = {}
         if not no_contig_conversion:
             self.patch_placements = get_ensembl_patch_placements(genome_build)
+            self.chromosome_scaffolds = get_chromosome_scaffolds(genome_build)
             try:
                 name_ac_map = get_name_ac_map(genome_build)
             except FileNotFoundError as e:
@@ -108,6 +112,9 @@ class GFFParser(abc.ABC):
                 if placement := self.patch_placements.get(contig):
                     self._move_to_scaffold(feature, placement)
                     contig = feature.iv.chrom
+                elif scaffold := self.chromosome_scaffolds.get(contig):
+                    self._move_to_chromosome(feature, scaffold)
+                    contig = feature.iv.chrom
                 elif contig.startswith(ENSEMBL_PATCH_PREFIX) and not self.no_contig_conversion:
                     self.discarded_contigs[contig] += 1  # Patch whose scaffold placement is unknown
                     continue
@@ -129,6 +136,12 @@ class GFFParser(abc.ABC):
         feature.iv.end = end
         feature.iv.strand = strand
 
+    @staticmethod
+    def _move_to_chromosome(feature, scaffold: ChromosomeScaffold):
+        """ Converts a row on a scaffold the chromosome is built from (NT_) to chromosome coordinates """
+        feature.iv.chrom = scaffold.chromosome
+        feature.iv.start, feature.iv.end = scaffold.to_chromosome(feature.iv.start, feature.iv.end)
+
     def _discard_off_scaffold_alignments(self):
         """ Ensembl patch alignments that go past the end of the scaffold they are placed on (the rest of
             the chromosome-like sequence) can't be put on the scaffold """
@@ -146,8 +159,12 @@ class GFFParser(abc.ABC):
             underscore that don't convert to one (eg a contig of another assembly) are discarded """
         return contig.startswith(("NC_", "NT_", "NW_"))
 
+    def _finish_parse(self):
+        """ Called once every row has been read """
+
     def get_genes_and_transcripts(self):
         self._parse()
+        self._finish_parse()
         self._discard_off_scaffold_alignments()
         genes, transcripts = self.builder.finish()
 
@@ -159,6 +176,9 @@ class GFFParser(abc.ABC):
 
         if self.skipped_features_no_parents:
             print("Skipped features w/o parents: %s" % self.skipped_features_no_parents)
+
+        if self.skipped_match_rows:
+            print("Skipped match rows: %s" % self.skipped_match_rows)
 
         return genes, transcripts
 
@@ -263,6 +283,7 @@ class GFF3Parser(GFFParser):
         super(GFF3Parser, self).__init__(*args, **kwargs)
         self.gene_accession_by_feature_id = {}
         self.transcript_accession_by_feature_id = {}
+        self.transcript_match_rows: list[Feature] = []
 
     def handle_feature(self, feature):
         parent_id = feature.attr.get("Parent")
@@ -273,6 +294,11 @@ class GFF3Parser(GFFParser):
             self._handle_gene(feature)
             return
 
+        if feature.type == "match":
+            if self._is_transcript_match(feature):
+                self.transcript_match_rows.append(feature)  # Added once every alignment is known
+            return
+
         if feature.type in self.GFF3_TRANSCRIPTS_DATA:
             if transcript_accession := self._get_transcript_data_accession(feature, parent_id):
                 self._handle_transcript_data(transcript_accession, feature, parent_id)
@@ -281,6 +307,31 @@ class GFF3Parser(GFFParser):
         # Transcript rows (mRNA, lnc_RNA etc), and data rows whose parent is not a transcript (RefSeq
         # mitochondrial CDS rows have the gene as their parent)
         self._handle_transcript_row(feature, parent_id)
+
+    @staticmethod
+    def _is_transcript_match(feature) -> bool:
+        """ A match row of NCBI's alignment of a transcript (rather than eg a RefSeqGene, NG_) """
+        target = feature.attr.get("Target")
+        return target is not None and target.startswith(("NM_", "NR_", "XM_", "XR_"))
+
+    def _finish_parse(self):
+        self._add_transcript_match_rows()
+
+    def _add_transcript_match_rows(self):
+        """ Old RefSeq GFFs (GRCh37 p5 to 105, GRCh38 106 to 108) have NCBI's alignment of some transcripts, with
+            their transcript coordinates and gaps, in match rows rather than cDNA_match rows (#337). They aren't
+            linked to the transcript's rows, so each is added to the alignment it overlaps, unless that has
+            cDNA_match rows. One with no overlapping alignment is skipped, so match rows don't add alignments """
+        for feature in self.transcript_match_rows:
+            transcript_accession = feature.attr["Target"].split()[0]
+            if transcript_accession not in self.builder.transcripts:
+                self.skipped_match_rows["transcript_not_annotated"] += 1
+            elif (alignment := self.builder.find_overlapping_alignment(transcript_accession, feature)) is None:
+                self.skipped_match_rows["no_overlapping_alignment"] += 1
+            elif alignment.cdna_matches:
+                self.skipped_match_rows["has_cdna_match"] += 1
+            else:
+                self.builder.add_feature(alignment, feature)
 
     def _handle_gene(self, feature):
         gene_accession = self._get_gene_accession(feature, gene_row=True)

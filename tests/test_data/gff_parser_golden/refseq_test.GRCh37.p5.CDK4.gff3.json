@@ -1,0 +1,117 @@
+{
+ "genes": {
+  "1019": {
+   "biotype": [
+    "mRNA"
+   ],
+   "description": null,
+   "gene_symbol": "CDK4",
+   "hgnc": "1773",
+   "source": [
+    "RefSeq"
+   ],
+   "url": "http://fake.url"
+  }
+ },
+ "transcripts": {
+  "NM_000075.2": {
+   "biotype": [
+    "mRNA"
+   ],
+   "description": "cyclin-dependent kinase 4",
+   "gene_name": "CDK4",
+   "gene_version": "1019",
+   "genome_builds": {
+    "GRCh37": {
+     "ccds": "CCDS8953.1",
+     "cds_end": 58145500,
+     "cds_start": 58142307,
+     "contig": "NC_000012.11",
+     "exons": [
+      [
+       58142002,
+       58142400,
+       7,
+       1047,
+       1444,
+       null
+      ],
+      [
+       58142964,
+       58143100,
+       6,
+       911,
+       1046,
+       null
+      ],
+      [
+       58143236,
+       58143287,
+       5,
+       860,
+       910,
+       null
+      ],
+      [
+       58144438,
+       58144548,
+       4,
+       750,
+       859,
+       null
+      ],
+      [
+       58144705,
+       58144873,
+       3,
+       582,
+       749,
+       null
+      ],
+      [
+       58144989,
+       58145125,
+       2,
+       446,
+       581,
+       null
+      ],
+      [
+       58145282,
+       58145519,
+       1,
+       209,
+       445,
+       null
+      ],
+      [
+       58145957,
+       58146164,
+       0,
+       2,
+       208,
+       null
+      ]
+     ],
+     "genome_mismatch": {
+      "exceptions": [
+       "unclassified transcription discrepancy"
+      ]
+     },
+     "source": [
+      "RefSeq"
+     ],
+     "start": 58142002,
+     "stop": 58146164,
+     "strand": "-",
+     "url": "http://fake.url"
+    }
+   },
+   "hgnc": "1773",
+   "id": "NM_000075.2",
+   "protein": "NP_000066.1",
+   "start_codon": 227,
+   "stop_codon": 1139
+  }
+ }
+}

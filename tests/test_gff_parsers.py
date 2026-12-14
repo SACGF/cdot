@@ -879,3 +879,38 @@ class TestDetectAnnotationConsortium(unittest.TestCase):
             "# converted from Ensembl ENSG00000012048",
             "NC_000017.11\tBestRefSeq\tgene\t43044295\t43170245\t.\t-\t.\tID=gene-BRCA1;Dbxref=GeneID:672",
         ]), "refseq")
+
+
+class TestRefSeqMatchRows(unittest.TestCase):
+    """ Old RefSeq GFFs have NCBI's alignment of a transcript in match rows (#337) """
+    PRB3_GFF = os.path.join(os.path.dirname(os.path.abspath(getsourcefile(lambda: 0))), "test_data",
+                            "refseq_test.GRCh37.103.PRB3.gff3")
+    MATCH_ROW = "NC_000012.11\tRefSeq\tmatch\t{start}\t{end}\t.\t-\t.\tID=99;Target={target} 1 100 +\n"
+
+    def _parse(self, lines):
+        with tempfile.NamedTemporaryFile("w", suffix=".gff3") as f:
+            f.writelines(lines)
+            f.flush()
+            parser = GFF3Parser(f.name, "GRCh37", "http://fake.url")
+            _genes, transcripts = parser.get_genes_and_transcripts()
+        return parser, transcripts["NM_006249.4"]["genome_builds"]["GRCh37"]
+
+    def test_match_rows_used(self):
+        with open(self.PRB3_GFF) as f:
+            lines = f.readlines()
+        lines += [self.MATCH_ROW.format(start=1000, end=1099, target="NM_006249.4"),  # Away from the transcript
+                  self.MATCH_ROW.format(start=11418857, end=11418956, target="NM_999999.1"),  # Not annotated
+                  self.MATCH_ROW.format(start=11418857, end=11418956, target="NG_000001.1")]  # Not a transcript
+        parser, build = self._parse(lines)
+        self.assertIn((11420108, 11420407, 3, 688, 985, "M73 D1 M225"), build["exons"])
+        self.assertEqual(parser.skipped_match_rows, {"no_overlapping_alignment": 1, "transcript_not_annotated": 1})
+
+    def test_cdna_match_rows_win(self):
+        """ An alignment with cDNA_match rows doesn't use match rows """
+        with open(self.PRB3_GFF) as f:
+            lines = f.readlines()
+        # NCBI's alignment as one cDNA_match row of a perfect alignment of the first exon
+        lines.append("NC_000012.11\tRefSeq\tcDNA_match\t11422540\t11422641\t.\t-\t.\tID=1;Target=NM_006249.4 1 102 +\n")
+        parser, build = self._parse(lines)
+        self.assertEqual(build["exons"], [(11422539, 11422641, 0, 1, 102, None)])
+        self.assertEqual(parser.skipped_match_rows, {"has_cdna_match": 5})

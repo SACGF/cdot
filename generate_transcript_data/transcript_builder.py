@@ -37,6 +37,7 @@ class AlignmentFeatures:
     end: int
     exons: list[tuple[int, int]] = field(default_factory=list)  # (start, end)
     cdna_matches: list[tuple] = field(default_factory=list)  # (start, end, cdna_start, cdna_end, gap)
+    match_rows: list[tuple] = field(default_factory=list)  # As cdna_matches, from old RefSeq GFF match rows
     coding_starts: list[int] = field(default_factory=list)  # Of the CDS/start_codon/stop_codon rows
     coding_ends: list[int] = field(default_factory=list)
     transl_except: list[tuple[int, int, str]] = field(default_factory=list)  # (start, end, amino_acid)
@@ -115,13 +116,19 @@ class TranscriptBuilder:
             alignment.end = max(alignment.end, feature.iv.end)
         return alignment
 
-    def get_overlapping_alignment(self, transcript_accession, feature) -> AlignmentFeatures:
-        """ For rows that don't name their alignment (RefSeq cDNA_match, which only names the transcript):
-            the alignment on the same contig that overlaps the row, else a new one """
+    def find_overlapping_alignment(self, transcript_accession, feature) -> Optional[AlignmentFeatures]:
+        """ The alignment of the transcript on the same contig that overlaps the row, None if there isn't one """
         for alignment in self.alignments[transcript_accession].values():
             if alignment.contig == feature.iv.chrom and alignment.start < feature.iv.end \
                     and feature.iv.start < alignment.end:
                 return alignment
+        return None
+
+    def get_overlapping_alignment(self, transcript_accession, feature) -> AlignmentFeatures:
+        """ For rows that don't name their alignment (RefSeq cDNA_match, which only names the transcript):
+            the alignment on the same contig that overlaps the row, else a new one """
+        if alignment := self.find_overlapping_alignment(transcript_accession, feature):
+            return alignment
         return self.get_alignment(transcript_accession, (feature.iv.chrom, feature.attr.get("ID")), feature)
 
     def discard_alignment(self, transcript_accession, key):
@@ -154,14 +161,19 @@ class TranscriptBuilder:
 
     @staticmethod
     def add_feature(features: AlignmentFeatures, feature):
-        """ An exon/CDS/codon/cDNA_match row """
-        if feature.type == "cDNA_match":
+        """ An exon/CDS/codon/cDNA_match/match row """
+        if feature.type in ("cDNA_match", "match"):
             target = feature.attr.get("Target")  # Target=NM_001304717.2 1 1110 +
-            t_cols = target.split()
-            cdna_start = int(t_cols[1])  # These are 1-based (as per above)
-            cdna_end = int(t_cols[2])
+            _accession, cdna_start, cdna_end, target_strand = target.split()
+            if target_strand != "+":
+                raise ValueError(f"{feature.type} with Target on the - strand isn't supported: {target}")
             gap = feature.attr.get("Gap")
-            features.cdna_matches.append((feature.iv.start, feature.iv.end, cdna_start, cdna_end, gap))
+            # Transcript coordinates are 1-based
+            cdna_match = (feature.iv.start, feature.iv.end, int(cdna_start), int(cdna_end), gap)
+            if feature.type == "cDNA_match":
+                features.cdna_matches.append(cdna_match)
+            else:
+                features.match_rows.append(cdna_match)
         elif feature.type == "exon":
             features.exons.append((feature.iv.start, feature.iv.end))
 
@@ -313,8 +325,8 @@ class TranscriptBuilder:
         # For RefSeq, we need to deal with alignment gaps, so easiest is to convert exons w/o gaps
         # into cDNA match objects, so the same objects/algorithm can be used
         forward_strand = alignment.strand == '+'
-        if alignment.cdna_matches:
-            cdna_matches_stranded_order = sorted(alignment.cdna_matches, key=operator.itemgetter(0))
+        if cdna_matches := alignment.cdna_matches or alignment.match_rows:
+            cdna_matches_stranded_order = sorted(cdna_matches, key=operator.itemgetter(0))
             if not forward_strand:
                 cdna_matches_stranded_order.reverse()
             # Need to add exon ID
