@@ -1,0 +1,4 @@
+transcript	gene_id	gene_symbol	hgnc	start_codon	stop_codon	protein
+NM_900001.1	675	BRCA2	1101	10	130	NP_900001.1
+NM_900002.1	675	BRCA2	1101	10	130	NP_900002.1
+NR_900003.1						

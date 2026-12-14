@@ -369,7 +369,7 @@ def efetch_text(accessions, rettype, retries=5) -> str:
             if response.status_code != 429 and response.status_code < 500:
                 response.raise_for_status()
                 return response.text
-        except (requests.ConnectionError, requests.Timeout):
+        except (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError):
             if attempt == retries - 1:
                 raise
         time.sleep(2 ** attempt)

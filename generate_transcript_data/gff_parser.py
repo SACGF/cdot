@@ -34,27 +34,44 @@ def get_name_ac_map(assembly_name):
     return name_ac_map
 
 
-def read_genbank_cds(filename) -> dict[str, tuple[int, int, str]]:
-    """ {transcript accession: (start_codon, stop_codon, protein)} from the CDS features with a protein_id in a
-        GenBank flat file, eg NCBI's knownrefseq_rna.gbff (a pseudo CDS has no protein_id). Codons are 0-based
-        half-open transcript positions. Read a line at a time, as the file is large """
-    transcript_cds = {}
-    accession = None
-    location = None  # Of the CDS feature being read
-    with open_text(filename) as f:
-        for line in f:
-            if line.startswith("VERSION"):
-                accession = line.split()[1]
-            elif line.startswith("     CDS "):
-                location = line.split()[1]
-            elif location is not None:
-                if not line.startswith(" " * 21):  # Next feature or section
-                    location = None
-                elif m := re.match(r'/protein_id="(.+)"', line.strip()):
+def read_genbank_records(lines) -> dict[str, dict]:
+    """ {transcript accession: row of TRANSCRIPT_TABLE_COLUMNS} from the lines of a GenBank flat file, eg NCBI's
+        knownrefseq_rna.gbff: the gene of the gene feature, and the codons and protein of the first CDS with a
+        protein_id (a pseudo CDS has none). Codons are 0-based half-open transcript positions """
+    records = {}
+    row = None
+    feature_type = location = None  # Of the feature being read
+    for line in lines:
+        if line.startswith("VERSION"):
+            accession = line.split()[1]
+            row = records[accession] = {"transcript": accession}
+            feature_type = None
+        elif line.startswith("     ") and line[5] != " ":  # Next feature
+            feature_type, location = line.split()[:2]
+        elif feature_type and line.startswith(" " * 21):
+            qualifier = line.strip()
+            if feature_type == "gene":
+                if m := re.match(r'/gene="(.+)"', qualifier):
+                    row.setdefault("gene_symbol", m.group(1))
+                elif m := re.match(r'/db_xref="GeneID:(.+)"', qualifier):
+                    row.setdefault("gene_id", m.group(1))
+                elif m := re.match(r'/db_xref="HGNC:HGNC:(.+)"', qualifier):
+                    row.setdefault("hgnc", m.group(1))
+            elif feature_type == "CDS" and "protein" not in row:
+                if m := re.match(r'/protein_id="(.+)"', qualifier):
                     positions = [int(p) for p in re.findall(r"\d+", location)]
-                    transcript_cds[accession] = (min(positions) - 1, max(positions), m.group(1))
-                    location = None
-    return transcript_cds
+                    row.update(start_codon=min(positions) - 1, stop_codon=max(positions), protein=m.group(1))
+        else:
+            feature_type = None  # Next section
+    return records
+
+
+def read_genbank_cds(filename) -> dict[str, tuple[int, int, str]]:
+    """ {transcript accession: (start_codon, stop_codon, protein)} of the GenBank flat file, see
+        read_genbank_records. Read a line at a time, as the file is large """
+    with open_text(filename) as f:
+        return {accession: (row["start_codon"], row["stop_codon"], row["protein"])
+                for accession, row in read_genbank_records(f).items() if "protein" in row}
 
 
 # NCBI's gene, CDS and protein of transcript versions, made by ncbi_alignments.py. Codons are 0-based half-open

@@ -113,7 +113,7 @@ updated daily and apart from the annotation releases. The snapshots kept, in
 <https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/>, have versions no annotation release
 places on a chromosome (#345). Each is a source in `cdot_transcripts.yaml`, converted by the build like an
 annotation release. They are only `cDNA_match` rows, so each source's `transcript_table_url` is a table of the
-gene, codons and protein of every version they align, from NCBI's record of the version (its feature table).
+gene, codons and protein of every version they align, from NCBI's GenBank record of the version.
 The records of versions do not change, so the table is made once, by hand, with
 [`ncbi_alignments.py`](../generate_transcript_data/ncbi_alignments.py), from the downloaded snapshots:
 
