@@ -21,8 +21,9 @@ how cdot stores them.
 ## Advantages of aligning sequences (UTA)
 
 * UTA can map GRCh37 sequences to GRCh38 and vice-versa.
-* UTA can account for alignment gaps in earlier RefSeq releases. cdot used UTA's alignments for these until it
-  made its own with splign, the aligner UTA uses ([splign alignments](splign_alignments.md)).
+* UTA can account for alignment gaps in earlier RefSeq releases. cdot reads those from NCBI's alignments in the
+  GFFs' `match` rows, and aligns the versions no source places on a chromosome itself with splign, the aligner
+  UTA uses ([splign alignments](splign_alignments.md)).
 
 ## Advantages of using existing GTFs (cdot)
 
