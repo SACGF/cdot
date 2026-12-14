@@ -11,7 +11,7 @@ from argparse import ArgumentParser
 from collections import defaultdict, Counter
 from itertools import chain
 from csv import DictReader
-from cdot.models import get_alignments, get_span
+from cdot.models import AltAlignment, get_alignments, get_span
 from generate_transcript_data.annotation_consortium import CONSORTIA
 from generate_transcript_data.gff_parser import GTFParser, GFF3Parser, get_name_ac_map
 from generate_transcript_data.hgnc import add_hgnc
@@ -586,13 +586,14 @@ def _on_chromosome(build_data) -> bool:
     return build_data["contig"].startswith("NC_")
 
 
-_ALIGNMENT_FIELDS = ("strand", "exons", "start", "stop", "cds_start", "cds_end")
+# The fields of one alignment. GenomeBuild has them for its primary alignment
+_ALIGNMENT_FIELDS: tuple[str, ...] = AltAlignment.__struct_fields__
 _CODONS = ("start_codon", "stop_codon")
 
 
 def _all_alignments(build_data) -> dict:
     """ The primary alignment and alt_alignments, by contig, primary first on its contig """
-    primary = {k: build_data[k] for k in (*_ALIGNMENT_FIELDS, "aligned_by", "genome_mismatch") if k in build_data}
+    primary = {k: build_data[k] for k in _ALIGNMENT_FIELDS if k in build_data}
     alignments = dict(build_data.get("alt_alignments") or {})
     alignments[build_data["contig"]] = [primary] + alignments.get(build_data["contig"], [])
     return alignments
@@ -617,7 +618,7 @@ def _keep_chromosome_alignment(transcript_version, previous_tv, genome_build):
             transcript_version.pop(codon, None)
             if codon in previous_tv:
                 transcript_version[codon] = previous_tv[codon]
-    of_alignment = ("url", "aligned_by", "contig", *_ALIGNMENT_FIELDS, "genome_mismatch", "note", "warnings")
+    of_alignment = ("url", "contig", *_ALIGNMENT_FIELDS, "note", "warnings")
     for key in (*of_alignment, "alt_alignments", "other_chroms"):
         build_data.pop(key, None)
     build_data.update({k: previous_build_data[k] for k in of_alignment if k in previous_build_data})
