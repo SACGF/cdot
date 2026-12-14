@@ -15,10 +15,6 @@ it is merged first, a chromosome placement from any annotation or NCBI alignment
 source that has the version only on a scaffold keeps it as the primary alignment, with the scaffold one in
 `alt_alignments`. Alignments cdot made have `aligned_by` (eg `"splign 2.1.0"`) on their genome build.
 
-Some of these versions have an official alignment after all, in NCBI's archived `knownrefseq_alignments`
-files (see [NCBI's archived alignments](#ncbi-archived-alignments)), which are merged after the splign files
-and replace cdot's own.
-
 ## Install
 
 NCBI's prebuilt Linux binaries run as downloaded. Pairwise mode needs no BLAST database or `compart`.
@@ -105,27 +101,3 @@ A new source can bring versions that have no chromosome alignment. The data rele
 and the run summary) with the number of these versions that the splign files neither align nor refuse. To
 cover them, rerun all the steps above on the merged files of the new release and replace the build input
 release. `jobs` ignores the alignments cdot made, so the new files have every version, not only the new ones.
-
-## NCBI archived alignments
-
-Until February 2024 NCBI published alignments of every current known RefSeq transcript to GRCh37 and GRCh38,
-updated daily and apart from the annotation releases. The snapshots kept, in
-<https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/alignments/ARCHIVE/all/>, have versions no annotation release
-places on a chromosome (#345). Each is a source in `cdot_transcripts.yaml`, converted by the build like an
-annotation release. They are only `cDNA_match` rows, so each source's `transcript_table_url` is a table of the
-gene, codons and protein of every version they align, from NCBI's GenBank record of the version.
-The records of versions do not change, so the table is made once, by hand, with
-[`ncbi_alignments.py`](../generate_transcript_data/ncbi_alignments.py), from the downloaded snapshots:
-
-```bash
-python3 -m generate_transcript_data.ncbi_alignments --output knownrefseq_transcripts.tsv \
-    downloads/gzipped/Homo_sapiens_*_RefSeq_knownrefseq_*.gz
-gzip knownrefseq_transcripts.tsv
-```
-
-and uploaded to a build input release (tag `ncbi_alignments_2026_12`). A version with no gene in the table
-(NCBI has no record of it) is skipped, and so is one whose CDS is outside its alignment.
-
-The snapshot sources are listed after the splign alignments, so these official alignments replace cdot's own,
-and before the annotation releases, whose records of a version are more complete. A splign `jobs` run on a
-release built with them only aligns the versions they do not place.

@@ -7,7 +7,7 @@ NCBI published alignments of every current known RefSeq transcript (NM_/NR_) to 
 and separate from the annotation releases, until February 2024. The snapshots kept are sources in
 cdot_transcripts.yaml. They are only cDNA_match rows, so gff3_to_json gets each transcript's gene, codons and
 protein from this table (--transcript-table). A version's record does not change, so this is run by hand once,
-and the table uploaded as a build input release (docs/splign_alignments.md):
+and the table gzipped and uploaded to a build input release (tag ncbi_alignments_2026_12):
 
     python3 -m generate_transcript_data.ncbi_alignments --output knownrefseq_transcripts.tsv \\
         downloads/gzipped/Homo_sapiens_*_RefSeq_knownrefseq_*.gz
