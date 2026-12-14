@@ -22,7 +22,7 @@ resolution, returning the cleaned string plus a list of `HGVSFix` records descri
 from cdot.hgvs import clean_hgvs_with_transcripts
 from cdot.hgvs.dataproviders import JSONDataProvider
 
-hdp = JSONDataProvider(["./cdot-0.2.40.refseq.GRCh38.json.gz"])
+hdp = JSONDataProvider(["./cdot-0.2.41.refseq.GRCh38.json.gz"])
 
 # Gene-only input → resolved to the MANE/canonical transcript
 result, fixes = clean_hgvs_with_transcripts("BRCA2:c.36DEL", hdp, "GRCh38")

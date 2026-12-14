@@ -167,7 +167,8 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 <!-- Data releases before 0.2.29 were not separately recorded; see the git history of
      generate_transcript_data/ for those. -->
 
-[unreleased]: https://github.com/SACGF/cdot/compare/data_v0.2.40...HEAD
+[unreleased]: https://github.com/SACGF/cdot/compare/data_v0.2.41...HEAD
+[0.2.41]: https://github.com/SACGF/cdot/compare/data_v0.2.40...data_v0.2.41
 [0.2.40]: https://github.com/SACGF/cdot/compare/data_v0.2.39...data_v0.2.40
 [0.2.39]: https://github.com/SACGF/cdot/compare/data_v0.2.38...data_v0.2.39
 [0.2.38]: https://github.com/SACGF/cdot/compare/data_v0.2.37...data_v0.2.38

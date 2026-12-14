@@ -39,14 +39,14 @@ done, so can be rerun after a failure.
 ```bash
 WORK=splign_work
 generate_transcript_data/splign_alignments.py --work-dir $WORK jobs \
-    cdot-0.2.40.refseq.GRCh37.json.gz cdot-0.2.40.refseq.GRCh38.json.gz cdot-0.2.40.refseq.T2T-CHM13v2.0.json.gz
+    cdot-0.2.41.refseq.GRCh37.json.gz cdot-0.2.41.refseq.GRCh38.json.gz cdot-0.2.41.refseq.T2T-CHM13v2.0.json.gz
 generate_transcript_data/splign_alignments.py --work-dir $WORK fetch
 generate_transcript_data/splign_alignments.py --work-dir $WORK align --splign splign/splign \
     --genome-fasta GRCh37=GCF_000001405.25_GRCh37.p13_genomic.fna.gz \
     --genome-fasta GRCh38=GCF_000001405.39_GRCh38.p13_genomic.fna.gz \
     --genome-fasta T2T-CHM13v2.0=GCF_009914755.1_T2T-CHM13v2.0_genomic.fna.gz
 generate_transcript_data/splign_alignments.py --work-dir $WORK to_json \
-    cdot-0.2.40.refseq.GRCh37.json.gz cdot-0.2.40.refseq.GRCh38.json.gz cdot-0.2.40.refseq.T2T-CHM13v2.0.json.gz \
+    cdot-0.2.41.refseq.GRCh37.json.gz cdot-0.2.41.refseq.GRCh38.json.gz cdot-0.2.41.refseq.T2T-CHM13v2.0.json.gz \
     --splign splign/splign --output-dir . \
     --url "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12/cdot_splign_alignments.{genome_build}.json.gz"
 ```
