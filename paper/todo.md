@@ -16,9 +16,8 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
    Check the public UTA answers first (it timed out on connect on 2026-12-15).
    Until it has run, `vibepaper build` stops on the missing `benchmark.cdot_rest_wait_pct`.
 2. After it: commit the facts (section 4), read `vibepaper diff`, then go through with him, one
-   at a time: what moved; his sentences on the web services (item 3); the Table 2 rows for VV,
-   Mutalyzer and ClinGen (the table and its caption need the rows adding: AI text for the rows,
-   his caption); items 5 to 7.
+   at a time: what moved; his sentences on the web services (item 3, interim facts already in, so
+   they can be typed before the re-measure); the Table 2 caption; items 5 to 7.
 3. Then print, send to the co-authors, fold in their comments (section 5).
 
 ## His feedback on the 2026-12-15 print
@@ -40,18 +39,47 @@ Gone through one at a time on 2026-12-15; what he decided is in `rewrite/outline
    The web-service passes (item 6) run in it too (`web_services: true` in that config): about
    1.5 h more, most of it VariantValidator at about 3 s a request.
 2. Shariant imported alleles: the new export's facts move at the re-measure (search corpus done).
-3. Web services (item 6 of the feedback): `scripts/web_service_pass.py`, rules `web_service_pass`
-   and `web_services` (`web_services.csv`). VariantValidator, Mutalyzer and the ClinGen Allele
-   Registry, one GET at a time: a seeded 1,000 of the submitted ClinVar pairs scored against
-   ClinVar's coordinate (answers cached in `{work_dir}/rest_cache/`), and throughput on the first 25
-   committed pairs, 5 passes. Tried on 6 pairs on 2026-12-15: no throttling, no registration
-   needed (ClinGen GET is anonymous and does not register; its bulk PUT needs a login). After the
-   re-measure he is to type sentences on them (he asked for "a few extra comments"), with these
-   points: Table 2 rows (the services validate and normalise and return more, so this is what a
-   user waits for, not a lookup); Mutalyzer is given the ClinVar chromosome (`NC_(NM_):c.`), as it
-   only returns a genomic description when the input names one; the ClinGen registry imports
-   ClinVar, so many of these alleles are already registered (an upper bound); only public ClinVar
-   strings were sent (private Shariant strings never leave the lab); seeded sample, service date.
+3. Web services (item 6 of the feedback): `scripts/web_service_pass.py`, rules `web_service_pass`,
+   `web_service_batch` and `web_services` (`web_services.csv`). VariantValidator, Mutalyzer and the
+   ClinGen Allele Registry: a seeded 1,000 of the submitted ClinVar pairs scored against ClinVar's
+   coordinate, one GET at a time (answers cached in `{work_dir}/rest_cache/`); throughput on the
+   first 25 committed pairs, 5 passes, one at a time and (`--batch`) through VV's batch (10
+   pipe-delimited variants per GET, its recommended maximum) and ClinGen's anonymous bulk
+   `POST /alleles?file=hgvs` (does not register; PUT registers and needs a login). Mutalyzer has
+   no batch endpoint. ClinGen answers an unknown version with HTTP 500 "Unknown reference": now
+   counted as no_data, not an error.
+   - **Interim facts committed 2026-12-15** (`empirical_results/web_services.csv`, PROVENANCE
+     entry) so he can write the sentences before the re-measure: accuracy on a seeded 50 of the
+     ClinVar 2026-10 submitted pairs, VV 100%, ClinGen 82%, Mutalyzer 76%, none wrong (same 50:
+     cdot and VVTA 50, UTA 41; ClinGen's 9 misses are old versions, 8 the same ones UTA lacks;
+     Mutalyzer's 12 are all `ENOSELECTORFOUND`, the version is not annotated on the current
+     chromosome record). Throughput HGVS/s: Mutalyzer 0.56, VV 0.89, VV batch 4.0, ClinGen 3.54,
+     ClinGen bulk 44.2 (cdot REST 108, prefetch 571). The final re-measure replaces them.
+   - Table 2 has the 5 web-service rows (AI text). Its caption (his) still needs "the web services
+     also use the first 25 pairs".
+   - Open question for him: time the batch rows on the 500 pairs, like cdot's prefetch row (with
+     25, a ClinGen POST is mostly one round trip, so it understates ClinGen). About 2 minutes.
+   - Sentences, one at a time, he types: (1) Methods, Evaluation, new short paragraph after "The
+     initial JSON load and HGVS resolution timings were recorded separately."; (2) Results,
+     Throughput (the services validate and normalise and return more, so this is what a user
+     waits for; it is an alternative for those without local data, not like for like); (3)
+     Results, ClinVar accuracy (ClinGen imports ClinVar, so an upper bound); (4) Table 2 caption.
+     Claude's draft of (1), offered at his request for him to reword: "We also compared the public
+     web services VariantValidator [@Freeman2018], Mutalyzer [@Lefter2021] and the ClinGen Allele
+     Registry, sending one request at a time through their REST APIs on {{
+     web_services.vv_service_date }}. For accuracy, we sent a random sample of {{
+     web_services.vv_accuracy_n | commas }} ClinVar submitted pairs and scored the returned GRCh38
+     description against ClinVar's genomic coordinate, as for the other providers. For
+     throughput, we used the same first {{ web_services.vv_n | int }} pairs as public UTA, with {{
+     benchmark.n_repeats | int }} replicates. Mutalyzer only returns a genomic description when the
+     input names one, so we gave it the ClinVar chromosome (eg
+     `NC_000007.14(NM_021930.4):c.708A>G`). Only public ClinVar strings were sent to these
+     services, as our private Shariant data does not leave the lab." Now also needs "and in
+     batches where the service offers one (VariantValidator, ClinGen)". ClinGen Allele Registry
+     has no bib entry yet (Pawliczek 2018, Human Mutation).
+   - Server-side HGVS resolution on cdot_rest (Redis backend): discussed 2026-12-15, Claude
+     advised not now (about local-JSON speed per worker, but it needs sequence and CPU on the
+     server, adds little for Python users, and is VV's turf while VV moves to cdot). Not decided.
 4. cdotlib.org front page (item 7): cdot_rest #48, PR #49 (versions and alignments). After it is
    deployed: `redis-cli SET alignment_count 2417742` on the server (the next data release sets it).
 5. Figure 1 panel B box says `clean_hgvs()`, his caption says `clean_hgvs_with_transcripts()`:

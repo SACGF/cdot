@@ -634,6 +634,17 @@ injected cases and the 1,000 originals) were sent to each service that day, and
 VariantValidator answered every one. The cdot side ran on a local install of `main` at
 `f32110d`, labelled cdot 0.2.41.
 
+### web_services.csv
+
+`paper/scripts/web_service_pass.py` against the public VariantValidator, Mutalyzer and ClinGen
+Allele Registry, measured 2026-12-15 (`*_service_date`). Interim, so sentences can be written
+before the final re-measure: accuracy is on a seeded (42) 50 of the ClinVar 2026-10 submitted
+pairs (`--sample 50`, not the rule's 1,000); throughput is the rule's, the first 25 committed
+pairs, 5 passes, one request at a time and (`--batch`, `*_batch_*` facts) through the
+batch request of VariantValidator (10 pipe-delimited variants per GET) and ClinGen (one
+anonymous bulk POST). On the same 50, rehearsal 2's passes had cdot and VVTA 50 correct and UTA 41.
+The final re-measure (`web_services: true`) replaces this with the 1,000-pair sample.
+
 ### sources.csv
 
 `paper/scripts/compute_sources.py` over `generate_transcript_data/cdot_transcripts.yaml`.

@@ -78,6 +78,11 @@ engine and sequence layer held constant (Methods). Public UTA uses first
 | Configuration | Throughput (HGVS/s), median (IQR) |
 |---|---|
 | UTA: public remote database | {{ benchmark.uta_remote_tps | dp(2) }} ({{ benchmark.uta_remote_tps_q1 | dp(2) }}–{{ benchmark.uta_remote_tps_q3 | dp(2) }}) |
+| Mutalyzer: public REST API | {{ web_services.mutalyzer_tps | dp(2) }} ({{ web_services.mutalyzer_tps_q1 | dp(2) }}–{{ web_services.mutalyzer_tps_q3 | dp(2) }}) |
+| VariantValidator: public REST API | {{ web_services.vv_tps | dp(2) }} ({{ web_services.vv_tps_q1 | dp(2) }}–{{ web_services.vv_tps_q3 | dp(2) }}) |
+| VariantValidator: public REST API (batches of 10) | {{ web_services.vv_batch_tps | dp(2) }} ({{ web_services.vv_batch_tps_q1 | dp(2) }}–{{ web_services.vv_batch_tps_q3 | dp(2) }}) |
+| ClinGen Allele Registry: public REST API | {{ web_services.clingen_tps | dp(2) }} ({{ web_services.clingen_tps_q1 | dp(2) }}–{{ web_services.clingen_tps_q3 | dp(2) }}) |
+| ClinGen Allele Registry: public REST API (one bulk request) | {{ web_services.clingen_batch_tps | dp(1) }} ({{ web_services.clingen_batch_tps_q1 | dp(1) }}–{{ web_services.clingen_batch_tps_q3 | dp(1) }}) |
 | UTA: local PostgreSQL | {{ benchmark.uta_local_tps | int }} ({{ benchmark.uta_local_tps_q1 | int }}–{{ benchmark.uta_local_tps_q3 | int }}) |
 | cdot REST (one request per transcript) | {{ benchmark.cdot_rest_tps | int }} ({{ benchmark.cdot_rest_tps_q1 | int }}–{{ benchmark.cdot_rest_tps_q3 | int }}) |
 | cdot REST (one batch `prefetch()`, timed with the pairs) | {{ benchmark.cdot_rest_prefetch_tps | int }} ({{ benchmark.cdot_rest_prefetch_tps_q1 | int }}–{{ benchmark.cdot_rest_prefetch_tps_q3 | int }}) |

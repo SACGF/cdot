@@ -391,6 +391,7 @@ if config.get("web_services"):
             table = f"{WORK}/web_pass_{{service}}.csv",
             accuracy = f"{WORK}/web_{{service}}_accuracy.csv",
             timing = f"{WORK}/web_{{service}}_timing.csv",
+        wildcard_constraints: service = "vv|mutalyzer|clingen"
         shell:
             "{PYTHON} {SCRIPTS}/web_service_pass.py {wildcards.service} {input.pairs} --fasta {input.fasta}"
             " --cache {WORK}/rest_cache/web_{wildcards.service}.jsonl --out {output.table}"
@@ -398,9 +399,21 @@ if config.get("web_services"):
             " && {PYTHON} {SCRIPTS}/web_service_pass.py {wildcards.service} {input.timing_pairs}"
             " --timing --out {output.timing}"
 
+    rule web_service_batch:
+        """Throughput of a service's batch request (VariantValidator: 10 pipe-delimited
+        variants per GET; ClinGen: one bulk POST) on the same first 25 pairs, 5 passes."""
+        input: timing_pairs = f"{TEST_PAIRS}/clinvar_hgvs_500.tsv"
+        output: f"{WORK}/web_{{service}}_batch_timing.csv"
+        wildcard_constraints: service = "vv|clingen"
+        shell:
+            "{PYTHON} {SCRIPTS}/web_service_pass.py {wildcards.service} {input.timing_pairs}"
+            " --timing --batch --out {output}"
+
     rule web_services:
         """The web services' accuracy and throughput facts in one CSV."""
-        input: expand(f"{WORK}/web_{{service}}_{{kind}}.csv", service=WEB_SERVICES, kind=["accuracy", "timing"])
+        input:
+            expand(f"{WORK}/web_{{service}}_{{kind}}.csv", service=WEB_SERVICES, kind=["accuracy", "timing"]),
+            expand(f"{WORK}/web_{{service}}_batch_timing.csv", service=["vv", "clingen"]),
         output: f"{GEN_FACTS}/web_services.csv"
         shell: "(head -1 {input[0]} && tail -q -n +2 {input}) > {output}"
 

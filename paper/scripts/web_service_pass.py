@@ -19,6 +19,10 @@ A string the service rejects is ``no_data``; a network failure or 5xx is ``error
 fetched again on the next run. A returned GRCh38 description is ``correct`` when its VCF
 form (via Babelfish on a genome FASTA) equals ClinVar's CHROM/POS/REF/ALT.
 
+``--timing --batch`` times the same pairs sent through the service's batch request
+(VariantValidator: up to 10 pipe-delimited variants per GET; ClinGen: one anonymous bulk
+POST); Mutalyzer has none. A pass where any pair has no answer is run again.
+
 ``--timing`` instead runs the first ``--limit`` pairs ``--passes`` times, uncached, and
 writes the median and IQR throughput (HGVS/s), as compute_benchmark.py does for the public
 UTA. The services also validate and normalise and return other builds and the protein, so
@@ -51,6 +55,8 @@ TIMEOUT = 120
 
 def _get(url):
     r = requests.get(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}, timeout=TIMEOUT)
+    if r.status_code == 500 and "Unknown reference" in r.text:  # ClinGen rejects an unknown version with a 500
+        return r.status_code, {}
     if r.status_code >= 500:
         r.raise_for_status()
     return r.status_code, r.json()
@@ -88,6 +94,36 @@ def ask_clingen(c_hgvs, g_hgvs):
 
 
 SERVICES = {"vv": ask_vv, "mutalyzer": ask_mutalyzer, "clingen": ask_clingen}
+
+VV_BATCH = 10  # VariantValidator's recommended maximum per request
+
+
+def batch_vv(c_hgvs_list):
+    """Answered GRCh38 descriptions, up to VV_BATCH pipe-delimited variants per GET."""
+    answers = []
+    for i in range(0, len(c_hgvs_list), VV_BATCH):
+        chunk = c_hgvs_list[i:i + VV_BATCH]
+        variants = urllib.parse.quote("|".join(chunk))
+        transcripts = urllib.parse.quote("|".join(c.split(":")[0] for c in chunk))
+        _, data = _get("https://rest.variantvalidator.org/VariantValidator/variantvalidator/GRCh38/"
+                       f"{variants}/{transcripts}?content-type=application%2Fjson")
+        for obj in data.values():
+            if isinstance(obj, dict) and obj.get("submitted_variant") is not None:
+                answers.append(((obj.get("primary_assembly_loci") or {}).get("grch38") or {})
+                               .get("hgvs_genomic_description"))
+    return answers
+
+
+def batch_clingen(c_hgvs_list):
+    """Answered GRCh38 descriptions from one anonymous bulk query (POST, does not register)."""
+    r = requests.post("https://reg.genome.network/alleles?file=hgvs", data="\n".join(c_hgvs_list),
+                      headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT)
+    r.raise_for_status()
+    return [next((h for a in allele.get("genomicAlleles", []) if a.get("referenceGenome") == "GRCh38"
+                  for h in a["hgvs"] if h.startswith("NC_")), None) for allele in r.json()]
+
+
+BATCH = {"vv": batch_vv, "clingen": batch_clingen}  # Mutalyzer has no batch endpoint
 
 
 def ask(service, c_hgvs, g_hgvs):
@@ -190,7 +226,15 @@ def run_timing(args, pairs):
     failed = 0
     while len(tps) < args.passes:
         start = time.perf_counter()
-        errors = sum("error" in ask(args.service, c, g)[0] for _, g, c in pairs)
+        if args.batch:
+            try:
+                answers = BATCH[args.service]([c for _, _, c in pairs])
+                errors = len(pairs) - sum(bool(a) for a in answers)
+            except Exception as e:  # noqa: BLE001 - counted as a failed pass
+                print(f"{args.service} batch: {type(e).__name__}: {e}"[:300])
+                errors = len(pairs)
+        else:
+            errors = sum("error" in ask(args.service, c, g)[0] for _, g, c in pairs)
         seconds = time.perf_counter() - start
         print(f"{args.service} pass {len(tps) + 1}: {len(pairs) / seconds:.3f} HGVS/s, {errors} errors")
         if errors:  # a failed request is not a throughput: run the pass again, up to 3 times
@@ -200,12 +244,13 @@ def run_timing(args, pairs):
             continue
         tps.append(len(pairs) / seconds)
     q1, _, q3 = statistics.quantiles(tps, n=4)
+    key = f"{args.service}_batch" if args.batch else args.service
     FACTS.write(args.out, {
-        f"{args.service}_tps": round(statistics.median(tps), 3),
-        f"{args.service}_tps_q1": round(q1, 3),
-        f"{args.service}_tps_q3": round(q3, 3),
-        f"{args.service}_n": len(pairs),
-        f"{args.service}_service_date": time.strftime("%Y-%m-%d"),
+        f"{key}_tps": round(statistics.median(tps), 3),
+        f"{key}_tps_q1": round(q1, 3),
+        f"{key}_tps_q3": round(q3, 3),
+        f"{key}_n": len(pairs),
+        f"{key}_service_date": time.strftime("%Y-%m-%d"),
     })
 
 
@@ -221,10 +266,13 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--delay", type=float, default=1.0, help="seconds between uncached requests")
     ap.add_argument("--timing", action="store_true")
+    ap.add_argument("--batch", action="store_true", help="time the service's batch request (vv, clingen)")
     ap.add_argument("--limit", type=int, default=25)
     ap.add_argument("--passes", type=int, default=5)
     args = ap.parse_args()
     pairs = load_pairs(args.pairs)
+    if args.batch and (not args.timing or args.service not in BATCH):
+        ap.error("--batch is a --timing mode, for vv or clingen")
     if args.timing:
         run_timing(args, pairs)
     else:
