@@ -3,6 +3,24 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`.
 
+## Next (written 2026-12-15, end of session)
+
+1. Run the final re-measure (item 1 below). About 10 h with `--cores 1`: rehearsal 2's 5.5 h
+   (the full-ClinVar timing pass alone is about 4 h), plus about 1 h for the 2026-12 pairs (VCF and
+   VCV XML; a guess), 1.2 h for the UTA and VVTA passes (new work dir), 20 min submitter
+   attribution, and about 2.3 h for the web services (VV about 70 min, Mutalyzer 50, ClinGen 25).
+   To save about 2 h, once `clinvar_submitted_pairs.GRCh38.tsv` exists in the work dir (about 1 h
+   in), run the web passes beside it (network bound, little CPU or RAM):
+   `snakemake -s paper/Snakefile --cores 3 --configfile /data/clinvar/2026-12/remeasure.yaml
+   /data/clinvar/2026-12/remeasure/web_{vv,mutalyzer,clingen}_{accuracy,timing}.csv`.
+   Check the public UTA answers first (it timed out on connect on 2026-12-15).
+   Until it has run, `vibepaper build` stops on the missing `benchmark.cdot_rest_wait_pct`.
+2. After it: commit the facts (section 4), read `vibepaper diff`, then go through with him, one
+   at a time: what moved; his sentences on the web services (item 3); the Table 2 rows for VV,
+   Mutalyzer and ClinGen (the table and its caption need the rows adding: AI text for the rows,
+   his caption); items 5 to 7.
+3. Then print, send to the co-authors, fold in their comments (section 5).
+
 ## His feedback on the 2026-12-15 print
 
 Gone through one at a time on 2026-12-15; what he decided is in `rewrite/outline.md`, "Edits of
