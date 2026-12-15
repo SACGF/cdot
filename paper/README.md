@@ -109,8 +109,11 @@ missing input and stops the run; nothing falls back to the committed numbers. On
 file can be computed on its own
 (`snakemake -s paper/Snakefile --cores 1 --configfile remeasure.yaml output/facts/coverage.csv`).
 
-The whole run takes about 12 hours with ClinVar 2026-10 and needs about 4 GB of memory.
-Use `--cores 1` on a machine with nothing else running: the 2 timing rules (`benchmark`,
+The whole run takes about 12 hours with ClinVar 2026-10. Each rule that loads a whole cdot
+JSON, a UTA or the ClinVar XML has its peak memory as `resources: mem_mb` in the Snakefile, and
+`paper/profiles/default/config.yaml` gives Snakemake a budget of 11 GB (a 15 GB machine), so
+with more than one core it never runs two of them at once. On another machine pass
+`--resources mem_mb=N`. Use `--cores 1` on a machine with nothing else running: the 2 timing rules (`benchmark`,
 `benchmark_clinvar_pairs`) run after everything else and need it idle. Snakemake stops at
 the first failed rule and a second run carries on from there. Do not use `--keep-going`.
 
@@ -143,7 +146,7 @@ lovd_checker: /path/to/lovd-hgvs-checker/HGVS.php   # LOVD checker v1.2.2, needs
 private_dir: /path/to/cdot_private                  # the private Shariant corpus
 vv_mutalyzer: true                 # the public VariantValidator and Mutalyzer services
 skip_uta_remote: true              # keep the committed public UTA rows of Table 1 (saves 20 min)
-workers: 8                         # processes per ClinVar pass (default 1), see below
+workers: 4                         # processes per ClinVar pass (default 1), see below
 ```
 
 `python` is the interpreter the measuring scripts run with. The numbers come from a cdot
@@ -155,7 +158,10 @@ Snakemake and the render use the development `.venv`.
 `version_safety_validation`, `submitted_pass_cdot`, `submitted_pass_uta`) resolves with.
 The tables are the same for any number. The workers share the memory of one loaded
 provider, and each then adds to it as it runs: with 8, on 8 cores, `vcf_pass` took 16
-minutes and about 8 GB, and `version_safety_validation` 26 minutes and about 12 GB. The 2
+minutes and about 8 GB, and `version_safety_validation` 26 minutes and about 12 GB; over
+the 3.3 million submitted pairs of ClinVar 2026-12, `submitted_pass_cdot` ran a 15 GB machine
+out of memory, so use 4 there. Snakemake caps a rule's `mem_mb` at the budget, so it does not
+stop a pass with too many workers. The 2
 timing rules always resolve in 1 process, and the times in the table below are for 1.
 
 Under `work_dir`, the pairs TSVs, the submitter transcript versions TSV and the UTA pass table depend

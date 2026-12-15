@@ -1,0 +1,7 @@
+# Snakemake reads this profile for paper/Snakefile. The memory budget is for a 15 GB machine,
+# leaving about 4 GB for everything else; on another machine override it with
+# `--resources mem_mb=N`. Each heavy rule's figure is its `resources: mem_mb` in the Snakefile.
+default-resources:
+  mem_mb: 1000
+resources:
+  mem_mb: 11000

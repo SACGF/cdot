@@ -209,6 +209,14 @@ PAPER_SOURCES = [
 # Processes each ClinVar pass resolves with (the timing rules always use 1).
 WORKERS = config.get("workers", 1)
 
+# Peak memory in MB of the rules that load a whole cdot JSON, a UTA or the ClinVar XML, so that
+# with `--resources mem_mb=N` (paper/profiles/default) Snakemake does not run two at once. A
+# forked worker shares the loaded provider, then adds to it as it runs. Other rules count as
+# the profile's default-resources.
+JSON_MB = 4000                              # one process with a cdot GRCh38 JSON loaded
+PASS_MB = JSON_MB + 1500 * WORKERS          # a ClinVar pass of cdot workers
+UTA_PASS_MB = 1000 + 500 * WORKERS          # a ClinVar pass of UTA workers
+
 # Environment of the rules that resolve through SeqRepo (the submitted passes and the timing runs).
 SEQREPO_ENV = f"HGVS_SEQREPO_DIR={cfg('seqrepo_dir')} SEQREPO_FD_CACHE_MAXSIZE=128"
 
@@ -291,6 +299,7 @@ rule coverage:
     output: f"{GEN_FACTS}/coverage.csv"
     params:
         flags = lambda wc, input: " ".join(f"--{k.replace('_', '-')} {v}" for k, v in input.items()),
+    resources: mem_mb = 7500
     shell:
         "{PYTHON} {SCRIPTS}/compute_coverage.py {params.flags}"
 
@@ -338,6 +347,7 @@ rule version_stability:
         f"{GEN_FACTS}/positional_drift.csv",
     params:
         flags = lambda wc, input: " ".join(f"--{k.replace('_', '-')} {v}" for k, v in input.items()),
+    resources: mem_mb = 7000
     shell:
         "{PYTHON} {SCRIPTS}/compute_version_stability.py {params.flags}"
 
@@ -391,6 +401,7 @@ if config.get("web_services"):
             table = f"{WORK}/web_pass_{{service}}.csv",
             accuracy = f"{WORK}/web_{{service}}_accuracy.csv",
         wildcard_constraints: service = "vv|mutalyzer|clingen"
+        resources: mem_mb = 1500
         shell:
             "{PYTHON} {SCRIPTS}/web_service_pass.py {wildcards.service} {input.pairs} --fasta {input.fasta}"
             " --cache {WORK}/rest_cache/web_{wildcards.service}.jsonl --out {output.table}"
@@ -442,6 +453,7 @@ rule clinvar_per_source_pass:
     output: temp("output/clinvar_per_source/{source}.json")
     wildcard_constraints:
         source = "refseq|ensembl",
+    resources: mem_mb = JSON_MB
     shell:
         "{PYTHON} {SCRIPTS}/benchmark_resolution.py {input.pairs} --json {input.json}"
         " --fasta {input.fasta} --out {output}"
@@ -472,6 +484,7 @@ rule version_removal:
         json  = REFSEQ_GRCH38,
         fasta = FASTA,
     output: f"{GEN_FACTS}/version_removal.csv"
+    resources: mem_mb = JSON_MB
     shell:
         "{PYTHON} {SCRIPTS}/benchmark_resolution.py {input.pairs} --json {input.json}"
         " --fasta {input.fasta} --recovery --version-removal-facts-out {output}"
@@ -488,6 +501,7 @@ if config.get("private_dir"):
         params:
             uta = lambda wc: need("uta_uri"),
             vvta = lambda wc: need("vvta_uri"),
+        resources: mem_mb = 8000
         shell:
             "{SEQREPO_ENV} {PYTHON} {SCRIPTS}/benchmark_historical.py {input.corpus}"
             " --json {input.json} --uta-uri {params.uta} --vvta-uri {params.vvta}"
@@ -504,6 +518,7 @@ rule clinvar_pairs:
         variant_summary = cfg("clinvar_variant_summary"),
         vcf = cfg("clinvar_vcf"),
     output: PAIRS
+    resources: mem_mb = 2500
     shell:
         "{PYTHON} {SCRIPTS}/build_clinvar_pairs.py {input.variant_summary} {input.vcf} {output}"
 
@@ -514,6 +529,7 @@ rule clinvar_submitted_pairs:
         xml = cfg("clinvar_xml"),
         vcf = cfg("clinvar_vcf"),
     output: SUBMITTED_PAIRS
+    resources: mem_mb = 3000
     shell:
         "{PYTHON} {SCRIPTS}/build_clinvar_submitted_pairs.py --xml {input.xml} {input.vcf} {output}"
 
@@ -531,6 +547,7 @@ rule vcf_pass:
         table = VCF_PASS,
         prov  = f"{RUN}/vcf_pass_cdot.provenance.json",
     log: f"{RUN}/logs/vcf_pass.log"
+    resources: mem_mb = PASS_MB
     shell:
         "{PYTHON} {SCRIPTS}/resolve_clinvar_pass.py {input.pairs} --json {input.json}"
         " --fasta {input.fasta} --workers {WORKERS} --out {output.table} > {log} 2>&1"
@@ -562,6 +579,7 @@ rule clinvar_vcf_residual:
         examples = f"{GEN_FACTS}/clinvar_vcf_residual_examples.csv",
     params:
         clinvar = lambda wc: need("clinvar_release"),
+    resources: mem_mb = JSON_MB
     shell:
         "{PYTHON} {SCRIPTS}/categorize_vcf_residual.py {input.pairs} {input.table}"
         " --json {input.json} --out {output.facts} --examples-out {output.examples}"
@@ -574,6 +592,7 @@ rule clinvar_residual_positions:
         table = VCF_PASS,
         json  = REFSEQ_GRCH38,
     output: f"{GEN_FACTS}/clinvar_residual_positions.csv"
+    resources: mem_mb = JSON_MB
     shell:
         "{PYTHON} {SCRIPTS}/bin_residual_positions.py {input.table} --json {input.json} --out {output}"
 
@@ -592,6 +611,7 @@ rule version_safety_validation:
         unresolved = f"{RUN}/version_safety_unresolved.csv",
         refusals   = f"{RUN}/version_safety_refusals.csv",
     log: f"{RUN}/logs/version_safety_validation.log"
+    resources: mem_mb = PASS_MB
     shell:
         "{PYTHON} {SCRIPTS}/validate_safe_versions.py {input.table} --json {input.json}"
         " --fasta {input.fasta} --out {output.facts} --unresolved-out {output.unresolved}"
@@ -639,6 +659,7 @@ rule submitted_pass_cdot:
         table = SUBMITTED_PASS_CDOT,
         prov  = f"{RUN}/submitted_pass_cdot.provenance.json",
     log: f"{RUN}/logs/submitted_pass_cdot.log"
+    resources: mem_mb = PASS_MB
     shell:
         "{SEQREPO_ENV} {PYTHON} {SCRIPTS}/resolve_clinvar_pass.py {input.pairs} --json {input.json}"
         " --seqrepo --fasta {input.fasta} --with-fixes --workers {WORKERS} --out {output.table} > {log} 2>&1"
@@ -657,6 +678,7 @@ rule submitted_pass_uta:
     params:
         uta = lambda wc: need("uta_uri"),
     log: f"{WORK}/logs/submitted_pass_uta.log"
+    resources: mem_mb = UTA_PASS_MB
     shell:
         "UTA_DB_URL={params.uta} {SEQREPO_ENV} {PYTHON} {SCRIPTS}/resolve_clinvar_pass.py"
         " {input.pairs} --uta --fasta {input.fasta} --workers {WORKERS} --out {output.table} > {log} 2>&1"
@@ -675,6 +697,7 @@ rule submitted_pass_vvta:
     params:
         vvta = lambda wc: need("vvta_uri"),
     log: f"{WORK}/logs/submitted_pass_vvta.log"
+    resources: mem_mb = UTA_PASS_MB
     shell:
         "UTA_DB_URL={params.vvta} {SEQREPO_ENV} {PYTHON} {SCRIPTS}/resolve_clinvar_pass.py"
         " {input.pairs} --uta --fasta {input.fasta} --workers {WORKERS} --out {output.table} > {log} 2>&1"
@@ -726,6 +749,7 @@ rule clinvar_submitted:
         vvta_diff = f"{RUN}/submitted_cdot_vs_vvta.csv",
     params:
         clinvar = lambda wc: need("clinvar_release"),
+    resources: mem_mb = 3500
     shell:
         "{PYTHON} {SCRIPTS}/aggregate_clinvar_submitted.py {input.pairs}"
         " --cdot-pass {input.cdot_pass} --uta-pass {input.uta_pass} --vvta-pass {input.vvta_pass}"
@@ -779,6 +803,7 @@ rule benchmark:
         uta = lambda wc: need("uta_uri"),
         remote = uta_remote_flags,
     threads: ALL_CORES
+    resources: mem_mb = JSON_MB
     shell:
         "env -u UTA_DB_URL {SEQREPO_ENV} {PYTHON} {SCRIPTS}/compute_benchmark.py"
         " --refseq-grch38 {input.json} --uta-uri {params.uta} {params.remote} --out {output}"
@@ -792,6 +817,7 @@ rule benchmark_clinvar_pairs:
     output: f"{RUN}/benchmark_clinvar_pairs_measured.csv"
     log: f"{RUN}/logs/benchmark_clinvar_pairs.log"
     threads: ALL_CORES
+    resources: mem_mb = JSON_MB
     shell:
         "env -u UTA_DB_URL {SEQREPO_ENV} {PYTHON} {SCRIPTS}/benchmark_clinvar_pairs.py {input.pairs}"
         " --json {input.json} --out {output} > {log} 2>&1"
