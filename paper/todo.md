@@ -32,9 +32,11 @@ Table 1's caption says each alignment is counted once. GRCh37 ClinVar pass: cons
   (`/data/cdot/paper-remeasure-worktree-2026-12-14-ncbi-splign/output/facts`, the same data as the
   release) and send it.
 
-### 3. Merge to main
+### 3. Merge to main: done (2026-12-15)
 
-- Open the PR for this branch (`paper-data-0.2.41-112`, no PR yet); the author merges.
+Merged straight into `main` at his request (no PR: all human edits). `paper/empirical_results/`
+holds rehearsal 2's facts (PROVENANCE.md, "Current snapshot"), so CI's paper checks pass; the
+print and sending to the co-authors were not done before the merge.
 
 ### 4. Final re-measure (on PyPI cdot 0.2.42 and the published data_v0.2.41)
 

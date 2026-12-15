@@ -1,0 +1,7 @@
+field,value,type
+n_cdot_splign,111329,count
+n_vvta_compared,324,count
+n_vvta_agree,301,count
+vvta_agree_pct,92.9,percent
+n_vvta_same_exons,303,count
+vvta_same_exons_pct,93.5,percent
