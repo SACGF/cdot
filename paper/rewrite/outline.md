@@ -2581,3 +2581,40 @@ its own alignments were wrong.
   (those that parsed only after cleaning). Multiple fixes can be applied, so the counts add up to
   more than total."
 - Supplement captions: rewritten by Claude for correctness (AI text, his OK).
+
+## Edits of 2026-12-15 (web services, written against the final re-measure)
+
+- **Methods, Evaluation, new 2 paragraphs after "The initial JSON load and HGVS resolution
+  timings were recorded separately.", as typed:** "We also called public HGVS resolution REST
+  services: VariantValidator, Mutalyzer and the ClinGen Allele Registry [@Pawliczek2018, bib
+  entry added] on {date}. To test transcript version support and resolution accuracy, we sent a
+  random sample of {n} historical ClinVar VCV XML records (c.HGVS as submitted by the lab) one
+  request at a time, and scored ..." and "To benchmark performance, we sent the same first {25}
+  pairs as public UTA ..." ("same", closing parentheses and backticks added with his OK). The
+  Shariant "does not leave the lab" sentence from Claude's draft is not in it.
+- **Results, Throughput, after the prefetch sentence, as typed:** "The public HGVS REST
+  services ran at {mutalyzer_tps} (Mutalyzer) to {clingen_batch_tps} HGVS/s (ClinGen Allele
+  Registry, one bulk request). We are using these services as a way for a user to resolve HGVS
+  without local transcript data, but it is not a like for like comparison as they also perform
+  validation, normalization and return other information." (The "..." filled with the range,
+  slowest to fastest.)
+- **Results, ClinVar historical test, after the VVTA parenthesis, as typed:** "On a random
+  sample of {n} pairs, VariantValidator matched {vv}, the ClinGen Allele Registry {clingen} and
+  Mutalyzer {mutalyzer}, with most of the failures being non-current versions (ClinGen: {x},
+  Mutalyzer: {y})." ("VV" and "Clingen" written out.) He rejected the "ClinGen imports ClinVar,
+  so an upper bound" point: ClinGen lacks many versions in his experience, and it answers an
+  unknown version with "Unknown reference" whatever ClinVar sent it. cdot, UTA and VVTA are
+  scored on the same sample (`web_services.sample_*`, `score_web_sample.py`), not cited yet.
+- **Methods, web services, timing (Claude's wording, his OK):** "To benchmark performance, we
+  timed each of the {1,000} requests above, reporting the median time per request, and sent
+  batches (...) with {5} replicates of a different {75} pairs each. No pair was sent twice, so
+  cached answers on the server did not inflate performance." (Timing changed to avoid
+  server-side caches.)
+- **Results, Throughput, after "... return other information." (Claude's wording, his OK):**
+  "They also need a request for every HGVS, while cdot REST fetches each transcript once and
+  resolves HGVS locally ({cdot_rest_requests_per_hgvs} requests per HGVS here, or a single
+  request with prefetch)."
+- **Table 2 caption, last sentence (Claude's wording, his OK):** "...; web services were timed on
+  new pairs (Methods, measured on {date})."
+- **Results, ClinVar web-services sentence (his OK):** "(cdot: {x}, UTA: {y}, VVTA: {z})" after
+  "On a random sample of {n} pairs" (`web_services.sample_*_resolved_pct`, the same pairs).

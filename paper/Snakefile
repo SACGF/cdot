@@ -380,40 +380,51 @@ WEB_SERVICES = ["vv", "mutalyzer", "clingen"]
 if config.get("web_services"):
     rule web_service_pass:
         """A seeded 1,000 of the submitted ClinVar pairs through one public service (vv,
-        mutalyzer or clingen), scored against ClinVar's coordinate, then its throughput on the
-        first 25 committed pairs, 5 passes. Answers are cached in the work dir, so only
-        the timing needs the network again (about 2 minutes a service)."""
+        mutalyzer or clingen), one request at a time, scored against ClinVar's coordinate and
+        timed (each request's seconds). Answers are cached in the work dir, so a re-run only
+        re-scores."""
         input:
             pairs = SUBMITTED_PAIRS,
-            timing_pairs = f"{TEST_PAIRS}/clinvar_hgvs_500.tsv",
             fasta = FASTA,
+            refseq_grch38 = REFSEQ_GRCH38,
         output:
             table = f"{WORK}/web_pass_{{service}}.csv",
             accuracy = f"{WORK}/web_{{service}}_accuracy.csv",
-            timing = f"{WORK}/web_{{service}}_timing.csv",
         wildcard_constraints: service = "vv|mutalyzer|clingen"
         shell:
             "{PYTHON} {SCRIPTS}/web_service_pass.py {wildcards.service} {input.pairs} --fasta {input.fasta}"
             " --cache {WORK}/rest_cache/web_{wildcards.service}.jsonl --out {output.table}"
-            " --facts-out {output.accuracy}"
-            " && {PYTHON} {SCRIPTS}/web_service_pass.py {wildcards.service} {input.timing_pairs}"
-            " --timing --out {output.timing}"
+            " --facts-out {output.accuracy} --refseq-grch38 {input.refseq_grch38}"
 
     rule web_service_batch:
         """Throughput of a service's batch request (VariantValidator: 10 pipe-delimited
-        variants per GET; ClinGen: one bulk POST) on the same first 25 pairs, 5 passes."""
+        variants per GET; ClinGen: one bulk POST), 5 passes of 75 committed pairs, a new
+        75 each pass (from pair 26: the first 25 were sent in the interim run)."""
         input: timing_pairs = f"{TEST_PAIRS}/clinvar_hgvs_500.tsv"
         output: f"{WORK}/web_{{service}}_batch_timing.csv"
         wildcard_constraints: service = "vv|clingen"
         shell:
             "{PYTHON} {SCRIPTS}/web_service_pass.py {wildcards.service} {input.timing_pairs}"
-            " --timing --batch --out {output}"
+            " --timing --out {output}"
+
+    rule web_sample:
+        """cdot, UTA and VVTA on the same sample the web services were sent."""
+        input:
+            sample = f"{WORK}/web_pass_vv.csv",
+            cdot_pass = SUBMITTED_PASS_CDOT,
+            uta_pass  = SUBMITTED_PASS_UTA,
+            vvta_pass = SUBMITTED_PASS_VVTA,
+        output: f"{RUN}/web_sample_facts.csv"
+        shell:
+            "{PYTHON} {SCRIPTS}/score_web_sample.py {input.sample} --pass cdot={input.cdot_pass}"
+            " --pass uta={input.uta_pass} --pass vvta={input.vvta_pass} --out {output}"
 
     rule web_services:
         """The web services' accuracy and throughput facts in one CSV."""
         input:
-            expand(f"{WORK}/web_{{service}}_{{kind}}.csv", service=WEB_SERVICES, kind=["accuracy", "timing"]),
+            expand(f"{WORK}/web_{{service}}_{{kind}}.csv", service=WEB_SERVICES, kind=["accuracy"]),
             expand(f"{WORK}/web_{{service}}_batch_timing.csv", service=["vv", "clingen"]),
+            f"{RUN}/web_sample_facts.csv",
         output: f"{GEN_FACTS}/web_services.csv"
         shell: "(head -1 {input[0]} && tail -q -n +2 {input}) > {output}"
 

@@ -61,7 +61,14 @@ VVTA: {{ clinvar_submitted.not_current_in_vvta_pct | pct(1) }}) and
 matched {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} of provided genomic coordinates
 (UTA: {{ clinvar_submitted.uta_resolved_pct | pct(1) }},
 VVTA: {{ clinvar_submitted.vvta_resolved_pct | pct(1) }}, see Supplementary Results for submissions by
-date range). From our own
+date range). On a random sample of {{ web_services.vv_accuracy_n | commas }} pairs
+(cdot: {{ web_services.sample_cdot_resolved_pct | pct(1) }}, UTA:
+{{ web_services.sample_uta_resolved_pct | pct(1) }}, VVTA:
+{{ web_services.sample_vvta_resolved_pct | pct(1) }}), VariantValidator matched {{ web_services.vv_resolved_pct | pct(1) }}, the ClinGen Allele
+Registry {{ web_services.clingen_resolved_pct | pct(1) }} and Mutalyzer
+{{ web_services.mutalyzer_resolved_pct | pct(1) }}, with most of the failures being non-current
+versions (ClinGen: {{ web_services.clingen_no_data_not_current_pct | pct(0) }}, Mutalyzer:
+{{ web_services.mutalyzer_no_data_not_current_pct | pct(0) }}). From our own
 Shariant historical submissions from Australian clinical labs cdot
 resolved
 {{ historical.cdot_resolved_pct | pct(1) }} vs UTA {{ historical.uta_resolved_pct | pct(1) }} and VVTA
@@ -73,7 +80,8 @@ coordinate for these, so this only tests transcript availability).
 **Table 2. HGVS throughput by data provider**: median (interquartile range, IQR) HGVS/s with
 {{ benchmark.n_repeats | int }} replicates of the identical {{ benchmark.n_pairs | commas }}-pair ClinVar set,
 engine and sequence layer held constant (Methods). Public UTA uses first
-{{ benchmark.uta_remote_n | int }} pairs (measured on {{ benchmark.measured_date }})
+{{ benchmark.uta_remote_n | int }} pairs (measured on {{ benchmark.measured_date }}); web
+services were timed on new pairs (Methods, measured on {{ web_services.vv_service_date }}).
 
 | Configuration | Throughput (HGVS/s), median (IQR) |
 |---|---|
@@ -101,7 +109,14 @@ HGVS/s against public UTA's {{ benchmark.uta_remote_tps | dp(2) }}
 cdot REST ran at {{ benchmark.rest_prefetch_vs_local_pct | pct(0) }} of the throughput of
 local JSON ({{ benchmark.cdot_rest_prefetch_tps | int }} HGVS/s),
 {{ benchmark.cdot_rest_prefetch_vs_uta_remote_ratio | int | commas }}x faster than public
-UTA. A local process resolved all {{ benchmark_clinvar_pairs.n_pairs | commas }} ClinVar pairs
+UTA. The public HGVS REST services ran at {{ web_services.mutalyzer_tps | dp(2) }} (Mutalyzer)
+to {{ web_services.clingen_batch_tps | dp(0) }} HGVS/s (ClinGen Allele Registry, one bulk
+request). We are using these services as a way for a user to resolve HGVS without local
+transcript data, but it is not a like for like comparison as they also perform validation,
+normalization and return other information. They also need a request for every HGVS, while cdot
+REST fetches each transcript once and resolves HGVS locally
+({{ benchmark.cdot_rest_requests_per_hgvs | dp(2) }} requests per HGVS here, or a single request
+with prefetch). A local process resolved all {{ benchmark_clinvar_pairs.n_pairs | commas }} ClinVar pairs
 in {{ benchmark_clinvar_pairs.wall_min | int }} minutes.
 
 ## String cleaning recovers malformed real-world HGVS

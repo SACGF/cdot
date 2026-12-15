@@ -69,9 +69,9 @@ assert = "clinvar_submitted.ensembl_pct == 0"
 message = "'not one submitted string cites an Ensembl transcript'"
 
 [[claim]]
-quote = "Most submitted traffic is historical, and only … of cited versions are absent from cdot's GRCh38 data"
+quote = "Most submitted traffic is historical, yet only … cited versions (… submissions) are absent from cdot's GRCh38 data"
 assert = "clinvar_submitted.version_not_current_pct > 50 and clinvar_submitted.absent_cdot_pct < 1"
-message = "'submitted traffic is historical' (most cite a superseded version); 'only X% of cited versions are absent'"
+message = "'submitted traffic is historical' (most cite a superseded version); 'only N cited versions are absent' (under 1% of strings)"
 
 [[claim]]
 quote = "Because cdot ingests every RefSeq and Ensembl annotation release, … submitters only"

@@ -114,6 +114,21 @@ SeqRepo file descriptor cache enabled. Biocommons HGVS internally caches transcr
 measures retrieving each transcript once.
 The initial JSON load and HGVS resolution timings were recorded separately.
 
+We also called public HGVS resolution REST services: VariantValidator [@Freeman2018], Mutalyzer
+[@Lefter2021] and the ClinGen Allele Registry [@Pawliczek2018] on
+{{ web_services.vv_service_date }}. To test transcript version support and resolution accuracy,
+we sent a random sample of {{ web_services.vv_accuracy_n | commas }} historical ClinVar VCV XML
+records (c.HGVS as submitted by the lab) one request at a time, and scored the returned GRCh38
+description against ClinVar's genomic coordinate.
+
+To benchmark performance, we timed each of the {{ web_services.vv_n | commas }} requests above,
+reporting the median time per request, and sent batches (10 per request for VariantValidator, and
+ClinGen as a single bulk request) with {{ benchmark.n_repeats | int }} replicates of a different
+{{ web_services.vv_batch_n | int }} pairs each. No pair was sent twice, so cached answers on the
+server did not inflate performance. Mutalyzer only returns genomic
+coordinates when the input names one, so we provided the contig used by ClinVar (eg
+`NC_000007.14(NM_021930.4):c.708A>G`).
+
 We used 2 data
 sets to test cleaning functionality: our own private search corpus, which is
 {{ cleaning_corpus.corpus_n | commas }} queries, and the

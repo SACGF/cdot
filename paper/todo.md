@@ -3,7 +3,7 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`.
 
-## Next (written 2026-12-15, end of session)
+## Next (written 2026-12-15, end of session; updated after the web-services pass)
 
 1. Run the final re-measure (item 1 below). About 10 h with `--cores 1`: rehearsal 2's 5.5 h
    (the full-ClinVar timing pass alone is about 4 h), plus about 1 h for the 2026-12 pairs (VCF and
@@ -12,12 +12,16 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
    To save about 2 h, once `clinvar_submitted_pairs.GRCh38.tsv` exists in the work dir (about 1 h
    in), run the web passes beside it (network bound, little CPU or RAM):
    `snakemake -s paper/Snakefile --cores 3 --configfile /data/clinvar/2026-12/remeasure.yaml
-   /data/clinvar/2026-12/remeasure/web_{vv,mutalyzer,clingen}_{accuracy,timing}.csv`.
+   /data/clinvar/2026-12/remeasure/web_{vv,mutalyzer,clingen}_accuracy.csv
+   /data/clinvar/2026-12/remeasure/web_{vv,clingen}_batch_timing.csv`.
    Check the public UTA answers first (it timed out on connect on 2026-12-15).
    Until it has run, `vibepaper build` stops on the missing `benchmark.cdot_rest_wait_pct`.
-2. After it: commit the facts (section 4), read `vibepaper diff`, then go through with him, one
-   at a time: what moved; his sentences on the web services (item 3, interim facts already in, so
-   they can be typed before the re-measure); the Table 2 caption; items 5 to 7.
+2. After it: commit the facts (section 4), read `vibepaper diff`, then go through with him what
+   moved. The web-service sentences, Table 2 caption, Figure 1, supplement fixes and items 5 to 7
+   of the feedback list were all done on 2026-12-15 against the interim facts (below), so only
+   the numbers should move. Check the 3 claims that wait for the run
+   (`cdot_rest_wait_pct` x2, "most of the failures being non-current versions") and that
+   VariantValidator's timed n is near 1,000 ("we timed each of the {n} requests above").
 3. Then print, send to the co-authors, fold in their comments (section 5).
 
 ## His feedback on the 2026-12-15 print
@@ -55,46 +59,27 @@ Gone through one at a time on 2026-12-15; what he decided is in `rewrite/outline
      Mutalyzer's 12 are all `ENOSELECTORFOUND`, the version is not annotated on the current
      chromosome record). Throughput HGVS/s: Mutalyzer 0.56, VV 0.89, VV batch 4.0, ClinGen 3.54,
      ClinGen bulk 44.2 (cdot REST 108, prefetch 571). The final re-measure replaces them.
-   - Table 2 has the 5 web-service rows (AI text). Its caption (his) still needs "the web services
-     also use the first 25 pairs".
-   - Open question for him: time the batch rows on the 500 pairs, like cdot's prefetch row (with
-     25, a ClinGen POST is mostly one round trip, so it understates ClinGen). About 2 minutes.
-   - Sentences, one at a time, he types: (1) Methods, Evaluation, new short paragraph after "The
-     initial JSON load and HGVS resolution timings were recorded separately."; (2) Results,
-     Throughput (the services validate and normalise and return more, so this is what a user
-     waits for; it is an alternative for those without local data, not like for like); (3)
-     Results, ClinVar accuracy (ClinGen imports ClinVar, so an upper bound); (4) Table 2 caption.
-     Claude's draft of (1), offered at his request for him to reword: "We also compared the public
-     web services VariantValidator [@Freeman2018], Mutalyzer [@Lefter2021] and the ClinGen Allele
-     Registry, sending one request at a time through their REST APIs on {{
-     web_services.vv_service_date }}. For accuracy, we sent a random sample of {{
-     web_services.vv_accuracy_n | commas }} ClinVar submitted pairs and scored the returned GRCh38
-     description against ClinVar's genomic coordinate, as for the other providers. For
-     throughput, we used the same first {{ web_services.vv_n | int }} pairs as public UTA, with {{
-     benchmark.n_repeats | int }} replicates. Mutalyzer only returns a genomic description when the
-     input names one, so we gave it the ClinVar chromosome (eg
-     `NC_000007.14(NM_021930.4):c.708A>G`). Only public ClinVar strings were sent to these
-     services, as our private Shariant data does not leave the lab." Now also needs "and in
-     batches where the service offers one (VariantValidator, ClinGen)". ClinGen Allele Registry
-     has no bib entry yet (Pawliczek 2018, Human Mutation).
+   - Sentences, he types (2026-12-15): Methods 2 paragraphs, Results Throughput and Results
+     ClinVar (in `rewrite/outline.md`) done; `Pawliczek2018` bib entry added. New facts
+     `*_no_data_not_current_pct`, `sample_{cdot,uta,vvta}_*` (`score_web_sample.py`, rule
+     `web_sample`). Timing changed (his decision, to avoid server-side caches): one-at-a-time rows
+     timed on the 1,000 accuracy requests, batch rows on a new 75 committed pairs per pass. Methods
+     timing sentence, the "request for every HGVS" Results sentence and the Table 2 caption done.
+     `sample_*` cited in the Results ClinVar sentence (his OK).
    - Server-side HGVS resolution on cdot_rest (Redis backend): discussed 2026-12-15, Claude
      advised not now (about local-JSON speed per worker, but it needs sequence and CPU on the
      server, adds little for Python users, and is VV's turf while VV moves to cdot). Not decided.
 4. cdotlib.org front page (item 7): cdot_rest #48, PR #49 (versions and alignments). After it is
    deployed: `redis-cli SET alignment_count 2417742` on the server (the next data release sets it).
-5. Figure 1 panel B box says `clean_hgvs()`, his caption says `clean_hgvs_with_transcripts()`:
-   asked, no answer yet. His caption says "Opt in cleaning" for the gene and version helpers
-   (`resolve_gene_hgvs`, `resolve_transcript_version`), which are not cleaning: told, kept as typed.
-6. Supplement (AI text), found in the caption pass, not fixed: Tables S1 and S2 still have "..."
-   cells; Table S7 leaves out several operations (protein suffix, unicode dash, contig name,
-   del/dup count, genomic ref in parens, space before kind); Supplementary Results "With the
-   alignment gap and genomic placement steps the check refused ..." but
-   `compute_version_stability.py` skips gapped pairs, so the gap step refuses nothing there;
-   renders "~0.1 HGVS/s", "only 0.0% ... absent", "0 cite an accession absent entirely".
-7. Optional, his call: 200,900 curated RefSeq versions (NM_/NR_) are on all 3 builds, while
-   XM_/XR_ and Ensembl versions are almost all on 1 build (1,900,219 versions, 2,417,742
-   alignments). Results could say so (needs a fact in `compute_coverage.py`).
-8. "network accounts for 101%": fixed in `compute_benchmark.py`, waiting for the re-measure.
+5. Figure 1: done 2026-12-15 (his OK): code names replaced by plain labels ("HGVS cleaning", "opt-in
+   cleaning", "local JSON file", "cdot REST" ...); the caption keeps `clean_hgvs_with_transcripts()`.
+6. Supplement: fixed 2026-12-15 (AI text, his OK to fix as Claude thinks best). Tables S1/S2 list
+   the releases (`sources.*_release_names`, new in `compute_sources.py`; no per-release counts,
+   which would need the full data); Table S7 has every `HGVSCleanOp`; the version-check sentence
+   no longer credits the gap step (gapped pairs are skipped); "~0.1" now dp(2); "only 0.0% of
+   cited versions" now the submitter-attribution counts; "0 cite an accession absent" now
+   "None ..." when 0. Web-service timing added to the Supplementary Methods benchmark paragraph.
+7. "network accounts for 101%": fixed in `compute_benchmark.py`, waiting for the re-measure.
     It was a separate `/capabilities` ping (slower than a transcript GET) x requests per HGVS,
     which came to more than the whole time. Now each request is timed during the passes:
     `cdot_rest_wait_pct` and `cdot_rest_wait_ms_per_hgvs` (85% on a 40-pair test) replace

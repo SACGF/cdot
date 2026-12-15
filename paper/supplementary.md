@@ -308,7 +308,10 @@ configuration is timed for {{ benchmark.n_repeats | int }} passes and reported a
 median (IQR). The REST rows ran against the production server at cdotlib.org over the
 public internet. The public UTA row uses the first
 {{ benchmark.uta_remote_n | int }} pairs, because a full pass is impractical at
-~{{ benchmark.uta_remote_tps | dp(1) }} HGVS/s.
+{{ benchmark.uta_remote_tps | dp(2) }} HGVS/s. The public web services are timed on pairs
+they have not been sent before (Methods): one request at a time on the accuracy sample,
+and their batch requests on {{ benchmark.n_repeats | int }} passes of a different
+{{ web_services.vv_batch_n | int }} committed pairs each.
 
 What is timed is resolution (HGVS parse plus coordinate projection per string), and in
 the prefetch row the `prefetch()` call that fills the cache, since a client makes that call
@@ -373,8 +376,9 @@ Weighted by submission count,
 {{ clinvar_submitted.scv_weighted_not_current_pct | pct(1) }} of submitted strings cite
 a superseded version, and {{ clinvar_submitted.base_retired_pct | pct(1) }} cite a
 transcript that is no longer annotated at any version. Most submitted traffic is
-historical, and only {{ clinvar_submitted.absent_cdot_pct | pct(1) }} of cited versions
-are absent from cdot's GRCh38 data.
+historical, yet only {{ submitter_attribution.n_absent_versions | int }} cited versions
+({{ submitter_attribution.n_absent_version_submissions | commas }} submissions) are absent
+from cdot's GRCh38 data.
 
 Because cdot ingests every RefSeq and Ensembl annotation release, a version absent from
 its data should be one that never appeared in an official release, and the absent
@@ -423,9 +427,9 @@ the biocommons grammar rejects. Of the rest,
 to a coordinate that differs from ClinVar's current interpretation,
 {{ clinvar_submitted_residual.version_refused | commas }} cite a version with no chromosome
 alignment in the data (absent, aligned only to a patch or alt locus, or left out by cdot's
-own alignment), so there is no coordinate to compare, and
+own alignment), so there is no coordinate to compare{% if clinvar_submitted_residual.unknown_accession %}, and
 {{ clinvar_submitted_residual.unknown_accession | commas }} cite an accession absent
-entirely (Supplementary Table S8).
+entirely{% else %}. None cite an accession absent entirely{% endif %} (Supplementary Table S8).
 
 ### Shariant: what cdot resolves that UTA does not
 
@@ -494,10 +498,12 @@ bumps and {{ version_stability.ensembl_drift_struct_flagged_pct | pct(1) }} of d
 Ensembl bumps, and
 {{ version_stability.refseq_struct_unchanged_preserved_pct | pct(1) }} (RefSeq) and
 {{ version_stability.ensembl_struct_unchanged_preserved_pct | pct(1) }} (Ensembl) of the
-bumps it passed kept their genomic coordinates. With the alignment gap and genomic
-placement steps the check refused
+bumps it passed kept their genomic coordinates. Adding the genomic placement step, the
+whole check refused
 {{ version_stability.refseq_drift_flagged_pct | pct(1) }} (RefSeq) and
 {{ version_stability.ensembl_drift_flagged_pct | pct(1) }} (Ensembl) of drifting bumps.
+Pairs with an alignment gap in either version are left out of this comparison, so the
+alignment gap step refused none of them.
 
 The counts behind the whole check, and how many pairs that did not move it refused, are in
 Supplementary Table S9.
@@ -506,19 +512,26 @@ Supplementary Table S9.
 
 ### Table S1: RefSeq GFF3 annotation releases
 
-| Genome build | Annotation release | Transcripts added |
-|-------------|-------------------|------------------|
-| GRCh37 | ... | ... |
-| GRCh38 | ... | ... |
-| T2T-CHM13v2.0 | ... | ... |
+Each NCBI annotation release cdot merges, by genome build (newer releases take precedence).
+Numbered releases with a date are updates of that release; the RS_ releases are named by
+year and month.
+
+| Genome build | Releases | Annotation releases |
+|-------------|---------:|-------------------|
+| GRCh37 | {{ sources.refseq_grch37_releases | int }} | {{ sources.refseq_grch37_release_names }} |
+| GRCh38 | {{ sources.refseq_grch38_releases | int }} | {{ sources.refseq_grch38_release_names }} |
+| T2T-CHM13v2.0 | {{ sources.refseq_t2t_releases | int }} | {{ sources.refseq_t2t_release_names }} |
 
 ### Table S2: Ensembl GTF releases
 
-| Genome build | Ensembl release | Transcript count |
-|-------------|-----------------|-----------------|
-| GRCh37 | 82, 85, 87 | ... |
-| GRCh38 | 81–116 | ... |
-| T2T-CHM13v2.0 | rapid release 2022_06, 2022_07 | ... |
+Each Ensembl release cdot merges, by genome build. T2T-CHM13v2.0 annotations are Ensembl
+rapid releases, named by year and month.
+
+| Genome build | Releases | Ensembl releases |
+|-------------|---------:|-----------------|
+| GRCh37 | {{ sources.ensembl_grch37_releases | int }} | {{ sources.ensembl_grch37_release_names }} |
+| GRCh38 | {{ sources.ensembl_grch38_releases | int }} | {{ sources.ensembl_grch38_release_names }} |
+| T2T-CHM13v2.0 | {{ sources.ensembl_t2t_releases | int }} | {{ sources.ensembl_t2t_release_names }} |
 
 ### Table S3: Main fields of the cdot JSON format (data release {{ clinvar_vcf._prov.tools.cdot_data }})
 
@@ -729,12 +742,16 @@ it changes the string.
   stray `#`/`:`), all internal and surrounding whitespace and non-printable characters,
   wrapping quotes/backticks, trailing separators, and brackets only when unbalanced
   (balanced parentheses are preserved, since they are valid in uncertain-range and
-  gene-symbol notation).
+  gene-symbol notation). Also a trailing protein description
+  (`NM_000059.4:c.316+5G>A p.Arg106*` → `NM_000059.4:c.316+5G>A`), and a chromosome name
+  in front of its own accession (`chr13 NC_000013.11:g.32316528del` →
+  `NC_000013.11:g.32316528del`; a name that does not match the accession is left alone).
 - **Structural punctuation**: collapsing a doubled colon, dot, or underscore
   (`NM_000059..4` → `NM_000059.4`); fixing a misplaced colon in the accession prefix;
   normalising a gene symbol wedged between extra colons or stray parentheses so that
   `NM_000059.4:(BRCA2):c.…` and `BRCA2(NM_000059.4)c.…` become the canonical
-  `transcript(GENE):c.…`; collapsing a doubled kind token (`c.c.` → `c.`); fixing a
+  `transcript(GENE):c.…`, as does a symbol written before the accession
+  (`BRCA2 NM_000059.4:c.68del` → `NM_000059.4(BRCA2):c.68del`); collapsing a doubled kind token (`c.c.` → `c.`); fixing a
   comma or colon used in place of the kind dot, a period used in place of a
   substitution `>`, a semicolon, underscore, or space used in place of the
   reference:allele colon (`NM_000059.4;c.68del` and `BRCA2 c.68del` →
@@ -746,12 +763,18 @@ it changes the string.
   never corrupted to `insR`), restoring a missing `N` prefix
   (`M_000059.4` → `NM_000059.4`) or transcript underscore,
   and adding a missing `c.`/`g.` kind where the accession type makes it unambiguous.
+- **Allele notation**: replacing a typographic dash from a word processor with `-`
+  (`c.67–2A>G` → `c.67-2A>G`), and dropping a redundant base count after a ranged
+  del/dup (`c.1315_1337dup23` → `c.1315_1337dup`). A count that contradicts the range
+  (`c.123_127del3`) is reported as an error and left alone.
 - **Reconstruction and gene/transcript cleaning**: a lenient pattern that rebuilds the
   canonical `transcript(gene):kind.variant` shape from a mangled one (inserting a
   missing `:` or `.`, uppercasing the accession prefix and lowercasing the kind letter),
   and a final step that detects and fixes the common clinical mistake of swapping the
   gene symbol and transcript accession (`BRCA2(NM_000059.4):c.…` →
-  `NM_000059.4(BRCA2):c.…`).
+  `NM_000059.4(BRCA2):c.…`), then dropping a genomic accession written in the gene-symbol
+  parentheses (`NM_000059.4(NC_000013.11):c.68del` → `NM_000059.4:c.68del`; for a `g.`
+  description the transcript is dropped instead).
 
 Restoring a dropped accession prefix needs transcript data, so it is not one of these
 operations (Supplementary Methods, HGVS string cleaning).

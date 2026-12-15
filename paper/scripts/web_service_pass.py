@@ -19,19 +19,23 @@ A string the service rejects is ``no_data``; a network failure or 5xx is ``error
 fetched again on the next run. A returned GRCh38 description is ``correct`` when its VCF
 form (via Babelfish on a genome FASTA) equals ClinVar's CHROM/POS/REF/ALT.
 
-``--timing --batch`` times the same pairs sent through the service's batch request
-(VariantValidator: up to 10 pipe-delimited variants per GET; ClinGen: one anonymous bulk
-POST); Mutalyzer has none. A pass where any pair has no answer is run again.
+The one-at-a-time throughput comes from the same requests: each answer's elapsed seconds
+are cached with it (not the ``--delay`` pause), and the facts are 1 / the median seconds
+per request (HGVS/s) and the IQR over requests. The pairs are new to the service, so a
+server-side cache of earlier answers does not flatter it. The services also validate and
+normalise and return other builds and the protein, so this is what a user of the service
+waits for, not a transcript lookup alone.
 
-``--timing`` instead runs the first ``--limit`` pairs ``--passes`` times, uncached, and
-writes the median and IQR throughput (HGVS/s), as compute_benchmark.py does for the public
-UTA. The services also validate and normalise and return other builds and the protein, so
-this is what a user of the service waits for, not a transcript lookup alone.
+``--timing`` times the service's batch request (VariantValidator: up to 10 pipe-delimited
+variants per GET; ClinGen: one anonymous bulk POST; Mutalyzer has none) for ``--passes``
+passes of ``--limit`` pairs, each pass on pairs no other pass (or earlier request) sent,
+starting at ``--offset``. A pass where any pair has no answer is run again on the next
+slice.
 
     python paper/scripts/web_service_pass.py vv pairs.GRCh38.tsv --fasta GRCh38.fna.gz \
         --cache output/rest_cache/web_vv.jsonl --sample 1000 --out pass_vv.csv --facts-out vv_acc.csv
     python paper/scripts/web_service_pass.py vv tests/test_data/clinvar_hgvs/clinvar_hgvs_500.tsv \
-        --timing --limit 25 --passes 5 --out timing_vv.csv
+        --timing --out batch_timing_vv.csv
 """
 import argparse
 import csv
@@ -47,6 +51,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from benchmark_resolution import is_vcf_pairs, iter_pairs, iter_vcf_pairs, normalize_vcf  # noqa: E402
+from compute_submitted_version_age import current_release_tag, scan_transcript_urls  # noqa: E402
 from facts_io import FACTS  # noqa: E402
 
 USER_AGENT = "cdot-paper-benchmark (github.com/SACGF/cdot)"
@@ -194,63 +199,83 @@ def run_accuracy(args, pairs):
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     scorer = Scorer(args.fasta)
     counts = {}
+    no_data_tx = []
+    request_seconds = []
+    request_dates = []
     with open(cache_path, "a") as cache_fh, open(args.out, "w", newline="") as out_fh:
         writer = csv.writer(out_fh, lineterminator="\n")
         writer.writerow(["g_hgvs", "c_hgvs", "bucket", "converted_g"])
         for gt, g_hgvs, c_hgvs in pairs:
             rec = cache.get(c_hgvs)
             if rec is None:
-                rec, _ = ask(args.service, c_hgvs, g_hgvs)
-                rec.update(input=c_hgvs, date=time.strftime("%Y-%m-%d"))
+                rec, seconds = ask(args.service, c_hgvs, g_hgvs)
+                rec.update(input=c_hgvs, date=time.strftime("%Y-%m-%d"), seconds=round(seconds, 4))
                 cache_fh.write(json.dumps(rec) + "\n")
                 cache_fh.flush()
                 time.sleep(args.delay)
             bucket = scorer.bucket(rec, gt, g_hgvs)
             counts[bucket] = counts.get(bucket, 0) + 1
+            if "seconds" in rec:
+                request_seconds.append(rec["seconds"])
+                request_dates.append(rec["date"])
             writer.writerow([g_hgvs, c_hgvs, bucket, rec.get("g") or ""])
+            if bucket == "no_data":
+                no_data_tx.append(c_hgvs.split(":", 1)[0])
     print(args.service, counts)
     n = sum(counts.values())
     svc = args.service
-    FACTS.write(args.facts_out, {
+    facts = {
         f"{svc}_accuracy_n": n,
         f"{svc}_resolved_pct": round(100 * counts.get("correct", 0) / n, 1),
         f"{svc}_incorrect_pct": round(100 * counts.get("incorrect", 0) / n, 1),
         f"{svc}_no_data_pct": round(100 * counts.get("no_data", 0) / n, 1),
         f"{svc}_error_pct": round(100 * counts.get("error", 0) / n, 1),
-    })
+    }
+    if request_seconds:
+        q1, median, q3 = statistics.quantiles(request_seconds, n=4)
+        facts.update({
+            f"{svc}_tps": round(1 / median, 3),
+            f"{svc}_tps_q1": round(1 / q3, 3),
+            f"{svc}_tps_q3": round(1 / q1, 3),
+            f"{svc}_n": len(request_seconds),
+            f"{svc}_service_date": max(request_dates),
+        })
+    if args.refseq_grch38 and no_data_tx:
+        # Of the pairs the service had no data for, the share citing a version that is not in
+        # the current RefSeq annotation release (as compute_submitted_version_age.py decides it)
+        tx_url = scan_transcript_urls(args.refseq_grch38)
+        tag = current_release_tag(tx_url.values())
+        current = {tx for tx, url in tx_url.items() if url and tag in url and "annotation_releases" in url}
+        n_old = sum(tx not in current for tx in no_data_tx)
+        facts[f"{svc}_no_data_not_current_pct"] = round(100 * n_old / len(no_data_tx), 1)
+    FACTS.write(args.facts_out, facts)
 
 
 def run_timing(args, pairs):
-    pairs = pairs[:args.limit]
+    slices = [pairs[i:i + args.limit] for i in range(args.offset, len(pairs) - args.limit + 1, args.limit)]
     tps = []
-    failed = 0
     while len(tps) < args.passes:
+        if not slices:
+            sys.exit(f"{args.service}: out of new pairs, {len(tps)} passes done")
+        batch = slices.pop(0)
         start = time.perf_counter()
-        if args.batch:
-            try:
-                answers = BATCH[args.service]([c for _, _, c in pairs])
-                errors = len(pairs) - sum(bool(a) for a in answers)
-            except Exception as e:  # noqa: BLE001 - counted as a failed pass
-                print(f"{args.service} batch: {type(e).__name__}: {e}"[:300])
-                errors = len(pairs)
-        else:
-            errors = sum("error" in ask(args.service, c, g)[0] for _, g, c in pairs)
+        try:
+            answers = BATCH[args.service]([c for _, _, c in batch])
+            errors = len(batch) - sum(bool(a) for a in answers)
+        except Exception as e:  # noqa: BLE001 - counted as a failed pass
+            print(f"{args.service} batch: {type(e).__name__}: {e}"[:300])
+            errors = len(batch)
         seconds = time.perf_counter() - start
-        print(f"{args.service} pass {len(tps) + 1}: {len(pairs) / seconds:.3f} HGVS/s, {errors} errors")
-        if errors:  # a failed request is not a throughput: run the pass again, up to 3 times
-            failed += 1
-            if failed == 3:
-                sys.exit(f"{args.service}: 3 passes had failed requests")
-            continue
-        tps.append(len(pairs) / seconds)
+        print(f"{args.service} pass {len(tps) + 1}: {len(batch) / seconds:.3f} HGVS/s, {errors} errors")
+        if not errors:  # a failed request is not a throughput: run the pass again on the next slice
+            tps.append(len(batch) / seconds)
     q1, _, q3 = statistics.quantiles(tps, n=4)
-    key = f"{args.service}_batch" if args.batch else args.service
     FACTS.write(args.out, {
-        f"{key}_tps": round(statistics.median(tps), 3),
-        f"{key}_tps_q1": round(q1, 3),
-        f"{key}_tps_q3": round(q3, 3),
-        f"{key}_n": len(pairs),
-        f"{key}_service_date": time.strftime("%Y-%m-%d"),
+        f"{args.service}_batch_tps": round(statistics.median(tps), 3),
+        f"{args.service}_batch_tps_q1": round(q1, 3),
+        f"{args.service}_batch_tps_q3": round(q3, 3),
+        f"{args.service}_batch_n": args.limit,
+        f"{args.service}_batch_service_date": time.strftime("%Y-%m-%d"),
     })
 
 
@@ -262,17 +287,18 @@ def main():
     ap.add_argument("--facts-out", help="facts CSV (accuracy mode)")
     ap.add_argument("--fasta", help="GRCh38 genome FASTA (NC_ contig names), for scoring")
     ap.add_argument("--cache", help="JSONL answer cache (accuracy mode)")
+    ap.add_argument("--refseq-grch38", help="cdot RefSeq GRCh38 JSON.gz, to count no_data pairs on non-current versions")
     ap.add_argument("--sample", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--delay", type=float, default=1.0, help="seconds between uncached requests")
-    ap.add_argument("--timing", action="store_true")
-    ap.add_argument("--batch", action="store_true", help="time the service's batch request (vv, clingen)")
-    ap.add_argument("--limit", type=int, default=25)
+    ap.add_argument("--timing", action="store_true", help="time the service's batch request (vv, clingen)")
+    ap.add_argument("--offset", type=int, default=25, help="first pair timed (the first 25 were sent before)")
+    ap.add_argument("--limit", type=int, default=75, help="pairs per pass")
     ap.add_argument("--passes", type=int, default=5)
     args = ap.parse_args()
     pairs = load_pairs(args.pairs)
-    if args.batch and (not args.timing or args.service not in BATCH):
-        ap.error("--batch is a --timing mode, for vv or clingen")
+    if args.timing and args.service not in BATCH:
+        ap.error("--timing times a batch request: vv or clingen")
     if args.timing:
         run_timing(args, pairs)
     else:

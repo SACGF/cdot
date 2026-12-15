@@ -643,7 +643,11 @@ pairs (`--sample 50`, not the rule's 1,000); throughput is the rule's, the first
 pairs, 5 passes, one request at a time and (`--batch`, `*_batch_*` facts) through the
 batch request of VariantValidator (10 pipe-delimited variants per GET) and ClinGen (one
 anonymous bulk POST). On the same 50, rehearsal 2's passes had cdot and VVTA 50 correct and UTA 41.
-The final re-measure (`web_services: true`) replaces this with the 1,000-pair sample.
+The final re-measure (`web_services: true`) replaces this with the 1,000-pair sample, and times
+differently: the one-at-a-time rows from the 1,000 accuracy requests themselves (1 / median
+seconds per request, IQR over requests), the batch rows on 5 passes of a new 75 committed pairs
+each (pairs 26 to 475), so no request repeats one a service has seen. It adds
+`*_no_data_not_current_pct` and `sample_{cdot,uta,vvta}_*` (the same 1,000 pairs).
 
 ### sources.csv
 
