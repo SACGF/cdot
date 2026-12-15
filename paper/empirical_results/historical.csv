@@ -4,7 +4,8 @@ n_unique_tx,3731,count
 n_multi_version,1654,count
 cdot_resolved_pct,99.6,percent
 uta_resolved_pct,93.7,percent
-cdot_only_pct,5.9,percent
+vvta_resolved_pct,99.5,percent
+cdot_only_pct,6.0,percent
 cdot_only_historical_pct,98.6,percent
 cdot_only_ensembl_pct,1.3,percent
 cdot_only_refseq_absent_pct,0.1,percent

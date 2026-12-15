@@ -22,7 +22,7 @@ facts from the table pass them on (`write_pass_provenance` in `paper/scripts/fac
 The commands below are the ones the rules run, shown with the file names of the measurement.
 
 **Current snapshot (2026-12-14, rehearsal 2).** Every computed facts CSV (`COMPUTED_FACTS` in
-`paper/Snakefile`), the `*.provenance.json` sidecars and `clinvar_vcf_residual_examples.csv`
+`paper/Snakefile`), `historical.csv`, the `*.provenance.json` sidecars and `clinvar_vcf_residual_examples.csv`
 come from a `remeasure` run on the data_v0.2.41 draft that was published unchanged as
 data_v0.2.41, with the cdot client at local `main` (cdot 0.2.42 before its PyPI release),
 ClinVar 2026-10, `uta_20241220` and `vvta_2025_02` (the sidecars and `versions.csv` hold the
