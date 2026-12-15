@@ -38,7 +38,7 @@ Gone through one at a time on 2026-12-15; what he decided is in `rewrite/outline
    public UTA on. Run `nohup /data/clinvar/2026-12/run_remeasure.sh >
    /data/clinvar/2026-12/remeasure.log 2>&1 &`: it makes a worktree at `main`'s HEAD and runs
    `remeasure` (dry run: 33 jobs, all inputs found). Then section 4's steps (commit the facts,
-   `vibepaper diff`). /data has 3.2 GB free; the 2026-10 XML (6 GB) can go once the paper is
+   `vibepaper diff`). /data has 7.0 GB free (old pass tables deleted 2026-12-15; the run needs about 2 GB); the 2026-10 XML (6 GB) can go once the paper is
    on 2026-12. Public UTA timed out on connect on 2026-12-15: check it is up first.
    The web-service passes (item 6) run in it too (`web_services: true` in that config): about
    1.5 h more, most of it VariantValidator at about 3 s a request.
