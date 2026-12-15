@@ -38,6 +38,10 @@ unused_ok = [
     "web_services.clingen_accuracy_n", "web_services.clingen_n", "web_services.clingen_service_date",
     "web_services.clingen_batch_n", "web_services.clingen_batch_service_date",
     "web_services.vv_batch_service_date",
+    # from the final re-measure: Results cites the matched shares on the same sample, and the
+    # not-current share of misses for ClinGen and Mutalyzer only
+    "web_services.sample_cdot_incorrect_pct", "web_services.sample_uta_incorrect_pct",
+    "web_services.sample_vvta_incorrect_pct", "web_services.vv_no_data_not_current_pct",
     # versioned Ensembl alignments: the Introduction cites VVTA's GRCh38 count only (UTA has none)
     "uta_alignments.ensembl_grch37_count",
     "uta_alignments.ensembl_grch38_count",
