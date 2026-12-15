@@ -93,9 +93,9 @@ assert = "clinvar_submitted.era_old_uta_pct < clinvar_submitted.era_recent_uta_p
 message = "UTA by era: 'lowest on the oldest submissions ... and lower on the newest than on 2016-2020'"
 
 [[claim]]
-quote = "dominated by historical-version effects: … or an accession absent entirely"
-assert = "clinvar_submitted_residual.version_refused + clinvar_submitted_residual.coordinate_drift > clinvar_submitted_residual.n_residual / 2"
-message = "'The residual ... is dominated by historical-version effects'"
+quote = "is mostly descriptions that do not fit the cited version"
+assert = "clinvar_submitted_residual.position_out_of_bounds + clinvar_submitted_residual.reference_mismatch + clinvar_submitted_residual.grammar_unsupported > clinvar_submitted_residual.n_residual / 2"
+message = "'The residual ... is mostly descriptions that do not fit the cited version' (position, base or notation)"
 
 [[ok]]
 quote = "which UTA holds no GRCh38 alignment and"
@@ -144,3 +144,32 @@ reason = "'over' is a method term: the count is taken across the timed passes"
 [[ok]]
 quote = "a larger batch is slowed less"
 reason = "arithmetic, not a measurement: a batch makes one request, so the added round trip is spread over more HGVS"
+
+[[ok]]
+quote = "some RefSeq transcript versions have no alignment to a chromosome … annotated them on another build only"
+reason = "method wording: which versions cdot aligns itself ('no', 'only' describe the sources)"
+
+[[ok]]
+quote = "scores within 90% of the best one, … or when less than 95% of it aligns"
+reason = "the splign_alignments.py refusal thresholds (90% ambiguous, 95% low coverage), design values"
+
+[[ok]]
+quote = "Of the rest, … cite an accession absent entirely"
+reason = "method wording: the Table S8 classes ('no chromosome alignment', 'absent entirely' are their definitions)"
+
+[[ok]]
+quote = "until February 2024 NCBI published daily alignments of every current known RefSeq transcript"
+reason = "'every' describes NCBI's knownrefseq_alignments files, not a measured fact"
+
+[[ok]]
+quote = "for the versions no annotation release places on a chromosome"
+reason = "how the merge works: annotation releases are merged after the knownrefseq alignments and replace them, so the counts are of the alignments left"
+
+[[ok]]
+quote = "(n pairs under each group)"
+reason = "'under' is where the count is drawn in the figure"
+
+[[claim]]
+quote = "From 2016 on, UTA is lowest for 2024 (…) and 2025 (…), the 2 years that hold the most pairs"
+assert = "[clinvar_submitted_by_year.y2024_uta_pct, clinvar_submitted_by_year.y2025_uta_pct] | max < [clinvar_submitted_by_year.y2016_uta_pct, clinvar_submitted_by_year.y2017_uta_pct, clinvar_submitted_by_year.y2018_uta_pct, clinvar_submitted_by_year.y2019_uta_pct, clinvar_submitted_by_year.y2020_uta_pct, clinvar_submitted_by_year.y2021_uta_pct, clinvar_submitted_by_year.y2022_uta_pct, clinvar_submitted_by_year.y2023_uta_pct, clinvar_submitted_by_year.y2026_uta_pct] | min and [clinvar_submitted_by_year.y2024_n, clinvar_submitted_by_year.y2025_n] | min > [clinvar_submitted_by_year.y2008_2015_n, clinvar_submitted_by_year.y2016_n, clinvar_submitted_by_year.y2017_n, clinvar_submitted_by_year.y2018_n, clinvar_submitted_by_year.y2019_n, clinvar_submitted_by_year.y2020_n, clinvar_submitted_by_year.y2021_n, clinvar_submitted_by_year.y2022_n, clinvar_submitted_by_year.y2023_n, clinvar_submitted_by_year.y2026_n] | max"
+message = "Figure S2: UTA's 2024 and 2025 rates are below every other year from 2016, and those 2 years have the most pairs"

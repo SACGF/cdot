@@ -4,13 +4,13 @@
 
 cdot data collection works via a Snakemake [@Molder2021] pipeline downloading all of the official RefSeq
 GFF3 [@OLeary2016] and Ensembl GTF [@Martin2023] releases for GRCh37, GRCh38, and T2T
-(Figure 1A; Supplementary Tables S1 and S2). We also download UTA, which, as it computes
-its own alignments, has a few accessions that were never in any of the official releases.
+(Figure 1A; Supplementary Tables S1 and S2). We also produce our own alignments to genome builds or main chromosomes that were never in
+the official releases.
 We also provide a cdot download which includes all of the historical releases RefSeq or
-Ensembl have made for a particular genome build. The individual cdot files are loaded with
-UTA first and then chronologically, so the official releases will override any custom
-alignments performed by UTA, and older data for a transcript version will be overwritten by
-a newer copy, which contains corrections or new information such as alignment gaps. Updating
+Ensembl have made for a particular genome build. The merged historical cdot releases are created
+using our alignments first, NCBI's archived knownrefseq_alignments files, then official releases chronologically, so official and more
+recent releases will overwrite any custom or older alignments with a newer copy, which contains corrections or
+new information such as alignment gaps. Updating
 a data release involves adding a new GTF/GFF to a YAML file then triggering a workflow on
 GitHub.
 
@@ -68,7 +68,7 @@ retrieval and provides a SeqRepo implementation. cdot implements a `SeqFetcher`
 pastes them together to make a transcript. This works perfectly for Ensembl transcripts, which
 exactly match the genome, but is not guaranteed to be safe for RefSeq, where the transcript
 reference and the genome reference can have gaps and mismatches. cdot data records if
-transcript/genome mismatches from the original GTF/GFF. `FastaSeqFetcher` gives a warning on
+transcript/genome mismatches from the original GTF/GFF or our own splign alignments. `FastaSeqFetcher` gives a warning on
 first use of this transcript by default, which can be configured by the user to raise an
 error. If used in `ChainedSeqFetcher`, this will cause the next `SeqFetcher` (if available) to
 be used. We also provide
@@ -81,7 +81,7 @@ FASTA file.
 Results from this paper that involve public data can be reproduced from a pipeline in this
 repository (`paper/scripts`, described in the Supplementary Methods). We used cdot code
 version {{ versions.cdot_version }}, data release {{ versions.cdot_data_version }},
-biocommons HGVS {{ versions.hgvs_version }} and latest UTA {{ versions.uta_version }}.
+biocommons HGVS {{ versions.hgvs_version }}, latest UTA {{ versions.uta_version }} and VVTA {{ versions.vvta_version }}.
 
 For HGVS resolution,
 we used ClinVar {{ versions.clinvar_version }} ({{ versions.build }} coordinate version) and the VCV XML as historical
@@ -96,7 +96,8 @@ also used as a benchmark.
 
 For a performance benchmark, we ran
 {{ benchmark.n_pairs | int }} ClinVar pairs through the cdot local JSON, REST and the UTA
-local. We ran only {{ benchmark.uta_remote_n | int }} pairs on the public UTA instance
+local. We did not benchmark VVTA performance as it is the same Postgres database, with some
+extra alignments. We ran only {{ benchmark.uta_remote_n | int }} pairs on the public UTA instance
 for performance reasons. For the internet servers, the round trip between client and
 server takes part of the time, and will vary based on location. The client and cdotlib.org
 are in the ARDC Nectar Research Cloud in Adelaide (routed through Cloudflare), while UTA is

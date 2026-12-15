@@ -27,6 +27,7 @@ release had it on a chromosome (the merge keeps the chromosome alignment as the 
 """
 
 import argparse
+import csv
 import gzip
 import json
 import re
@@ -71,9 +72,34 @@ def count_in_release(transcripts: dict, latest_json_gz_path: str, latest_url: st
     return sum(len(tx.get("genome_builds", {})) for tx in latest_transcripts.values())
 
 
-def count_transcript_build_pairs(json_gz_path: str, latest_json_gz_path: str = "") -> tuple[int, set, int, str]:
-    """Return (alignment_count, accessions, latest_release_count, latest_release_url) from a
-    cdot JSON.gz file.
+def alignment_sources(transcripts: dict) -> tuple[Counter, set]:
+    """Where the alignments of a merged RefSeq file come from: ``cdot_aligned`` (made by cdot,
+    ``aligned_by``), ``knownrefseq`` (from NCBI's archived knownrefseq_alignments), and for curated NM_/NR_ versions ``historical`` (a chromosome alignment
+    from NCBI's historical alignments file) and ``no_official_chromosome`` (no official
+    alignment to a chromosome: cdot aligned it, or it is on a patch or alt scaffold only).
+    Also returns the NM_/NR_ versions whose only official alignments are on a patch or alt
+    scaffold."""
+    counts = Counter()
+    scaffold_only = set()
+    for tx_id, tx in transcripts.items():
+        for build_data in tx.get("genome_builds", {}).values():
+            counts["cdot_aligned"] += bool(build_data.get("aligned_by"))
+            counts["knownrefseq"] += "_knownrefseq_alignments" in build_data["url"]
+            if tx_id.startswith(("NM_", "NR_")):
+                on_chromosome = build_data["contig"].startswith("NC_") and not build_data.get("aligned_by")
+                counts["historical"] += on_chromosome and "_historical/" in build_data["url"]
+                counts["no_official_chromosome"] += not on_chromosome
+                official_contigs = [] if build_data.get("aligned_by") else [build_data["contig"]]
+                official_contigs += [contig for contig, alignments in (build_data.get("alt_alignments") or {}).items()
+                                     for a in alignments if not a.get("aligned_by")]
+                if not on_chromosome and any(not c.startswith("NC_") for c in official_contigs):
+                    scaffold_only.add(tx_id)
+    return counts, scaffold_only
+
+
+def count_transcript_build_pairs(json_gz_path: str, latest_json_gz_path: str = "") -> tuple[int, set, int, tuple]:
+    """Return (alignment_count, accessions, latest_release_count, sources) from a cdot JSON.gz
+    file, where sources is :func:`alignment_sources`.
 
     Each transcript × genome_build pair is one alignment. latest_release_count is how many
     of them are in the file's newest annotation release: the transcripts of
@@ -81,7 +107,7 @@ def count_transcript_build_pairs(json_gz_path: str, latest_json_gz_path: str = "
     whose primary alignment is from that release.
     """
     if not json_gz_path:
-        return 0, set(), 0, ""
+        return 0, set(), 0, (Counter(), set())
     transcripts = load_transcripts(json_gz_path)
     url_counts = Counter(
         build_data["url"]
@@ -97,7 +123,14 @@ def count_transcript_build_pairs(json_gz_path: str, latest_json_gz_path: str = "
         latest_count = in_release
     else:
         print(f"  {name}: latest release {latest_url}")
-    return sum(url_counts.values()), set(transcripts), latest_count, latest_url
+    return sum(url_counts.values()), set(transcripts), latest_count, alignment_sources(transcripts)
+
+
+def read_acs(csv_path: str) -> set:
+    """The ``ac`` column of a CSV."""
+    csv.field_size_limit(10**9)
+    with open(csv_path) as f:
+        return {row["ac"] for row in csv.DictReader(f)}
 
 
 def main():
@@ -113,13 +146,16 @@ def main():
                             help=f"cdot JSON.gz of the newest annotation release in --{name}")
     parser.add_argument("--uta-facts",      required=True)
     parser.add_argument("--vvta-facts",     required=True)
+    parser.add_argument("--vvta-grch38-acs", required=True,
+                        help="accessions VVTA aligns to a GRCh38 chromosome (count_uta_alignments.py --grch38-acs-out)")
+    parser.add_argument("--uta-grch38-csv", required=True, help="UTA's GRCh38 alignment dump (ac column)")
     args = parser.parse_args()
 
-    refseq_grch37_count, refseq_grch37_ids, refseq_grch37_latest, _ = count_transcript_build_pairs(
+    refseq_grch37_count, refseq_grch37_ids, refseq_grch37_latest, refseq_grch37_splign = count_transcript_build_pairs(
         args.refseq_grch37, args.refseq_grch37_latest)
-    refseq_grch38_count, refseq_grch38_ids, refseq_grch38_latest, _ = count_transcript_build_pairs(
+    refseq_grch38_count, refseq_grch38_ids, refseq_grch38_latest, refseq_grch38_splign = count_transcript_build_pairs(
         args.refseq_grch38, args.refseq_grch38_latest)
-    t2t_count, t2t_ids, t2t_latest, _ = count_transcript_build_pairs(args.refseq_t2t, args.refseq_t2t_latest)
+    t2t_count, t2t_ids, t2t_latest, t2t_splign = count_transcript_build_pairs(args.refseq_t2t, args.refseq_t2t_latest)
     ensembl_grch37_count, ensembl_grch37_ids, ensembl_grch37_latest, _ = count_transcript_build_pairs(
         args.ensembl_grch37, args.ensembl_grch37_latest)
     ensembl_grch38_count, ensembl_grch38_ids, ensembl_grch38_latest, _ = count_transcript_build_pairs(
@@ -167,13 +203,34 @@ def main():
         "vvta_refseq_grch37_grch38_count": vvta_facts["refseq_grch37_grch38_count"],
         "refseq_grch37_grch38_vvta_fold":
             round(refseq_grch37_grch38_count / vvta_facts["refseq_grch37_grch38_count"], 1),
+        # Alignments cdot made itself with splign (aligned_by), for versions no source places on a chromosome
+        "refseq_grch37_splign_count": refseq_grch37_splign[0]["cdot_aligned"],
+        "refseq_grch38_splign_count": refseq_grch38_splign[0]["cdot_aligned"],
+        "t2t_splign_count":           t2t_splign[0]["cdot_aligned"],
+        "splign_count":               sum(c["cdot_aligned"] for c, _ in (refseq_grch37_splign, refseq_grch38_splign, t2t_splign)),
+        # Alignments from NCBI's archived knownrefseq_alignments, for versions no annotation release places
+        "refseq_grch37_knownrefseq_count": refseq_grch37_splign[0]["knownrefseq"],
+        "refseq_grch38_knownrefseq_count": refseq_grch38_splign[0]["knownrefseq"],
+        # RefSeq alignments from the annotation releases (Table 1 lists cdot's own and knownrefseq apart)
+        "refseq_grch37_official_count": refseq_grch37_count - sum(refseq_grch37_splign[0][k] for k in ("cdot_aligned", "knownrefseq")),
+        "refseq_grch38_official_count": refseq_grch38_count - sum(refseq_grch38_splign[0][k] for k in ("cdot_aligned", "knownrefseq")),
+        "t2t_official_count":           t2t_count - t2t_splign[0]["cdot_aligned"],
+        # Curated (NM_/NR_) GRCh38 versions: chromosome alignments from NCBI's historical file,
+        # and versions with no official chromosome alignment
+        "refseq_grch38_historical_count":         refseq_grch38_splign[0]["historical"],
+        "refseq_grch38_no_official_chrom_count": refseq_grch38_splign[0]["no_official_chromosome"],
+        # Versions NCBI places only on a GRCh38 patch or alt scaffold that VVTA aligns to a
+        # chromosome and UTA does not: the alignments VariantValidator made itself
+        "vvta_scaffold_only_chrom_count": len(
+            (refseq_grch38_splign[1] & read_acs(args.vvta_grch38_acs)) - read_acs(args.uta_grch38_csv)),
     }
 
-    # How much of each file is in its newest annotation release
+    # How much of each source's alignments are in its newest annotation release (RefSeq's
+    # annotation release ones: a release never holds cdot's own or knownrefseq alignments)
     for name, count, latest in [
-        ("refseq_grch37", refseq_grch37_count, refseq_grch37_latest),
-        ("refseq_grch38", refseq_grch38_count, refseq_grch38_latest),
-        ("t2t", t2t_count, t2t_latest),
+        ("refseq_grch37", facts["refseq_grch37_official_count"], refseq_grch37_latest),
+        ("refseq_grch38", facts["refseq_grch38_official_count"], refseq_grch38_latest),
+        ("t2t", facts["t2t_official_count"], t2t_latest),
         ("ensembl_grch37", ensembl_grch37_count, ensembl_grch37_latest),
         ("ensembl_grch38", ensembl_grch38_count, ensembl_grch38_latest),
         ("ensembl_t2t", ensembl_t2t_count, ensembl_t2t_latest),

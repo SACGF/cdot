@@ -4,31 +4,61 @@
 
 ### Data sources and generation
 
-cdot merges 3 sources of transcript alignments into one dataset per genome build
-(Figure 1A). It downloads every historical release that RefSeq and Ensembl keep on
-their FTP sites.
+cdot merges the annotation releases of RefSeq and Ensembl, NCBI's archived alignments and
+alignments it makes itself,
+into one dataset per genome build (Figure 1A). It downloads every historical release that
+RefSeq and Ensembl keep on their FTP sites.
 
 1. **RefSeq GFF3** [@OLeary2016]: {{ sources.refseq_grch37_releases | int }} GRCh37,
    {{ sources.refseq_grch38_releases | int }} GRCh38 and
    {{ sources.refseq_t2t_releases | int }} T2T-CHM13v2.0 NCBI annotation releases, up to
    {{ sources.refseq_latest_release }} (Supplementary Table S1). NCBI's historical
    transcript alignment file (RS_2024_08) adds GRCh38 alignments for versions that were
-   replaced or suppressed before any archived release.
+   replaced or suppressed before any archived release, with their coding sequence
+   boundaries from NCBI's GenBank records of those versions. The oldest GFF3 files
+   (GRCh37 p5 to 105, GRCh38 106 to 108) give each exon without its alignment gaps, and
+   NCBI's alignment of the transcript (the transcript coordinates of each exon, unaligned
+   bases and gaps) in separate `match` rows, which cdot reads.
 
-2. **Ensembl GTF** [@Martin2023]: {{ sources.ensembl_grch37_releases | int }} GRCh37,
+2. **NCBI's archived knownrefseq alignments**: until February 2024 NCBI published daily
+   alignments of every current known RefSeq transcript (NM_/NR_) to GRCh37 and GRCh38,
+   apart from the annotation releases. cdot uses
+   {{ sources.refseq_grch37_knownrefseq_files | int }} GRCh37 and
+   {{ sources.refseq_grch38_knownrefseq_files | int }} GRCh38 of the snapshots kept in NCBI's
+   archive, for the versions no annotation release places on a chromosome
+   ({{ coverage.refseq_grch37_knownrefseq_count | commas }} alignments on GRCh37 and
+   {{ coverage.refseq_grch38_knownrefseq_count | commas }} on GRCh38). The files hold only
+   the alignment (`cDNA_match` rows), so each version's gene, coding sequence and protein come
+   from NCBI's GenBank record of that version. They are merged after cdot's own alignments
+   and before the annotation releases.
+
+3. **Ensembl GTF** [@Martin2023]: {{ sources.ensembl_grch37_releases | int }} GRCh37,
    {{ sources.ensembl_grch38_releases | int }} GRCh38 and
    {{ sources.ensembl_t2t_releases | int }} T2T-CHM13v2.0 releases (Supplementary
    Table S2). The GRCh38 releases run from 81 to 116, and the GRCh37 releases are 82, 85
    and 87. GTF is used because Ensembl's GFF3 files leave out the protein version.
 
-3. **UTA**: the Universal Transcript Archive computes its own alignments, so it holds
-   some accessions that were never published in an annotation file. These fill gaps from
-   before the oldest releases. Where an official annotation has the same transcript
-   version, the official alignment is used.
+4. **cdot's own alignments**: some RefSeq transcript versions have no alignment to a
+   chromosome of a build in any of these files, because NCBI placed them only on a patch
+   or alt locus scaffold, or annotated them on another build only. cdot aligns these
+   itself with splign [@Kapustin2008], the aligner UTA uses, against the chromosome
+   region where the version's scaffold alignment is placed, or where the accession's
+   other versions or its gene lie
+   ({{ coverage.refseq_grch37_splign_count | commas }} on GRCh37,
+   {{ coverage.refseq_grch38_splign_count | commas }} on GRCh38 and
+   {{ coverage.t2t_splign_count | commas }} on T2T-CHM13v2.0). The transcript sequences and
+   coding sequences come from NCBI. A version is left out when a second locus, such as a
+   paralogue, scores within 90% of the best one, when part of the transcript between its
+   ends does not align, or when less than 95% of it aligns. A transcript in a
+   pseudoautosomal region is also aligned to its copy on chrY, which is kept as an
+   alternative alignment. The alignments are made outside the release build, stored as
+   cdot JSON and merged first, so a chromosome placement from NCBI's knownrefseq alignments
+   or any annotation release replaces them. Each records the aligner in `aligned_by` (eg
+   `splign 2.1.0`), and the alignment statistics where it differs from the genome.
 
 Releases are merged in date order, and a newer entry replaces an older one for the same
-transcript version. This also fills in fields that early files lack, such as the
-alignment gaps missing from early RefSeq GFF3. There is one exception: when a later
+transcript version. This also fills in fields that early files lack. There is one
+exception: when a later
 release aligns a transcript version only to a patch or alt scaffold and an earlier
 release aligned it to a chromosome, the chromosome alignment stays the primary one and
 the later alignments are stored as alternatives.
@@ -164,6 +194,13 @@ cache with one batched `prefetch()` request (Results, Throughput).
 
 **Ensembl TARK**: `EnsemblTarkDataProvider` reads the Ensembl Transcript Archive (TARK)
 REST service through the same interface.
+
+The local JSON and REST providers take 2 options on which alignment of a transcript
+version they use. `official_alignments_only` leaves out the alignments cdot made itself
+(`aligned_by`), using a version's patch or alt locus alignment instead where it has one.
+`best_alignment` makes the alignment closest to the genome the primary one, even when it
+is on a patch or alt locus. By default the primary alignment is on a chromosome whenever
+the version has one.
 
 **biocommons HGVS**: cdot implements the whole of
 `hgvs.dataproviders.interface.Interface`, so it can replace UTA in a biocommons HGVS
@@ -362,7 +399,7 @@ submissions, {{ clinvar_submitted.era_mid_cdot_pct | pct(1) }} of 2016-2020 and
 {{ clinvar_submitted.era_old_uta_pct | pct(1) }},
 {{ clinvar_submitted.era_mid_uta_pct | pct(1) }} and
 {{ clinvar_submitted.era_recent_uta_pct | pct(1) }}: lowest on the oldest submissions,
-which cite the most superseded versions, and lower on the newest than on 2016-2020.
+which cite the most superseded versions, and lower on the newest than on 2016-2020 (Figure S2 has each year).
 
 Cleaning had little to rescue on these strings. `clean_hgvs_with_transcripts()` fixed
 {{ clinvar_submitted.rescued_by_fix | commas }} of the
@@ -373,14 +410,19 @@ queries of the production search corpus (Results, String cleaning).
 
 The residual {{ clinvar_submitted.residual_pct | pct(1) }} after cleaning and version
 substitution ({{ clinvar_submitted.residual_n | commas }} of
-{{ clinvar_submitted.full_n | commas }}) is dominated by historical-version effects:
+{{ clinvar_submitted.full_n | commas }}) is mostly descriptions that do not fit the cited
+version:
+{{ clinvar_submitted_residual.position_out_of_bounds | commas }} cite a position and
+{{ clinvar_submitted_residual.reference_mismatch | commas }} a reference base that does not
+exist on it, and {{ clinvar_submitted_residual.grammar_unsupported | commas }} use notation
+the biocommons grammar rejects. Of the rest,
+{{ clinvar_submitted_residual.coordinate_drift | commas }} resolve through the cited version
+to a coordinate that differs from ClinVar's current interpretation,
 {{ clinvar_submitted_residual.version_refused | commas }} cite a version with no chromosome
-alignment in the data (absent, or aligned only to a patch or alt locus), so there is no
-coordinate to compare,
-and {{ clinvar_submitted_residual.coordinate_drift | commas }} resolve through the cited
-version to a coordinate that differs from ClinVar's current interpretation; the remainder
-cite a position or base that does not exist on the cited version, notation the
-biocommons grammar rejects, or an accession absent entirely (Supplementary Table S8).
+alignment in the data (absent, aligned only to a patch or alt locus, or left out by cdot's
+own alignment), so there is no coordinate to compare, and
+{{ clinvar_submitted_residual.unknown_accession | commas }} cite an accession absent
+entirely (Supplementary Table S8).
 
 ### Shariant: what cdot resolves that UTA does not
 
@@ -496,6 +538,7 @@ The fields that biocommons HGVS resolution reads. The full JSON Schema is
 | `cds_start` / `cds_end` | build | 0-based genomic CDS coordinates (coding only) |
 | `tag` | build | Comma-separated canonical tags from the source, e.g. `MANE_Select,Ensembl_canonical` (MANE Select, MANE Plus Clinical, RefSeq Select, Ensembl canonical) |
 | `url` | build | Source annotation file the alignment was taken from |
+| `aligned_by` | build | The aligner, when cdot made the alignment itself (eg `splign 2.1.0`) |
 
 ### Table S4: ClinVar benchmark details
 
@@ -658,6 +701,23 @@ essentially flat (RefSeq {{ positional_drift.refseq_all_decile1_pct | pct(1) }} 
 CDS, whatever the position, and is refused by the CDS structure step of the check
 (Results, Transcript version substitution). Facts are from
 `compute_version_stability.py` and the figure from `make_positional_figure.py`.
+
+### Figure S2: ClinVar submitted strings matched by year of first submission
+
+![](paper/figures/figure2_submitted_by_year.svg)
+
+**Figure S2. ClinVar submitted strings matched by cdot, by UTA and by VVTA, by year of
+first submission.** VVTA is VariantValidator's transcript archive, release
+{{ versions.vvta_version }}. Each bar is the share of the
+{{ clinvar_submitted.full_n | commas }} unique submitted pairs whose transcript HGVS,
+exactly as submitted, resolved to ClinVar's GRCh38 coordinate, grouped by the year the
+pair was first submitted (n pairs under each group). From 2016 on, UTA is lowest for 2024
+({{ clinvar_submitted_by_year.y2024_uta_pct | pct(1) }}) and 2025
+({{ clinvar_submitted_by_year.y2025_uta_pct | pct(1) }}), the 2 years that hold the most
+pairs. The pairs UTA does not match in those years cite older transcript versions: about
+three quarters of them a version UTA aligns to GRCh37 but not to GRCh38, and nearly all
+of the rest a version UTA does not hold. None cites a version newer than UTA's newest for
+that transcript.
 
 ### Table S7: `clean_hgvs()` operation catalogue
 

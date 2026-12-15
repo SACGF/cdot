@@ -3,6 +3,69 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`.
 
+## What's left (2026-12-15, after the release)
+
+Released: cdot 0.2.42 on PyPI (tag v0.2.42), data_v0.2.41 published (Latest), build inputs
+`splign_alignments_2026_12` and `ncbi_alignments_2026_12` published, cdot_rest on cdot 0.2.42 and
+Django 6.0.11, deployed. The data in the release is byte-identical (uncompressed) to the draft the
+second rehearsal measured.
+
+The author's order (2026-12-15): edit the paper, then print it and send it to the co-authors,
+then merge to main, then the full re-measure (again if the co-authors change anything).
+
+### 1. Edits: done (2026-12-15)
+
+What he decided and typed is in `rewrite/outline.md`, "Edits of 2026-12-15". The splign
+comparison is VVTA only now (`compare_splign_alignments.py` and the rule no longer take
+`uta_uri`); rehearsal 2's `splign_comparison.csv` still has the `uta_*` rows, which nothing
+cites. Table 1 has NCBI archived and splign as columns. The `no_data` pairs are left as reported
+(rehearsal 2: 94 after cleaning, 8 versions placed only on a scaffold in paralogous regions; the
+672 was stale). `check` 48/48 and `lint --numbers --unused` clean on rehearsal 2's facts
+(`output/facts/` holds them, `uta_*` comparison rows removed).
+
+Table 1's caption says each alignment is counted once. GRCh37 ClinVar pass: considered and skipped
+(cdot's lead is on GRCh38).
+
+### 2. Print and send to the co-authors
+
+- Build the print (dated filename) from rehearsal 2's facts
+  (`/data/cdot/paper-remeasure-worktree-2026-12-14-ncbi-splign/output/facts`, the same data as the
+  release) and send it.
+
+### 3. Merge to main: done (2026-12-15)
+
+Merged straight into `main` at his request (no PR: all human edits). `paper/empirical_results/`
+holds rehearsal 2's facts (PROVENANCE.md, "Current snapshot"), so CI's paper checks pass; the
+print and sending to the co-authors were not done before the merge.
+
+### 4. Final re-measure (on PyPI cdot 0.2.42 and the published data_v0.2.41)
+
+After the merge to main. Run it again if the co-authors' changes need new or different facts.
+
+- Make a venv with `pip install cdot==0.2.42` from PyPI (plus what
+  `/data/cdot/venv-cdot-0.2.42-local` has), and a config from
+  `/data/clinvar/2026-10/remeasure-data-0.2.41-draft-ncbi-splign-client-0.2.42-local.yaml` with that
+  `python:` and `data_dir:` a download of the published release (the files are identical to
+  `/data/cdot/data_v0.2.41-draft-ncbi-splign`, so a symlinked dir is enough).
+- First rename the rehearsal 2 pass tables `remeasure-2026-12-09/cdot-0.2.42_data-0.2.41` (eg
+  `...-draft-ncbi-splign-2026-12-14`), or the run reuses them. /data has about 6.5 GB free; each set
+  of pass tables is about 0.75 GB.
+- Run `remeasure` (about 5.5 h, `--cores 1`, nothing else large at the same time) in a worktree at
+  this branch's HEAD, then commit the refreshed `paper/empirical_results/` and PROVENANCE.md
+  (README "remeasure"), and check `vibepaper diff` against rehearsal 2's facts
+  (`/data/cdot/paper-remeasure-worktree-2026-12-14-ncbi-splign/output/facts`): only timings and
+  the remote round trips should move.
+- Rehearsal 2 result: 48/48 claims pass, lint clean except the unused `splign_comparison` facts
+  (they go once item 2 is typed). `uta_remote_round_trip_pct` was 3.0 (claim says under 5%; it was
+  5.4 in an earlier run, network noise, so check it again).
+
+### 5. Then
+
+- Fold in the co-authors' comments (back to 1), print, merge, re-measure.
+- Not paper: PR #348 (splign work dir reuse) to review; test branch `data-draft-0.2.41-ncbi-test`
+  can be deleted; old drafts and pass tables under /data can be cleared once the final re-measure is
+  committed.
+
 ## Next steps (updated 2026-12-14, evening)
 
 Done on 2026-12-14 (afternoon and evening):
@@ -229,8 +292,7 @@ digit, so the sentences use facts and can be typed before it:
 5. VVTA is benchmarked beside UTA (his decision, 2026-12-12). The scripts and rules are in:
    `submitted_pass_vvta`, `vvta_grch38_acs`, `--vvta-pass` in the aggregate (facts
    `clinvar_submitted.vvta_resolved_pct`, `not_current_in_vvta_pct`, `era_*_vvta_pct`, and
-   `y*_vvta_pct` for Figure 2's third series), `--vvta-uri` in `compute_benchmark.py`
-   (`vvta_local_tps`, `cdot_local_vs_vvta_local_ratio`) and `benchmark_historical.py`
+   `y*_vvta_pct` for Figure 2's third series), `benchmark_historical.py`
    (`historical.vvta_resolved_pct`), `coverage.vvta_*`, `versions.vvta_version`, config key
    `vvta_uri`. The pipeline was run end to end on the first 3,000 submitted pairs. The full
    VVTA submitted pass was started on 2026-12-12 into
@@ -244,10 +306,9 @@ digit, so the sentences use facts and can be typed before it:
    parentheses and the Shariant sentence, a Throughput sentence, and whether the abstract
    and Discussion name it. How VVTA is built is in SACGF/cdot_private#1. VVTA resolves
    through `splign` only here, so its Ensembl (`genebuild`) alignments are not exercised.
-8. Figure 2 is in `figures.md` (grouped bars by first-submission year, from
-   `clinvar_submitted_by_year.csv`), with an AI caption for him to read. The Results
-   pointer "see Supplementary Results for submissions by date range" changes to Figure 2
-   with his say on the wording. The explanation of the UTA dip changed when it was checked
+8. The by-year figure is Figure S2 in the supplement (his decision, 2026-12-14: not useful
+   enough for the main text), after Figure S1, pointed to from the by-era paragraph. The
+   Results pointer "see Supplementary Results for submissions by date range" stays. The explanation of the UTA dip changed when it was checked
    on the new tables: about 77% of the pairs UTA misses in 2024 and 2025 cite a version UTA
    holds but aligns to GRCh37 only, and about 22% a version it does not hold. "Old versions
    it never had" (item 1 above, for the supplement) is true of the 22% only. One laboratory

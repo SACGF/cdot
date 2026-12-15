@@ -152,7 +152,7 @@ TEST_PAIRS = "tests/test_data/clinvar_hgvs"
 EMPIRICAL  = "paper/empirical_results"
 GEN_FACTS  = "output/facts"
 
-COMPUTED_FACTS = ["coverage.csv", "sources.csv", "cleaning.csv",
+COMPUTED_FACTS = ["coverage.csv", "splign_comparison.csv", "sources.csv", "cleaning.csv",
                   "version_stability.csv", "positional_drift.csv", "clinvar.csv",
                   "clinvar_vcf.csv", "clinvar_source_breakdown.csv",
                   "clinvar_vcf_residual.csv", "clinvar_residual_positions.csv",
@@ -283,11 +283,25 @@ rule coverage:
         **LATEST_RELEASE,
         uta_facts = f"{EMPIRICAL}/uta_alignments.csv",
         vvta_facts = f"{EMPIRICAL}/vvta_alignments.csv",
+        vvta_grch38_acs = VVTA_GRCH38_ACS,
+        uta_grch38_csv = UTA_DUMP["GRCh38"],
     output: f"{GEN_FACTS}/coverage.csv"
     params:
         flags = lambda wc, input: " ".join(f"--{k.replace('_', '-')} {v}" for k, v in input.items()),
     shell:
         "{PYTHON} {SCRIPTS}/compute_coverage.py {params.flags}"
+
+
+rule splign_comparison:
+    """cdot's own splign alignments against VVTA's of the same version and contig."""
+    input:
+        refseq = [RELEASE["refseq_grch37"], RELEASE["refseq_grch38"], RELEASE["refseq_t2t"]],
+    output: f"{GEN_FACTS}/splign_comparison.csv"
+    params:
+        vvta = lambda wc: need("vvta_uri"),
+    shell:
+        "{PYTHON} {SCRIPTS}/compare_splign_alignments.py --refseq {input.refseq}"
+        " --vvta-uri {params.vvta} --out {output}"
 
 
 rule versions:
@@ -682,13 +696,12 @@ rule benchmark:
     output: f"{GEN_FACTS}/benchmark.csv"
     params:
         uta = lambda wc: need("uta_uri"),
-        vvta = lambda wc: need("vvta_uri"),
         remote = (f"--skip-uta-remote --uta-remote-from {EMPIRICAL}/benchmark.csv"
                   if config.get("skip_uta_remote") else ""),
     threads: ALL_CORES
     shell:
         "env -u UTA_DB_URL {SEQREPO_ENV} {PYTHON} {SCRIPTS}/compute_benchmark.py"
-        " --refseq-grch38 {input.json} --uta-uri {params.uta} --vvta-uri {params.vvta} {params.remote} --out {output}"
+        " --refseq-grch38 {input.json} --uta-uri {params.uta} {params.remote} --out {output}"
 
 
 rule benchmark_clinvar_pairs:

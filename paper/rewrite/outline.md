@@ -2412,3 +2412,125 @@ applied that day was a cut, a move or a word swap he approved (`todo.md` had the
   stay as they are (the liftover is in genomic coordinates, which is why there is something
   to compare against).
 
+
+## Introduction edits of 2026-12-14 (data 0.2.41: cdot's own splign alignments, UTA's alignments)
+
+UTA does not compute its own alignments: its build parses NCBI's GFF `cDNA_match` rows
+(`sbin/uta-extract` in biocommons/uta), plus Ensembl `genebuild` and old UCSC `blat`
+alignments; it ran splign itself only for `splign-manual` (15 exon sets in uta_20241220).
+Releases are manual (README "UTA update procedure", biocommons/uta#261) and each load reads
+only the current GFF of each assembly. The 2 Introduction sentences that said UTA performs
+its own alignments were wrong.
+
+- **I2a (paragraph 4), as typed, replacing "This works by performing its own
+  transcript-to-genome alignments and storing them in a Postgres database.":**
+  "The default implementation of the biocommons HGVS data provider is UTA, the Universal
+  Transcript Archive [@Hart2020], which stores its transcript version alignments in a
+  Postgres database. Adding new transcripts is a complex manual process that typically only
+  ingests one new release at a time, so some historical releases are not present."
+- **I2b (paragraph 5), 2026-12-14:** cut at his word: "Performing its own alignments means
+  that the process is lengthy and complex, and many legacy RefSeq transcripts are missing."
+- **New paragraphs after I2b (why versions lack official alignments, why labs want them,
+  aligning them), as typed on 2026-12-14, with his edits of the same day:**
+  - "There are many transcript versions which have no official alignments released for a
+    genome build. RefSeq and Ensembl only provide new transcript version alignments to the
+    current builds (GRCh37 stopped receiving updates in {year}), and many older ones that
+    were obsolete before newer builds were never aligned there. NCBI released a historical
+    alignments file (RS_2024_08) which cdot uses, but it is incomplete. Some RefSeq
+    transcript versions are also only placed on patch / alt scaffolds where they have the
+    best alignments, but not to the transcript's locus on the main chromosomal contigs."
+    ({year} is `sources.refseq_grch37_last_release_year`, RefSeq 105.20220307.)
+  - "Labs may have a need for these alignments, for instance to use the same transcript after
+    a liftover, or resolve historical c.HGVS from one build onto another. A small fraction
+    ({pairs}, {pct}) of ClinVar submissions were against transcript version/genome build
+    combinations with no official release." (`clinvar_submitted.n_no_official_alignment`,
+    `no_official_alignment_pct`.)
+  - "VariantValidator extends UTA and adds their own transcripts to create VVTA. cdot uses
+    the official alignments where available, then aligns those that don't exist on a build
+    or on the main chromosomal contigs with splign." ("VVUTA" to "VVTA", "add" to "adds",
+    `[@Freeman2018]` and `[@Kapustin2008]` added.)
+- **Same paragraphs, his edits later on 2026-12-14:** "(GRCh37 stopped receiving updates in
+  {year})" replaced by his "The last GRCh37 alignments from RefSeq were in X and Ensembl in
+  Y." (X `sources.refseq_grch37_last_release_year`, 2022, RefSeq 105.20220307; Y
+  `sources.ensembl_grch37_last_release_year`, 2016, Ensembl 87), placed after the "many older
+  ones" sentence, which he kept. The VariantValidator sentence is now his: "VariantValidator
+  extends UTA and adds an extra {1754} alignments. These were transcript versions that NCBI
+  only placed on a scaffold and VV aligned to the chromosomes." ("VV" written out;
+  `[@Freeman2018]` not repeated, it is cited at first mention in the paragraph on the
+  libraries; the count is `coverage.vvta_scaffold_only_chrom_count`: versions whose only
+  official GRCh38 alignments are on a scaffold, that VVTA aligns to a chromosome and UTA
+  does not, 1,754 on data 0.2.40 and 0.2.41.)
+
+## Methods edits of 2026-12-14 (data 0.2.41: no UTA source)
+
+- **M1 (Data sources and generation), as typed:** "We also download UTA, which, as it
+  computes its own alignments, has a few accessions that were never in any of the official
+  releases." replaced by "We also produce our own alignments to genome builds or main
+  chromosomes that were never in the official releases." The loading-order sentence
+  ("The individual cdot files are loaded with UTA first ... such as alignment gaps.")
+  replaced by "The merged historical cdot releases are created using our alignments first,
+  then official releases chronologically, so official and more recent releases will
+  overwrite any custom or older alignments." ("release" to "releases".)
+  Then, at his request, the dropped reason joined back on from his old sentence: "... any
+  custom or older alignments with a newer copy, which contains corrections or new
+  information such as alignment gaps." ("with" is the join word.)
+- **I4 (cdot paragraph), as typed:** "cdot reads the official GFF or GTF releases from
+  RefSeq and Ensembl, and then converts them into ..." now "... from RefSeq and Ensembl as
+  well as produces additional alignments with splign, then converts them into ..." (he
+  typed "produce" and "convert"; made to agree with "cdot reads").
+- **R1a (Transcript coverage), as typed:** "This gain comes from ingesting every archived
+  RefSeq release, bringing in Ensembl transcript versions (UTA only has unversioned Ensembl
+  transcripts), and systematically performing our own alignments for transcript version /
+  build combinations that were not officially released." (closing parenthesis added after
+  "transcripts").
+- **Abstract, Availability, as typed:** "Data files (JSON.gz) are published under CC0 on the
+  GitHub releases page" (#333; "MIT licence" stays, for the code).
+- **M5 (sequence paragraph), as typed:** "cdot data records if transcript/genome mismatches
+  from the original GTF/GFF or our own splign alignments." (splign alignments write the same
+  `genome_mismatch` record, `alignment_stats` in `splign_alignments.py`).
+- **R1a, new sentence after the "gain" sentence, as typed:** "UTA and VVTA also produce some
+  of their own alignments, comparing against cdot's exon/gaps UTA's {num} alignments agree
+  x% of the time, VVTA's {num2} alignments agree y%." (`splign_comparison.n_uta_compared`,
+  `uta_agree_pct`, `n_vvta_compared`, `vvta_agree_pct`: identical exons and gaps.)
+- **D4 (limitations), as typed, placed after the "Version substitution is off by default"
+  sentence:** "Performing our own alignments involves a number of choices and thresholds,
+  and there is no way to be certain of the right answer. If users wish to only use official
+  alignments they can pass `official_alignments_only=True` (default False - use cdot's own
+  alignments)." ("involve" to "involves", `official_only` to the real option name.)
+- **Methods, performance paragraph, as typed on 2026-12-14 (night):** "We did not benchmark VVTA
+  performance as it is the same Postgres database, with some extra alignments." (after "... and
+  the UTA local."). Abstract: "and VVTA {fact}" added to the accuracy sentence, then "VVTA" to
+  "VariantValidator's VVTA" at his request. Results ClinVar parentheses: "VVTA: {fact}" added
+  to both, his OK.
+- Introduction: "VariantValidator extends UTA (VVTA) and ..." and Methods versions sentence
+  "... latest UTA {uta} and VVTA {vvta_version}.", both as suggested, his OK (2026-12-14 night); "and latest UTA" to ", latest UTA".
+- Results, Shariant sentence: "... vs UTA {uta} and VVTA {historical.vvta_resolved_pct}", the
+  abstract's form, his OK (2026-12-14 night).
+- Methods, merge order, as typed (2026-12-14 night): "using our alignments first, NCBI's archived
+  knownrefseq_alignments files, then official releases chronologically".
+- Introduction, as typed (2026-12-14 night): "NCBI released historical alignments (RS_2024_08)
+  and daily knownrefseq_alignments until 2024" in place of "NCBI released a historical alignments
+  file (RS_2024_08)"; kept ", which cdot uses, but they are incomplete" ("it is" to "they are"); "until 2024" to "until February 2024" at his request.
+
+## Edits of 2026-12-15 (after the release)
+
+- **R1a, comparison sentence:** UTA dropped (its "splign" rows are NCBI's alignments, not its
+  own: the 108 compared were NCBI alignments UTA loaded in 2015 to 2018 and 2024 from files NCBI
+  no longer publishes). Now, as typed: "VVTA also produces some of their own alignments,
+  comparing against cdot's exon/gaps VVTA's {n} alignments agree {pct} of the time."
+  (`splign_comparison.n_vvta_compared`, `vvta_agree_pct`; "produce" to "produces" at his
+  request.) It stays after the RefSeq-only sentence.
+- **R1a, RefSeq-only sentence:** "..., 2.6x as many" extended with VVTA in his wording, his OK:
+  "..., and VVTA with {count}, {fold}x as many." (`coverage.vvta_refseq_grch37_grch38_count`,
+  `refseq_grch37_grch38_vvta_fold`.)
+- **Abstract, Motivation, as typed:** "Existing transcript resources such as the Universal
+  Transcript Archive (UTA) and VariantValidator's VVTA are incomplete." The accuracy sentence's
+  "VariantValidator's VVTA" back to "VVTA". "We could tell what they intended, and wanted to
+  redirect them to the correct results." cut (abstract 149 words).
+- **Table 1:** NCBI archived alignments and cdot (splign) are columns of the RefSeq rows (both
+  RefSeq only), after "In latest release", renamed "Latest release / official releases" (his
+  wording). The percentage stays out of the release alignments only. The snapshot counts are
+  no longer given.
+- **Table 1 caption:** "Each alignment is counted once, under the source it was taken from, so
+  the NCBI archived and cdot (splign) columns only hold alignments missing from the official
+  releases." added (AI text, at his request).

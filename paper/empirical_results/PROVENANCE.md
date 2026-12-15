@@ -21,6 +21,16 @@ facts from the table pass them on (`write_pass_provenance` in `paper/scripts/fac
 
 The commands below are the ones the rules run, shown with the file names of the measurement.
 
+**Current snapshot (2026-12-14, rehearsal 2).** Every computed facts CSV (`COMPUTED_FACTS` in
+`paper/Snakefile`), the `*.provenance.json` sidecars and `clinvar_vcf_residual_examples.csv`
+come from a `remeasure` run on the data_v0.2.41 draft that was published unchanged as
+data_v0.2.41, with the cdot client at local `main` (cdot 0.2.42 before its PyPI release),
+ClinVar 2026-10, `uta_20241220` and `vvta_2025_02` (the sidecars and `versions.csv` hold the
+versions). `splign_comparison.csv` has its `uta_*` rows taken out (the comparison is against
+VVTA only). Figures 2 and S1 are drawn from these facts. The sections below give how each file
+is produced; where they give an older date or release, the numbers have since been replaced by
+this run. The final re-measure on PyPI cdot 0.2.42 replaces this snapshot.
+
 ---
 
 ## literature.csv (frozen)

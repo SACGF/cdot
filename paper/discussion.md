@@ -21,7 +21,10 @@ Limitations include the potentially unsafe substitutions of transcript versions,
 genome sequence in place of missing transcript sequence (RefSeq transcripts can differ from
 the genome). Version substitution is off by default, and we warn when a RefSeq transcript is known
 to differ from the genome (users can set this to error, and fall back to other sources with
-`ChainedSeqFetcher`). It is best to only perform these unsafe operations when you can validate the output. In
+`ChainedSeqFetcher`). Performing our own alignments involves a number of choices and
+thresholds, and there is no way to be certain of the right answer. If users wish to only use
+official alignments they can pass `official_alignments_only=True` (default False - use cdot's
+own alignments). It is best to only perform these unsafe operations when you can validate the output. In
 Shariant, variants are lifted over between builds in genomic coordinates, then we
 re-generate the c.HGVS in the destination build, substituting the transcript version if it
 is not available. We can then check if the coding position or reference base has changed,

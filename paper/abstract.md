@@ -8,11 +8,11 @@ Clinical labs typically report variants using c.HGVS strings, which use a transc
 version as the reference sequence. A large proportion of historical clinical data is
 recorded against legacy transcripts.
 
-Existing transcript resources such as the Universal Transcript Archive (UTA) are
+Existing transcript resources such as the Universal Transcript Archive (UTA) and VariantValidator's VVTA are
 incomplete.
 
 Users of our production systems searching for variants regularly entered invalid HGVS
-strings. We could tell what they intended, and wanted to redirect them to the correct results.
+strings.
 
 **Results:**
 
@@ -28,7 +28,8 @@ Ensembl GTFs, which is {{ coverage.improvement_fold | dp(1) }}x the size of UTA.
 ({{ clinvar_submitted.version_not_current_pct | pct(1) }} using versions no longer current).
 cdot matched ClinVar for
 {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} vs UTA's
-{{ clinvar_submitted.uta_resolved_pct | pct(1) }}.
+{{ clinvar_submitted.uta_resolved_pct | pct(1) }} and VVTA
+{{ clinvar_submitted.vvta_resolved_pct | pct(1) }}.
 
 cdot REST was {{ benchmark.cdot_rest_vs_uta_remote_ratio | int | commas }}x faster than the public UTA.
 
@@ -38,7 +39,7 @@ After cleaning free text HGVS entered by users in a search box, parsing improved
 **Availability and Implementation:**
 
 https://github.com/SACGF/cdot; `pip install cdot`; MIT licence. Data files (JSON.gz) are
-published on the GitHub releases page and archived at [Zenodo DOI]; a REST API is served
+published under CC0 on the GitHub releases page and archived at [Zenodo DOI]; a REST API is served
 at cdotlib.org.
 
 **Contact:** david.lawrence@sa.gov.au
