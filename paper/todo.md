@@ -7,16 +7,17 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
 
 General:
 
-1. Update ClinVar from 2026-10 to 2026-12 for the full re-measure. Downloaded (md5 checked) to
-   `/data/clinvar/2026-12/`: `ClinVarVCVRelease_2026-12.xml.gz`, `clinvar_20261208.GRCh38.vcf.gz`,
-   `variant_summary.txt.gz` (2026-12-09). Draft config
-   `/data/clinvar/2026-12/remeasure-clinvar-2026-12-draft.yaml` (only the ClinVar paths and
-   `work_dir: /data/clinvar/2026-12/remeasure` changed): for the final run set `python:` to the
-   PyPI cdot 0.2.42 venv and `data_dir:` to the published data_v0.2.41 (see section 4 below).
-   New `work_dir`, so all pass tables are rebuilt. /data had 3.9 GB free after the download
-   (old `runs-0.2.35/36/37` and the June ClinVar files in `/data/clinvar/` were deleted); the
-   2026-10 XML (6 GB) can go once the paper is on 2026-12. Public UTA timed out on connect on
-   2026-12-15: check it is up before the re-measure (its rows need it).
+1. Update ClinVar from 2026-10 to 2026-12 for the full re-measure: ready, not run. Downloaded (md5
+   checked) to `/data/clinvar/2026-12/`: `ClinVarVCVRelease_2026-12.xml.gz`,
+   `clinvar_20261208.GRCh38.vcf.gz`, `variant_summary.txt.gz` (2026-12-09). Config
+   `/data/clinvar/2026-12/remeasure.yaml`: PyPI cdot 0.2.42 venv `/data/cdot/venv-cdot-0.2.42-pypi`,
+   `data_dir` `/data/cdot/data_v0.2.41` (links to the draft files, all 21 the same size as the
+   published assets), new `work_dir` `/data/clinvar/2026-12/remeasure` (everything recomputed),
+   public UTA on. Run `nohup /data/clinvar/2026-12/run_remeasure.sh >
+   /data/clinvar/2026-12/remeasure.log 2>&1 &`: it makes a worktree at `main`'s HEAD and runs
+   `remeasure` (dry run: 29 jobs, all inputs found). Then section 4's steps (commit the facts,
+   `vibepaper diff`). /data has 3.2 GB free; the 2026-10 XML (6 GB) can go once the paper is
+   on 2026-12. Public UTA timed out on connect on 2026-12-15: check it is up first.
 2. Private data. Search corpus: done 2026-12-15 (new export, `cleaning_corpus.csv`, Table 3 and
    Table S6 updated, PROVENANCE.md has the method; `cdot_private` efb45c7 and after). Corpus
    37,517, 92.1% to 97.4%, 2,004 rescued, 960 residual. The rescued share now renders as 68%
