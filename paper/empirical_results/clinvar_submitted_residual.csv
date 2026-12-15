@@ -1,8 +1,8 @@
 field,value,type
-n_residual,5728,count
+n_residual,5762,count
 version_refused,94,count
 unknown_accession,0,count
-coordinate_drift,946,count
-position_out_of_bounds,2996,count
+coordinate_drift,961,count
+position_out_of_bounds,2989,count
 reference_mismatch,401,count
-grammar_unsupported,1236,count
+grammar_unsupported,1262,count

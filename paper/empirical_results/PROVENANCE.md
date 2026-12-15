@@ -21,15 +21,14 @@ facts from the table pass them on (`write_pass_provenance` in `paper/scripts/fac
 
 The commands below are the ones the rules run, shown with the file names of the measurement.
 
-**Current snapshot (2026-12-14, rehearsal 2).** Every computed facts CSV (`COMPUTED_FACTS` in
-`paper/Snakefile`), `historical.csv`, the `*.provenance.json` sidecars and `clinvar_vcf_residual_examples.csv`
-come from a `remeasure` run on the data_v0.2.41 draft that was published unchanged as
-data_v0.2.41, with the cdot client at local `main` (cdot 0.2.42 before its PyPI release),
-ClinVar 2026-10, `uta_20241220` and `vvta_2025_02` (the sidecars and `versions.csv` hold the
-versions). `splign_comparison.csv` has its `uta_*` rows taken out (the comparison is against
-VVTA only). Figures 2 and S1 are drawn from these facts. The sections below give how each file
-is produced; where they give an older date or release, the numbers have since been replaced by
-this run. The final re-measure on PyPI cdot 0.2.42 replaces this snapshot.
+**Current snapshot (2026-12-15, final re-measure).** Every computed facts CSV (`COMPUTED_FACTS` in
+`paper/Snakefile`), `historical.csv`, `web_services.csv`, the `*.provenance.json` sidecars and
+`clinvar_vcf_residual_examples.csv` come from a `remeasure` run with cdot 0.2.42 from PyPI, the
+published data_v0.2.41, ClinVar 2026-12, `uta_20241220` and `vvta_2025_02` (the sidecars and
+`versions.csv` hold the versions), with `web_services: true` and `workers: 4`. The public UTA
+rows of Table 1 were measured in the `benchmark` rule at the end of the run. Figures 2 and S1
+are drawn from these facts. The sections below give how each file is produced; where they give
+an older date or release, the numbers have since been replaced by this run.
 
 ---
 
@@ -637,17 +636,17 @@ VariantValidator answered every one. The cdot side ran on a local install of `ma
 ### web_services.csv
 
 `paper/scripts/web_service_pass.py` against the public VariantValidator, Mutalyzer and ClinGen
-Allele Registry, measured 2026-12-15 (`*_service_date`). Interim, so sentences can be written
-before the final re-measure: accuracy is on a seeded (42) 50 of the ClinVar 2026-10 submitted
-pairs (`--sample 50`, not the rule's 1,000); throughput is the rule's, the first 25 committed
-pairs, 5 passes, one request at a time and (`--batch`, `*_batch_*` facts) through the
-batch request of VariantValidator (10 pipe-delimited variants per GET) and ClinGen (one
-anonymous bulk POST). On the same 50, rehearsal 2's passes had cdot and VVTA 50 correct and UTA 41.
-The final re-measure (`web_services: true`) replaces this with the 1,000-pair sample, and times
-differently: the one-at-a-time rows from the 1,000 accuracy requests themselves (1 / median
-seconds per request, IQR over requests), the batch rows on 5 passes of a new 75 committed pairs
-each (pairs 26 to 475), so no request repeats one a service has seen. It adds
-`*_no_data_not_current_pct` and `sample_{cdot,uta,vvta}_*` (the same 1,000 pairs).
+Allele Registry, measured 2026-12-15 (`*_service_date`) in the final re-measure. Accuracy is on
+a seeded (42) 1,000 of the ClinVar 2026-12 submitted pairs, one request at a time, scored against
+ClinVar's coordinate. The one-at-a-time throughput rows come from those 1,000 requests (1 / median
+seconds per request, IQR over requests). The batch rows (`*_batch_*`) are 5 passes of a new 75
+committed pairs each (pairs 26 to 475), through VariantValidator's batch request (10
+pipe-delimited variants per GET) and ClinGen's anonymous bulk POST, so no request repeats one a
+service has seen. `*_no_data_not_current_pct` is the share of no-data pairs whose version is not
+the current one, and `sample_{cdot,uta,vvta}_*` scores the local passes on the same 1,000 pairs.
+VariantValidator returned HTTP 503 or 500 for 26 consecutive requests during the run (a server
+outage); failed requests are not cached, so the rule was run again the same day and those 26 were
+sent again and answered.
 
 ### sources.csv
 

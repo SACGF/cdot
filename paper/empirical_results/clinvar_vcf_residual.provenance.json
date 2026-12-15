@@ -1,10 +1,10 @@
 {
-  "command": "categorize_vcf_residual.py /data/clinvar/2026-10/remeasure-2026-12-09/clinvar_pairs.GRCh38.tsv /data/clinvar/2026-10/remeasure-2026-12-09/cdot-0.2.42_data-0.2.41/vcf_pass_cdot.csv --json /data/cdot/data_v0.2.41-draft-ncbi-splign/cdot-0.2.41.refseq.GRCh38.json.gz --out output/facts/clinvar_vcf_residual.csv --examples-out output/facts/clinvar_vcf_residual_examples.csv --clinvar 2026-10",
-  "date": "2026-12-14",
+  "command": "categorize_vcf_residual.py /data/clinvar/2026-12/remeasure/clinvar_pairs.GRCh38.tsv /data/clinvar/2026-12/remeasure/cdot-0.2.42_data-0.2.41/vcf_pass_cdot.csv --json /data/cdot/data_v0.2.41/cdot-0.2.41.refseq.GRCh38.json.gz --out output/facts/clinvar_vcf_residual.csv --examples-out output/facts/clinvar_vcf_residual_examples.csv --clinvar 2026-12",
+  "date": "2026-12-15",
   "tools": {
     "cdot": "0.2.42",
     "cdot_data": "0.2.41",
-    "clinvar": "2026-10",
+    "clinvar": "2026-12",
     "hgvs": "1.5.7"
   }
 }

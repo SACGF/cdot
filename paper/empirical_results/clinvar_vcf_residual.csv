@@ -1,8 +1,8 @@
 field,value,type
-n_incorrect,2089,count
-unaligned_between_exons,233,count
+n_incorrect,2093,count
+unaligned_between_exons,234,count
 unaligned_between_exons_transcripts,5,count
-indel_mismatch,1252,count
+indel_mismatch,1255,count
 snv_diff_pos,419,count
 snv_diff_pos_transcripts,44,count
 long_cdot_allele,71,count

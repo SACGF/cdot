@@ -1,8 +1,8 @@
 field,value,type
-n_versioned_submissions,4082030,count
+n_versioned_submissions,4214609,count
 n_absent_version_submissions,27,count
 absent_pct,0.001,percent
-n_submitters_total,3028,count
+n_submitters_total,3097,count
 n_submitters_with_absent,4,count
 top1_absent_share_pct,85.2,percent
 top3_absent_share_pct,96.3,percent

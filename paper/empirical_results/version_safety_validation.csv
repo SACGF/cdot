@@ -1,9 +1,9 @@
 field,value,type
-n_variants_with_alt_version,4349610,count
-n_potential_substitutions,12589216,count
-n_safe_substitutions,9262359,count
-n_unsafe_substitutions,3326857,count
+n_variants_with_alt_version,4370993,count
+n_potential_substitutions,12652752,count
+n_safe_substitutions,9309446,count
+n_unsafe_substitutions,3343306,count
 unsafe_substitutions_pct,26.4,percent
-n_resolved_under_w,9262357,count
+n_resolved_under_w,9309444,count
 n_coordinate_changes,0,count
 n_unresolved_under_w,2,count
