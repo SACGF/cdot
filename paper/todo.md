@@ -28,9 +28,8 @@ Table 1's caption says each alignment is counted once. GRCh37 ClinVar pass: cons
 
 ### 2. Print and send to the co-authors
 
-- Build the print (dated filename) from rehearsal 2's facts
-  (`/data/cdot/paper-remeasure-worktree-2026-12-14-ncbi-splign/output/facts`, the same data as the
-  release) and send it.
+- Built 2026-12-15 from `main` (rehearsal 2's facts, committed): `output/cdot_2026-12-15.{pdf,docx}`
+  and `output/cdot_supplementary_2026-12-15.{pdf,docx}`. He sends it.
 
 ### 3. Merge to main: done (2026-12-15)
 
@@ -62,9 +61,10 @@ After the merge to main. Run it again if the co-authors' changes need new or dif
 ### 5. Then
 
 - Fold in the co-authors' comments (back to 1), print, merge, re-measure.
-- Not paper: PR #348 (splign work dir reuse) to review; test branch `data-draft-0.2.41-ncbi-test`
-  can be deleted; old drafts and pass tables under /data can be cleared once the final re-measure is
-  committed.
+- Not paper: old drafts, pass tables and the detached `paper-remeasure-worktree-*` worktrees under
+  /data can be cleared once the final re-measure is committed (rehearsal 2's,
+  `-2026-12-14-ncbi-splign`, is the one its `vibepaper diff` compares against). Branches were
+  cleaned up on 2026-12-15 (only `main` is left).
 
 ## Next steps (updated 2026-12-14, evening)
 
