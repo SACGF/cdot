@@ -7,11 +7,16 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
 
 General:
 
-1. Update ClinVar (variant summary/VCF and VCV XML) from 2026-10 to the latest release for the
-   full re-measure. In progress: `/data/clinvar/2026-12/` has `clinvar_20261208.GRCh38.vcf.gz`
-   (md5 checked) and `variant_summary.txt.gz` (2026-12-09). Still to get:
-   `ClinVarVCVRelease_2026-12.xml.gz` (6.1 GB, needs space cleared on /data first), then a
-   remeasure config pointing at `2026-12` and a new `work_dir` (the pair tables are rebuilt).
+1. Update ClinVar from 2026-10 to 2026-12 for the full re-measure. Downloaded (md5 checked) to
+   `/data/clinvar/2026-12/`: `ClinVarVCVRelease_2026-12.xml.gz`, `clinvar_20261208.GRCh38.vcf.gz`,
+   `variant_summary.txt.gz` (2026-12-09). Draft config
+   `/data/clinvar/2026-12/remeasure-clinvar-2026-12-draft.yaml` (only the ClinVar paths and
+   `work_dir: /data/clinvar/2026-12/remeasure` changed): for the final run set `python:` to the
+   PyPI cdot 0.2.42 venv and `data_dir:` to the published data_v0.2.41 (see section 4 below).
+   New `work_dir`, so all pass tables are rebuilt. /data had 3.9 GB free after the download
+   (old `runs-0.2.35/36/37` and the June ClinVar files in `/data/clinvar/` were deleted); the
+   2026-10 XML (6 GB) can go once the paper is on 2026-12. Public UTA timed out on connect on
+   2026-12-15: check it is up before the re-measure (its rows need it).
 2. Private data. Search corpus: done 2026-12-15 (new export, `cleaning_corpus.csv`, Table 3 and
    Table S6 updated, PROVENANCE.md has the method; `cdot_private` efb45c7 and after). Corpus
    37,517, 92.1% to 97.4%, 2,004 rescued, 960 residual. The rescued share now renders as 68%
