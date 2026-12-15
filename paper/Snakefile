@@ -425,7 +425,7 @@ if config.get("private_dir"):
         """cdot against local UTA and VVTA over the private Shariant corpus (private_dir is a
         checkout of cdot_private). Only the aggregate facts are written."""
         input:
-            corpus = f"{config['private_dir']}/csv/shariant_imported_alleles_uniq.txt",
+            corpus = f"{config['private_dir']}/csv/shariant_imported_alleles_uniq-2026-12-15.txt",
             json   = [REFSEQ_GRCH38, ENSEMBL_GRCH38],
         output: f"{GEN_FACTS}/historical.csv"
         params:

@@ -209,7 +209,7 @@ To change one of these, edit the CSV and its entry in `PROVENANCE.md`.
 - **Public data (reproducible)** lives in the facts CSVs above and is recomputed from
   public data: the cdot data release, ClinVar and UTA.
 - **Private data (production validation, not reproducible):** the cleaning rescue rate
-  (91.7% → 97.3%), the per-fix rescue distribution (Results Table 3), and the residual
+  (92.1% → 97.4%), the per-fix rescue distribution (Results Table 3), and the residual
   error taxonomy come from the private `cdot_private` corpus. They are frozen facts
   (`cleaning_corpus.csv`) and table CSVs (`cleaning_fix_categories.csv`,
   `residual_taxonomy.csv`), not regenerable here. No corpus string ever enters this repo.

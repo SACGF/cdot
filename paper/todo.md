@@ -3,6 +3,69 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`.
 
+## His feedback on the 2026-12-15 print (to go through one at a time)
+
+General:
+
+1. Update ClinVar (variant summary/VCF and VCV XML) from 2026-10 to the latest release for the
+   full re-measure. In progress: `/data/clinvar/2026-12/` has `clinvar_20261208.GRCh38.vcf.gz`
+   (md5 checked) and `variant_summary.txt.gz` (2026-12-09). Still to get:
+   `ClinVarVCVRelease_2026-12.xml.gz` (6.1 GB, needs space cleared on /data first), then a
+   remeasure config pointing at `2026-12` and a new `work_dir` (the pair tables are rebuilt).
+2. Private data. Search corpus: done 2026-12-15 (new export, `cleaning_corpus.csv`, Table 3 and
+   Table S6 updated, PROVENANCE.md has the method; `cdot_private` efb45c7 and after). Corpus
+   37,517, 92.1% to 97.4%, 2,004 rescued, 960 residual. The rescued share now renders as 68%
+   (was 67%). Shariant imported alleles (`historical`): new export
+   `csv/shariant_imported_alleles_uniq-2026-12-15.txt` (37,270 strings, a superset of the 36,010
+   of 2026-08-14), the Snakefile `historical` rule reads it; its facts move at the re-measure.
+3. Figure and table descriptions are AI text: they need a human pass.
+4. The benefit of resolving Ensembl transcripts is undersold, especially in the Discussion.
+5. "Why not use VVTA?" is a big question, and it is not well known that VVTA can be used as a
+   provider. Say so.
+6. Mutalyzer and VariantValidator do resolve HGVS over the web: benchmark that? (The existing
+   head-to-head, `vv_mutalyzer_comparison`, covers cleaning only. Accuracy on a ClinVar sample is
+   feasible; their speed would mostly measure their rate limits and the network.)
+7. cdotlib.org front page says "1,900,219 transcript versions" while the paper talks about
+   alignments (eg 2.9M): count alignments on the front page too (cdot_rest change, not the paper).
+
+Abstract:
+
+8. Jump between the 1st and 2nd sentences: say, in few words, that transcripts churn / have new
+   releases.
+
+Introduction:
+
+9. "0.07 HGVS/s" is hard to read: say eg "13 seconds per HGVS (0.07 HGVS/s)". The fact
+   `benchmark.uta_remote_s_per_hgvs` (13.4, a mean) exists; the median 0.07 is 14 s, so check
+   which to use.
+10. "... dozens of different systems. There were multiple commercial systems and spreadsheets." ->
+    "... dozens of different systems: multiple commercial and custom systems, as well as
+    spreadsheets."
+11. Cut "We had to solve a number of problems".
+12. With splign, is version substitution still needed much? Maybe say you may want it eg if you
+    only use official alignments (`official_alignments_only=True`).
+13. Cut "that allows us to collect all of the 2,417,742 versioned transcript alignments across
+    GRCh37, GRCh38, and T2T-CHM13v2.0 (T2T) genome builds" (covered by Results).
+14. Rewrite "The layout of the JSON data is the same whether genome_builds contains one or multiple
+    genome builds", eg "The schema remains the same for a single or multiple build record, except
+    for having more build specific data available" (to workshop).
+
+Access and client libraries:
+
+15. `ChainedSeqFetcher` is mentioned, then introduced and explained in the next sentence:
+    rearrange.
+16. First mention of the VCV XML should give its version.
+17. "network accounts for 101%": fixed in `compute_benchmark.py`, waiting for the re-measure.
+    It was a separate `/capabilities` ping (slower than a transcript GET) x requests per HGVS,
+    which came to more than the whole time. Now each request is timed during the passes:
+    `cdot_rest_wait_pct` and `cdot_rest_wait_ms_per_hgvs` (85% on a 40-pair test) replace
+    `cdot_rest_round_trip_pct` in Methods and its claims; the ping is kept for the public UTA
+    share and the distant-client estimate. Also fixed: the public UTA's `uta_remote_tps_q3` of 2101
+    was 2 passes where every pair errored (the connection dropped) counted as throughput; a pass
+    with errors is now run again on a new provider (up to 3 times, then the script stops).
+    `vibepaper check` shows the 2 claims on the new facts as missing until the benchmark runs.
+    Wording to decide: Methods says "network accounts for", the measure is network and server.
+
 ## What's left (2026-12-15, after the release)
 
 Released: cdot 0.2.42 on PyPI (tag v0.2.42), data_v0.2.41 published (Latest), build inputs

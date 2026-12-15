@@ -56,6 +56,10 @@ message = "Figure S1B: 'essentially flat' and 'most drift is a whole-CDS relocat
 quote = "Claude Fable 5, Claude Opus 5.5 and Claude Fable 5.2"
 reason = "model names and versions of the re-rating LLMs, not results"
 
+[[ok]]
+quote = "by Claude Opus 5.5."
+reason = "model name and version of the LLM that classified the added queries, not a result"
+
 # Moved with the Supplementary Results from results.md.
 
 [[ok]]

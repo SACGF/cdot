@@ -105,8 +105,8 @@ in AWS us-west-2. For UTA, {{ benchmark.uta_remote_round_trip_s_per_hgvs | dp(2)
 ~{{ benchmark.uta_remote_s_per_hgvs | dp(1) }} s per HGVS
 ({{ benchmark.uta_remote_round_trip_pct | pct(0) }}) is round trip, so a closer server would
 be marginally faster. Even with client and cdot REST server in the same city, the
-network accounts for {{ benchmark.cdot_rest_round_trip_pct | pct(0) }} of the time
-({{ benchmark.cdot_rest_round_trip_ms_per_hgvs | dp(1) }} ms of
+network accounts for {{ benchmark.cdot_rest_wait_pct | pct(0) }} of the time
+({{ benchmark.cdot_rest_wait_ms_per_hgvs | dp(1) }} ms of
 {{ benchmark.cdot_rest_ms_per_hgvs | dp(1) }} ms), so individual calls would be much slower
 from the other side of the world. Batch requests require fewer network trips, so we estimate
 they would only be {{ benchmark.cdot_rest_prefetch_far_slower_pct | pct(0) }} slower. The HGVS engine and sequence source were held consistent between

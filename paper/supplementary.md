@@ -321,7 +321,10 @@ process of its own after the load minus before. The public UTA row was measured 
 The round trip time of each remote row is the median of
 {{ benchmark.n_round_trips | int }} requests on an open connection (a `/capabilities`
 request to cdotlib.org, `select 1` to the public UTA), and the round trips per HGVS are
-counted over the timed passes. The Methods estimate for a distant client gives each
+counted over the timed passes. The share of the REST time spent on the network is the time
+inside its requests (network and server) during the timed passes, timed around each request.
+A pass with an error (eg a dropped connection to the public UTA) is not counted and is run
+again. The Methods estimate for a distant client gives each
 cdotlib.org request the public UTA's round trip time
 ({{ benchmark.uta_remote_round_trip_ms | int }} ms) in place of the
 {{ benchmark.cdot_rest_round_trip_ms | dp(1) }} ms measured, with the batch of
@@ -673,7 +676,9 @@ string. There was one rater and no second rating, so no inter-rater agreement (Î
 reported. The taxonomy is version `v1`. When a later cdot release rescued more of the
 residual queries, those queries alone were removed from the class the earlier rating
 had given them (delta re-rating by Claude Fable 5, Claude Opus 5.5 and Claude Fable 5.2,
-Anthropic, on 2026-08-17, 2026-11-02 and 2026-12-09), and no other class changed. Counts
+Anthropic, on 2026-08-17, 2026-11-02 and 2026-12-09), and no other class changed. Queries
+added by a later export of the search logs (2026-12-15) were classified alone, under the
+same classes, by Claude Opus 5.5. Counts
 are for the cdot client {{ clinvar_vcf._prov.tools.cdot }}. The examples are synthesised
 from public `NM_000059.4` and `NM_001754.5`, and no corpus string is reproduced.
 

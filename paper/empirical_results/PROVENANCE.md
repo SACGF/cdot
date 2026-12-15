@@ -249,7 +249,7 @@ facts; edit the CSV to change the table.
   Refresh by re-running those scripts and re-transcribing.
 * `residual_taxonomy.csv` (Table S6): the seven cleaning-relevant residual classes of the
   private cleaning corpus (frozen LLM classification; see `cleaning_corpus.csv`). Percentages
-  are of the 887 genuine-HGVS residual queries.
+  are of the 960 genuine-HGVS residual queries.
 
 ## cleaning_corpus.csv (frozen, Tier 2)
 
@@ -258,17 +258,35 @@ R4 production cleaning-corpus headline numbers, transcribed from a deterministic
 restoration) over the private search-box corpus (issue #112). Not reproducible here (the
 corpus is private); these are the literal constants R4 / Table 3 / Table S6 render from.
 
-`corpus_n` (32,671) is the loosely-HGVS search-box corpus after removing a small residue
-of non-HGVS input (81 queries: pasted URLs, report templates, prose) that slipped the
+`corpus_n` (37,517) is the loosely-HGVS search-box corpus after removing a small residue
+of non-HGVS input (88 queries: pasted URLs, report templates, prose, file names) that slipped the
 collection regex and is a data-collection artifact, not something cleaning could fix
 (issue #112 feedback). Removing it from the denominator: as-submitted parseable
-`as_submitted_pct` 91.7%, after-cleaning `after_pct` 97.3% (`gain_pct` +5.6%, `rescued`
-1,832 = `rescued_share_pct` ~67% of the `failed_pp` 8.3 points that failed
-as-submitted, `regressions` 0 parseable rows made unparseable), residual `residual_n` 883 (`residual_pct` 2.7%); `nonhgvs_n` 81.
-The three `residual_*_pct` shares are of the 883 residual queries, summed from the Table S6
-classes (`residual_taxonomy.csv`): incomplete = Truncated + No reference (561), fixable =
-Edit syntax + Bad accession + Trailing / concatenated + Insertion (length only) (241),
-grammar gap = Grammar gap (81).
+`as_submitted_pct` 92.1%, after-cleaning `after_pct` 97.4% (`gain_pct` +5.3%, `rescued`
+2,004 = `rescued_share_pct` ~68% of the `failed_pp` 7.9 points that failed
+as-submitted, `regressions` 0 parseable rows made unparseable), residual `residual_n` 960 (`residual_pct` 2.6%); `nonhgvs_n` 88.
+The three `residual_*_pct` shares are of the 960 residual queries, summed from the Table S6
+classes (`residual_taxonomy.csv`): incomplete = Truncated + No reference (595), fixable =
+Edit syntax + Bad accession + Trailing / concatenated + Insertion (length only) (264),
+grammar gap = Grammar gap (101).
+
+Updated 2026-12-15 to a new export of the search logs (`cdot_private`
+`csv/hgvs_search_2026-12-15`, the earlier one moved to `csv/hgvs_search_2026-06-23`), with
+the cdot 0.2.42 checkout. Every row of the earlier corpus is in the new one, which adds
+4,853 rows (37,605 in all). `process_search_hgvs.py` now also strips the
+`slowest: Variant/HGVS N s` suffix that one server has logged since 2026-11-04 (216 rows),
+which otherwise made a valid search fail. 0.2.42 reproduces the earlier numbers on the
+earlier corpus exactly (1,832 rescued, 964 still failing before the exclusions below, and
+the Table 3 counts), so only the new rows move them: 172 more are rescued (none
+non-HGVS), none regress, and 84 still fail. Delta rating, as before: the 84 were classified
+by Claude Opus 5.5 under the Table S6 classes (7 non-HGVS, 20 Grammar gap, 18 No reference,
+16 Truncated, 11 Edit syntax, 10 Bad accession, 2 Trailing / concatenated), and the earlier
+883 keep their classes. The labels are in `cdot_private/residual_classes_2026-12-15.csv`.
+`resolve_missing_accession_prefix` rescues none of the 84. Table 3 is recounted the same
+way as below over the whole corpus (fired) and the rescued rows, less the one rescued
+non-HGVS row (structural punctuation, wrapper and protein suffix), plus the provider-verified
+restoration; `fix_fired_pct` is rows with any WARNING-level fix (2,540 of 37,517). The
+paragraphs below describe the earlier corpus.
 
 Updated 2026-12-09 for PyPI cdot 0.2.40 by comparing `clean_hgvs()` on every corpus row
 between 0.2.37 and 0.2.40: 4 more rows are rescued, none regress, and 3 other rows (2 of
@@ -340,7 +358,7 @@ private corpus):
 
 ```bash
 UTA_DB_URL=... HGVS_SEQREPO_DIR=... python paper/scripts/benchmark_historical.py \
-    shariant_imported_alleles_uniq.txt \
+    shariant_imported_alleles_uniq-2026-12-15.txt \
     --json cdot.refseq.grch38.json.gz cdot.ensembl.grch38.json.gz \
     --uta-uri postgresql://uta:uta@localhost:5432/uta/uta_20241220
 ```
