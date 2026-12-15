@@ -5,5 +5,7 @@ grch38_count,371837,count
 t2t_count,0,count
 total_count,670239,count
 unversioned_ensembl_count,0,count
+ensembl_grch37_count,147119,count
+ensembl_grch38_count,195857,count
 splign_chromosome_count,326503,count
 refseq_grch37_grch38_count,327263,count

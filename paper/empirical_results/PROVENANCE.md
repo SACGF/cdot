@@ -497,6 +497,8 @@ package or loads cdot JSON, split by language. Counted by hand on 2026-11-20 fro
 code search, the SACGF/cdot dependents page and deps.dev, with each repository read to
 confirm the use. The rule, the queries, every counted project with the file that shows
 the use, and the ones excluded (and why) are in `paper/notes/cdot_adoption_census.md`.
+`n_ensembl_projects` (6) counts the projects whose code loads cdot's Ensembl data, checked on
+2026-12-15 by reading each counted project's clone (the note's "Ensembl" section).
 Public GitHub only, so a lower bound. To refresh, repeat the searches in that note,
 re-check each project, and update the CSV, the note and `census_date`.
 

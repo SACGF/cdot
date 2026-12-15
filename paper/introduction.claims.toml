@@ -11,10 +11,9 @@ quote = "are stored in UTA without versions, so cannot be safely used for HGVS r
 assert = "clinvar.uta_ensembl_pct == 0"
 message = "UTA's Ensembl transcripts 'cannot be safely used for HGVS resolution': it resolves none of the Ensembl ClinVar pairs (its ENST alignments are unversioned and on GRCh37 only)"
 
-[[claim]]
-quote = "allows us to collect all of the"
-assert = "coverage.total_count > coverage.uta_count"
-message = "'all of the' versioned alignments describes what is ingested, every RefSeq and Ensembl release"
+[[ok]]
+quote = "were transcript versions that NCBI only placed on a scaffold"
+reason = "'only' describes NCBI's placement (scaffold, not chromosome), not a comparison of numbers"
 
 [[ok]]
 quote = "so this is a lower bound"

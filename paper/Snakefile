@@ -174,6 +174,9 @@ OPTIONAL_FACTS = {
     "historical.csv": "private_dir",             # the private Shariant corpus
     "vv_mutalyzer_comparison.csv": "vv_mutalyzer",  # the public services, by the author
 }
+# Not measured yet: once it is, it is optional like the others.
+if config.get("web_services") or Path("paper/empirical_results/web_services.csv").exists():
+    OPTIONAL_FACTS["web_services.csv"] = "web_services"  # the public services, by the author
 for fact, key in OPTIONAL_FACTS.items():
     (COMPUTED_FACTS if config.get(key) else FROZEN_FACTS).append(fact)
 
@@ -370,6 +373,36 @@ if config.get("vv_mutalyzer"):
         output: f"{GEN_FACTS}/vv_mutalyzer_comparison.csv"
         shell:
             "{PYTHON} {SCRIPTS}/vv_mutalyzer_head_to_head.py"
+
+
+WEB_SERVICES = ["vv", "mutalyzer", "clingen"]
+
+if config.get("web_services"):
+    rule web_service_pass:
+        """A seeded 1,000 of the submitted ClinVar pairs through one public service (vv,
+        mutalyzer or clingen), scored against ClinVar's coordinate, then its throughput on the
+        first 25 committed pairs, 5 passes. Answers are cached in the work dir, so only
+        the timing needs the network again (about 2 minutes a service)."""
+        input:
+            pairs = SUBMITTED_PAIRS,
+            timing_pairs = f"{TEST_PAIRS}/clinvar_hgvs_500.tsv",
+            fasta = FASTA,
+        output:
+            table = f"{WORK}/web_pass_{{service}}.csv",
+            accuracy = f"{WORK}/web_{{service}}_accuracy.csv",
+            timing = f"{WORK}/web_{{service}}_timing.csv",
+        shell:
+            "{PYTHON} {SCRIPTS}/web_service_pass.py {wildcards.service} {input.pairs} --fasta {input.fasta}"
+            " --cache {WORK}/rest_cache/web_{wildcards.service}.jsonl --out {output.table}"
+            " --facts-out {output.accuracy}"
+            " && {PYTHON} {SCRIPTS}/web_service_pass.py {wildcards.service} {input.timing_pairs}"
+            " --timing --out {output.timing}"
+
+    rule web_services:
+        """The web services' accuracy and throughput facts in one CSV."""
+        input: expand(f"{WORK}/web_{{service}}_{{kind}}.csv", service=WEB_SERVICES, kind=["accuracy", "timing"])
+        output: f"{GEN_FACTS}/web_services.csv"
+        shell: "(head -1 {input[0]} && tail -q -n +2 {input}) > {output}"
 
 # ---------------------------------------------------------------------------
 # Resolution of the committed pairs, and the private historical corpus

@@ -70,12 +70,10 @@ coordinate for these, so this only tests transcript availability).
 
 ## Throughput
 
-**Table 2. End-to-end HGVS resolution throughput by transcript backend**: median
-(interquartile range, IQR) HGVS/s over {{ benchmark.n_repeats | int }} timed passes of the identical
-{{ benchmark.n_pairs | commas }}-pair ClinVar set, engine and sequence layer held
-constant (Methods). The public remote UTA row uses the first
-{{ benchmark.uta_remote_n | int }} pairs of the same set, measured on
-{{ benchmark.measured_date }}.
+**Table 2. HGVS throughput by data provider**: median (interquartile range, IQR) HGVS/s with
+{{ benchmark.n_repeats | int }} replicates of the identical {{ benchmark.n_pairs | commas }}-pair ClinVar set,
+engine and sequence layer held constant (Methods). Public UTA uses first
+{{ benchmark.uta_remote_n | int }} pairs (measured on {{ benchmark.measured_date }})
 
 | Configuration | Throughput (HGVS/s), median (IQR) |
 |---|---|
@@ -103,7 +101,7 @@ in {{ benchmark_clinvar_pairs.wall_min | int }} minutes.
 
 ## String cleaning recovers malformed real-world HGVS
 
-We evaluated HGVS string cleaning against our private real-world
+We evaluated HGVS string cleaning against our private search
 corpus of {{ cleaning_corpus.corpus_n | commas }} HGVS-like strings entered into
 production search boxes on VariantGrid [@VariantGrid] based platforms (Shariant,
 variantgrid.com, RUNX1db [@Homan2021], SA Pathology Clinical intranet server) by users
@@ -116,13 +114,10 @@ biocommons HGVS rose from {{ cleaning_corpus.as_submitted_pct | pct(1) }} to
 {{ cleaning_corpus.rescued_share_pct | pct(0) }} of those that failed originally, see
 Supplementary Table S6 for details on what could not be fixed). All parseable strings remained so after cleaning.
 
-**Table 3. Fixes applied across the production corpus (N = {{ cleaning_corpus.corpus_n | commas }}).** Each row is a
-cleaning fix category. "% of all searches" is the share of all queries in which the fix
-fired, whether or not the query then parsed (a fix fired in
-{{ cleaning_corpus.fix_fired_pct | pct(0) }} of queries). The last 2 columns are the
-number of rescued queries in which it fired and its share of the
-{{ cleaning_corpus.rescued | commas }} rescued queries. Categories overlap
-(a single query may need several fixes), so the counts sum to more than the total.
+**Table 3. HGVS string errors detected from private search corpus (N =
+{{ cleaning_corpus.corpus_n | commas }}) by fix category** ({{ cleaning_corpus.fix_fired_pct | pct(0) }} of searches had
+at least one fix). Last 2 columns count only rescued searches (those that parsed only after
+cleaning). Multiple fixes can be applied, so the counts add up to more than total.
 
 <!-- include-csv: empirical_results/cleaning_fix_categories.csv
   {align: left, na_rep: ""}

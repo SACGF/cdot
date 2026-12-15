@@ -3,7 +3,7 @@
 ## Data sources and generation
 
 cdot data collection works via a Snakemake [@Molder2021] pipeline downloading all of the official RefSeq
-GFF3 [@OLeary2016] and Ensembl GTF [@Martin2023] releases for GRCh37, GRCh38, and T2T
+GFF3 [@OLeary2016] and Ensembl GTF [@Martin2023] releases for GRCh37, GRCh38, and T2T-CHM13v2.0 (T2T) [@Nurk2022]
 (Figure 1A; Supplementary Tables S1 and S2). We also produce our own alignments to genome builds or main chromosomes that were never in
 the official releases.
 We also provide a cdot download which includes all of the historical releases RefSeq or
@@ -17,8 +17,8 @@ GitHub.
 ## JSON format
 
 The JSON format has one entry per transcript version with build-specific alignment data in
-a `genome_builds` dictionary keyed by build. The layout of the JSON data is the same
-whether `genome_builds` contains one or multiple genome builds. We copy tags from the original GFF or GTF, such as MANE
+a `genome_builds` dictionary keyed by build. The schema remains the same for a single or
+multiple build file, except for having more entries in `genome_builds`. We copy tags from the original GFF or GTF, such as MANE
 Select, MANE Plus Clinical [@Morales2022; @Wright2023], RefSeq Select, and Ensembl canonical. We include a top-level
 `schema_version`, which can be used to check what information it contains and whether it
 can be parsed by older clients (Supplementary Table S3).
@@ -70,8 +70,7 @@ exactly match the genome, but is not guaranteed to be safe for RefSeq, where the
 reference and the genome reference can have gaps and mismatches. cdot data records if
 transcript/genome mismatches from the original GTF/GFF or our own splign alignments. `FastaSeqFetcher` gives a warning on
 first use of this transcript by default, which can be configured by the user to raise an
-error. If used in `ChainedSeqFetcher`, this will cause the next `SeqFetcher` (if available) to
-be used. We also provide
+error. We also provide
 `ChainedSeqFetcher`, which can be configured with other `SeqFetcher`s and take the first that
 succeeds. This can be used to prefer SeqRepo sequences when available, and fall back on the
 FASTA file.
@@ -105,7 +104,7 @@ in AWS us-west-2. For UTA, {{ benchmark.uta_remote_round_trip_s_per_hgvs | dp(2)
 ~{{ benchmark.uta_remote_s_per_hgvs | dp(1) }} s per HGVS
 ({{ benchmark.uta_remote_round_trip_pct | pct(0) }}) is round trip, so a closer server would
 be marginally faster. Even with client and cdot REST server in the same city, the
-network accounts for {{ benchmark.cdot_rest_wait_pct | pct(0) }} of the time
+network round trip to the server accounts for {{ benchmark.cdot_rest_wait_pct | pct(0) }} of the time
 ({{ benchmark.cdot_rest_wait_ms_per_hgvs | dp(1) }} ms of
 {{ benchmark.cdot_rest_ms_per_hgvs | dp(1) }} ms), so individual calls would be much slower
 from the other side of the world. Batch requests require fewer network trips, so we estimate
@@ -116,7 +115,7 @@ measures retrieving each transcript once.
 The initial JSON load and HGVS resolution timings were recorded separately.
 
 We used 2 data
-sets to test cleaning functionality: our own production search corpus, which is
+sets to test cleaning functionality: our own private search corpus, which is
 {{ cleaning_corpus.corpus_n | commas }} queries, and the
 {{ cleaning.inject_sample_size | commas }} unique public ClinVar strings
 ({{ cleaning.inject_sample_refseq_n | commas }} from RefSeq,

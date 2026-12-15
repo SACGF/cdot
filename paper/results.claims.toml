@@ -36,8 +36,8 @@ assert = "benchmark.cdot_rest_prefetch_vs_uta_remote_ratio > 1"
 message = "prefetched REST 'faster' than public UTA"
 
 [[ok]]
-quote = "HGVS/s over … timed passes"
-reason = "'over' is a preposition (Table 2 caption)"
+quote = "searches had at least one fix"
+reason = "'at least one' is the definition of the share (searches with any fix), not a bound on a number"
 
 [[ok]]
 quote = "A local process resolved all"

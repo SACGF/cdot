@@ -2,11 +2,10 @@
 
 ![](paper/figures/figure1.svg)
 
-**Figure 1. cdot architecture and data flow.** **(A)** Data generation: a Snakemake
-pipeline merges historical RefSeq GFF3 and Ensembl GTF releases, plus alignments cdot
-makes with splign for the versions those files do not place on a chromosome, into JSON.gz
-files. These are hosted on GitHub and loaded into
-the REST API at cdotlib.org. **(B)** Variant resolution: `clean_hgvs_with_transcripts()` cleans an HGVS
-string, then biocommons HGVS resolves it using transcripts from a cdot data provider and
-sequences from SeqRepo or a genome FASTA. Opt-in helpers map a gene symbol to its MANE
-transcript or substitute a transcript version.
+**Figure 1. cdot architecture and data flow.** **(A)** The Snakemake pipeline merges RefSeq GFF3
+and Ensembl GTF releases, NCBI's archived alignments and our own splign alignments (preferring
+official releases). The JSON.gz files are released on GitHub and loaded by the REST server at
+cdotlib.org. **(B)** `clean_hgvs_with_transcripts()` pre-processes a string before passing to
+biocommons HGVS, which resolves it using transcripts from a cdot data provider (local JSON, REST
+or Ensembl TARK) using sequences from SeqRepo or genome FASTA. Opt in cleaning can map a gene
+symbol to MANE transcript or perform transcript version substitution.

@@ -264,7 +264,7 @@ accuracy; private data) was resolved as coordinate projection alone, with
 `replace_reference=False`, so the sequence source was never a difference between the
 two backends.
 
-**Cleaning.** Cleaning was evaluated on the production search corpus and, as a control
+**Cleaning.** Cleaning was evaluated on the private search corpus and, as a control
 that can be reproduced, with `inject_and_clean.py`. It injects each fix category into a
 seeded sample (seed 112) of {{ cleaning.inject_sample_size | commas }} clean, parseable
 public ClinVar c.HGVS strings committed to the repository, with at most 200 cases per
@@ -409,7 +409,7 @@ Cleaning had little to rescue on these strings. `clean_hgvs_with_transcripts()` 
 {{ clinvar_submitted.full_n | commas }}, with
 {{ clinvar_submitted.regressions | int }} regressions, against
 {{ cleaning_corpus.rescued | commas }} of the {{ cleaning_corpus.corpus_n | commas }}
-queries of the production search corpus (Results, String cleaning).
+queries of the private search corpus (Results, String cleaning).
 
 The residual {{ clinvar_submitted.residual_pct | pct(1) }} after cleaning and version
 substitution ({{ clinvar_submitted.residual_n | commas }} of
@@ -437,7 +437,7 @@ which UTA holds no GRCh38 alignment and
 
 ### What cleaning could not fix
 
-**[private data].** {{ cleaning_corpus.nonhgvs_n | int }} queries in the production
+**[private data].** {{ cleaning_corpus.nonhgvs_n | int }} queries in the private
 search corpus were not HGVS (pasted URLs, report templates, prose). They passed the
 regular expression that collected the corpus, and are excluded from the counts above.
 The remaining {{ cleaning_corpus.residual_pct | pct(1) }}
@@ -520,10 +520,10 @@ Supplementary Table S9.
 | GRCh38 | 81–116 | ... |
 | T2T-CHM13v2.0 | rapid release 2022_06, 2022_07 | ... |
 
-### Table S3: JSON schema fields (data release {{ clinvar_vcf._prov.tools.cdot_data }})
+### Table S3: Main fields of the cdot JSON format (data release {{ clinvar_vcf._prov.tools.cdot_data }})
 
-The fields that biocommons HGVS resolution reads. The full JSON Schema is
-`docs/cdot-json-schema.json` in the repository.
+Level is where a field sits: the file (root), a transcript, or one genome build of a
+transcript. The full JSON Schema is `docs/cdot-json-schema.json` in the repository.
 
 | Field | Level | Description |
 |-------|-------|-------------|
@@ -543,24 +543,21 @@ The fields that biocommons HGVS resolution reads. The full JSON Schema is
 | `url` | build | Source annotation file the alignment was taken from |
 | `aligned_by` | build | The aligner, when cdot made the alignment itself (eg `splign 2.1.0`) |
 
-### Table S4: ClinVar benchmark details
+### Table S4: ClinVar's current-version transcript HGVS resolved through cdot
 
-Resolution of every c.HGVS in ClinVar's variant_summary through cdot alone (GRCh38,
-cdot {{ clinvar_vcf._prov.tools.cdot }} with data release
-{{ clinvar_vcf._prov.tools.cdot_data }}; ClinVar {{ clinvar_vcf._prov.tools.clinvar }}).
-Each result is scored as a VCF coordinate (CHROM/POS/REF/ALT) against ClinVar's own VCF,
-not as a g.HGVS string, so that equivalent representations and ClinVar's tandem repeat
-and identity notations are not counted as errors.
+Each pair is a transcript HGVS from the Name column of ClinVar's `variant_summary`
+(GRCh38 rows) and the allele's coordinate in ClinVar's VCF, joined on AlleleID. Each HGVS
+was resolved through cdot's RefSeq GRCh38 file (cdot {{ clinvar_vcf._prov.tools.cdot }},
+data release {{ clinvar_vcf._prov.tools.cdot_data }}; ClinVar
+{{ clinvar_vcf._prov.tools.clinvar }}) and scored as a VCF coordinate
+(CHROM/POS/REF/ALT) against ClinVar's VCF, so equivalent representations and ClinVar's
+tandem repeat and identity notations are not counted as differences. Percentages are of
+all {{ clinvar_vcf.n_pairs | commas }} pairs.
 
-**Caveat.** ClinVar submissions come mostly from a few large clinical laboratories
-(largely in the US) that cite mostly current RefSeq versions. This table checks cdot at
-scale, and is not an unbiased sample of the transcripts clinical labs use. The Name
-column of ClinVar's `variant_summary` is RefSeq-centric, so the Ensembl share here is
-near zero. ClinVar's Ensembl HGVS is in `hgvs4variation.txt.gz`, which this pass does not
-read. The evidence for Ensembl resolution is therefore the Ensembl pair set in
-Supplementary Results ("Current-version ClinVar check"), not this table.
-
-Total pairs: {{ clinvar_vcf.n_pairs | commas }}.
+The Name column is ClinVar's own name for the variant on its preferred transcript, at
+the current version, and all of these names are RefSeq. The table therefore checks cdot
+at scale on current RefSeq versions. Historical versions are tested on the submitted
+strings, and Ensembl transcripts on the Ensembl pair set (Supplementary Results).
 
 | Outcome | Count | % |
 |---|---|---|
@@ -601,28 +598,25 @@ track them with a mild mid-CDS excess and a depleted 3'-most decile
 that come from representation, multi-mapping and alignment choice, and not from
 alignment drift along the transcript (`bin_residual_positions.py`).
 
-### Table S5: Injection cleaning benchmark, per category
+### Table S5: Recovery of injected errors, by error type
 
-Each `clean_hgvs()` fix category injected into the
-{{ cleaning.inject_sample_size | commas }} public ClinVar c.HGVS strings by
-`inject_and_clean.py`, with recovery scored as an exact match to the canonical target
-(Supplementary Methods, Evaluation). "LOVD top-1" scores the highest-confidence
-correction suggested by the LOVD HGVS syntax checker
-{{ lovd_comparison.lovd_version }} (`lovd_head_to_head.py`). The VariantValidator (VV)
-and Mutalyzer columns are from their public REST APIs on
-{{ vv_mutalyzer_comparison.service_date }} (`vv_mutalyzer_head_to_head.py`). Production
-operations that have no string-level injector (structure reconstruction, dropping an
-empty version, restoring an accession prefix from transcript data) are not in the table.
-Examples are synthesised from public `NM_000059.4` (BRCA2). The totals are also in
-`paper/empirical_results/cleaning.csv`, `lovd_comparison.csv` and
-`vv_mutalyzer_comparison.csv`.
+Each row is one error type, injected by `inject_and_clean.py` into the
+{{ cleaning.inject_sample_size | commas }} public ClinVar c.HGVS strings (Supplementary
+Methods, Evaluation). n is the number of strings it could be injected into, at most 200. A case is recovered when
+the tool's output equals the canonical target exactly. LOVD top-1 is the first correction
+suggested by the LOVD HGVS syntax checker {{ lovd_comparison.lovd_version }}.
+VariantValidator (VV) and Mutalyzer were run through their public REST APIs on
+{{ vv_mutalyzer_comparison.service_date }}. The Total row is over all cases, unweighted.
+Fixes with no injector (eg rebuilding the HGVS structure, dropping an empty version,
+restoring an accession prefix from transcript data) are not in the table. Examples use
+BRCA2 `NM_000059.4`.
 
 <!-- include-csv: empirical_results/injection_benchmark.csv
   align: left
 -->
 
-Weighted by how often each fix rescued a query in the production corpus (Results
-Table 3), the totals are
+Weighted by how often each fix rescued a query in an earlier export of the private search
+corpus, the totals are
 {{ lovd_comparison.cdot_weighted_pct | pct(1) }} for `clean_hgvs()`,
 {{ lovd_comparison.lovd_top1_weighted_pct | pct(1) }} for LOVD top-1,
 {{ vv_mutalyzer_comparison.vv_weighted_pct | pct(1) }} for VariantValidator and
@@ -658,13 +652,13 @@ VariantValidator's responses included the LOVD syntax checker's ranked suggestio
 {{ vv_mutalyzer_comparison.n_cases | commas }} cases without applying them, which it has
 done since version 4.0.0 [@VariantValidator400].
 
-### Table S6: Residual error classes after cleaning
+### Table S6: Search queries that still fail to parse after cleaning, by class
 
-**[private data].** One class for each of the {{ cleaning_corpus.residual_n | commas }}
-production queries that look like HGVS and still fail to parse after cleaning (Supplementary
-Results, "What cleaning could not fix"), under a fixed decision-tree taxonomy. The
-{{ cleaning_corpus.nonhgvs_n | int }} queries that are not HGVS are left out. Counts and
-percentages are of the {{ cleaning_corpus.residual_n | commas }} residual queries.
+**[private data].** Each of the {{ cleaning_corpus.residual_n | commas }} queries of the
+private search corpus that look like HGVS but still fail to parse after cleaning
+(Supplementary Results, "What cleaning could not fix") is given one class from a fixed
+decision tree. The {{ cleaning_corpus.nonhgvs_n | int }} queries that are not HGVS are
+left out. Percentages are of the {{ cleaning_corpus.residual_n | commas }}.
 
 <!-- include-csv: empirical_results/residual_taxonomy.csv
   align: left
@@ -682,52 +676,54 @@ same classes, by Claude Opus 5.5. Counts
 are for the cdot client {{ clinvar_vcf._prov.tools.cdot }}. The examples are synthesised
 from public `NM_000059.4` and `NM_001754.5`, and no corpus string is reproduced.
 
-### Figure S1: Positional drift along the CDS across version bumps
+### Figure S1: Coordinate preservation along the CDS between consecutive transcript versions
 
 ![](paper/figures/figure_s1_positional_drift.svg)
 
-**Figure S1. Coordinate preservation by relative CDS position across consecutive
-transcript version bumps** (GRCh38, seeded
-{{ version_stability.sample_n | commas }}-accession sample per consortium; deciles of the
-shared CDS, 1 = 5'-most tenth). **(A)** The partial-drift bumps alone
+**Figure S1. Share of coding bases that keep their GRCh38 coordinate between consecutive
+transcript versions, by position along the CDS.** Pairs of consecutive versions from a
+seeded sample of {{ version_stability.sample_n | commas }} accessions per consortium with
+2 or more coding versions, leaving out pairs with an alignment gap in either version.
+Position is the decile of the CDS shared by the two versions, 1 being the 5'-most tenth.
+**(A)** Only the pairs where some coding bases move and others do not
 ({{ positional_drift.refseq_partial_pairs }} RefSeq and
-{{ positional_drift.ensembl_partial_pairs }} Ensembl pairs, the
+{{ positional_drift.ensembl_partial_pairs }} Ensembl pairs,
 {{ version_stability.refseq_partial_drift_pct | pct(1) }} and
-{{ version_stability.ensembl_partial_drift_pct | pct(1) }} of bumps where some coding
-bases move and others do not): preservation declines monotonically toward the 3' end,
-from {{ positional_drift.refseq_partial_decile1_pct | pct(1) }} to
+{{ version_stability.ensembl_partial_drift_pct | pct(1) }} of the pairs compared). Preservation
+falls with every decile toward the 3' end, from
+{{ positional_drift.refseq_partial_decile1_pct | pct(1) }} to
 {{ positional_drift.refseq_partial_decile10_pct | pct(1) }} of coding bases for RefSeq
-and {{ positional_drift.ensembl_partial_decile1_pct | pct(1) }} to
-{{ positional_drift.ensembl_partial_decile10_pct | pct(1) }} for Ensembl. **(B)** Unconditioned over every compared bump the curve is
-essentially flat (RefSeq {{ positional_drift.refseq_all_decile1_pct | pct(1) }} to
+and from {{ positional_drift.ensembl_partial_decile1_pct | pct(1) }} to
+{{ positional_drift.ensembl_partial_decile10_pct | pct(1) }} for Ensembl. **(B)** All
+pairs. The curve is essentially flat (RefSeq
+{{ positional_drift.refseq_all_decile1_pct | pct(1) }} to
 {{ positional_drift.refseq_all_decile10_pct | pct(1) }}; Ensembl
 {{ positional_drift.ensembl_all_decile1_pct | pct(1) }} to
-{{ positional_drift.ensembl_all_decile10_pct | pct(1) }}): most drift moves the whole
-CDS, whatever the position, and is refused by the CDS structure step of the check
-(Results, Transcript version substitution). Facts are from
-`compute_version_stability.py` and the figure from `make_positional_figure.py`.
+{{ positional_drift.ensembl_all_decile10_pct | pct(1) }}), because most pairs that move
+move the whole CDS. Made by `compute_version_stability.py` and
+`make_positional_figure.py`.
 
 ### Figure S2: ClinVar submitted strings matched by year of first submission
 
 ![](paper/figures/figure2_submitted_by_year.svg)
 
-**Figure S2. ClinVar submitted strings matched by cdot, by UTA and by VVTA, by year of
-first submission.** VVTA is VariantValidator's transcript archive, release
-{{ versions.vvta_version }}. Each bar is the share of the
-{{ clinvar_submitted.full_n | commas }} unique submitted pairs whose transcript HGVS,
-exactly as submitted, resolved to ClinVar's GRCh38 coordinate, grouped by the year the
-pair was first submitted (n pairs under each group). From 2016 on, UTA is lowest for 2024
+**Figure S2. ClinVar submitted strings resolved to ClinVar's coordinate through cdot,
+UTA and VVTA, by year of first submission.** The
+{{ clinvar_submitted.full_n | commas }} unique submitted pairs are grouped by the year of
+their earliest submission, with the years to 2015 as one group (n pairs under each
+group). Each bar is the share of a group whose transcript HGVS, exactly as submitted
+(no cleaning or version substitution), resolved to ClinVar's GRCh38 coordinate. UTA is
+release {{ versions.uta_version }}, and VVTA, VariantValidator's transcript archive,
+release {{ versions.vvta_version }}. From 2016 on, UTA is lowest for 2024
 ({{ clinvar_submitted_by_year.y2024_uta_pct | pct(1) }}) and 2025
 ({{ clinvar_submitted_by_year.y2025_uta_pct | pct(1) }}), the 2 years that hold the most
-pairs. The pairs UTA does not match in those years cite older transcript versions: about
-three quarters of them a version UTA aligns to GRCh37 but not to GRCh38, and nearly all
-of the rest a version UTA does not hold. None cites a version newer than UTA's newest for
-that transcript.
+pairs.
 
-### Table S7: `clean_hgvs()` operation catalogue
+### Table S7: `clean_hgvs()` operations
 
-`clean_hgvs()` applies these groups of operations in a fixed order. Each operation makes
-at most one kind of change and records an `HGVSFix` if it changed the string.
+The operations, grouped by what they fix. `clean_hgvs()` runs them in a fixed order that
+mixes the groups. Each operation makes one kind of change and records an `HGVSFix` when
+it changes the string.
 
 - **Stripping**: stray leading characters before the accession (e.g. a `GRCh38.p2` build tag or a
   stray `#`/`:`), all internal and surrounding whitespace and non-printable characters,
@@ -737,7 +733,7 @@ at most one kind of change and records an `HGVSFix` if it changed the string.
 - **Structural punctuation**: collapsing a doubled colon, dot, or underscore
   (`NM_000059..4` → `NM_000059.4`); fixing a misplaced colon in the accession prefix;
   normalising a gene symbol wedged between extra colons or stray parentheses so that
-  `NM_000059.4:(BRCA2):c.…` and `BRCA1(NM_000059.4)c.…` become the canonical
+  `NM_000059.4:(BRCA2):c.…` and `BRCA2(NM_000059.4)c.…` become the canonical
   `transcript(GENE):c.…`; collapsing a doubled kind token (`c.c.` → `c.`); fixing a
   comma or colon used in place of the kind dot, a period used in place of a
   substitution `>`, a semicolon, underscore, or space used in place of the
@@ -760,12 +756,13 @@ at most one kind of change and records an `HGVSFix` if it changed the string.
 Restoring a dropped accession prefix needs transcript data, so it is not one of these
 operations (Supplementary Methods, HGVS string cleaning).
 
-### Table S8: Residual outcomes on the submitted-string corpus
+### Table S8: Submitted strings that did not match ClinVar's coordinate, by cause
 
 The {{ clinvar_submitted.residual_n | commas }} of
 {{ clinvar_submitted.full_n | commas }} submitted-string pairs (Results, ClinVar and
-clinical resolution accuracy) that did not match ClinVar's coordinate after cleaning and
-version substitution, by cause.
+clinical resolution accuracy) that still did not match ClinVar's coordinate after
+cleaning and version substitution. Pairs that failed with any other error are in no row,
+so the counts add up to less than the total.
 
 | Cause | n |
 |---|---|
@@ -776,17 +773,19 @@ version substitution, by cause.
 | Repeat or allele notation the biocommons grammar rejects | {{ clinvar_submitted_residual.grammar_unsupported | commas }} |
 | Accession absent entirely | {{ clinvar_submitted_residual.unknown_accession | commas }} |
 
-### Table S9: What the version substitution safety check refused
+### Table S9: Consecutive transcript versions refused by the version substitution check
 
-Consecutive version pairs of the sampled accessions (Results, Transcript version
-substitution and coordinate safety), scored on the files that hold every genome build. The
-moved rates in Results are from the GRCh38 files
+Pairs of consecutive coding versions from a seeded sample of
+{{ version_stability.sample_n | commas }} accessions per consortium (Results, Transcript
+version substitution and coordinate safety), compared on GRCh38 in the release files that
+hold every genome build, leaving out pairs with an alignment gap in either version. A
+pair moved when any coding base has a different GRCh38 coordinate in the two versions.
+The moved counts in Results are from the GRCh38-only files
 ({{ version_stability.refseq_moved_pairs | commas }} of
 {{ version_stability.refseq_pairs | commas }} RefSeq and
 {{ version_stability.ensembl_moved_pairs | commas }} of
-{{ version_stability.ensembl_pairs | commas }} Ensembl pairs moved), so the counts here
-differ slightly. The false positive rate is the share of pairs that did not move which the
-check refused.
+{{ version_stability.ensembl_pairs | commas }} Ensembl pairs), so they differ slightly
+from these. False positives are pairs that did not move but were refused.
 
 | | RefSeq | Ensembl |
 |---|---|---|

@@ -3,9 +3,10 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`.
 
-## His feedback on the 2026-12-15 print (to go through one at a time)
+## His feedback on the 2026-12-15 print
 
-General:
+Gone through one at a time on 2026-12-15; what he decided is in `rewrite/outline.md`, "Edits of
+2026-12-15 (feedback on the print, one at a time)". Left:
 
 1. Update ClinVar from 2026-10 to 2026-12 for the full re-measure: ready, not run. Downloaded (md5
    checked) to `/data/clinvar/2026-12/`: `ClinVarVCVRelease_2026-12.xml.gz`,
@@ -15,53 +16,39 @@ General:
    published assets), new `work_dir` `/data/clinvar/2026-12/remeasure` (everything recomputed),
    public UTA on. Run `nohup /data/clinvar/2026-12/run_remeasure.sh >
    /data/clinvar/2026-12/remeasure.log 2>&1 &`: it makes a worktree at `main`'s HEAD and runs
-   `remeasure` (dry run: 29 jobs, all inputs found). Then section 4's steps (commit the facts,
+   `remeasure` (dry run: 33 jobs, all inputs found). Then section 4's steps (commit the facts,
    `vibepaper diff`). /data has 3.2 GB free; the 2026-10 XML (6 GB) can go once the paper is
    on 2026-12. Public UTA timed out on connect on 2026-12-15: check it is up first.
-2. Private data. Search corpus: done 2026-12-15 (new export, `cleaning_corpus.csv`, Table 3 and
-   Table S6 updated, PROVENANCE.md has the method; `cdot_private` efb45c7 and after). Corpus
-   37,517, 92.1% to 97.4%, 2,004 rescued, 960 residual. The rescued share now renders as 68%
-   (was 67%). Shariant imported alleles (`historical`): new export
-   `csv/shariant_imported_alleles_uniq-2026-12-15.txt` (37,270 strings, a superset of the 36,010
-   of 2026-08-14), the Snakefile `historical` rule reads it; its facts move at the re-measure.
-3. Figure and table descriptions are AI text: they need a human pass.
-4. The benefit of resolving Ensembl transcripts is undersold, especially in the Discussion.
-5. "Why not use VVTA?" is a big question, and it is not well known that VVTA can be used as a
-   provider. Say so.
-6. Mutalyzer and VariantValidator do resolve HGVS over the web: benchmark that? (The existing
-   head-to-head, `vv_mutalyzer_comparison`, covers cleaning only. Accuracy on a ClinVar sample is
-   feasible; their speed would mostly measure their rate limits and the network.)
-7. cdotlib.org front page says "1,900,219 transcript versions" while the paper talks about
-   alignments (eg 2.9M): count alignments on the front page too (cdot_rest change, not the paper).
-
-Abstract:
-
-8. Jump between the 1st and 2nd sentences: say, in few words, that transcripts churn / have new
-   releases.
-
-Introduction:
-
-9. "0.07 HGVS/s" is hard to read: say eg "13 seconds per HGVS (0.07 HGVS/s)". The fact
-   `benchmark.uta_remote_s_per_hgvs` (13.4, a mean) exists; the median 0.07 is 14 s, so check
-   which to use.
-10. "... dozens of different systems. There were multiple commercial systems and spreadsheets." ->
-    "... dozens of different systems: multiple commercial and custom systems, as well as
-    spreadsheets."
-11. Cut "We had to solve a number of problems".
-12. With splign, is version substitution still needed much? Maybe say you may want it eg if you
-    only use official alignments (`official_alignments_only=True`).
-13. Cut "that allows us to collect all of the 2,417,742 versioned transcript alignments across
-    GRCh37, GRCh38, and T2T-CHM13v2.0 (T2T) genome builds" (covered by Results).
-14. Rewrite "The layout of the JSON data is the same whether genome_builds contains one or multiple
-    genome builds", eg "The schema remains the same for a single or multiple build record, except
-    for having more build specific data available" (to workshop).
-
-Access and client libraries:
-
-15. `ChainedSeqFetcher` is mentioned, then introduced and explained in the next sentence:
-    rearrange.
-16. First mention of the VCV XML should give its version.
-17. "network accounts for 101%": fixed in `compute_benchmark.py`, waiting for the re-measure.
+   The web-service passes (item 6) run in it too (`web_services: true` in that config): about
+   1.5 h more, most of it VariantValidator at about 3 s a request.
+2. Shariant imported alleles: the new export's facts move at the re-measure (search corpus done).
+3. Web services (item 6 of the feedback): `scripts/web_service_pass.py`, rules `web_service_pass`
+   and `web_services` (`web_services.csv`). VariantValidator, Mutalyzer and the ClinGen Allele
+   Registry, one GET at a time: a seeded 1,000 of the submitted ClinVar pairs scored against
+   ClinVar's coordinate (answers cached in `{work_dir}/rest_cache/`), and throughput on the first 25
+   committed pairs, 5 passes. Tried on 6 pairs on 2026-12-15: no throttling, no registration
+   needed (ClinGen GET is anonymous and does not register; its bulk PUT needs a login). After the
+   re-measure he is to type sentences on them (he asked for "a few extra comments"), with these
+   points: Table 2 rows (the services validate and normalise and return more, so this is what a
+   user waits for, not a lookup); Mutalyzer is given the ClinVar chromosome (`NC_(NM_):c.`), as it
+   only returns a genomic description when the input names one; the ClinGen registry imports
+   ClinVar, so many of these alleles are already registered (an upper bound); only public ClinVar
+   strings were sent (private Shariant strings never leave the lab); seeded sample, service date.
+4. cdotlib.org front page (item 7): cdot_rest #48, PR #49 (versions and alignments). After it is
+   deployed: `redis-cli SET alignment_count 2417742` on the server (the next data release sets it).
+5. Figure 1 panel B box says `clean_hgvs()`, his caption says `clean_hgvs_with_transcripts()`:
+   asked, no answer yet. His caption says "Opt in cleaning" for the gene and version helpers
+   (`resolve_gene_hgvs`, `resolve_transcript_version`), which are not cleaning: told, kept as typed.
+6. Supplement (AI text), found in the caption pass, not fixed: Tables S1 and S2 still have "..."
+   cells; Table S7 leaves out several operations (protein suffix, unicode dash, contig name,
+   del/dup count, genomic ref in parens, space before kind); Supplementary Results "With the
+   alignment gap and genomic placement steps the check refused ..." but
+   `compute_version_stability.py` skips gapped pairs, so the gap step refuses nothing there;
+   renders "~0.1 HGVS/s", "only 0.0% ... absent", "0 cite an accession absent entirely".
+7. Optional, his call: 200,900 curated RefSeq versions (NM_/NR_) are on all 3 builds, while
+   XM_/XR_ and Ensembl versions are almost all on 1 build (1,900,219 versions, 2,417,742
+   alignments). Results could say so (needs a fact in `compute_coverage.py`).
+8. "network accounts for 101%": fixed in `compute_benchmark.py`, waiting for the re-measure.
     It was a separate `/capabilities` ping (slower than a transcript GET) x requests per HGVS,
     which came to more than the whole time. Now each request is timed during the passes:
     `cdot_rest_wait_pct` and `cdot_rest_wait_ms_per_hgvs` (85% on a 40-pair test) replace
@@ -69,8 +56,10 @@ Access and client libraries:
     share and the distant-client estimate. Also fixed: the public UTA's `uta_remote_tps_q3` of 2101
     was 2 passes where every pair errored (the connection dropped) counted as throughput; a pass
     with errors is now run again on a new provider (up to 3 times, then the script stops).
-    `vibepaper check` shows the 2 claims on the new facts as missing until the benchmark runs.
-    Wording to decide: Methods says "network accounts for", the measure is network and server.
+    `vibepaper check` shows the 2 claims on the new facts as missing, and `vibepaper build` stops
+    on the missing `cdot_rest_wait_pct`, until the benchmark runs. Wording decided: "the network
+    round trip to the server accounts for".
+
 
 ## What's left (2026-12-15, after the release)
 

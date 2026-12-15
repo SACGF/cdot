@@ -5,7 +5,7 @@ historical data sets, with coordinates stored as HGVS. It is important for audit
 sharing to be able to resolve these years later. These HGVS strings are almost all valid, but
 due to legacy transcript versions, a substantial fraction could not easily be resolved. cdot
 helps recover nearly all of them. Invalid HGVS strings are circulating through labs, being copied out of reports,
-or typed by hand. Our private corpus of free-text HGVS strings from production searches
+or typed by hand. Our private search corpus of free-text HGVS strings
 provides real-world examples, allowing the quantification of error types, and benchmarking our
 cleaning function.
 
@@ -41,7 +41,8 @@ it more accessible for AI agents. We gave Claude Opus 5.5 (December 2026) the pr
 please provide the coordinates of GATA2 in GRCh38" and it
 produced the correct answer, checked against RefSeq's site.
 
-HGVS libraries require sources of transcript alignments, and transcript and DNA sequences.
+HGVS libraries require sources of transcript alignments, and transcript and DNA sequences, without
+which HGVS cannot be resolved. This was acutely felt by Ensembl transcript users.
 Existing solutions require large, complicated local deployments, or slow internet retrieval
 which is often blocked by workplace firewalls. cdot reduces local deployment to a single
 transcript file and a genome FASTA most labs already have, or requires no setup at all using
@@ -50,4 +51,5 @@ community, demonstrated by adoption by {{ adoption.n_projects }} projects outsid
 (GitHub search November 2026). {{ adoption.n_python_projects | number_word | capitalize }} use
 Python data providers (including MaveDB). There are
 {{ adoption.n_rust_projects }} Rust projects [@Hartmann2026; @HgvsRs; @FerroHgvs] that use the
-JSON data.
+JSON data. {{ adoption.n_ensembl_projects | number_word | capitalize }} of {{ adoption.n_projects }} projects use
+cdot's Ensembl data, eg VarFish (Germany), showing cdot met a real need.

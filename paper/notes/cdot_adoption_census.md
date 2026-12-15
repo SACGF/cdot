@@ -50,6 +50,25 @@ Stars and last push as of 2026-11-20.
 | fulcrumgenomics/ferro-hgvs | 32 | `src/data/mod.rs`, `src/data/mapping.rs` |
 | varfish-org/hgvs-rs | 18 | `src/data/cdot/json.rs`, a cdot JSON data provider for the Rust port of biocommons/hgvs |
 
+## Ensembl (6 of the 12)
+
+Checked 2026-12-15 by searching a clone of each counted project for its cdot files. These load
+cdot's Ensembl data (`n_ensembl_projects`):
+
+| Project | Evidence |
+|---|---|
+| varfish-org/mehari | varfish-org/mehari-data-tx `workflow/rules/cdot.smk` builds a database for each Ensembl release from cdot Ensembl JSON (`ensembl_cdot` in `workflow/rules/common.smk`) |
+| varfish-org/hgvs-rs | `src/data/cdot/json.rs` tests load `cdot-0.2.21.ensembl.grch37.json.gz` |
+| varfish-org/mehari-annotation-comparison | `hgvs-comparison/workflow/Snakefile` loads `GRCh38-ensembl.cdot.hgnc.json.gz` |
+| bihealth/dotty | README downloads `cdot-0.2.21.ensembl.grch37.json.gz` and `...grch38...` |
+| fulcrumgenomics/ferro-hgvs | `src/prepare/manifest.rs`: `ensembl_cdot_json`, `ensembl_cdot_grch37_json` |
+| VCCRI/heartvar-open | `scripts/build_cdot_transcripts.sh` downloads the cdot Ensembl GTF JSON of the release matching its VEP cache |
+
+Not counted: MaveDB (cdot REST, and its code handles `ENST` accessions, but whether those reach cdot
+is not clear from the code), open-cravat-extras (loads whatever files are in a directory),
+biocommons/uta-clients (REST, no Ensembl in its code), and faltwerk, primer4 and mutlibrary
+(RefSeq files only).
+
 ## Not counted
 
 - SACGF's own projects: SACGF/variantgrid, SACGF/cdot_rest, SACGF/hgvs_shim,

@@ -79,6 +79,8 @@ def main():
     facts.update({f"{build}_count": len(transcripts[build]) for build in BUILDS.values()})
     facts["total_count"] = sum(len(acs) for acs in transcripts.values())
     facts["unversioned_ensembl_count"] = len(unversioned_ensembl)
+    for build in ("grch37", "grch38"):
+        facts[f"ensembl_{build}_count"] = sum(ac.startswith("ENS") for ac in transcripts[build])
     facts["splign_chromosome_count"] = len(splign_chromosome)
     # RefSeq on GRCh37 and GRCh38, which compute_coverage.py sets against cdot's RefSeq
     facts["refseq_grch37_grch38_count"] = sum(

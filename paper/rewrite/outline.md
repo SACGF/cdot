@@ -2534,3 +2534,50 @@ its own alignments were wrong.
 - **Table 1 caption:** "Each alignment is counted once, under the source it was taken from, so
   the NCBI archived and cdot (splign) columns only hold alignments missing from the official
   releases." added (AI text, at his request).
+
+## Edits of 2026-12-15 (feedback on the print, one at a time)
+
+- **Abstract, Motivation, sentence 2, as typed and joined to the old one:** "Transcripts are
+  replaced over time, leaving a large proportion of historical clinical data recorded against
+  legacy transcripts."
+- **Introduction, UTA paragraph:** "... which means the performance is {uta_remote_s_per_hgvs}
+  seconds per HGVS ({uta_remote_tps} HGVS/s)." (`uta_remote_s_per_hgvs` is 1 / the median.)
+- **Introduction, Shariant paragraph, as typed:** "... dozens of different systems: multiple
+  commercial and custom systems, as well as spreadsheets."
+- **Introduction, "We aim to fix both" paragraph:** "We had to solve a number of problems
+  including ..." cut whole; "available in all builds" to "officially released in all builds".
+- **Introduction, VVTA paragraph (his OK on Claude's wording):** "VariantValidator extends UTA
+  (VVTA) to {vvta total} alignments, including {vvta Ensembl GRCh38} versioned Ensembl GRCh38
+  transcripts. VVTA uses UTA's schema, so it can be used with biocommons HGVS as a data provider,
+  though like UTA it needs a local Postgres database. Of its alignments, {251} were transcript
+  versions that NCBI only placed on a scaffold ..." (the old "adds an extra 251 alignments"
+  understated VVTA).
+- **Introduction, cdot paragraph:** "that allows us to collect all of the {total} versioned
+  transcript alignments across ... genome builds [@Nurk2022]" cut; the T2T name and citation
+  moved to Methods, Data sources ("T2T-CHM13v2.0 (T2T) [@Nurk2022]").
+- **Introduction, last paragraph:** "ClinVar [@Landrum2025] {clinvar_version} VCV XML".
+- **Methods, JSON format (his OK on Claude's wording of his draft):** "The schema remains the
+  same for a single or multiple build file, except for having more entries in `genome_builds`."
+- **Methods, Access:** "If used in `ChainedSeqFetcher`, this will cause the next `SeqFetcher`
+  ... to be used." cut ("take the first that succeeds" covers it).
+- **Methods, Evaluation, as typed:** "the network round trip to the server accounts for ...".
+- **"private search corpus" everywhere** (Methods "production search corpus", Results
+  "private real-world corpus", Discussion "Our private corpus of free-text HGVS strings from
+  production searches" to "Our private search corpus of free-text HGVS strings").
+- **Discussion, last paragraph, as typed:** "HGVS libraries require sources of transcript
+  alignments, and transcript and DNA sequences, without which HGVS cannot be resolved. This was
+  acutely felt by Ensembl transcript users." and, last sentence, "{Six} of {12} projects use
+  cdot's Ensembl data, eg VarFish (Germany), showing cdot met a real need."
+  (`adoption.n_ensembl_projects`, census note "Ensembl" section.)
+- **Figure 1 caption, as typed** (bold "(B)", backticks and a final full stop added). The figure's
+  UTA input box replaced by NCBI archived alignments and splign alignments.
+- **Table 2 caption, as typed:** "Table 2. HGVS throughput by data provider: median
+  (interquartile range, IQR) HGVS/s with {5} replicates of the identical {500}-pair ClinVar set,
+  engine and sequence layer held constant (Methods). Public UTA uses first {25} pairs (measured on
+  {date})".
+- **Table 3 caption, as typed, with the dropped fact and the meaning of "rescued" added at his
+  request:** "Table 3. HGVS string errors detected from private search corpus (N = {n}) by fix
+  category ({7%} of searches had at least one fix). Last 2 columns count only rescued searches
+  (those that parsed only after cleaning). Multiple fixes can be applied, so the counts add up to
+  more than total."
+- Supplement captions: rewritten by Claude for correctness (AI text, his OK).

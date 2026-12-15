@@ -5,8 +5,8 @@
 **Motivation:**
 
 Clinical labs typically report variants using c.HGVS strings, which use a transcript
-version as the reference sequence. A large proportion of historical clinical data is
-recorded against legacy transcripts.
+version as the reference sequence. Transcripts are replaced over time, leaving a large proportion
+of historical clinical data recorded against legacy transcripts.
 
 Existing transcript resources such as the Universal Transcript Archive (UTA) and VariantValidator's VVTA are
 incomplete.

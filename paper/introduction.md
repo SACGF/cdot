@@ -32,7 +32,7 @@ local instance requires systems administration capability. Many workplaces, clin
 hospitals firewall off all connections other than HTTPS, which means that they are unable
 to connect to the public Postgres instance. The protocol for communication with UTA requires
 several round trips to perform the conversion, which means the performance is
-{{ benchmark.uta_remote_tps | dp(2) }} HGVS/s.
+{{ benchmark.uta_remote_s_per_hgvs | dp(1) }} seconds per HGVS ({{ benchmark.uta_remote_tps | dp(2) }} HGVS/s).
 
 There are many transcript versions which have no official alignments released for a genome
 build. RefSeq and Ensembl only provide new transcript version alignments to the current builds,
@@ -50,8 +50,11 @@ liftover, or resolve historical c.HGVS from one build onto another. A small frac
 {{ clinvar_submitted.no_official_alignment_pct | pct(1) }}) of ClinVar submissions were
 against transcript version/genome build combinations with no official release.
 
-VariantValidator extends UTA (VVTA) and adds an extra
-{{ coverage.vvta_scaffold_only_chrom_count | commas }} alignments. These were transcript versions
+VariantValidator extends UTA (VVTA) to {{ vvta_alignments.total_count | commas }} alignments,
+including {{ vvta_alignments.ensembl_grch38_count | commas }} versioned Ensembl GRCh38 transcripts. VVTA uses
+UTA's schema, so it can be used with biocommons HGVS as a data provider, though like UTA it needs
+a local Postgres database. Of its alignments,
+{{ coverage.vvta_scaffold_only_chrom_count | commas }} were transcript versions
 that NCBI only placed on a scaffold and VariantValidator aligned to the chromosomes. cdot uses
 the official alignments where available, then aligns those that don't exist on a build or on
 the main chromosomal contigs with splign [@Kapustin2008].
@@ -59,7 +62,7 @@ the main chromosomal contigs with splign [@Kapustin2008].
 cdot was split out of the Australian Genomics Shariant project [@Tudini2022]. The goal of
 Shariant is to collect variant classifications from different labs. We
 found the most common form that these variants were stored in was HGVS, but they came from
-dozens of different systems. There were multiple commercial systems and spreadsheets.
+dozens of different systems: multiple commercial and custom systems, as well as spreadsheets.
 These records were up to
 {{ historical.oldest_classification_years }} years old, and frequently c. HGVS was the only
 form available. Thus, resolving historical HGVS was one of the most critical problems in
@@ -72,11 +75,9 @@ reports errors: from its 26 million unique descriptions submitted over 5 years, 
 were correct, {{ literature.mutalyzer_autocorrect_pct | pct(0) }} had errors that could be fixed,
 and {{ literature.mutalyzer_error_pct | pct(0) }} had errors that could not be [@Lefter2021].
 
-Valid HGVS strings can fail to resolve (transcript versions unavailable) and many real-world strings are invalid. We aim to fix both. We had to solve a number
-of problems including cleaning invalid HGVS strings and collecting as many legacy
-transcript versions as possible. Shariant needed to lift over classifications between builds
+Valid HGVS strings can fail to resolve (transcript versions unavailable) and many real-world strings are invalid. We aim to fix both. Shariant needed to lift over classifications between builds
 then re-generate the c.HGVS. As not all
-transcript versions were available in all builds, we attempted to find the nearest
+transcript versions were officially released in all builds, we attempted to find the nearest
 transcript version available for that build that had the same exonic structure and was safe
 to substitute (opt-in and flagged). We evaluate version substitution safety and our flag's performance
 by substituting consecutive versions, and recording whether coordinates change.
@@ -85,15 +86,14 @@ cdot does not perform its own HGVS resolution, but instead extends existing libr
 providing transcript resources or as a cleaning pre-processor. cdot reads the official GFF
 or GTF releases from RefSeq and Ensembl as well as produces additional alignments with
 splign, then converts them into a widely supported JSON
-format that allows us to collect all of the {{ coverage.total_count | commas }} versioned
-transcript alignments across GRCh37, GRCh38, and T2T-CHM13v2.0 (T2T) genome builds [@Nurk2022]. Almost all
+format. Almost all
 languages have JSON libraries that have been highly optimized. JSON is also the standard
 format for transferring data across the internet via a REST server, which we provide at
 cdotlib.org. This allows access through most workplace firewalls, which typically permit web
 traffic. We provide our cleaning library, which fixes many common mistakes and returns a
 record of what fixes were made.
 
-We validate and benchmark cdot by comparing it against UTA on ClinVar [@Landrum2025] VCV XML, which records
+We validate and benchmark cdot by comparing it against UTA on ClinVar [@Landrum2025] {{ versions.clinvar_version }} VCV XML, which records
 the original transcript version that was submitted by the lab at the time, giving a
 historical test record. We measure performance in HGVS resolved per second and the
 number resolved. To test the HGVS string cleaning and fixes, we take public ClinVar data and then
