@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""How often cdot's own splign alignments agree with UTA's and VVTA's.
+"""How often cdot's own splign alignments agree with VVTA's.
 
-For each alignment cdot made itself (``aligned_by``) in the merged RefSeq files, where UTA
-(or VVTA) has a splign alignment of the same transcript version to the same contig, the 2
+For each alignment cdot made itself (``aligned_by``) in the merged RefSeq files, where VVTA
+has a splign alignment of the same transcript version to the same contig, the 2
 agree when every exon has the same transcript and genomic coordinates and the same gaps.
-Matches and mismatches are not told apart (UTA's CIGARs mark mismatches with ``X``, cdot's
+Matches and mismatches are not told apart (VVTA's CIGARs mark mismatches with ``X``, cdot's
 do not), so a CIGAR is compared with ``=`` and ``X`` read as one match op. ``same_exons``
 also counts the pairs whose exons have the same coordinates and the same indels, where only
 the place of an indel differs (eg one side or the other of a repeat).
 
     python paper/scripts/compare_splign_alignments.py \
         --refseq cdot-0.2.41.refseq.GRCh37.json.gz ... \
-        --uta-uri postgresql://user@host:5432/uta/uta_20241220 \
         --vvta-uri postgresql://user@host:5432/vvta/vvta_2025_02 \
         --out output/facts/splign_comparison.csv
 """
@@ -61,7 +60,7 @@ def cdot_splign_alignments(json_gz_path: str) -> dict:
 
 
 def uta_alignments(uri: str, tx_acs: list) -> dict:
-    """{(tx_ac, alt_ac): exon_key} of a UTA database's splign alignments of tx_acs"""
+    """{(tx_ac, alt_ac): exon_key} of a UTA-schema database's (eg VVTA's) splign alignments of tx_acs"""
     # uri ends with /<db>/<schema>; psycopg2 wants /<db> and a separate search_path
     dsn, schema = re.match(r"(.*/[^/]+)/([^/]+)$", uri).groups()
     with psycopg2.connect(dsn) as conn, conn.cursor() as cur:
@@ -79,7 +78,6 @@ def uta_alignments(uri: str, tx_acs: list) -> dict:
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--refseq", nargs="+", required=True, help="merged RefSeq cdot JSON.gz files")
-    parser.add_argument("--uta-uri", required=True)
     parser.add_argument("--vvta-uri", required=True)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
@@ -91,7 +89,7 @@ def main():
     print(f"cdot's own chromosome alignments: {len(cdot):,} of {len(tx_acs):,} transcript versions")
 
     facts = {"n_cdot_splign": len(cdot)}
-    for name, uri in (("uta", args.uta_uri), ("vvta", args.vvta_uri)):
+    for name, uri in (("vvta", args.vvta_uri),):
         other = uta_alignments(uri, tx_acs)
         compared = [key for key in cdot if key in other]
         agree = sum(cdot[key] == other[key] for key in compared)

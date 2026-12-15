@@ -56,7 +56,6 @@ unused_ok = [
     "coverage.vvta_*",
     "clinvar_submitted.*vvta*",
     "clinvar_submitted_by_year.*_vvta_pct",
-    "coverage.refseq_grch37_grch38_vvta_fold",
     # the counts behind the moved and refused percentages
     # per-decile and UTR breakdowns behind Figure S1 and Supplementary S4; the text
     # cites a few of them
@@ -74,6 +73,13 @@ unused_ok = [
     # alignments cdot made with splign, all builds: the author's Methods and Results
     # sentences on them are still to come (todo.md)
     "coverage.splign_count",
+    # the counts behind the splign comparison's percentage, and the same-exons rate (the
+    # Results sentence gives the exact rate only)
+    "splign_comparison.n_cdot_splign",
+    "splign_comparison.n_vvta_agree",
+    "splign_comparison.*same_exons*",
+    # how many NCBI archived alignment snapshots each build has (Table 1 no longer gives them)
+    "sources.*_knownrefseq_files",
     # how incomplete NCBI's historical alignments file is (GRCh38 NM_/NR_): for the author to
     # decide whether the Introduction gives them (todo.md)
     "coverage.refseq_grch38_historical_count",

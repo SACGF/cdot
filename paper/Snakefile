@@ -293,16 +293,15 @@ rule coverage:
 
 
 rule splign_comparison:
-    """cdot's own splign alignments against UTA's and VVTA's of the same version and contig."""
+    """cdot's own splign alignments against VVTA's of the same version and contig."""
     input:
         refseq = [RELEASE["refseq_grch37"], RELEASE["refseq_grch38"], RELEASE["refseq_t2t"]],
     output: f"{GEN_FACTS}/splign_comparison.csv"
     params:
-        uta = lambda wc: need("uta_uri"),
         vvta = lambda wc: need("vvta_uri"),
     shell:
         "{PYTHON} {SCRIPTS}/compare_splign_alignments.py --refseq {input.refseq}"
-        " --uta-uri {params.uta} --vvta-uri {params.vvta} --out {output}"
+        " --vvta-uri {params.vvta} --out {output}"
 
 
 rule versions:

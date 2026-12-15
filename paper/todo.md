@@ -13,22 +13,18 @@ second rehearsal measured.
 The author's order (2026-12-15): edit the paper, then print it and send it to the co-authors,
 then merge to main, then the full re-measure (again if the co-authors change anything).
 
-### 1. Edits: decisions for the author (one at a time), and any new sentences
+### 1. Edits: done (2026-12-15)
 
-- Results: retype the "UTA and VVTA also produce ..." comparison sentence with the
-  `splign_comparison` numbers (rehearsal 2: UTA agrees on 96 of 108, 88.9%, same exons 94.4%;
-  VVTA 301 of 324, 92.9%, same exons 93.5%). Only the splign alignments that ship, against UTA's
-  (NCBI's) and VVTA's own; not against knownrefseq (his decision). Fix its first clause (UTA's are
-  NCBI's) and its position (no longer follows "our own alignments" since the gain sentence moved).
-- Abstract: over 150 words (about 161, `{{ }}` as one word); he cuts about 10.
-- Table 1: check the new NCBI knownrefseq rows (GRCh37 59,505 from 3 files, GRCh38 9,531 from 11)
-  and the official counts (184,174 and 539,674) in the print.
-- The 672 ClinVar pairs still `no_data` (rehearsal 2): mostly versions splign refuses as
-  `ambiguous` (a paralogue scores close, eg `NM_004138.2`). NCBI's knownrefseq did not place them.
-  Decide whether the paper just reports them, or a code change is wanted (would mean a new data
-  release, so probably the former).
+What he decided and typed is in `rewrite/outline.md`, "Edits of 2026-12-15". The splign
+comparison is VVTA only now (`compare_splign_alignments.py` and the rule no longer take
+`uta_uri`); rehearsal 2's `splign_comparison.csv` still has the `uta_*` rows, which nothing
+cites. Table 1 has NCBI archived and splign as columns. The `no_data` pairs are left as reported
+(rehearsal 2: 94 after cleaning, 8 versions placed only on a scaffold in paralogous regions; the
+672 was stale). `check` 48/48 and `lint --numbers --unused` clean on rehearsal 2's facts
+(`output/facts/` holds them, `uta_*` comparison rows removed).
 
-VVTA throughput is not measured: it is UTA's schema and code (his decision, 2026-12-14).
+Table 1's caption says each alignment is counted once. GRCh37 ClinVar pass: considered and skipped
+(cdot's lead is on GRCh38).
 
 ### 2. Print and send to the co-authors
 

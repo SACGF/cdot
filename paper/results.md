@@ -13,12 +13,12 @@ version / build combinations that were not officially released. Only counting Re
 and GRCh38, cdot provides
 {{ coverage.refseq_grch37_grch38_count | commas }} compared to UTA with
 {{ coverage.uta_grch37_grch38_count | commas }},
-{{ coverage.refseq_grch37_grch38_fold | dp(1) }}x as many. UTA and VVTA also produce
-some of their own alignments, comparing against cdot's exon/gaps UTA's
-{{ splign_comparison.n_uta_compared | commas }} alignments agree
-{{ splign_comparison.uta_agree_pct | pct(1) }} of the time, VVTA's
+{{ coverage.refseq_grch37_grch38_fold | dp(1) }}x as many, and VVTA with
+{{ coverage.vvta_refseq_grch37_grch38_count | commas }},
+{{ coverage.refseq_grch37_grch38_vvta_fold | dp(1) }}x as many. VVTA also produces
+some of their own alignments, comparing against cdot's exon/gaps VVTA's
 {{ splign_comparison.n_vvta_compared | commas }} alignments agree
-{{ splign_comparison.vvta_agree_pct | pct(1) }}.
+{{ splign_comparison.vvta_agree_pct | pct(1) }} of the time.
 GRCh38 has had many releases since {{ sources.grch38_first_release_year }}, so transcript
 versions have churned.
 Of the {{ coverage.refseq_grch38_official_count | commas }} RefSeq GRCh38 transcript versions, just
@@ -26,23 +26,19 @@ over a third are in the latest release (Table 1).
 Ensembl GRCh38 alone accounts for {{ coverage.ensembl_unique_count | commas }} transcript
 versions. T2T brings in {{ coverage.t2t_unique_count | commas }} additional alignments.
 
-**Table 1. cdot alignments by source/build.**
+**Table 1. cdot alignments by source/build.** Each alignment is counted once, under the source it was taken from, so the NCBI archived
+and cdot (splign) columns only hold alignments missing from the official releases.
 
-| Source | Genome build | Number of releases | Alignments | In latest release |
-|---|---|---|---|---|
-| RefSeq | GRCh37 | {{ sources.refseq_grch37_releases | int }} | {{ coverage.refseq_grch37_official_count | commas }} | {{ coverage.refseq_grch37_latest_count | commas }} ({{ coverage.refseq_grch37_latest_pct | pct(0) }}) |
-| RefSeq | GRCh38 | {{ sources.refseq_grch38_releases | int }} | {{ coverage.refseq_grch38_official_count | commas }} | {{ coverage.refseq_grch38_latest_count | commas }} ({{ coverage.refseq_grch38_latest_pct | pct(0) }}) |
-| RefSeq | T2T-CHM13v2.0 | {{ sources.refseq_t2t_releases | int }} | {{ coverage.t2t_official_count | commas }} | {{ coverage.t2t_latest_count | commas }} ({{ coverage.t2t_latest_pct | pct(0) }}) |
-| Ensembl | GRCh37 | {{ sources.ensembl_grch37_releases | int }} | {{ coverage.ensembl_grch37_count | commas }} | {{ coverage.ensembl_grch37_latest_count | commas }} ({{ coverage.ensembl_grch37_latest_pct | pct(0) }}) |
-| Ensembl | GRCh38 | {{ sources.ensembl_grch38_releases | int }} | {{ coverage.ensembl_grch38_count | commas }} | {{ coverage.ensembl_grch38_latest_count | commas }} ({{ coverage.ensembl_grch38_latest_pct | pct(0) }}) |
-| Ensembl | T2T-CHM13v2.0 | {{ sources.ensembl_t2t_releases | int }} | {{ coverage.ensembl_t2t_count | commas }} | {{ coverage.ensembl_t2t_latest_count | commas }} ({{ coverage.ensembl_t2t_latest_pct | pct(0) }}) |
-| NCBI knownrefseq | GRCh37 | {{ sources.refseq_grch37_knownrefseq_files | int }} | {{ coverage.refseq_grch37_knownrefseq_count | commas }} | |
-| NCBI knownrefseq | GRCh38 | {{ sources.refseq_grch38_knownrefseq_files | int }} | {{ coverage.refseq_grch38_knownrefseq_count | commas }} | |
-| cdot (splign) | GRCh37 | | {{ coverage.refseq_grch37_splign_count | commas }} | |
-| cdot (splign) | GRCh38 | | {{ coverage.refseq_grch38_splign_count | commas }} | |
-| cdot (splign) | T2T-CHM13v2.0 | | {{ coverage.t2t_splign_count | commas }} | |
-| Total alignments | | | {{ coverage.total_count | commas }} | |
-| Distinct transcript versions | | | {{ coverage.distinct_count | commas }} | |
+| Source | Genome build | Number of releases | Alignments | Latest release / official releases | NCBI archived | cdot (splign) |
+|---|---|---|---|---|---|---|
+| RefSeq | GRCh37 | {{ sources.refseq_grch37_releases | int }} | {{ coverage.refseq_grch37_official_count | commas }} | {{ coverage.refseq_grch37_latest_count | commas }} ({{ coverage.refseq_grch37_latest_pct | pct(0) }}) | {{ coverage.refseq_grch37_knownrefseq_count | commas }} | {{ coverage.refseq_grch37_splign_count | commas }} |
+| RefSeq | GRCh38 | {{ sources.refseq_grch38_releases | int }} | {{ coverage.refseq_grch38_official_count | commas }} | {{ coverage.refseq_grch38_latest_count | commas }} ({{ coverage.refseq_grch38_latest_pct | pct(0) }}) | {{ coverage.refseq_grch38_knownrefseq_count | commas }} | {{ coverage.refseq_grch38_splign_count | commas }} |
+| RefSeq | T2T-CHM13v2.0 | {{ sources.refseq_t2t_releases | int }} | {{ coverage.t2t_official_count | commas }} | {{ coverage.t2t_latest_count | commas }} ({{ coverage.t2t_latest_pct | pct(0) }}) |  | {{ coverage.t2t_splign_count | commas }} |
+| Ensembl | GRCh37 | {{ sources.ensembl_grch37_releases | int }} | {{ coverage.ensembl_grch37_count | commas }} | {{ coverage.ensembl_grch37_latest_count | commas }} ({{ coverage.ensembl_grch37_latest_pct | pct(0) }}) |  |  |
+| Ensembl | GRCh38 | {{ sources.ensembl_grch38_releases | int }} | {{ coverage.ensembl_grch38_count | commas }} | {{ coverage.ensembl_grch38_latest_count | commas }} ({{ coverage.ensembl_grch38_latest_pct | pct(0) }}) |  |  |
+| Ensembl | T2T-CHM13v2.0 | {{ sources.ensembl_t2t_releases | int }} | {{ coverage.ensembl_t2t_count | commas }} | {{ coverage.ensembl_t2t_latest_count | commas }} ({{ coverage.ensembl_t2t_latest_pct | pct(0) }}) |  |  |
+| Total alignments | | | {{ coverage.total_count | commas }} | | | |
+| Distinct transcript versions | | | {{ coverage.distinct_count | commas }} | | | |
 
 ## ClinVar and clinical resolution accuracy
 

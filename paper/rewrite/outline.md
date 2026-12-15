@@ -2511,3 +2511,26 @@ its own alignments were wrong.
 - Introduction, as typed (2026-12-14 night): "NCBI released historical alignments (RS_2024_08)
   and daily knownrefseq_alignments until 2024" in place of "NCBI released a historical alignments
   file (RS_2024_08)"; kept ", which cdot uses, but they are incomplete" ("it is" to "they are"); "until 2024" to "until February 2024" at his request.
+
+## Edits of 2026-12-15 (after the release)
+
+- **R1a, comparison sentence:** UTA dropped (its "splign" rows are NCBI's alignments, not its
+  own: the 108 compared were NCBI alignments UTA loaded in 2015 to 2018 and 2024 from files NCBI
+  no longer publishes). Now, as typed: "VVTA also produces some of their own alignments,
+  comparing against cdot's exon/gaps VVTA's {n} alignments agree {pct} of the time."
+  (`splign_comparison.n_vvta_compared`, `vvta_agree_pct`; "produce" to "produces" at his
+  request.) It stays after the RefSeq-only sentence.
+- **R1a, RefSeq-only sentence:** "..., 2.6x as many" extended with VVTA in his wording, his OK:
+  "..., and VVTA with {count}, {fold}x as many." (`coverage.vvta_refseq_grch37_grch38_count`,
+  `refseq_grch37_grch38_vvta_fold`.)
+- **Abstract, Motivation, as typed:** "Existing transcript resources such as the Universal
+  Transcript Archive (UTA) and VariantValidator's VVTA are incomplete." The accuracy sentence's
+  "VariantValidator's VVTA" back to "VVTA". "We could tell what they intended, and wanted to
+  redirect them to the correct results." cut (abstract 149 words).
+- **Table 1:** NCBI archived alignments and cdot (splign) are columns of the RefSeq rows (both
+  RefSeq only), after "In latest release", renamed "Latest release / official releases" (his
+  wording). The percentage stays out of the release alignments only. The snapshot counts are
+  no longer given.
+- **Table 1 caption:** "Each alignment is counted once, under the source it was taken from, so
+  the NCBI archived and cdot (splign) columns only hold alignments missing from the official
+  releases." added (AI text, at his request).
