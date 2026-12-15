@@ -114,6 +114,11 @@ Use `--cores 1` on a machine with nothing else running: the 2 timing rules (`ben
 `benchmark_clinvar_pairs`) run after everything else and need it idle. Snakemake stops at
 the first failed rule and a second run carries on from there. Do not use `--keep-going`.
 
+The public UTA server is not ours and is sometimes down. To measure its rows of Table 1 while
+it is up, run the `benchmark_uta_remote` target first (about 20 minutes): `benchmark` then
+uses that file. Without it, `benchmark` measures the server itself, and if that fails it keeps
+the committed public UTA rows and carries on (the log says `WARNING: public UTA failed`).
+
 The config file (not committed, its paths are the machine's):
 
 ```yaml

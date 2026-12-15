@@ -743,18 +743,41 @@ rule clinvar_submitted:
 ALL_CORES = 1024  # Snakemake caps a rule's threads at --cores
 
 
+UTA_REMOTE_EARLY = f"{RUN}/benchmark_uta_remote.csv" if WORK else None
+
+
+def uta_remote_flags(wc):
+    """Where the benchmark rule's public remote UTA rows come from: the committed ones with
+    skip_uta_remote, else the benchmark_uta_remote measurement if it was made, else measured
+    in the rule, with the committed ones kept if the server fails."""
+    committed = f"{EMPIRICAL}/benchmark.csv"
+    if config.get("skip_uta_remote"):
+        return f"--skip-uta-remote --uta-remote-from {committed}"
+    if UTA_REMOTE_EARLY and Path(UTA_REMOTE_EARLY).exists():
+        return f"--skip-uta-remote --uta-remote-from {UTA_REMOTE_EARLY}"
+    return f"--uta-remote-fallback {committed}"
+
+
+rule benchmark_uta_remote:
+    """The public remote UTA rows of Table 1 on their own (about 20 minutes), so a driver can
+    measure them at the start of a run, while the server is up. Not part of remeasure: when
+    this has not made its file, the benchmark rule tries the server again."""
+    output: UTA_REMOTE_EARLY or "benchmark_uta_remote.needs_work_dir"
+    shell:
+        "env -u UTA_DB_URL {SEQREPO_ENV} {PYTHON} {SCRIPTS}/compute_benchmark.py --only-uta-remote --out {output}"
+
+
 rule benchmark:
     """Table 1: throughput of each transcript backend over the committed 500 pairs, 5
     timed passes each, one shared SeqRepo. The public remote UTA rows take about 20
-    minutes and do not depend on cdot: skip_uta_remote=true keeps the committed ones."""
+    minutes and do not depend on cdot (see uta_remote_flags)."""
     input:
         pairs = f"{TEST_PAIRS}/clinvar_hgvs_500.tsv",
         json  = REFSEQ_GRCH38,
     output: f"{GEN_FACTS}/benchmark.csv"
     params:
         uta = lambda wc: need("uta_uri"),
-        remote = (f"--skip-uta-remote --uta-remote-from {EMPIRICAL}/benchmark.csv"
-                  if config.get("skip_uta_remote") else ""),
+        remote = uta_remote_flags,
     threads: ALL_CORES
     shell:
         "env -u UTA_DB_URL {SEQREPO_ENV} {PYTHON} {SCRIPTS}/compute_benchmark.py"
@@ -786,7 +809,7 @@ rule benchmark_clinvar_pairs_facts:
         " --out {output} --benchmark-csv {input.benchmark}"
 
 
-TIMING_RULES = {"benchmark", "benchmark_clinvar_pairs"}
+TIMING_RULES = {"benchmark", "benchmark_clinvar_pairs", "benchmark_uta_remote"}
 for _rule in workflow.rules:
     if _rule.name not in TIMING_RULES:
         _rule.priority = 1

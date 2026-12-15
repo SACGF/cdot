@@ -36,6 +36,10 @@ Usage:
         --refseq-grch38 cdot.refseq.grch38.json.gz \
         [--uta-uri postgresql://postgres@127.0.0.1:5433/uta/uta_20241220] \
         [--skip-uta-remote --uta-remote-from paper/empirical_results/benchmark.csv]
+        [--uta-remote-fallback paper/empirical_results/benchmark.csv]
+
+    # only the public remote UTA rows, to carry into a later run with --uta-remote-from
+    python paper/scripts/compute_benchmark.py --only-uta-remote --out uta_remote.csv
 
     # recompute only the derived facts of an existing benchmark.csv (no benchmarking)
     python paper/scripts/compute_benchmark.py --derive-only paper/empirical_results/benchmark.csv
@@ -309,6 +313,40 @@ def run_config(name, make_provider, hp, pairs, repeats=N_REPEATS,
     return result
 
 
+def uta_remote_facts(hp, pairs, seqfetcher, repeats):
+    """The public remote UTA rows, measured on the first UTA_REMOTE_N pairs. Raises (or
+    exits, from run_config) if the server cannot be reached or keeps dropping the
+    connection. Also returns the unrounded median as uta_remote_median."""
+    import psycopg2
+    import hgvs.dataproviders.uta as uta
+    remote_pairs = pairs[:UTA_REMOTE_N]
+    facts = {}
+    calls = [0, 0.0]
+
+    # hgvs passes no connection options, and reconnects through psycopg2.connect after a
+    # failure. The remote rows run last, so later connections in this process get them too
+    psycopg2.connect = functools.partial(psycopg2.connect, **UTA_REMOTE_CONNECT_ARGS)
+
+    def make_uta_remote():
+        hdp = uta.connect(db_url=UTA_REMOTE_URL)
+        hdp.seqfetcher = seqfetcher
+        facts.update(uta_round_trip_facts(hdp))
+        count_calls(hdp, ["_fetchone", "_fetchall"], calls)
+        return hdp
+
+    print(f"(public remote UTA measured on the first {len(remote_pairs)} pairs of the same set)")
+    r = run_config("UTA public remote", make_uta_remote, hp, remote_pairs,
+                   repeats, warmup=False, calls=calls)
+    facts.update(uta_remote_tps=round(r["median"], 2),
+                 uta_remote_tps_q1=round(r["q1"], 2),
+                 uta_remote_tps_q3=round(r["q3"], 2),
+                 uta_remote_n=len(remote_pairs),
+                 uta_remote_queries_per_hgvs=r["round_trips_per_hgvs"],
+                 uta_remote_wait_pct=r["wait_pct"],
+                 uta_remote_median=r["median"])
+    return facts
+
+
 def main():
     parser = argparse.ArgumentParser(description="Benchmark HGVS resolution throughput by backend.")
     parser.add_argument("--refseq-grch38", help="cdot GRCh38 RefSeq JSON.gz")
@@ -320,6 +358,10 @@ def main():
     parser.add_argument("--uta-remote-from", metavar="CSV",
                         help="with --skip-uta-remote: take the public remote UTA rows, which do "
                              "not depend on cdot, from this benchmark.csv of an earlier run")
+    parser.add_argument("--uta-remote-fallback", metavar="CSV",
+                        help="if the public remote UTA fails, take its rows from this benchmark.csv")
+    parser.add_argument("--only-uta-remote", action="store_true",
+                        help="measure only the public remote UTA rows (for a later --uta-remote-from)")
     parser.add_argument("--skip-rest", action="store_true", help="skip the REST configurations")
     parser.add_argument("--out", default="output/facts/benchmark.csv")
     parser.add_argument("--derive-only", metavar="CSV",
@@ -328,7 +370,7 @@ def main():
     if args.derive_only:
         derive_only(args.derive_only)
         return
-    if not args.refseq_grch38:
+    if not args.refseq_grch38 and not args.only_uta_remote:
         parser.error("--refseq-grch38 is required")
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -348,6 +390,13 @@ def main():
     # per-instance, so per-provider seqfetchers would give configurations
     # differently-warmed sequence layers.
     shared_seqfetcher = SeqFetcher()
+
+    if args.only_uta_remote:
+        r = uta_remote_facts(hp, pairs, shared_seqfetcher, args.repeats)
+        r.pop("uta_remote_median")
+        FACTS.write(Path(args.out), {"measured_date": time.strftime("%Y-%m-%d"), **r})
+        print(f"Written: {args.out}")
+        return
 
     facts = {"n_pairs": len(pairs), "n_repeats": args.repeats, "n_round_trips": N_ROUND_TRIPS,
              "measured_date": time.strftime("%Y-%m-%d")}
@@ -414,36 +463,21 @@ def main():
 
     # --- UTA public remote (subset: ~0.1 HGVS/s) -------------------------------
     if not args.skip_uta_remote:
-        remote_pairs = pairs[:UTA_REMOTE_N]
-
-        calls = [0, 0.0]
-
-        # hgvs passes no connection options, and reconnects through psycopg2.connect after a
-        # failure. The remote rows run last, so later connections in this process get them too
-        import psycopg2
-        psycopg2.connect = functools.partial(psycopg2.connect, **UTA_REMOTE_CONNECT_ARGS)
-
-        def make_uta_remote():
-            hdp = uta.connect(db_url=UTA_REMOTE_URL)
-            hdp.seqfetcher = shared_seqfetcher
-            facts.update(uta_round_trip_facts(hdp))
-            count_calls(hdp, ["_fetchone", "_fetchall"], calls)
-            return hdp
-
-        print(f"(public remote UTA measured on the first {len(remote_pairs)} pairs of the same set)")
-        r = run_config("UTA public remote", make_uta_remote, hp, remote_pairs,
-                       args.repeats, warmup=False, calls=calls)
-        medians["uta_remote_tps"] = r["median"]
-        facts.update(uta_remote_tps=round(r["median"], 2),
-                     uta_remote_tps_q1=round(r["q1"], 2),
-                     uta_remote_tps_q3=round(r["q3"], 2),
-                     uta_remote_n=len(remote_pairs),
-                     uta_remote_queries_per_hgvs=r["round_trips_per_hgvs"],
-                     uta_remote_wait_pct=r["wait_pct"])
-
-    elif args.uta_remote_from:
-        carry_over(facts, args.uta_remote_from, UTA_REMOTE_FACTS)
+        try:
+            r = uta_remote_facts(hp, pairs, shared_seqfetcher, args.repeats)
+        except (Exception, SystemExit) as e:
+            if not args.uta_remote_fallback:
+                raise
+            print(f"WARNING: public UTA failed ({e}): its rows are kept from {args.uta_remote_fallback}")
+            args.uta_remote_from = args.uta_remote_fallback
+        else:
+            facts.update(r)
+            medians["uta_remote_tps"] = r["uta_remote_median"]
+    if "uta_remote_tps" not in medians and args.uta_remote_from:
+        kept = read_facts(args.uta_remote_from)  # an older file may lack the newer rows
+        carry_over(facts, args.uta_remote_from, [f for f in UTA_REMOTE_FACTS if f in kept])
         medians["uta_remote_tps"] = float(facts["uta_remote_tps"])
+    facts.pop("uta_remote_median", None)
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
