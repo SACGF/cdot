@@ -75,7 +75,8 @@ variantgrid_private and shariant-admin, 2023 to 2025). Affiliation left blank at
 her GitHub comments give a QIMR Berghofer address, so ask her. Her name is as on GitHub (no
 middle initial), so confirm it with her.
 
-Author contributions (CRediT roles), as he gave them on 2026-12-16:
+Author contributions (CRediT roles), as he gave them on 2026-12-16, in the paper as
+`author_contributions.md` (after the Discussion):
 
 - Conceptualization, Software, Writing - original draft: David M Lawrence.
 - Software: James Andrews.

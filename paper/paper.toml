@@ -6,6 +6,7 @@ sections    = [
     "methods.md",
     "results.md",
     "discussion.md",
+    "author_contributions.md",
     "figures.md",
 ]
 supplementary = [
