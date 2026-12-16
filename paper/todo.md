@@ -36,14 +36,6 @@ None of these statements is in the paper yet.
 
 ## Small decisions for him
 
-- Snakemake reference (`Molder2021`) is version 2 on F1000Research; version 3 exists (23 Sep 2025,
-  DOI ending `.3`).
-- `bioinformatics.csl` is author-date; the journal wants numbered citations in order of
-  appearance (required only at revision).
-- Version-removal ablation (`version_removal` rule, facts under `unused_ok`): as built it cannot
-  fail (the pairs cite the current version, so the nearest version is the removed one: the check
-  refuses all 476, forced substitution matches all 476). Cut it, or rebuild it on pairs that cite
-  old versions.
 - VVTA benchmarked is `vvta_2025_02`; `vvta_2026_07` is downloaded to `/data/incoming/vvta/`, not
   restored. Methods says "latest UTA"; rerun the VVTA pass on 2026_07 or not.
 - Discussion limitations (review item 9): his sentences that cdot is human only (other species as
