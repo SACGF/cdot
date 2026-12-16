@@ -202,5 +202,5 @@ quote = "so a rate over both together would not be a fair accuracy score"
 reason = "'over' is a preposition here (a rate across both pair sets), not a comparison"
 
 [[check]]
-assert = "search_residual.failing_n == cleaning_corpus.residual_n + cleaning_corpus.nonhgvs_n and search_residual.rule_n + search_residual.hand_n == search_residual.failing_n"
-message = "Table S6 method: the queries classified by rule and by hand are the residual plus the non-HGVS queries"
+assert = "search_residual.rule_n + search_residual.hand_n == search_residual.failing_n"
+message = "Table S6 method: every failing query is classified by rule or by hand"

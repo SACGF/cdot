@@ -260,8 +260,11 @@ How the Table S6 classes were given: `classify_search_residual.py` (rule `search
 with `private_dir`) over `cdot_private/combined_search_hgvs.csv`. It writes the worksheet
 `cdot_private/residual_to_classify.csv`, one row per unique string that fails to parse after
 cleaning, with the class where a rule decides it. The rows with no `rule` are classified by
-hand in the `class` column, which a re-run keeps. `failing_n` is `residual_n` + `nonhgvs_n`
-of `cleaning_corpus.csv`. Run 2026-12-16 with the cdot 0.2.42 checkout.
+hand in the `class` column, which a re-run keeps. Run 2026-12-16 with the cdot 0.2.42
+checkout, over the corpus without gene ID searches (`HGNC:` and a symbol), which
+`process_search_hgvs.py` drops as not HGVS: 49 queries, leaving 37,556 rows. All 49 failed
+to parse before and after cleaning, so `failing_n` is 49 less than `residual_n` +
+`nonhgvs_n` of `cleaning_corpus.csv`, which still counts them.
 
 The counts in `residual_taxonomy.csv` are not from this worksheet yet. They are the LLM
 classification described under `cleaning_corpus.csv`, until the hand classes are typed in

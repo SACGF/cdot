@@ -1,6 +1,6 @@
 field,value,type
-failing_n,1048,count
+failing_n,999,count
 rule_n,746,count
-rule_pct,71.2,percent
-hand_n,302,count
-hand_strings_n,217,count
+rule_pct,74.7,percent
+hand_n,253,count
+hand_strings_n,195,count
