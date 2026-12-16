@@ -56,7 +56,7 @@ def parse_error(s):
 
 def classify(s):
     """ (class, rule) for a cleaned string, or ("", "") to leave it for classification by hand """
-    if re.match(r"[cgmnpr]\.", s):
+    if re.match(r"[cgmnpr]\.", s, re.IGNORECASE):
         return "No reference", "starts with the kind"
     if re.fullmatch(rf"{REFERENCE}:?[cgmnr]?", s):
         return "Truncated", "reference only"
