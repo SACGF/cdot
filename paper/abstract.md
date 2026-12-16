@@ -1,4 +1,4 @@
-# cdot: resolving as many HGVS strings as possible
+# cdot: resolving as many real-world HGVS strings as possible
 
 David M Lawrence^1,2,3,\*^, Emma Tudini^4^, James Andrews^1,2,3^, Thomas Litster^1,2,3^,
 Chung Hoow Kok^1,2,3^, Hamish S Scott^1,3^, Amanda B Spurdle^4^

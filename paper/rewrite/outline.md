@@ -434,10 +434,10 @@ three-part answer (I3) → what the paper provides and tests (I4).
   flagged).
 - **Added 2026-12-02 (the central goal, typed by him):** "cdot provides a number of additional
   functions and resources to existing HGVS libaries... appears to do many things but they are
-  all in service of the central goal of correctly resolving as many HGVS strings as possible."
+  all in service of the central goal of correctly resolving as many real-world HGVS strings as possible."
   Accepted, cut only, as the first sentence of the "We had to solve a number of problems"
   paragraph: "cdot appears to do many things but they are all in service of the central goal
-  of correctly resolving as many HGVS strings as possible."
+  of correctly resolving as many real-world HGVS strings as possible."
 - **Added 2026-12-02 (the two ways strings fail, typed by him while thinking about D1):**
   "Valid HGVS strings can fail to resolve (lack of data or tool support) and many real world
   strings are invalid. We aim to fix both". Accepted after the goal sentence, with "or tool
@@ -1996,7 +1996,7 @@ other repair tools (D3) → limitations (D4) → cdot as a general source others
 - **Must keep:** nothing.
 - **Your version:** (as typed 2026-12-03, two passes; accepted version below)
 
-  cdot came from solving our own problem of resolving as many HGVS strings as possible, including
+  cdot came from solving our own problem of resolving as many real-world HGVS strings as possible, including
   valid (legacy transcripts) and invalid user searches. We have built this into a standalone open
   source project at <github> released under the MIT licence so that the community can build upon
   our efforts.
@@ -2011,7 +2011,7 @@ other repair tools (D3) → limitations (D4) → cdot as a general source others
 
 - **Accepted (2026-12-03):**
 
-  cdot came from solving our own problem of resolving as many HGVS strings as possible, including
+  cdot came from solving our own problem of resolving as many real-world HGVS strings as possible, including
   valid strings from legacy data using obsolete transcripts, and invalid strings from user
   searches. We have built this into a standalone open source project at
   https://github.com/SACGF/cdot released under the MIT licence so that the community can build
@@ -2193,7 +2193,7 @@ strings, we were able to".
 
   To resolve transcript versions unavailable in a build, we allow opt-in version substitution
   with structure checks. Of the 8.4M where the check passed, none changed coordinates.
-  *Correction (as typed, 2026-12-07):* "resolving as many HGVS strings as possible"
+  *Correction (as typed, 2026-12-07):* "resolving as many real-world HGVS strings as possible"
   *Correction (as typed, 2026-12-07):* A first for Python HGVS libraries.
 - **In `abstract.md` since 2026-12-07, with A1, not yet cut for length (183 + 184 words).
   Draft (your words, numbers as facts, minimal fixes he asked Claude to make).**
@@ -2204,7 +2204,7 @@ strings, we were able to".
   counts before Ensembl T2T was added; the facts render 2.2M and 7.3x.
 
   We introduce cdot, an open source project and data source that complements existing HGVS
-  libraries in support of the goal of resolving as many HGVS strings as possible: providing
+  libraries in support of the goal of resolving as many real-world HGVS strings as possible: providing
   transcript versions, fixing malformed strings and substituting versions.
 
   We provide {{ (coverage.total_count / 1e6) | dp(1) }}M transcript/genome alignments
@@ -2278,7 +2278,7 @@ strings, we were able to".
   only of Ensembl transcripts as stored in UTA, as the Introduction says.]
 - First Results sentence: "which complements existing HGVS libraries by providing them with
   more transcript versions, and cleaning invalid HGVS strings" [In for "which complements
-  HGVS libraries with the goal of resolving as many HGVS strings as possible", which
+  HGVS libraries with the goal of resolving as many real-world HGVS strings as possible", which
   repeated the title.]
 - Cleaning sentence: "After cleaning free text HGVS entered by users in a search box,
   parsing improved from 91.7% to 97.3%." [In, the 2 numbers as facts. On "often" in the
