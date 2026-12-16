@@ -34,11 +34,6 @@ None of these statements is in the paper yet.
 - Order: co-authors read it, his remaining sentences, abstract to 150 words, Pangram, Zenodo,
   submit. Delete `rewrite/outline.md` after submission (and the line in `AGENTS.md` that points to it).
 
-## Small decisions for him
-
-- Discussion limitations (review item 9): his sentences that cdot is human only (other species as
-  a future direction) and that the private corpora cannot be reproduced.
-
 ## Supplement (AI text, to check)
 
 - Not checked against sources: "the live database gave the same rates" (UTA), the vvta_2025_02 and
