@@ -52,4 +52,4 @@ community, demonstrated by adoption by {{ adoption.n_projects }} projects outsid
 Python data providers (including MaveDB). There are
 {{ adoption.n_rust_projects }} Rust projects [@Hartmann2026; @HgvsRs; @FerroHgvs] that use the
 JSON data. {{ adoption.n_ensembl_projects | number_word | capitalize }} of {{ adoption.n_projects }} projects use
-cdot's Ensembl data, eg VarFish (Germany), showing cdot met a real need.
+cdot's Ensembl data, eg VarFish (Germany) [@Holtgrewe2020], showing cdot met a real need.

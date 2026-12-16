@@ -19,7 +19,7 @@ repositories via a search, so this is a lower bound. PyHGVS provides its own sim
 structures.
 
 The default implementation of the biocommons HGVS data provider is UTA, the Universal
-Transcript Archive [@Hart2020], which stores its transcript version alignments in a Postgres
+Transcript Archive [@Hart2015], which stores its transcript version alignments in a Postgres
 database. Adding new transcripts is a complex manual process that typically only ingests one
 new release at a time, so some historical releases are not present.
 
