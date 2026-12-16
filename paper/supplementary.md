@@ -703,7 +703,7 @@ left out. Percentages are of the {{ cleaning_corpus.residual_n | commas }}.
   align: left
 -->
 
-*Method and limitation:* a large language model (Claude Opus 4, Anthropic; 2026-06-17)
+*Method and limitation:* a large language model (Claude Opus 4.8, Anthropic; 2026-06-17)
 classified each unique string with the shared decision tree, giving one label per
 string. There was one rater and no second rating, so no inter-rater agreement (κ) is
 reported. The taxonomy is version `v1`. When a later cdot release rescued more of the

@@ -36,9 +36,6 @@ None of these statements is in the paper yet.
 
 ## Supplement
 
-- Table S6 says "Claude Opus 4, Anthropic; 2026-06-17". He says it was Claude Opus 5.5, but commits
-  around 2026-06-17 name Opus 4.8 and Opus 5.5 first appears in November: ask whether the
-  classification was redone later (date) or the model is 4.8.
 - Results, "The … that passed the check produced identical genomic coordinates": 2 of the
   9,309,446 did not resolve (`NM_012335` v4 to v1, no data), the rest all identical. His text;
   shown to him 2026-12-16.
