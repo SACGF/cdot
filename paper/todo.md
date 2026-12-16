@@ -36,6 +36,23 @@ None of these statements is in the paper yet.
 
 ## Supplement
 
+## Search corpus (cleaning numbers, Table 3, Table S6)
+
+- Strip false matches of the collection regex out of the corpus in `cdot_private`
+  `process_search_hgvs.py`, rather than counting them afterwards as non-HGVS. A gene ID search
+  such as `HGNC:BRCA2` is not an HGVS search (he found one on 2026-12-16 when reading
+  `cdot_private/residual_to_classify.csv`). Then rebuild the corpus and redo `cleaning_corpus.csv`,
+  Table 3 and Table S6, where `corpus_n` and `nonhgvs_n` change.
+- Table S6 by rule and by hand. The supplement now says a script classified what a rule
+  decides and DML classified the rest by hand, but the hand classification is not done and
+  the counts in `residual_taxonomy.csv` are still the LLM ones. To do: he types a class for
+  the 217 strings with no `rule` in `cdot_private/residual_to_classify.csv` (the 7 classes
+  of Table S6, or `Non-HGVS`); then recount `residual_taxonomy.csv`, and `nonhgvs_n`,
+  `residual_n`, `corpus_n` and the three `residual_*_pct` of `cleaning_corpus.csv`, from the
+  worksheet (sum the `queries` column per class), and drop the LLM paragraphs from
+  PROVENANCE. The rules put 312 queries in No reference where the LLM had 295, so the
+  classes will move.
+
 ## Re-measuring (if the co-authors' changes need it)
 
 Final re-measure of 2026-12-15: PyPI cdot 0.2.42, data_v0.2.41, ClinVar 2026-12. Config

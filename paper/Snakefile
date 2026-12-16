@@ -172,6 +172,7 @@ FROZEN_FACTS = ["literature.csv", "adoption.csv", "genomic_mismatch.csv",
 OPTIONAL_FACTS = {
     "lovd_comparison.csv": "lovd_checker",       # a clone of the LOVD checker, and PHP
     "historical.csv": "private_dir",             # the private Shariant corpus
+    "search_residual.csv": "private_dir",        # the private search corpus
     "vv_mutalyzer_comparison.csv": "vv_mutalyzer",  # the public services, by the author
 }
 # Not measured yet: once it is, it is optional like the others.
@@ -492,6 +493,18 @@ if config.get("private_dir"):
             "{SEQREPO_ENV} {PYTHON} {SCRIPTS}/benchmark_historical.py {input.corpus}"
             " --json {input.json} --uta-uri {params.uta} --vvta-uri {params.vvta}"
             " --facts-out {output} --keep-from {EMPIRICAL}/historical.csv"
+
+    rule search_residual:
+        """Rule-based first pass of the Table S6 classes over the private search corpus. The
+        worksheet beside the corpus lists the strings left to classify by hand, and keeps the
+        classes typed into it. Only the counts are written as facts."""
+        input:  f"{config['private_dir']}/combined_search_hgvs.csv"
+        output: f"{GEN_FACTS}/search_residual.csv"
+        params:
+            worksheet = f"{config['private_dir']}/residual_to_classify.csv",
+        shell:
+            "{PYTHON} {SCRIPTS}/classify_search_residual.py {input}"
+            " --worksheet {params.worksheet} --facts-out {output}"
 
 # ---------------------------------------------------------------------------
 # ClinVar: pairs

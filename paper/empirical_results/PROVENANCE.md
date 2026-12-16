@@ -254,6 +254,19 @@ facts; edit the CSV to change the table.
   private cleaning corpus (frozen LLM classification; see `cleaning_corpus.csv`). Percentages
   are of the 960 genuine-HGVS residual queries.
 
+## search_residual.csv
+
+How the Table S6 classes were given: `classify_search_residual.py` (rule `search_residual`,
+with `private_dir`) over `cdot_private/combined_search_hgvs.csv`. It writes the worksheet
+`cdot_private/residual_to_classify.csv`, one row per unique string that fails to parse after
+cleaning, with the class where a rule decides it. The rows with no `rule` are classified by
+hand in the `class` column, which a re-run keeps. `failing_n` is `residual_n` + `nonhgvs_n`
+of `cleaning_corpus.csv`. Run 2026-12-16 with the cdot 0.2.42 checkout.
+
+The counts in `residual_taxonomy.csv` are not from this worksheet yet. They are the LLM
+classification described under `cleaning_corpus.csv`, until the hand classes are typed in
+and the table is recounted from the worksheet (`paper/todo.md`).
+
 ## cleaning_corpus.csv (frozen, Tier 2)
 
 R4 production cleaning-corpus headline numbers, transcribed from a deterministic run of

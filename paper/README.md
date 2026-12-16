@@ -143,7 +143,7 @@ clinvar_variant_summary: /path/to/variant_summary.txt.gz
 work_dir: /path/to/work            # pairs TSVs and pass tables, about 1.5 GB
 # optional: without the key the committed measurement is copied
 lovd_checker: /path/to/lovd-hgvs-checker/HGVS.php   # LOVD checker v1.2.2, needs PHP >= 7.4
-private_dir: /path/to/cdot_private                  # the private Shariant corpus
+private_dir: /path/to/cdot_private                  # the private Shariant and search corpora
 vv_mutalyzer: true                 # the public VariantValidator and Mutalyzer services
 skip_uta_remote: true              # keep the committed public UTA rows of Table 1 (saves 20 min)
 workers: 4                         # processes per ClinVar pass (default 1), see below
@@ -181,6 +181,7 @@ that directory.
 | `vv_mutalyzer_comparison.csv` | `vv_mutalyzer_comparison` (with `vv_mutalyzer`) | `vv_mutalyzer_head_to_head.py`, responses cached in `output/rest_cache/` | minutes from the cache, about 1 h without |
 | `clinvar.csv` | `clinvar_per_source_pass`, `clinvar` | `benchmark_resolution.py` over the committed pairs, `compute_clinvar_per_source.py` | 1 min |
 | `historical.csv` | `historical` (with `private_dir`) | `benchmark_historical.py` | 6 min |
+| `search_residual.csv` | `search_residual` (with `private_dir`) | `classify_search_residual.py` over the private search corpus | seconds |
 | (pairs TSVs) | `clinvar_pairs`, `clinvar_submitted_pairs` | `build_clinvar_pairs.py`, `build_clinvar_submitted_pairs.py --xml` | 5 min, 20 min |
 | (VCF pass table) | `vcf_pass` | `resolve_clinvar_pass.py` | 1 h 50 |
 | `clinvar_vcf.csv`, `clinvar_source_breakdown.csv` | `clinvar_vcf` | `summarize_clinvar_pass.py` | seconds |
@@ -225,6 +226,9 @@ To change one of these, edit the CSV and its entry in `PROVENANCE.md`.
   `residual_taxonomy.csv`), not regenerable here. No corpus string ever enters this repo.
   When the corpus is re-analysed (`cdot_private/analyze_cleaning.py`), transcribe the new
   aggregate numbers into those CSVs by hand. These are flagged `[private data]` in the text.
+  The Table S6 classes are given by `classify_search_residual.py` where a rule decides, and
+  by hand in the worksheet it writes into `cdot_private` (`residual_to_classify.csv`) for
+  the rest. How many queries each covers is `search_residual.csv`.
 
 To refresh one committed CSV without a whole re-measure (eg after editing its script),
 compute that file into `output/facts/` and copy it into `paper/empirical_results/`.

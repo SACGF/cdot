@@ -473,7 +473,7 @@ regular expression that collected the corpus, and are excluded from the counts a
 The remaining {{ cleaning_corpus.residual_pct | pct(1) }}
 ({{ cleaning_corpus.residual_n | commas }} queries) looked like HGVS and still failed to
 parse after cleaning. This is the limit of cleaning the string alone.
-Classified under a fixed decision-tree taxonomy
+Classified under a fixed set of classes
 (Supplementary Table S6), well over half is incomplete or reference-less input that no
 string-level cleaning can invent, about a quarter is in principle fixable by new cleaning
 rules, and the remaining
@@ -696,22 +696,22 @@ done since version 4.0.0 [@VariantValidator400].
 **[private data].** Each of the {{ cleaning_corpus.residual_n | commas }} queries of the
 private search corpus that look like HGVS but still fail to parse after cleaning
 (Supplementary Results, "What cleaning could not fix") is given one class from a fixed
-decision tree. The {{ cleaning_corpus.nonhgvs_n | int }} queries that are not HGVS are
+set. The {{ cleaning_corpus.nonhgvs_n | int }} queries that are not HGVS are
 left out. Percentages are of the {{ cleaning_corpus.residual_n | commas }}.
 
 <!-- include-csv: empirical_results/residual_taxonomy.csv
   align: left
 -->
 
-*Method and limitation:* a large language model (Claude Opus 4.8, Anthropic; 2026-06-17)
-classified each unique string with the shared decision tree, giving one label per
-string. There was one rater and no second rating, so no inter-rater agreement (κ) is
-reported. The taxonomy is version `v1`. When a later cdot release rescued more of the
-residual queries, those queries alone were removed from the class the earlier rating
-had given them (delta re-rating by Claude Fable 5, Claude Opus 5.5 and Claude Fable 5.2,
-Anthropic, on 2026-08-17, 2026-11-02 and 2026-12-09), and no other class changed. Queries
-added by a later export of the search logs (2026-12-15) were classified alone, under the
-same classes, by Claude Opus 5.5. Counts
+*Method and limitation:* a script (`paper/scripts/classify_search_residual.py`) first
+classified the queries that a simple rule decides. For example, a query that starts with
+`c.` has no reference, and one that ends at a position has no edit. The rules decided
+{{ search_residual.rule_n | commas }} of the {{ search_residual.failing_n | commas }}
+queries that fail to parse after cleaning ({{ search_residual.rule_pct | pct(1) }}), a
+count that includes the queries that are not HGVS. One author (DML) classified the other
+{{ search_residual.hand_n | commas }} by hand
+({{ search_residual.hand_strings_n | commas }} unique strings). There was no second
+rating, so no inter-rater agreement (κ) is reported. Counts
 are for the cdot client {{ clinvar_vcf._prov.tools.cdot }}. The examples are synthesised
 from public `NM_000059.4` and `NM_001754.5`, and no corpus string is reproduced.
 
