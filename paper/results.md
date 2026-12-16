@@ -171,7 +171,6 @@ versions were identical across GRCh37, GRCh38 and T2T, so the check is robust ev
 when the requested transcript version was never aligned to the desired build. The check
 flagged {{ version_safety_validation.unsafe_substitutions_pct | pct(1) }} of the
 {{ version_safety_validation.n_potential_substitutions | commas }} potential ClinVar
-transcript version substitutions. The
+transcript version substitutions. Of the
 {{ version_safety_validation.n_safe_substitutions | commas }} that passed the check:
-two results returned no data, the {{ version_safety_validation.n_resolved_under_w | commas }}
-produced identical genomic coordinates after substitution.
+two results returned no data, all others produced identical genomic coordinates after substitution.
