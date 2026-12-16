@@ -205,6 +205,7 @@ PAPER_SOURCES = [
     "paper/supplementary.md",
     "paper/references.bib",
     "paper/oup-scimed-numeric.csl",
+    "paper/reference.docx",
     "paper/paper.toml",
 ]
 
