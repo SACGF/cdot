@@ -208,3 +208,7 @@ message = "Table S8: pairs that failed with any other error are in no row"
 [[ok]]
 quote = "so a rate over both together would not be a fair accuracy score"
 reason = "'over' is a preposition here (a rate across both pair sets), not a comparison"
+
+[[ok]]
+quote = "Claude Opus 4.8, Anthropic; 2026-06-17"
+reason = "model name, not a measurement"
