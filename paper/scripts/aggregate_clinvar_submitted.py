@@ -12,6 +12,8 @@ pass tables (``resolve_clinvar_pass.py --uta``, with ``UTA_DB_URL`` naming each)
                      ``clean_hgvs_with_transcripts``) ``correct``
     regressions      the reverse
     era_old/mid/recent  earliest SCV submission year 2008-2015 / 2016-2020 / 2021 on
+    uta_missed_2024_2025_*  pairs first submitted in 2024 or 2025 that UTA does not match, by
+                     where UTA aligns the cited version: GRCh38, GRCh37 only, or no chromosome
 
 ``--by-year-out`` writes the same head-to-head by the year a pair was first submitted
 (``clinvar_submitted_by_year.csv``, Figure 2): ``y<year>_n``, ``y<year>_cdot_pct``,
@@ -99,7 +101,20 @@ def vvta_diff_row(pair, cdot_row, vvta_row):
             cdot_row["converted_g"], cdot_row["fixed_bucket"], vvta_row["bucket"], vvta_row["converted_g"]]
 
 
-def join_passes(pairs_tsv, cdot_csv, uta_csv, vvta_csv, vvta_diff_writer=None):
+def uta_chromosome_acs(dump_csv):
+    """The accession.versions a UTA dump CSV aligns to a chromosome (an NC_ contig)."""
+    with open(dump_csv) as fh:
+        return {row["ac"] for row in csv.DictReader(fh) if row["contig"].startswith("NC_")}
+
+
+def uta_alignment_of(tx_version, uta_acs):
+    """Where UTA aligns a transcript version: grch38, grch37_only or no_chrom."""
+    if tx_version in uta_acs["GRCh38"]:
+        return "grch38"
+    return "grch37_only" if tx_version in uta_acs["GRCh37"] else "no_chrom"
+
+
+def join_passes(pairs_tsv, cdot_csv, uta_csv, vvta_csv, uta_acs, vvta_diff_writer=None):
     """Return (counts, residual, cited): the head-to-head counts, (c_hgvs, fixed_bucket) for
     each pair cdot does not match after ``clean_hgvs_with_transcripts``, and the number of
     pairs citing each transcript accession.version."""
@@ -134,6 +149,9 @@ def join_passes(pairs_tsv, cdot_csv, uta_csv, vvta_csv, vvta_diff_writer=None):
                 if name != "cdot":
                     counts[f"cdot_not_{name}"] += cdot_ok and not ok[name]
                     counts[f"{name}_only"] += ok[name] and not cdot_ok
+            if year in ("2024", "2025") and not ok["uta"] and version is not None:
+                counts["uta_missed_2024_2025_n"] += 1
+                counts[f"uta_missed_2024_2025_{uta_alignment_of(f'{accession}.{version}', uta_acs)}"] += 1
             if vvta_diff_writer and (diff := vvta_diff_row(pair, cdot_row, row_of["vvta"])):
                 vvta_diff_writer.writerow(diff)
             if not fixed_ok:
@@ -188,6 +206,8 @@ def main():
     ap.add_argument("--cdot-pass", required=True, help="cdot pass table (--with-fixes)")
     ap.add_argument("--uta-pass", required=True, help="UTA pass table")
     ap.add_argument("--vvta-pass", required=True, help="VVTA pass table")
+    ap.add_argument("--uta-grch37", required=True, help="UTA GRCh37 dump CSV (the UTA the pass used)")
+    ap.add_argument("--uta-grch38", required=True, help="UTA GRCh38 dump CSV")
     ap.add_argument("--version-age", required=True, help="compute_submitted_version_age.py facts")
     ap.add_argument("--submitter-attribution", required=True, help="submitter_attribution.py facts")
     ap.add_argument("--json", required=True, help="cdot JSON.gz the cdot pass used")
@@ -203,8 +223,9 @@ def main():
     with open(args.vvta_diff_out or "/dev/null", "w", newline="") as f:
         diff_writer = csv.writer(f, lineterminator="\n")
         diff_writer.writerow(VVTA_DIFF_FIELDS)
+        uta_acs = {"GRCh37": uta_chromosome_acs(args.uta_grch37), "GRCh38": uta_chromosome_acs(args.uta_grch38)}
         counts, residual, cited = join_passes(args.pairs_file, args.cdot_pass, args.uta_pass, args.vvta_pass,
-                                       diff_writer)
+                                              uta_acs, diff_writer)
     provider = JSONDataProvider([args.json], seqfetcher=FastaSeqFetcher(args.fasta))
     classes, unclassified = classify_residual(residual, provider)
     n_no_official = count_no_official_alignment(cited, provider)
@@ -242,6 +263,10 @@ def main():
         "residual_pct": pct(len(residual), n),
         "n_no_official_alignment": n_no_official,
         "no_official_alignment_pct": pct(n_no_official, n),
+        "uta_missed_2024_2025_n": counts["uta_missed_2024_2025_n"],
+        **{f"uta_missed_2024_2025_{where}_pct": pct(counts[f"uta_missed_2024_2025_{where}"],
+                                                     counts["uta_missed_2024_2025_n"])
+           for where in ("grch38", "grch37_only", "no_chrom")},
     }
     for era in [*ERAS, "recent"]:
         era_n = counts[f"era_{era}_n"]

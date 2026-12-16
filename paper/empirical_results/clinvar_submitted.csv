@@ -29,6 +29,10 @@ residual_n,5762,count
 residual_pct,0.2,percent
 n_no_official_alignment,2058,count
 no_official_alignment_pct,0.1,percent
+uta_missed_2024_2025_n,487638,count
+uta_missed_2024_2025_grch38_pct,0.4,percent
+uta_missed_2024_2025_grch37_only_pct,77.4,percent
+uta_missed_2024_2025_no_chrom_pct,22.2,percent
 era_old_n,37674,count
 era_old_cdot_pct,98.7,percent
 era_old_uta_pct,76.2,percent

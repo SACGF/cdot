@@ -32,7 +32,7 @@ message = "'no tool falsely corrects any input'"
 
 [[ok]]
 quote = "sub-100% ceilings in the categories they otherwise fix are service-level rejections independent of the injected error, measured on the same uncorrupted originals: VariantValidator rejects … of the … valid originals (all"
-reason = "'all recent Ensembl transcripts' characterises the rejected cases"
+reason = "'all Ensembl transcripts' characterises the rejected cases"
 
 [[claim]]
 quote = "Preservation falls with every decile toward the 3' end"
@@ -87,6 +87,20 @@ message = "'The RefSeq gap invisible at the current-version ceiling (both backen
 quote = "lowest on the oldest submissions ... and lower on the newest than on 2016-2020"
 assert = "clinvar_submitted.era_old_uta_pct < clinvar_submitted.era_recent_uta_pct < clinvar_submitted.era_mid_uta_pct"
 message = "UTA by era: 'lowest on the oldest submissions ... and lower on the newest than on 2016-2020'"
+
+[[claim]]
+quote = "In 2024 and 2025, the 2 years with the most pairs, the … pairs UTA does not match mostly cite a version UTA aligns to GRCh37 only (…), or one it has no chromosome alignment for (…), rather than one it aligns to GRCh38 (…)"
+assert = "clinvar_submitted.uta_missed_2024_2025_grch37_only_pct + clinvar_submitted.uta_missed_2024_2025_no_chrom_pct > 90 and [clinvar_submitted_by_year.y2024_n, clinvar_submitted_by_year.y2025_n] | min > [clinvar_submitted_by_year.y2008_2015_n, clinvar_submitted_by_year.y2016_n, clinvar_submitted_by_year.y2017_n, clinvar_submitted_by_year.y2018_n, clinvar_submitted_by_year.y2019_n, clinvar_submitted_by_year.y2020_n, clinvar_submitted_by_year.y2021_n, clinvar_submitted_by_year.y2022_n, clinvar_submitted_by_year.y2023_n, clinvar_submitted_by_year.y2026_n] | max"
+message = "UTA's 2024-2025 misses are mostly GRCh37-only or unaligned versions, and those 2 years have the most pairs"
+
+[[claim]]
+quote = "The pair sets hold a much higher share of Ensembl descriptions than ClinVar does (… of the pairs, against … of the submitted strings)"
+assert = "clinvar.ensembl_pct > 10 * clinvar_submitted.ensembl_pct and clinvar.ensembl_pct > 10"
+message = "the pair sets' Ensembl share is far above ClinVar's submitted strings"
+
+[[ok]]
+quote = "Of … potential substitutions over … variants"
+reason = "'over' is a preposition here (substitutions across variants), not a comparison"
 
 [[claim]]
 quote = "is mostly descriptions that do not fit the cited version"
@@ -190,3 +204,7 @@ reason = "panel label: which pairs panel B shows"
 quote = "so the counts add up to less than the total"
 assert = "clinvar_submitted_residual.version_refused + clinvar_submitted_residual.unknown_accession + clinvar_submitted_residual.coordinate_drift + clinvar_submitted_residual.position_out_of_bounds + clinvar_submitted_residual.reference_mismatch + clinvar_submitted_residual.grammar_unsupported < clinvar_submitted_residual.n_residual"
 message = "Table S8: pairs that failed with any other error are in no row"
+
+[[ok]]
+quote = "so a rate over both together would not be a fair accuracy score"
+reason = "'over' is a preposition here (a rate across both pair sets), not a comparison"

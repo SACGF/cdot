@@ -34,17 +34,14 @@ None of these statements is in the paper yet.
 - Order: co-authors read it, his remaining sentences, abstract to 150 words, Pangram, Zenodo,
   submit. Delete `rewrite/outline.md` after submission (and the line in `AGENTS.md` that points to it).
 
-## Supplement (AI text, to check)
+## Supplement
 
-- Not checked against sources: "the live database gave the same rates" (UTA), the vvta_2025_02 and
-  VariantValidator 4.0.0 statements, the Table S6 model names and dates, "tens of gigabytes" for
-  the VCV XML, the pair sets holding a higher share of Ensembl than ClinVar.
-- `validate_safe_versions.py`, which gives the potential substitution numbers in Results, is not
-  described in the supplement.
-- The by-era text and its claim ("UTA by era", `supplementary.claims.toml`) were written with an
-  older explanation of UTA's 2024-2025 dip: about 77% of the pairs UTA misses then cite a version
-  UTA holds but aligns to GRCh37 only, about 22% a version it does not hold. Make the text agree
-  with the Figure S2 caption.
+- Table S6 says "Claude Opus 4, Anthropic; 2026-06-17". He says it was Claude Opus 5.5, but commits
+  around 2026-06-17 name Opus 4.8 and Opus 5.5 first appears in November: ask whether the
+  classification was redone later (date) or the model is 4.8.
+- Results, "The … that passed the check produced identical genomic coordinates": 2 of the
+  9,309,446 did not resolve (`NM_012335` v4 to v1, no data), the rest all identical. His text;
+  shown to him 2026-12-16.
 
 ## Re-measuring (if the co-authors' changes need it)
 

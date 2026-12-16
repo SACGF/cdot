@@ -241,7 +241,7 @@ ClinVar pair set.
 **Submitted-string corpus.** `build_clinvar_submitted_pairs.py` builds the
 submitted-string corpus (Results, ClinVar and clinical resolution accuracy) from a
 ClinVar VCV XML release (ClinVarVCVRelease_{{ versions.clinvar_version }}). It streams
-the XML, which is tens of gigabytes uncompressed (a pre-extracted table with one row per
+the XML, which is about 80 GB uncompressed (a pre-extracted table with one row per
 SCV is also accepted). For each ClinicalAssertion (SCV) it keeps, as written, the first
 RefSeq or Ensembl transcript c. or n. expression among the `Attribute[@Type="HGVS"]`
 values. This is what "the submitted string" means when an SCV has several HGVS
@@ -300,6 +300,24 @@ versions. It calls the steps of the shipped check on each consecutive pair of ve
 The same run bins preserved coding bases by relative CDS position (Supplementary Figure
 S1).
 
+`validate_safe_versions.py` tests the check on ClinVar. It takes the VCF-coordinate ClinVar
+pass resolved through cdot's RefSeq GRCh38 file and keeps each variant that resolved under
+the cited version and whose transcript cdot holds at another version on GRCh38. Each other
+version is a potential substitution, in either direction. The script runs the shipped check
+(`is_version_substitution_safe_by_accession()`, given the cited position) on each one and
+counts refusals by reason. It rewrites the variant to cite each version the check accepts,
+resolves it again with the same provider and genome FASTA, and compares the result with the
+coordinate from the cited version as a VCF tuple. A safe substitution that moved the
+coordinate would be a fault in the check, and one that did not resolve under the new version
+is counted apart, since there is no coordinate to compare. Of
+{{ version_safety_validation.n_potential_substitutions | commas }} potential substitutions
+over {{ version_safety_validation.n_variants_with_alt_version | commas }} variants, the check
+refused {{ version_safety_validation.n_unsafe_substitutions | commas }}
+({{ version_safety_validation.unsafe_substitutions_pct | pct(1) }}). Of the
+{{ version_safety_validation.n_safe_substitutions | commas }} it accepted,
+{{ version_safety_validation.n_resolved_under_w | commas }} resolved, and
+{{ version_safety_validation.n_coordinate_changes | int }} of those changed the coordinate.
+
 **Throughput.** `compute_benchmark.py` measures throughput (Table 2). Each configuration
 resolves the same committed set of {{ benchmark.n_pairs | commas }} ClinVar pairs through
 the same biocommons HGVS engine and the same sequence source (one shared local SeqRepo),
@@ -356,15 +374,17 @@ current-version check, the committed ClinVar [@Landrum2025] pair sets
 ENST preferred-transcript descriptions) were resolved through cdot, with transcript
 sequence spliced from a local genome FASTA so that no Ensembl pair is dropped for a
 sequence SeqRepo lacks. UTA's rate is membership of the exact cited accession.version in
-its GRCh38 alignment set, which is what resolution through UTA requires. The live
-database gave the same rates.
+its GRCh38 alignment set, which is what resolution through UTA requires. Querying the
+locally loaded database gave the same rates.
 
 On RefSeq the two backends were at parity (cdot {{ clinvar.cdot_refseq_pct | pct(1) }},
 UTA {{ clinvar.uta_refseq_pct | pct(1) }}).
 UTA stores no versioned Ensembl transcripts and no Ensembl alignments to GRCh38 (its
 Ensembl set is unversioned and aligned to GRCh37), so on the Ensembl set it resolved
 {{ clinvar.uta_ensembl_pct | pct(1) }} against cdot's {{ clinvar.cdot_ensembl_pct | pct(1) }}.
-The pair sets hold a much higher share of Ensembl descriptions than ClinVar does, so a
+The pair sets hold a much higher share of Ensembl descriptions than ClinVar does
+({{ clinvar.ensembl_pct | pct(1) }} of the pairs, against
+{{ clinvar_submitted.ensembl_pct | pct(1) }} of the submitted strings), so a
 rate over both together would not be a fair accuracy score, and we do not report one.
 
 ### Transcript versions cited in ClinVar submissions
@@ -407,6 +427,12 @@ submissions, {{ clinvar_submitted.era_mid_cdot_pct | pct(1) }} of 2016-2020 and
 {{ clinvar_submitted.era_mid_uta_pct | pct(1) }} and
 {{ clinvar_submitted.era_recent_uta_pct | pct(1) }}: lowest on the oldest submissions,
 which cite the most superseded versions, and lower on the newest than on 2016-2020 (Figure S2 has each year).
+In 2024 and 2025, the 2 years with the most pairs, the
+{{ clinvar_submitted.uta_missed_2024_2025_n | commas }} pairs UTA does not match mostly cite a
+version UTA aligns to GRCh37 only ({{ clinvar_submitted.uta_missed_2024_2025_grch37_only_pct | pct(1) }}),
+or one it has no chromosome alignment for
+({{ clinvar_submitted.uta_missed_2024_2025_no_chrom_pct | pct(1) }}), rather than one it aligns
+to GRCh38 ({{ clinvar_submitted.uta_missed_2024_2025_grch38_pct | pct(1) }}).
 
 Cleaning had little to rescue on these strings. `clean_hgvs_with_transcripts()` fixed
 {{ clinvar_submitted.rescued_by_fix | commas }} of the
@@ -654,7 +680,7 @@ The services' sub-100% ceilings in the categories they otherwise fix are
 service-level rejections independent of the injected error, measured on the same
 uncorrupted originals: VariantValidator rejects
 {{ vv_mutalyzer_comparison.vv_rejected_valid | int }} of the
-{{ vv_mutalyzer_comparison.originals_n | commas }} valid originals (all recent Ensembl
+{{ vv_mutalyzer_comparison.originals_n | commas }} valid originals (all Ensembl
 transcripts absent from its vvta_2025_02 database), and Mutalyzer rejects
 {{ vv_mutalyzer_comparison.mut_rejected_valid | int }} (`EINTRONIC`: intronic positions
 on a RefSeq transcript reference; it resolves intronic Ensembl descriptions).

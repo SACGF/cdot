@@ -131,7 +131,8 @@ ALLBUILDS = {
 # UTA: the local database the comparison runs use, and its GRCh38 alignment dump
 # (Homo_sapiens_GRCh38_UTA_20241220.csv for schema uta_20241220).
 UTA_SCHEMA = config.get("uta_uri", "").rsplit("/", 1)[-1] or cfg("uta_uri")
-UTA_DUMP = {"GRCh38": f"{cfg('uta_dump_dir')}/Homo_sapiens_GRCh38_{UTA_SCHEMA.upper()}.csv"}
+UTA_DUMP = {build: f"{cfg('uta_dump_dir')}/Homo_sapiens_{build}_{UTA_SCHEMA.upper()}.csv"
+            for build in ("GRCh37", "GRCh38")}
 
 FASTA = cfg("fasta")
 # The genome build every resolution and timing run is on.
@@ -720,6 +721,8 @@ rule clinvar_submitted:
         cdot_pass = SUBMITTED_PASS_CDOT,
         uta_pass  = SUBMITTED_PASS_UTA,
         vvta_pass = SUBMITTED_PASS_VVTA,
+        uta_grch37 = UTA_DUMP["GRCh37"],
+        uta_grch38 = UTA_DUMP["GRCh38"],
         version_age = f"{RUN}/clinvar_submitted_version_age.csv",
         submitter_attribution = f"{GEN_FACTS}/submitter_attribution.csv",
         json  = REFSEQ_GRCH38,
@@ -737,6 +740,7 @@ rule clinvar_submitted:
     shell:
         "{PYTHON} {SCRIPTS}/aggregate_clinvar_submitted.py {input.pairs}"
         " --cdot-pass {input.cdot_pass} --uta-pass {input.uta_pass} --vvta-pass {input.vvta_pass}"
+        " --uta-grch37 {input.uta_grch37} --uta-grch38 {input.uta_grch38}"
         " --version-age {input.version_age} --submitter-attribution {input.submitter_attribution}"
         " --json {input.json} --fasta {input.fasta} --clinvar {params.clinvar}"
         " --out {output.facts} --residual-out {output.residual} --by-year-out {output.by_year}"

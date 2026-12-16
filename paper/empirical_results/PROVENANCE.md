@@ -94,6 +94,10 @@ cdot-JSON conversion of UTA is NOT used because its splign projection under-coun
 
 ## clinvar_submitted.csv, clinvar_submitted_residual.csv
 
+`uta_missed_2024_2025_*` (added 2026-12-16): the aggregate run again on the final re-measure's
+pass tables with the UTA GRCh37 and GRCh38 dump CSVs (`--uta-grch37`, `--uta-grch38`); every
+other fact in the file came out unchanged.
+
 R2 submitted-HGVS ClinVar corpus facts: version-age distribution plus the cdot-vs-UTA
 comparison on strings as the submitting labs wrote them.
 
