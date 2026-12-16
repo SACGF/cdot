@@ -196,6 +196,7 @@ PAPER_SOURCES = [
     "paper/methods.md",
     "paper/results.md",
     "paper/discussion.md",
+    "paper/author_contributions.md",
     "paper/figures.md",
     "paper/figures/figure1.svg",
     "paper/figures/figure2_submitted_by_year.svg",
