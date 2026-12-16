@@ -80,7 +80,8 @@ FASTA file.
 Results from this paper that involve public data can be reproduced from a pipeline in this
 repository (`paper/scripts`, described in the Supplementary Methods). We used cdot code
 version {{ versions.cdot_version }}, data release {{ versions.cdot_data_version }},
-biocommons HGVS {{ versions.hgvs_version }}, latest UTA {{ versions.uta_version }} and VVTA {{ versions.vvta_version }}.
+biocommons HGVS {{ versions.hgvs_version }}, latest UTA {{ versions.uta_version }} and VVTA {{ versions.vvta_version }} (the version
+VariantValidator's production site runs).
 
 For HGVS resolution,
 we used ClinVar {{ versions.clinvar_version }} ({{ versions.build }} coordinate version) and the VCV XML as historical

@@ -36,8 +36,6 @@ None of these statements is in the paper yet.
 
 ## Small decisions for him
 
-- VVTA benchmarked is `vvta_2025_02`; `vvta_2026_07` is downloaded to `/data/incoming/vvta/`, not
-  restored. Methods says "latest UTA"; rerun the VVTA pass on 2026_07 or not.
 - Discussion limitations (review item 9): his sentences that cdot is human only (other species as
   a future direction) and that the private corpora cannot be reproduced.
 
