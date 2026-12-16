@@ -80,6 +80,6 @@ Author contributions (CRediT roles), as he gave them on 2026-12-16:
 - Conceptualization, Software, Writing - original draft: David M Lawrence.
 - Software: James Andrews.
 - Validation: Emma Tudini, Thomas Litster, Grace Pendlebury.
-- Project administration, Funding acquisition, Supervision: Chung Hoow Kok, Hamish S Scott,
-  Amanda B Spurdle.
+- Supervision: Chung Hoow Kok (not in the Shariant project, so not its administration or funding).
+- Project administration, Funding acquisition, Supervision: Hamish S Scott, Amanda B Spurdle.
 - Still to add: Writing - review & editing for every author who reads and comments on the draft.
