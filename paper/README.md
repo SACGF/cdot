@@ -191,7 +191,6 @@ that directory.
 | (submitter transcript versions TSV) | `submitter_transcript_versions` | `submitter_attribution.py --xml` | 21 min |
 | `submitter_attribution.csv` | `submitter_attribution` | `submitter_attribution.py --transcript-versions` | seconds |
 | `clinvar_submitted.csv`, `clinvar_submitted_residual.csv`, `clinvar_submitted_by_year.csv` (Figure 2, drawn by `make_submitted_year_figure.py`) | `submitted_version_age`, `clinvar_submitted` | `compute_submitted_version_age.py`, `aggregate_clinvar_submitted.py` | 2 min |
-| `version_removal.csv` | `version_removal` | `benchmark_resolution.py --recovery` over the committed RefSeq pairs | 1 min |
 | `benchmark.csv` | `benchmark` | `compute_benchmark.py` | 1 min, plus 20 for the public UTA rows |
 | `benchmark_clinvar_pairs.csv` | `benchmark_clinvar_pairs`, `benchmark_clinvar_pairs_facts` | `benchmark_clinvar_pairs.py` | 3 h 50 |
 

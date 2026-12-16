@@ -159,7 +159,6 @@ COMPUTED_FACTS = ["coverage.csv", "splign_comparison.csv", "sources.csv", "clean
                   "clinvar_submitted.csv", "clinvar_submitted_residual.csv",
                   "clinvar_submitted_by_year.csv",
                   "submitter_attribution.csv", "version_safety_validation.csv",
-                  "version_removal.csv",
                   "benchmark.csv", "benchmark_clinvar_pairs.csv", "versions.csv"]
 
 # Measured or counted by hand, or transcribed from published papers: only copied in.
@@ -202,7 +201,7 @@ PAPER_SOURCES = [
     "paper/figures/figure_s1_positional_drift.svg",
     "paper/supplementary.md",
     "paper/references.bib",
-    "paper/bioinformatics.csl",
+    "paper/oup-scimed-numeric.csl",
     "paper/paper.toml",
 ]
 
@@ -473,21 +472,6 @@ rule clinvar:
     shell:
         "{PYTHON} {SCRIPTS}/compute_clinvar_per_source.py {params.flags}"
         " --keep-from {EMPIRICAL}/clinvar.csv --out {output}"
-
-
-rule version_removal:
-    """The committed RefSeq pairs with each cited version replaced by one cdot does not
-    hold, so that get_best_transcript_version() has to substitute: how many the safety
-    check refuses and, with substitution forced, how many resolve to ClinVar's coordinate."""
-    input:
-        pairs = f"{TEST_PAIRS}/clinvar_hgvs_500.tsv",
-        json  = REFSEQ_GRCH38,
-        fasta = FASTA,
-    output: f"{GEN_FACTS}/version_removal.csv"
-    resources: mem_mb = JSON_MB
-    shell:
-        "{PYTHON} {SCRIPTS}/benchmark_resolution.py {input.pairs} --json {input.json}"
-        " --fasta {input.fasta} --recovery --version-removal-facts-out {output}"
 
 
 if config.get("private_dir"):
