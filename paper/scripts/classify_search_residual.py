@@ -23,7 +23,9 @@ from cdot.hgvs.clean import clean_hgvs
 from facts_io import FACTS
 
 POS = r"[-*]?\d+(?:[+-]\d+)?"
-UNCERTAIN_RANGE = rf"\({POS}_{POS}\)".replace(r"\d+", r"(?:\d+|\?)")
+# A position that may be unknown ("?", "68-?"), and a range end that may be uncertain ("(67+1_68-1)")
+UNKNOWN_POS = rf"(?:[-*]?\d+(?:[+-](?:\d+|\?))?|\?|\*)"
+UNCERTAIN_END = rf"(?:{UNKNOWN_POS}|\({UNKNOWN_POS}(?:_{UNKNOWN_POS})?\))"
 ACCESSION = r"(?:N[MRCG]_\d+\.\d+|ENST\d+\.\d+|LRG_\d+(?:t\d+)?)"
 REFERENCE = rf"(?:{ACCESSION}(?:\([A-Za-z0-9-]+\))?|[A-Za-z][A-Za-z0-9-]*)"
 EDIT_PREFIX = "d|de|deli|delin|delins|du|i|in|ins"
@@ -74,19 +76,35 @@ def classify(s):
     body = m.group(3)
     if re.fullmatch(rf"[\d+\-*_()?]*(?:[ACGT]+>?|{EDIT_PREFIX})?", body):
         return "Truncated", "no complete edit"
-    if re.fullmatch(rf"{POS}(?:_{POS})?(?:del)?ins\(?\d+\)?", body):
+    interval = rf"{POS}(?:_{POS})?"
+    if re.fullmatch(rf"{interval}(?:del\d*)?ins\(?\d+\)?", body):
         return "Insertion (length only)", "ins and a number"
-    if re.fullmatch(rf"{UNCERTAIN_RANGE}_{UNCERTAIN_RANGE}(?:del|dup)", body):
+    if re.fullmatch(rf"{UNCERTAIN_END}_{UNCERTAIN_END}(?:del|dup)", body) and re.search(r"[?(]", body):
         return "Grammar gap", "uncertain range"
     if re.fullmatch(r"\[[^\[\]]+;[^\[\]]+\]", body):
         return "Grammar gap", "allele"
-    if re.fullmatch(rf"{POS}[ACGT]+\[\d+\]", body):
+    if re.fullmatch(rf"{interval}[ACGT]+\[\d+\]", body):
         return "Grammar gap", "repeat"
+    if re.fullmatch(rf"{interval}(?:del)?ins\[[^\[\]]+\]", body):
+        return "Grammar gap", "complex insertion"
+    if re.fullmatch(rf"{interval}(?:del)?ins{POS}_{POS}", body):
+        return "Grammar gap", "insertion of a range"
 
-    # A complete variant followed by punctuation, or by another variant
+    if re.fullmatch(rf"{interval}[ACGT]+>[ACGT]+", body):
+        return "Edit syntax", "substitution of more than one base"
+    if re.fullmatch(rf"{POS}(?:[ACGT]<[ACGT]|>[ACGT])", body):
+        return "Edit syntax", "substitution without a reference base or a >"
+    if re.fullmatch(r"[ACGT]\d+[ACGT]", body):
+        return "Edit syntax", "base before the position"
+    if re.fullmatch(rf"{interval}[A-Za-z]+", body):
+        return "Edit syntax", "not an edit"
+
+    # A complete variant with something after it: punctuation, another variant, or characters
+    # that are not more of the same edit
     for i in range(len(s) - 1, m.start(3), -1):
         if parses(s[:i]):
-            if re.match(rf"[^A-Za-z0-9]|(?:{REFERENCE}:)?[cgmn]\.\d", s[i:]):
+            tail = s[i:]
+            if re.search(r"^[^A-Za-z0-9]|[cgmn]\.[-*\d]", tail) or not re.search(r">|del|ins|dup|inv|^[ACGT]+$", tail):
                 return "Trailing / concatenated", "a prefix parses"
             break
     return "", ""

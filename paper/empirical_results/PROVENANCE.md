@@ -263,8 +263,8 @@ cleaning, with the class where a rule decides it. The rows with no `rule` are cl
 hand in the `class` column, which a re-run keeps. Run 2026-12-16 with the cdot 0.2.42
 checkout, over the corpus without the searches `process_search_hgvs.py` drops as not HGVS:
 ontology and gene IDs (`HGNC:` and a symbol), URLs, genomic coordinates with no variant,
-file and sample names, and pasted text of 8 words or more. That is 108 queries, leaving
-37,497 rows. 107 of them failed to parse before and after cleaning, so `failing_n` is 107
+SPDI, file and sample names, and pasted text of 8 words or more. That is 111 queries, leaving
+37,494 rows. 110 of them failed to parse before and after cleaning, so `failing_n` is 110
 less than `residual_n` + `nonhgvs_n` of `cleaning_corpus.csv`, which still counts them. The
 other is a pasted sentence that cleaning took a variant out of.
 
