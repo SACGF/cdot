@@ -27,6 +27,19 @@ work dir `/data/clinvar/2026-12/remeasure`, log `/data/clinvar/2026-12/remeasure
   paper (send reviewers the issue if asked).
 - Gone through with him: only the claim `uta_remote_round_trip_pct < 5` changed (now `< 10`, it
   measures 3 to 5.4%, 242829c). Everything else moved by noise.
+- References checked 2026-12-16 (d630157): every DOI resolved at doi.org and compared with its
+  Crossref record (title, year, journal, volume, pages, authors in order). Wrong DOIs (pointed at
+  other papers): Wright2023 (title and authors were also wrong; the real paper is "Importance of
+  adopting standardized MANE transcripts in clinical reporting"), Frankish2023, Goldfarb2025 (title
+  and co-authors also wrong), Pozo2022 (two papers mixed; now the 2022 APPRIS/MANE paper).
+  Wrong authors: Wang2018 (most of the list), Hart2015, Lefter2021. Wrong titles: Hart2020
+  (SeqRepo), Park2022. Frankish2023, Goldfarb2025, Pozo2022 and Park2022 are not cited.
+  VarFish's paper (Holtgrewe2020) is cited in the Discussion; the other GitHub-only entries
+  (LOVD checker, VariantGrid, ferro-hgvs, hgvs-weaver, PyHGVS, bioutils) have no paper. UTA is
+  now cited to Hart2015 (Hart2020 is the SeqRepo paper). The print was rebuilt after.
+- Author block added under the title in `abstract.md` (2026-12-16), from the list below
+  ("Author list"). Still to confirm with him: Lawrence, Andrews, Litster and Kok on all of
+  affiliations 1, 2 and 3.
 
 ## His feedback on the 2026-12-15 print
 
@@ -340,7 +353,7 @@ Running or owed on the agent VM:
     He asked whether that is fine for a less senior author; it is common for the author
     who did the work, and worth confirming with Scott and Spurdle. Nobody outside the
     group is on his list. Acknowledge the NCBI RefSeq, Ensembl and biocommons teams.
-  - The paper has no author block yet; add one to the build when the list is final.
+  - In the paper since 2026-12-16 (`abstract.md`, under the title).
 
 ## Review of 2026-12-11
 

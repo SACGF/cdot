@@ -1,5 +1,17 @@
 # cdot: resolving as many HGVS strings as possible
 
+David M Lawrence^1,2,3,\*^, Emma Tudini^4^, James Andrews^1,2,3^, Thomas Litster^1,2,3^,
+Chung Hoow Kok^1,2,3^, Hamish S Scott^1,3^, Amanda B Spurdle^4^
+
+^1^ Centre for Cancer Biology, Adelaide University and SA Pathology, Adelaide, SA 5000, Australia\
+^2^ Data and Bioinformatics Innovation, Department of Genetics and Molecular Pathology, SA Pathology,
+Adelaide, SA 5000, Australia\
+^3^ Department of Genetics and Molecular Pathology, Centre for Cancer Biology, SA Pathology,
+Adelaide, SA 5000, Australia\
+^4^ Population Health, QIMR Berghofer Medical Research Institute, Brisbane, QLD 4006, Australia
+
+^\*^ To whom correspondence should be addressed.
+
 # Abstract
 
 **Motivation:**
