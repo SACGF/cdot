@@ -261,9 +261,9 @@ with `private_dir`) over `cdot_private/combined_search_hgvs.csv`. It writes the 
 `cdot_private/residual_to_classify.csv`, one row per unique string that fails to parse after
 cleaning, with the class where a rule decides it. The rows with no `rule` are classified by
 hand in the `class` column, which a re-run keeps. Run 2026-12-16 with the cdot 0.2.42
-checkout, over the corpus without gene ID searches (`HGNC:` and a symbol), which
-`process_search_hgvs.py` drops as not HGVS: 49 queries, leaving 37,556 rows. All 49 failed
-to parse before and after cleaning, so `failing_n` is 49 less than `residual_n` +
+checkout, over the corpus without gene ID searches (`HGNC:` and a symbol) and URLs, which
+`process_search_hgvs.py` drops as not HGVS: 49 and 3 queries, leaving 37,553 rows. All 52
+failed to parse before and after cleaning, so `failing_n` is 52 less than `residual_n` +
 `nonhgvs_n` of `cleaning_corpus.csv`, which still counts them.
 
 The counts in `residual_taxonomy.csv` are not from this worksheet yet. They are the LLM
