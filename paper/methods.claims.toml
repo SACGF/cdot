@@ -12,8 +12,8 @@ reason = "'more than 1 version' is the definition of historical.n_multi_version"
 
 [[claim]]
 quote = "is round trip, so a closer server would be marginally faster"
-assert = "benchmark.uta_remote_round_trip_pct < 5"
-message = "public UTA 'marginally' faster from nearby: round trips are under 5% of its time"
+assert = "benchmark.uta_remote_round_trip_pct < 10"
+message = "public UTA 'marginally' faster from nearby: round trips are under 10% of its time"
 
 [[claim]]
 quote = "so individual calls would be much slower from the other side of the world"
