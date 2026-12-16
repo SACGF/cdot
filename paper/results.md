@@ -172,5 +172,6 @@ when the requested transcript version was never aligned to the desired build. Th
 flagged {{ version_safety_validation.unsafe_substitutions_pct | pct(1) }} of the
 {{ version_safety_validation.n_potential_substitutions | commas }} potential ClinVar
 transcript version substitutions. The
-{{ version_safety_validation.n_safe_substitutions | commas }} that passed the check
+{{ version_safety_validation.n_safe_substitutions | commas }} that passed the check:
+two results returned no data, the {{ version_safety_validation.n_resolved_under_w | commas }}
 produced identical genomic coordinates after substitution.

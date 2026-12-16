@@ -36,10 +36,6 @@ None of these statements is in the paper yet.
 
 ## Supplement
 
-- Results, "The … that passed the check produced identical genomic coordinates": 2 of the
-  9,309,446 did not resolve (`NM_012335` v4 to v1, no data), the rest all identical. His text;
-  shown to him 2026-12-16.
-
 ## Re-measuring (if the co-authors' changes need it)
 
 Final re-measure of 2026-12-15: PyPI cdot 0.2.42, data_v0.2.41, ClinVar 2026-12. Config
