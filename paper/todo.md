@@ -38,8 +38,8 @@ work dir `/data/clinvar/2026-12/remeasure`, log `/data/clinvar/2026-12/remeasure
   (LOVD checker, VariantGrid, ferro-hgvs, hgvs-weaver, PyHGVS, bioutils) have no paper. UTA is
   now cited to Hart2015 (Hart2020 is the SeqRepo paper). The print was rebuilt after.
 - Author block added under the title in `abstract.md` (2026-12-16), from the list below
-  ("Author list"). Still to confirm with him: Lawrence, Andrews, Litster and Kok on all of
-  affiliations 1, 2 and 3.
+  ("Author list"). He confirmed Lawrence, Andrews, Litster and Kok are on all of affiliations
+  1, 2 and 3 (2026-12-16).
 
 ## His feedback on the 2026-12-15 print
 
@@ -346,9 +346,8 @@ Running or owed on the agent VM:
     University and SA Pathology, Adelaide 5000, Australia; (2) Data and Bioinformatics
     Innovation, Department of Genetics and Molecular Pathology, SA Pathology, Adelaide
     5000, Australia; (3) Department of Genetics and Molecular Pathology, Centre for Cancer
-    Biology, SA Pathology, Adelaide 5000, Australia. Scott is 1 and 3. Lawrence, Andrews, Litster and Kok are read as
-    having all of 1, 2 and 3 (his paste listed the 3 under "Dave, James, Thomas, Chung
-    are"); confirm with him. The Shariant paper writes "Adelaide, SA 5000, Australia".
+    Biology, SA Pathology, Adelaide 5000, Australia. Scott is 1 and 3. Lawrence, Andrews, Litster and Kok have all of 1, 2 and
+    3 (confirmed 2026-12-16). The Shariant paper writes "Adelaide, SA 5000, Australia".
   - Corresponding author: David M Lawrence (2026-12-12), email filled in `abstract.md`.
     He asked whether that is fine for a less senior author; it is common for the author
     who did the work, and worth confirming with Scott and Spurdle. Nobody outside the
