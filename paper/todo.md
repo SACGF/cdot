@@ -3,33 +3,37 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`.
 
-## Next (written 2026-12-15, end of session; updated after the web-services pass)
+## Next (written 2026-12-16, after the final re-measure)
 
-1. Run the final re-measure (item 1 below). About 10 h with `--cores 1`: rehearsal 2's 5.5 h
-   (the full-ClinVar timing pass alone is about 4 h), plus about 1 h for the 2026-12 pairs (VCF and
-   VCV XML; a guess), 1.2 h for the UTA and VVTA passes (new work dir), 20 min submitter
-   attribution, and about 2.3 h for the web services (VV about 70 min, Mutalyzer 50, ClinGen 25).
-   To save about 2 h, once `clinvar_submitted_pairs.GRCh38.tsv` exists in the work dir (about 1 h
-   in), run the web passes beside it (network bound, little CPU or RAM):
-   `snakemake -s paper/Snakefile --cores 3 --configfile /data/clinvar/2026-12/remeasure.yaml
-   /data/clinvar/2026-12/remeasure/web_{vv,mutalyzer,clingen}_accuracy.csv
-   /data/clinvar/2026-12/remeasure/web_{vv,clingen}_batch_timing.csv`.
-   Check the public UTA answers first (it timed out on connect on 2026-12-15).
-   Until it has run, `vibepaper build` stops on the missing `benchmark.cdot_rest_wait_pct`.
-2. After it: commit the facts (section 4), read `vibepaper diff`, then go through with him what
-   moved. The web-service sentences, Table 2 caption, Figure 1, supplement fixes and items 5 to 7
-   of the feedback list were all done on 2026-12-15 against the interim facts (below), so only
-   the numbers should move. Check the 3 claims that wait for the run
-   (`cdot_rest_wait_pct` x2, "most of the failures being non-current versions") and that
-   VariantValidator's timed n is near 1,000 ("we timed each of the {n} requests above").
-3. Then print, send to the co-authors, fold in their comments (section 5).
+1. He sends the print to the co-authors: `output/cdot_2026-12-16.{pdf,docx}` and
+   `output/cdot_supplementary_2026-12-16.{pdf,docx}`, built from `main` at 242829c.
+2. Fold in their comments; re-measure again only if they need new or different facts.
+3. Clear old run files on /data (99% full) once he is happy with the facts: the detached
+   `/data/cdot/paper-remeasure-worktree-*` worktrees, the 2026-10 pass tables under
+   `/data/clinvar/2026-10/remeasure-2026-12-09/`, and the 2026-10 VCV XML (6 GB).
+
+Final re-measure: done 2026-12-15 (PyPI cdot 0.2.42, published data_v0.2.41, ClinVar 2026-12,
+web services on 1,000 pairs). Facts committed (0dc92d3), PROVENANCE "Current snapshot" updated,
+51/51 claims pass. Run files: worktree `/data/cdot/paper-remeasure-worktree-final-2026-12-15`,
+work dir `/data/clinvar/2026-12/remeasure`, log `/data/clinvar/2026-12/remeasure.log`.
+
+- The first attempt ran out of memory (8 forked workers of `submitted_pass_cdot`); resumed with
+  `workers: 4` in a 12 GB cgroup (`/data/clinvar/2026-12/run_remeasure_resume.sh`). The Snakefile
+  now has `resources: mem_mb` per heavy rule and `paper/profiles/default/` an 11 GB budget (2c0bf97).
+- VariantValidator returned 503/500 for 26 consecutive requests (an outage); the rule was run again
+  and they resolved (99.8%). Its one wrong answer (`NM_014747.2:c.379C>T`, 4 bases off) is a VVTA
+  GRCh38 alignment that numbers the transcript from 0 and drops 4 unaligned 5' bases. Noted on
+  SACGF/cdot_private#1 to raise with VariantValidator later; he decided not to mention it in the
+  paper (send reviewers the issue if asked).
+- Gone through with him: only the claim `uta_remote_round_trip_pct < 5` changed (now `< 10`, it
+  measures 3 to 5.4%, 242829c). Everything else moved by noise.
 
 ## His feedback on the 2026-12-15 print
 
 Gone through one at a time on 2026-12-15; what he decided is in `rewrite/outline.md`, "Edits of
 2026-12-15 (feedback on the print, one at a time)". Left:
 
-1. Update ClinVar from 2026-10 to 2026-12 for the full re-measure: ready, not run. Downloaded (md5
+1. Update ClinVar from 2026-10 to 2026-12 for the full re-measure: done 2026-12-15 (see Next). Downloaded (md5
    checked) to `/data/clinvar/2026-12/`: `ClinVarVCVRelease_2026-12.xml.gz`,
    `clinvar_20261208.GRCh38.vcf.gz`, `variant_summary.txt.gz` (2026-12-09). Config
    `/data/clinvar/2026-12/remeasure.yaml`: PyPI cdot 0.2.42 venv `/data/cdot/venv-cdot-0.2.42-pypi`,
@@ -79,7 +83,7 @@ Gone through one at a time on 2026-12-15; what he decided is in `rewrite/outline
    no longer credits the gap step (gapped pairs are skipped); "~0.1" now dp(2); "only 0.0% of
    cited versions" now the submitter-attribution counts; "0 cite an accession absent" now
    "None ..." when 0. Web-service timing added to the Supplementary Methods benchmark paragraph.
-7. "network accounts for 101%": fixed in `compute_benchmark.py`, waiting for the re-measure.
+7. "network accounts for 101%": fixed in `compute_benchmark.py`, measured in the final re-measure (83%).
     It was a separate `/capabilities` ping (slower than a transcript GET) x requests per HGVS,
     which came to more than the whole time. Now each request is timed during the passes:
     `cdot_rest_wait_pct` and `cdot_rest_wait_ms_per_hgvs` (85% on a 40-pair test) replace
@@ -126,7 +130,7 @@ Merged straight into `main` at his request (no PR: all human edits). `paper/empi
 holds rehearsal 2's facts (PROVENANCE.md, "Current snapshot"), so CI's paper checks pass; the
 print and sending to the co-authors were not done before the merge.
 
-### 4. Final re-measure (on PyPI cdot 0.2.42 and the published data_v0.2.41)
+### 4. Final re-measure (on PyPI cdot 0.2.42 and the published data_v0.2.41): done 2026-12-15
 
 After the merge to main. Run it again if the co-authors' changes need new or different facts.
 
