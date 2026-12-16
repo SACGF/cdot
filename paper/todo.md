@@ -64,7 +64,22 @@ Final re-measure of 2026-12-15: PyPI cdot 0.2.42, data_v0.2.41, ClinVar 2026-12.
 
 ## Author list (given 2026-12-12, in the paper since 2026-12-16)
 
-David M Lawrence, Emma Tudini, James Andrews, Thomas Litster, Chung Hoow Kok, Hamish S Scott,
-Amanda B Spurdle. Affiliations: Lawrence, Andrews, Litster, Kok 1, 2 and 3 (confirmed 2026-12-16);
+David M Lawrence, Emma Tudini, James Andrews, Thomas Litster, Grace Pendlebury, Chung Hoow Kok,
+Hamish S Scott, Amanda B Spurdle. Affiliations: Lawrence, Andrews, Litster, Kok 1, 2 and 3 (confirmed 2026-12-16);
 Scott 1 and 3; Tudini and Spurdle QIMR (as in the Shariant paper, Tudini 2022). Litster and Kok
 are not on the Shariant paper, so their names are as he gave them.
+
+Pendlebury added after Litster on 2026-12-16, for testing HGVS search and cleaning in
+VariantGrid/Shariant (12 issues with HGVS in the title across SACGF/variantgrid,
+variantgrid_private and shariant-admin, 2023 to 2025). Affiliation left blank at his request;
+her GitHub comments give a QIMR Berghofer address, so ask her. Her name is as on GitHub (no
+middle initial), so confirm it with her.
+
+Author contributions (CRediT roles), as he gave them on 2026-12-16:
+
+- Conceptualization, Software, Writing - original draft: David M Lawrence.
+- Software: James Andrews.
+- Validation: Emma Tudini, Thomas Litster, Grace Pendlebury.
+- Project administration, Funding acquisition, Supervision: Chung Hoow Kok, Hamish S Scott,
+  Amanda B Spurdle.
+- Still to add: Writing - review & editing for every author who reads and comments on the draft.

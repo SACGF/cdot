@@ -1,7 +1,7 @@
 # cdot: resolving as many real-world HGVS strings as possible
 
 David M Lawrence^1,2,3,\*^, Emma Tudini^4^, James Andrews^1,2,3^, Thomas Litster^1,2,3^,
-Chung Hoow Kok^1,2,3^, Hamish S Scott^1,3^, Amanda B Spurdle^4^
+Grace Pendlebury, Chung Hoow Kok^1,2,3^, Hamish S Scott^1,3^, Amanda B Spurdle^4^
 
 ^1^ Centre for Cancer Biology, Adelaide University and SA Pathology, Adelaide, SA 5000, Australia\
 ^2^ Data and Bioinformatics Innovation, Department of Genetics and Molecular Pathology, SA Pathology,
