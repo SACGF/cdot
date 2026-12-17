@@ -54,7 +54,7 @@ test = [
 paper = [
     "snakemake",
     # Keep CI's pin (.github/workflows/tests.yml) in step.
-    "vibepaper==0.13.0",
+    "vibepaper==0.14.0",
     "weasyprint",
 ]
 

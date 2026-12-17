@@ -69,7 +69,7 @@ public/private fact model.
   `lint --unused` lists facts the paper never cites; list ones kept on purpose under
   `[lint] unused_ok`. `[limits]` in `paper.toml` holds the journal's ~5,000-word main-text
   limit; `vibepaper wordcount` prints the counts.
-- **vibepaper 0.13.0** (`vibepaper==0.13.0`, pinned in the `paper` extra and in CI). To
+- **vibepaper 0.14.0** (`vibepaper==0.14.0`, pinned in the `paper` extra and in CI). To
   move to a new release, follow vibepaper's `UPGRADE_PROMPT.md`.
 - **Facts are typed.** Every facts CSV is vertical (`field,value,type`). Scripts write
   them with `FACTS.write()` from `scripts/facts_io.py` (a vibepaper `FactsWriter`), which

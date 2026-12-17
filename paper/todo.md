@@ -30,6 +30,10 @@ None of these statements is in the paper yet.
   at most 150.
 - Archive `data_v0.2.41` and the `v0.2.42` code on Zenodo, fill `[Zenodo DOI]` in `abstract.md`.
 - A web server must be HTTPS, have its URL in the manuscript and be supported for 3 years.
+- Fonts: Bioinformatics asks for no formatting at submission, only at revision after acceptance
+  (`bioinformatics_submission_guide.md`). `reference.docx` is Times New Roman 12 pt, and
+  vibepaper 0.14's PDF default matches it (checked 2026-12-17). Revisit at revision, or if the
+  paper moves to another journal.
 - Length: Original Paper, 7 pages, about 5,000 words (main text 4,364 on 2026-12-16).
 - Order: co-authors read it, his remaining sentences, abstract to 150 words, Pangram, Zenodo,
   submit. Delete `rewrite/outline.md` after submission (and the line in `AGENTS.md` that points to it).

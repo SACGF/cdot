@@ -53,7 +53,7 @@ cp paper/empirical_results/*.csv paper/empirical_results/*.provenance.json outpu
 Use this for editing prose, checking layout, or any rebuild where the numbers
 haven't changed.
 
-The templates use vibepaper 0.13.0 (the `paper` extra pins it). The sections are plain Markdown
+The templates use vibepaper 0.14.0 (the `paper` extra pins it). The sections are plain Markdown
 plus `{{ fact }}` references with word filters and typed facts (`{{ x_pct | pct(1) }}`).
 The checks on the wording live beside each section in a **claims sidecar**
 (`results.md` → `results.claims.toml`): a `[[claim]]` quotes the wording it checks and
