@@ -6,8 +6,6 @@ This file provides guidance to AI coding agents (Claude Code, Codex, etc.) when 
 
 **cdot** converts RefSeq/Ensembl GTF/GFF3 annotation files into JSON format, providing high-performance transcript data for two Python HGVS variant annotation libraries: **biocommons HGVS** and **PyHGVS**.
 
-Performance comparison: UTA public DB ~1s/transcript vs cdot JSON.gz ~500-1000 transcripts/second.
-
 ## Important Constraints
 
 **Never run code against full datasets.** Processing full GTF/GFF3 files or complete JSON.gz data releases takes a very long time. Always use test data (in `tests/`) when verifying changes. The test suite itself is not covered by this rule: it runs in a few seconds, so run it as often as you like (see [Test Suite](#test-suite)).
@@ -33,9 +31,7 @@ Do **NOT** add `CHANGELOG-data.md` entries for differences that come only from u
 
 **Upstream watch.** `docs/upstream_watch.md` has a row for each copy, workaround or pin we carry only until an upstream fix ships (eg the PAR table in `splign_alignments.py`, waiting on a `bioutils.par` release that installs on every Python we support). The SessionStart hook in `.claude/settings.json` says when a row's `Next check` date has passed. Run that row's check, then record the outcome, or carry out its `When resolved` steps. When you add a workaround for an upstream bug or missing release, add a row for it.
 
-**Benchmarking.** `paper/scripts/benchmark_resolution.py` resolves real ClinVar (g.HGVS, c.HGVS) pairs (in `tests/test_data/clinvar_hgvs/`) through a pluggable provider (REST/JSON/UTA) to measure resolution accuracy, recovery (cleaning + version-bump), and speed; supports `--prefetch` and a local `--fasta`. This is how the README performance numbers are produced.
-
-**Sequence fetching: use `FastaSeqFetcher` (local genome FASTA) whenever Ensembl transcripts are involved.** Resolving a `c.`/`n.` HGVS needs the transcript sequence (biocommons `c_to_g` fetches it), served by SeqRepo, cdot's `FastaSeqFetcher` (splices the transcript's exon ranges out of a local genome FASTA), or `ChainedSeqFetcher` (tries several in order). SeqRepo is RefSeq-centric and does not hold every Ensembl (`ENST`) transcript sequence, so a SeqRepo-only run fails on those with `Failed to fetch ENST... from SeqRepo`, which surfaces as `no_data` and looks like a cdot coverage gap when it is really a sequence-layer gap. `FastaSeqFetcher` avoids this: it reproduces an Ensembl transcript exactly (Ensembl transcript sequence == genome), and it is also faster and offline (no remote NCBI fetch). Use it (or `ChainedSeqFetcher(SeqRepo, FastaSeqFetcher)`) for any Ensembl work or benchmark, e.g. `benchmark_resolution.py ... --fasta GENOME.fna.gz`. Caveats: (1) the FASTA must use the same contig names as cdot's data (NC_ accessions), so use the NCBI GRCh38 assembly (`GCF_000001405.39`, `NC_000001.11`...), not an Ensembl-named FASTA (`1`,`2`,...); (2) `FastaSeqFetcher` is not guaranteed to match a curated RefSeq transcript exactly (RefSeq sequence can differ from the genome at a few positions), so for an exact RefSeq sequence prefer SeqRepo or chain SeqRepo first. On this dev machine the GRCh38 FASTA is `/data/annotation/fasta/GCF_000001405.39_GRCh38.p13_genomic.fna.gz` (indexed).
+**Benchmarking and sequence fetching.** Before benchmarking, or resolving Ensembl (`ENST`) HGVS, load the `benchmarking` skill (`.claude/skills/benchmarking/SKILL.md`): SeqRepo-only runs make Ensembl look like a cdot coverage gap.
 
 **Avoid AI writing tells in documentation and paper edits.** When writing or editing prose (docs, `README`, `paper/`, comments, commit/PR text), do not use em-dashes. Prefer plain punctuation: commas, periods, parentheses, or a rephrase. Also avoid other common LLM tells: "It's not just X, it's Y" constructions, hedging filler ("it's worth noting", "importantly", "delve"), over-use of bold for emphasis, and formulaic tricolon lists. Write plainly and directly, matching the voice of the surrounding text.
 
@@ -44,18 +40,6 @@ Do **NOT** add `CHANGELOG-data.md` entries for differences that come only from u
 ## Commands
 
 ```bash
-# Install for development
-pip install -e .
-
-# Run all tests
-python -m pytest tests/
-
-# Run a single test file
-python -m pytest tests/test_json_data_provider_refseq.py
-
-# Run a single test method
-python -m pytest tests/test_json_data_provider_refseq.py::TestJsonDataProvider::test_method_name
-
 # Convert GTF/GFF3 to JSON (data generation - not part of installed package)
 python generate_transcript_data/cdot_json.py gtf_or_gff [options]
 
@@ -86,58 +70,21 @@ Test data lives in `tests/test_data/`: small GTF/GFF3 slices (single genes, the 
 
 ## Architecture
 
-### Package Layout
-
-- **`cdot/hgvs/dataproviders/`** — Biocommons HGVS integration. Core class hierarchy: `AbstractJSONDataProvider` (implements `hgvs.dataproviders.interface.Interface`) → `LocalDataProvider` → `JSONDataProvider`. Also `EnsemblTarkDataProvider` for the Ensembl TARK REST API.
-- **`cdot/pyhgvs/`** — PyHGVS integration. `AbstractPyHGVSTranscriptFactory` → `JSONPyHGVSTranscriptFactory` / `RESTPyHGVSTranscriptFactory`. Handles both standard PyHGVS and the SACGF fork.
-- **`generate_transcript_data/`** — Data generation pipeline (not distributed as part of the pip package). Converts GTF/GFF3 files, enriches with gene info, and serializes to JSON.gz. Entry point: `cdot_json.py`.
-
 ### JSON Data Format
 
-Each transcript contains `id`, `gene_name`, `protein`, `start_codon`, `stop_codon`, and a `genome_builds` dict mapping build names (e.g., `"GRCh38"`) to coordinates:
-- `contig`: chromosome accession (e.g., `"NC_000007.14"`)
-- `strand`: `"+"` or `"-"`
-- `exons`: array of `[alt_start, alt_end, exon_id, cds_start, cds_end, gap_or_null]`
-
-Schema versioning (`cdot/__init__.py`) uses major.minor; clients validate compatibility on load. Current schema: v0.2.
-
 The typed models are in `cdot/models.py`. `docs/json_data_format.md` and `docs/cdot-json-schema.json` are generated from them by `generate_transcript_data/generate_json_docs.py` (field descriptions come from the docstring under each field), so never edit those two files by hand. After touching `models.py`, run `python generate_transcript_data/generate_json_docs.py` and commit the result; a test checks that the generated files match the models.
-
-### Key Data Flows
-
-**GTF/GFF3 → JSON** (`generate_transcript_data/`):
-1. Read the rows with `GFFReader` (`gff_reader.py`), then `gff_parser.py` (`GFF3Parser` or `GTFParser`) works out the gene/transcript/exon hierarchy for the file format
-2. Consortium-specific conventions (`annotation_consortium.py`: `RefSeq` / `Ensembl`, detected from the file or `--annotation-consortium`) supply HGNC, CCDS, protein versions, translation exceptions, RefSeq mito fakes
-3. `transcript_builder.py` collects the features and computes exons, CDS coords and codon positions (coordinate maths in `transcript_coordinates.py`). Output must stay byte-identical to `tests/test_data/gff_parser_golden/` (`tests/test_gff_parser_golden.py`)
-3. Normalize contig names via bioutils assemblies
-4. Convert CIGAR strings for alignment gaps
-5. Optionally merge sources (`merge_historical`) or combine genome builds (`combine_builds`)
-6. Serialize to JSON.gz using `SortedSetEncoder`
-
-**JSON → HGVS queries** (`cdot/hgvs/dataproviders/json_data_provider.py`):
-1. Load JSON.gz into memory; build interval trees for region queries and gene/contig→transcript mappings
-2. Respond to biocommons HGVS interface methods: `get_tx_exons`, `get_tx_info`, `get_tx_for_region`, etc.
-3. Sequence fetching: `ChainedSeqFetcher` tries multiple sources; `FastaSeqFetcher` for local FASTA files
 
 ### Data Sources
 
 `generate_transcript_data/cdot_transcripts.yaml` defines all transcript sources: Ensembl GTF (releases 81–116, GRCh37/GRCh38), RefSeq GFF3, cdot's own splign alignments, and T2T-CHM13v2.0. When sources are merged, newer entries override older ones.
 
-Adding a source touches more than the yaml. Checklist:
-
-1. `generate_transcript_data/cdot_transcripts.yaml` (and `ensembl_gencode.csv` for a new Ensembl release).
-2. The per-source release assets need no edit: `generate_transcript_data/release_assets.py` lists what a release ships from the yaml (the merged files, and the newest 2 annotation releases of each consortium and build as files of their own), for `.github/workflows/data_release.yml` and `github_release_upload.sh`. A source added at the end of its build is shipped, and the one that was second newest is no longer.
-3. The file tables in `docs/release_files.md`, which list every asset a data release ships.
-4. The example release number in `docs/create_data_from_scratch.md`.
-5. `CHANGELOG-data.md`.
-
-`docs/checking_for_new_sources.md` has the detail for each step (the GENCODE mapping, the parse check).
+Adding a source touches more than the yaml: load the `add-annotation-source` skill (`.claude/skills/add-annotation-source/SKILL.md`) for the checklist.
 
 ### Release Management
 
 **Releases are done manually by the maintainer.** You may start the data-release workflow to build a draft data release, eg to check data changes. Do not tag, publish to PyPI, or publish a GitHub release (including taking the data-release draft out of draft) unless the user explicitly asks for that specific step in that message. Preparing a release (version bumps, changelog headings, building to check) is fine when asked; answering a question about release tooling is not permission to release.
 
-After a data-release run, look at the merge job's "Check splign alignments" step (`gh run view <run-id> --log | grep "WARNING: GRCh"`). If it warns that RefSeq versions with no chromosome alignment were not given to splign, tell the user how many, and ask whether to regenerate the splign alignments (`docs/splign_alignments.md`).
+After a data-release run, load the `data-release` skill (`.claude/skills/data-release/SKILL.md`) for the checks to report.
 
 To check for new upstream annotation releases (Ensembl, RefSeq, GENCODE) and add them, follow `docs/checking_for_new_sources.md`.
 
