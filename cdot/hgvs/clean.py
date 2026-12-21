@@ -65,6 +65,7 @@ class HGVSFixCode(Enum):
     UPPERCASED_BASES             = "uppercased_bases"
     RECONSTRUCTED_STRUCTURE      = "reconstructed_structure"
     ADDED_MISSING_KIND           = "added_missing_kind"
+    FIXED_LEGACY_SUBSTITUTION    = "fixed_legacy_substitution"
     # Gene/transcript fixes (all WARNING)
     SWAPPED_GENE_TRANSCRIPT      = "swapped_gene_transcript"
     # g./m. HGVS with a genomic and a transcript accession: the genomic one is kept
@@ -146,6 +147,7 @@ class HGVSCleanOp(Enum):
     RECONSTRUCT_STRUCTURE    = "reconstruct_structure"
     LOWERCASE_MUTATION_TYPE  = "lowercase_mutation_type"
     UPPERCASE_BASES          = "uppercase_bases"
+    FIX_LEGACY_SUBSTITUTION  = "fix_legacy_substitution"
     ADD_MISSING_KIND         = "add_missing_kind"
     FIX_GENE_TRANSCRIPT      = "fix_gene_transcript"
     DROP_GENOMIC_REF_IN_PARENS = "drop_genomic_ref_in_parens"
@@ -290,13 +292,13 @@ def _reference_type(s: str) -> Optional[str]:
 # "NM_000059.4:c.68del p.(Glu23fs)". Any whitespace separates them (a tab is as
 # common as a space in pasted text), or a comma/semicolon/slash, which is removed
 # with the annotation ("NM_000059.4:c.68del, p.(Glu23fs)"), or nothing at all
-# ("NM_000059.4:c.68delp.(Glu23fs)"). The annotation may have its own protein
-# accession, bracketed or not ("NM_000059.4:c.68del (NP_000050.2:p.Glu23fs)").
-# Any other "p." straight after a colon is an allele, not an annotation.
+# ("NM_000059.4:c.68delp.(Glu23fs)"), or a colon ("NM_000059.4:c.68del: p.(Glu23fs)"),
+# as long as the part before it holds a nucleotide allele. The annotation may have
+# its own protein accession, bracketed or not ("NM_000059.4:c.68del (NP_000050.2:p.Glu23fs)").
 _PROTEIN_ACCESSION = (rf"(?:(?:{_alternation(_refseq_prefixes('Protein'))}|ENSP)\d+(?:\.\d+)?"
                       rf"|{_LRG_PREFIX}\d+p\d+)")
 _P_HGVS_REMOVAL = re.compile(
-    rf"^(?P<main>.*?)(?:\s*[,;/]\s*|\s*)(?<!:)(?:[(\[]?(?P<accession>(?i:{_PROTEIN_ACCESSION}))(?:\s*:\s*|\s+))?[(]?p\..*$")
+    rf"^(?P<main>.*?)(?:\s*[,;/:]\s*|\s*(?<!:))(?:[(\[]?(?P<accession>(?i:{_PROTEIN_ACCESSION}))(?:\s*:\s*|\s+))?[(]?p\..*$")
 # The part before the protein annotation must hold a nucleotide allele (a
 # non-protein kind, or something other than "p." after the colon). Otherwise the
 # "p." is the allele itself, eg "NP_000050.2 p.Arg1Gly", and must be kept.
@@ -391,6 +393,7 @@ _LEADING_JUNK = re.compile(r"GRCh\d+(?:\.p\d+)?[#\s]*|\\t|\s", re.IGNORECASE)
 # Characters that may end a valid HGVS string (eg "c.(?_-1)", "p.(=)", "c.*") or
 # be part of a truncated one, so are never stripped as a stray trailing mark
 _HGVS_END_CHARS = frozenset(")]=?*>+-_")
+_TRAILING_PLUS = re.compile(r"(?<=[A-Za-z])\+$")
 
 
 def _is_stray_mark(c: str) -> bool:
@@ -421,8 +424,16 @@ _PARENS_WRAPPED_ACCESSION = re.compile(rf"^\(({_ANY_ACCESSION_PREFIX}[\w.]+)\)(?
 # gene/transcript swap is then done by _fix_gene_transcript).
 _MISSING_COLON_BEFORE_KIND = re.compile(rf"(\([^)]+\))({_KIND}\.)", re.IGNORECASE)
 
-# Comma used in place of the c./g. dot, e.g. ":c,1811" -> ":c.1811"
-_KIND_COMMA = re.compile(rf":({_KIND}),", re.IGNORECASE)
+# Comma or underscore used in place of the c./g. dot, e.g. ":c,1811" or ":c_1811" -> ":c.1811"
+_KIND_COMMA = re.compile(rf":({_KIND})[,_]", re.IGNORECASE)
+# A bracket before the kind instead of after it, e.g. ":(c.100+1_101-1)_(200+1_201-1)del"
+# -> ":c.(100+1_101-1)_(200+1_201-1)del"
+_BRACKET_BEFORE_KIND = re.compile(rf":\(({_KIND})\.", re.IGNORECASE)
+# The version moved past the colon, e.g. "NM_000059.:4c.68del" -> "NM_000059.4:c.68del"
+_VERSION_AFTER_COLON = re.compile(
+    rf"^({_NON_LRG_ACCESSION_PREFIX}\d+)\.:(\d+)(?=(?:{_KIND})\.)", re.IGNORECASE)
+# Underscore in place of the version dot, e.g. "NM_000059_4:c.68del" -> "NM_000059.4:c.68del"
+_VERSION_UNDERSCORE = re.compile(rf"^({_NON_LRG_ACCESSION_PREFIX}\d+)_(\d+)(?=[:(])", re.IGNORECASE)
 # Colon used in place of the kind dot, e.g. ":c:1811" -> ":c.1811". The
 # lookahead keeps this from touching a normal ":c." (the second char is a dot,
 # not a coordinate).
@@ -430,12 +441,15 @@ _KIND_COLON = re.compile(rf":({_KIND}):(?=[\d*?(\-])", re.IGNORECASE)
 # Period used in place of the substitution '>', e.g. "1030C.T" -> "1030C>T"
 _SUB_PERIOD = re.compile(r"([ACGT])\.([ACGT])$", re.IGNORECASE)
 
-# Semicolon or underscore used in place of the accession:allele colon, e.g.
-# "NM_000059.4;c.68del" or "NM_000059.4_c.68del". Anchored to the start so a
-# ';' inside a multi-variant allele is never touched. LRG is excluded (its
-# accessions legitimately contain underscores).
+# Punctuation other than a single colon between the reference and the kind, e.g.
+# "NM_000059.4;c.68del", "NM_000059.4_c.68del", "NM_000059.4,:c.68del",
+# "NM_000059.4.c.68del", "NM_000059.4(BRCA2),c.68del" or "BRCA2:.c.68del". The
+# reference is an accession with an optional (gene), or a gene symbol of 2+
+# characters. An unversioned accession followed by ".:" is left to the empty-version
+# step. Anchored to the start so a ';' inside a multi-variant allele is never touched. LRG is excluded (its accessions legitimately contain underscores).
 _ACCESSION_KIND_SEPARATOR = re.compile(
-    rf"^({_NON_LRG_ACCESSION_PREFIX}\d+(?:\.\d+)?)[;_](?={_KIND}\.)", re.IGNORECASE)
+    rf"^({_NON_LRG_ACCESSION_PREFIX}\d+(?:\.\d+|(?!\.:))(?:\([A-Za-z][A-Za-z0-9-]*\))?|[A-Za-z][A-Za-z0-9-]+)"
+    rf"(?!:{_KIND}\.)[,;_.:\\]+(?={_KIND}\.)", re.IGNORECASE)
 
 # Whitespace used in place of the reference:kind colon after a bare gene symbol,
 # e.g. "BRCA2 c.68del" -> "BRCA2:c.68del". Restricted to a plain symbol (no
@@ -753,6 +767,8 @@ def _op_strip_surrounding_punctuation(s: str) -> tuple[str, list[HGVSFix]]:
     # Surrounding whitespace on its own is left for the whitespace step to strip
     # and report (this op runs first).
     s2 = _rstrip_stray_marks(s.strip().strip("'\"`")).strip()
+    # A '+' can end a truncated intronic position ("c.68+"), but not an edit ("c.68del+")
+    s2 = _TRAILING_PLUS.sub("", s2)
     if s2 != s.strip():
         return s2, [HGVSFix(
             severity=HGVSFixSeverity.WARNING,
@@ -893,7 +909,7 @@ def _op_strip_unbalanced_brackets(s: str) -> tuple[str, list[HGVSFix]]:
     # copy/paste). Do NOT strip when they balance: multiple balanced pairs are
     # valid HGVS - a gene symbol in parens plus uncertain-range notation, e.g.
     # "NM_004006.2(DMD):c.(4071+1_4072-1)_(5154+1_5155-1)del".
-    if _brackets_balanced(s):
+    if _brackets_balanced(s) and s.count("[") == s.count("]"):
         return s, []
     # In the reference a bracket is the gene-symbol wrapper or a stray, so
     # stripping is safe (a glued "NM_000059.4BRCA2" is re-wrapped by structure
@@ -907,6 +923,13 @@ def _op_strip_unbalanced_brackets(s: str) -> tuple[str, list[HGVSFix]]:
     fixes = []
     if not _brackets_balanced(reference):
         reference = reference.replace("(", "").replace(")", "")
+    # A "]" closing nothing at the end, or a "[" opening a single variant that is
+    # never closed ("c.[68A>G"): an allele in square brackets needs both
+    if allele.count("[") != allele.count("]"):
+        if allele.endswith("]") and allele.count("[") == allele.count("]") - 1:
+            allele = allele[:-1]
+        elif m := re.fullmatch(rf"({_KIND}\.)\[([^\[\];]*)", allele, re.IGNORECASE):
+            allele = m.group(1) + m.group(2)
     if not _brackets_balanced(allele):
         if allele.endswith((")", "(")) and _brackets_balanced(allele[:-1]):
             allele = allele[:-1]
@@ -1125,10 +1148,16 @@ def _op_fix_space_before_kind(s: str) -> tuple[str, list[HGVSFix]]:
 
 
 def _op_fix_separator_typo(s: str) -> tuple[str, list[HGVSFix]]:
-    # Comma ("c,1811") or colon ("c:1811") in place of the kind dot, period
-    # in place of the substitution '>' ("1030C.T" -> "1030C>T"), and semicolon
-    # or underscore in place of the accession:allele colon ("NM_000059.4;c.68del").
-    s2 = _KIND_COMMA.sub(r":\1.", s)
+    # Comma, underscore ("c,1811", "c_1811") or colon ("c:1811") in place of the kind
+    # dot, a bracket before the kind, period in place of the substitution '>'
+    # ("1030C.T" -> "1030C>T"), a version moved past the colon or written after an
+    # underscore, and other punctuation in place of the accession:allele colon
+    # ("NM_000059.4;c.68del").
+    s2 = _VERSION_AFTER_COLON.sub(r"\1.\2:", s)
+    s2 = _VERSION_UNDERSCORE.sub(r"\1.\2", s2)
+    s2 = _KIND_COMMA.sub(r":\1.", s2)
+    if _brackets_balanced(s2):
+        s2 = _BRACKET_BEFORE_KIND.sub(r":\1.(", s2)
     s2 = _KIND_COLON.sub(r":\1.", s2)
     s2 = _SUB_PERIOD.sub(r"\1>\2", s2)
     s2 = _ACCESSION_KIND_SEPARATOR.sub(r"\1:", s2)
@@ -1241,6 +1270,27 @@ def _op_lowercase_mutation_type(parts: _HGVSParts) -> tuple[_HGVSParts, list[HGV
     return parts, fixes
 
 
+# A substitution in the legacy form with the reference base before the position,
+# eg "C818T" (c.818C>T)
+_LEGACY_SUBSTITUTION = re.compile(r"([ACGT])([-*]?\d+(?:[+-]\d+)?)([ACGT])", re.IGNORECASE)
+
+
+@_on_fields
+def _op_fix_legacy_substitution(parts: _HGVSParts) -> tuple[_HGVSParts, list[HGVSFix]]:
+    # "NM_000546.6:c.C818T" -> "NM_000546.6:c.818C>T". r. alleles are left alone (their
+    # bases are lowercase, so "a123g" could as well be read as other notation).
+    if parts.kind not in ("c", "g", "m", "n") or not (m := _LEGACY_SUBSTITUTION.fullmatch(parts.nomen)):
+        return parts, []
+    ref, pos, alt = m.groups()
+    fixed = replace(parts, nomen=f"{pos}{ref.upper()}>{alt.upper()}")
+    return fixed, [HGVSFix(
+        severity=HGVSFixSeverity.WARNING,
+        code=HGVSFixCode.FIXED_LEGACY_SUBSTITUTION,
+        message="Rewrote legacy substitution (base before the position) as position, base, '>', base",
+        original=str(parts), fixed=str(fixed),
+    )]
+
+
 @_on_fields
 def _op_add_missing_kind(parts: _HGVSParts) -> tuple[_HGVSParts, list[HGVSFix]]:
     # Insert a missing kind letter + dot after the colon, choosing the kind from
@@ -1250,7 +1300,8 @@ def _op_add_missing_kind(parts: _HGVSParts) -> tuple[_HGVSParts, list[HGVSFix]]:
     #   genomic                  (NC_, NG_, ...)   → "g."  eg "NC_000007.13:1G>T"
     # A reference spanning lines is not one reference, so it is left alone.
     kind = _KIND_FOR_TYPE.get(_reference_type(parts.accession))
-    if not kind or "\n" in parts.reference or not _ALLELE_WITHOUT_KIND.match(parts.allele):
+    if (not kind or "\n" in parts.reference or not _ALLELE_WITHOUT_KIND.match(parts.allele)
+            or _KIND_DOT.search(parts.allele)):
         return parts, []
     fixed = replace(parts, kind=kind, nomen=parts.allele)
     return fixed, [HGVSFix(
@@ -1422,6 +1473,7 @@ _PIPELINE: list[_PipelineStep] = [
     _PipelineStep(HGVSCleanOp.LOWERCASE_MUTATION_TYPE, _op_lowercase_mutation_type,
                   requires=frozenset({HGVSCleanOp.RECONSTRUCT_STRUCTURE})),
     _PipelineStep(HGVSCleanOp.UPPERCASE_BASES, _op_uppercase_bases),
+    _PipelineStep(HGVSCleanOp.FIX_LEGACY_SUBSTITUTION, _op_fix_legacy_substitution),
     _PipelineStep(HGVSCleanOp.ADD_MISSING_KIND, _op_add_missing_kind),
     _PipelineStep(HGVSCleanOp.FIX_GENE_TRANSCRIPT, _op_fix_gene_transcript),
     # An "NC_…(NM_…)" reference is swapped to "NM_…(NC_…)" by the gene/transcript
