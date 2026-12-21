@@ -5,7 +5,8 @@ fails to parse after clean_hgvs(), where a simple rule decides it.
 The corpus is private (cdot_private `combined_search_hgvs.csv`, column `hgvs`). The
 worksheet is written beside it: one row per unique failing string, with `class` and `rule`
 filled in where a rule fires. Rows with no `rule` are classified by hand in the `class`
-column, and a re-run keeps what has been typed there. Only the counts go into the facts.
+column (one of CLASSES, or NON_HGVS to leave the query out of the counts), and a re-run
+keeps what has been typed there. Only the counts go into the facts.
 
     python paper/scripts/classify_search_residual.py ../cdot_private/combined_search_hgvs.csv \\
         --worksheet ../cdot_private/residual_to_classify.csv \\
@@ -26,10 +27,14 @@ POS = r"[-*]?\d+(?:[+-]\d+)?"
 # A position that may be unknown ("?", "68-?"), and a range end that may be uncertain ("(67+1_68-1)")
 UNKNOWN_POS = rf"(?:[-*]?\d+(?:[+-](?:\d+|\?))?|\?|\*)"
 UNCERTAIN_END = rf"(?:{UNKNOWN_POS}|\({UNKNOWN_POS}(?:_{UNKNOWN_POS})?\))"
-ACCESSION = r"(?:N[MRCG]_\d+\.\d+|ENST\d+\.\d+|LRG_\d+(?:t\d+)?)"
+ACCESSION = r"(?:N[MRCG]_\d+(?:\.\d+)?|ENST\d+(?:\.\d+)?|LRG_\d+(?:t\d+)?)"
 REFERENCE = rf"(?:{ACCESSION}(?:\([A-Za-z0-9-]+\))?|[A-Za-z][A-Za-z0-9-]*)"
 EDIT_PREFIX = "d|de|deli|delin|delins|du|i|in|ins"
 VALID_REFERENCE = "NM_000059.4"
+# The classes of Table S6, and NON_HGVS for a query typed by hand as not HGVS, which is left out
+CLASSES = ["Truncated", "No reference", "Edit syntax", "Grammar gap", "Bad accession",
+           "Concatenated", "Insertion (length only)", "Wrong character", "Other"]
+NON_HGVS = "Non-HGVS"
 
 _parser = hgvs.parser.Parser()
 _parses = {}
@@ -56,8 +61,37 @@ def parse_error(s):
     return re.sub(r"char \d+", "char N", msg)
 
 
+# What a mistyped character should have been. Punctuation only, so that a missing position or
+# base is not made up
+PUNCTUATION = "._:>-+()[];"
+
+
+def wrong_character(s):
+    """ The rule if removing the brackets and quotes, or changing, removing or adding one
+    character, makes s parse, else "" """
+    if parses(re.sub(r"[()\[\]\"'`]", "", s)):
+        return "brackets or quotes"
+    for i in range(len(s) + 1):
+        if i < len(s) and parses(s[:i] + s[i + 1:]):
+            return "one character extra"
+        for c in PUNCTUATION:
+            if i < len(s) and c != s[i] and parses(s[:i] + c + s[i + 1:]):
+                return "one character wrong"
+            if parses(s[:i] + c + s[i:]):
+                return "one character missing"
+    return ""
+
+
 def classify(s):
     """ (class, rule) for a cleaned string, or ("", "") to leave it for classification by hand """
+    cls, rule = classify_by_shape(s)
+    if not rule and (rule := wrong_character(s)):
+        cls = "Wrong character"
+    return cls, rule
+
+
+def classify_by_shape(s):
+    """ (class, rule) from the shape of the string, or ("", "") """
     if re.match(r"[cgmnpr]\.", s, re.IGNORECASE):
         return "No reference", "starts with the kind"
     if re.fullmatch(rf"{REFERENCE}:?[cgmnr]?", s):
@@ -70,6 +104,11 @@ def classify(s):
             return "No reference", "starts with the kind"
         # The reference is what is wrong if the same variant parses on a good one
         if m and parses(f"{VALID_REFERENCE}:{m.group(2)}.{m.group(3)}"):
+            ref = m.group(1)
+            # Something in front of the accession, a protein description, or a genomic position
+            if (re.search(rf"[^(]{ACCESSION}", ref) or re.search(r"p\.[A-Z]", ref)
+                    or re.fullmatch(r"(?:(?:chr)?(?:\d{1,2}|X|Y|MT?):)?\d+", ref)):
+                return "Concatenated", "something before a variant that parses"
             return "Bad accession", "parses with a valid reference"
         return "", ""
 
@@ -81,7 +120,7 @@ def classify(s):
         return "Insertion (length only)", "ins and a number"
     if re.fullmatch(rf"{UNCERTAIN_END}_{UNCERTAIN_END}(?:del|dup)", body) and re.search(r"[?(]", body):
         return "Grammar gap", "uncertain range"
-    if re.fullmatch(r"\[[^\[\]]+;[^\[\]]+\]", body):
+    if re.fullmatch(r"\[[^\[\]]+\]", body):
         return "Grammar gap", "allele"
     if re.fullmatch(rf"{interval}[ACGT]+\[\d+\]", body):
         return "Grammar gap", "repeat"
@@ -105,7 +144,7 @@ def classify(s):
         if parses(s[:i]):
             tail = s[i:]
             if re.search(r"^[^A-Za-z0-9]|[cgmn]\.[-*\d]", tail) or not re.search(r">|del|ins|dup|inv|^[ACGT]+$", tail):
-                return "Trailing / concatenated", "a prefix parses"
+                return "Concatenated", "a prefix parses"
             break
     return "", ""
 
@@ -129,6 +168,7 @@ def main():
             queries[r["hgvs"]] += 1
 
     n = Counter()
+    unknown = Counter()
     with open(args.worksheet, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["hgvs", "cleaned", "queries", "parse_error", "class", "rule"])
@@ -142,6 +182,11 @@ def main():
             who = "rule" if rule else "hand"
             cls = cls or by_hand.get(string, "")
             w.writerow([string, cleaned, count, parse_error(cleaned), cls, rule])
+            if cls == NON_HGVS:
+                n["nonhgvs_n"] += count
+                continue
+            if cls and cls not in CLASSES:
+                unknown[cls] += 1
             n[f"{who}_n"] += count
             n[f"{who}_strings_n"] += 1
             if not cls:
@@ -156,8 +201,12 @@ def main():
     }
     for field, value in facts.items():
         print(f"{field}: {value}")
+    print(f"left out as {NON_HGVS}: {n['nonhgvs_n']} queries")
     print(f"strings a rule classified: {n['rule_strings_n']}")
     print(f"strings still to classify by hand: {n['unclassified']}")
+    print("classes:", ", ".join(CLASSES + [NON_HGVS]))
+    for cls, count in unknown.items():
+        print(f"WARNING: {count} strings have a class that is not one of these: {cls!r}")
     if args.facts_out:
         FACTS.write(args.facts_out, facts)
 
