@@ -250,29 +250,42 @@ facts; edit the CSV to change the table.
   `inject_and_clean.py` + the LOVD / VV / Mutalyzer head-to-heads; the **Total** row is
   the frozen aggregate (matches `lovd_comparison.csv` / `vv_mutalyzer_comparison.csv`).
   Refresh by re-running those scripts and re-transcribing.
-* `residual_taxonomy.csv` (Table S6): the seven cleaning-relevant residual classes of the
-  private cleaning corpus (frozen LLM classification; see `cleaning_corpus.csv`). Percentages
-  are of the 960 genuine-HGVS residual queries.
+* `residual_taxonomy.csv` (Table S6): the residual classes of the private cleaning corpus,
+  counted from the `classify_search_residual.py` worksheet (see `search_residual.csv`).
+  Percentages are of the 934 residual queries.
 
 ## search_residual.csv
 
 How the Table S6 classes were given: `classify_search_residual.py` (rule `search_residual`,
 with `private_dir`) over `cdot_private/combined_search_hgvs.csv`. It writes the worksheet
 `cdot_private/residual_to_classify.csv`, one row per unique string that fails to parse after
-cleaning, with the class where a rule decides it. The rows with no `rule` are classified by
-hand in the `class` column, which a re-run keeps. Run 2026-12-16 with the cdot 0.2.42
-checkout, over the corpus without the searches `process_search_hgvs.py` drops as not HGVS:
+cleaning, with `rule_class` and `rule` where a rule decides it. Classes typed by hand go in
+`hand_class`, which a re-run keeps. DML classified the 37 strings no rule decides, and also
+gave a class to 35 strings a rule decides, which agree with the rule on 30. Run 2026-12-21
+with the cdot main checkout (cleaning unchanged from 0.2.42 on this corpus), over the corpus without the searches `process_search_hgvs.py` drops as not HGVS:
 ontology and gene IDs (`HGNC:` and a symbol), URLs, genomic coordinates with no variant,
 SPDI, file and sample names, and pasted text of 8 words or more. That is 111 queries, leaving
-37,494 rows. 110 of them failed to parse before and after cleaning, so `failing_n` is 110
-less than `residual_n` + `nonhgvs_n` of `cleaning_corpus.csv`, which still counts them. The
-other is a pasted sentence that cleaning took a variant out of.
+37,494 rows. 110 of them failed to parse before and after cleaning. The other is a pasted
+sentence that cleaning took a variant out of. 3 more queries (2 strings) were classified
+`Non-HGVS` by hand and are left out, so `nonhgvs_n` of `cleaning_corpus.csv` is 114.
 
-The counts in `residual_taxonomy.csv` are not from this worksheet yet. They are the LLM
-classification described under `cleaning_corpus.csv`, until the hand classes are typed in
-and the table is recounted from the worksheet (`paper/todo.md`).
+`residual_taxonomy.csv` sums the `queries` column of the worksheet per class (the rule's
+class where there is one, else the hand class), less the one query the provider-verified
+prefix restoration rescues (a Bad accession row with no `NM` prefix), so it is over the 934
+of `residual_n` while `failing_n` is 935.
 
 ## cleaning_corpus.csv (frozen, Tier 2)
+
+Updated 2026-12-21, with the cdot main checkout, over the corpus `process_search_hgvs.py`
+now builds (37,494 rows) less the 3 queries classified `Non-HGVS` by hand: `corpus_n`
+37,491, 34,553 parse as submitted, cleaning rescues 2,003 and the provider-verified
+restoration 1 (`rescued` 2,004), none regress, and 934 still fail (`residual_n`). The rescued
+counts of Table 3 are unchanged. Its "% of all searches" column and `fix_fired_pct` (2,447
+rows with a WARNING-level fix) are recounted over the 37,491 with the grouping below. The
+`residual_*_pct` shares are summed from `residual_taxonomy.csv`: incomplete = Truncated + No
+reference (590), fixable = Edit syntax + Bad accession + Concatenated + Insertion (length
+only) + Wrong character + Brackets (240), grammar gap (91), other (13). The paragraphs below
+describe earlier corpora.
 
 R4 production cleaning-corpus headline numbers, transcribed from a deterministic run of
 `cdot_private/analyze_cleaning.py` (`clean_hgvs()` plus provider-verified accession
@@ -299,11 +312,7 @@ the cdot 0.2.42 checkout. Every row of the earlier corpus is in the new one, whi
 which otherwise made a valid search fail. 0.2.42 reproduces the earlier numbers on the
 earlier corpus exactly (1,832 rescued, 964 still failing before the exclusions below, and
 the Table 3 counts), so only the new rows move them: 172 more are rescued (none
-non-HGVS), none regress, and 84 still fail. Delta rating, as before: the 84 were classified
-by Claude Opus 5.5 under the Table S6 classes (7 non-HGVS, 20 Grammar gap, 18 No reference,
-16 Truncated, 11 Edit syntax, 10 Bad accession, 2 Trailing / concatenated), and the earlier
-883 keep their classes. The labels are in `cdot_private/residual_classes_2026-12-15.csv`.
-`resolve_missing_accession_prefix` rescues none of the 84. Table 3 is recounted the same
+non-HGVS), none regress, and 84 still fail. `resolve_missing_accession_prefix` rescues none of the 84. Table 3 is recounted the same
 way as below over the whole corpus (fired) and the rescued rows, less the one rescued
 non-HGVS row (structural punctuation, wrapper and protein suffix), plus the provider-verified
 restoration; `fix_fired_pct` is rows with any WARNING-level fix (2,540 of 37,517). The
@@ -341,11 +350,9 @@ whitespace `STRIPPED_WHITESPACE`; structural punctuation `FIXED_SEPARATOR_TYPO`,
 `RECONSTRUCTED_STRUCTURE`; protein suffix `STRIPPED_PROTEIN_SUFFIX`; genomic ref in parens
 `DROPPED_GENOMIC_REF_IN_PARENS`; base re-casing `UPPERCASED_BASES`; other
 `DROPPED_DEL_DUP_COUNT`, `LOWERCASED_MUTATION_TYPE`; prefix/kind `ADDED_N_PREFIX`,
-`ADDED_TRANSCRIPT_UNDERSCORE`; plus the one provider-verified restoration. The Table S6
-taxonomy is an LLM classification, refreshed by delta re-rating only the residual
-queries a new release rescues (Supplementary Table S6). Refresh by re-running the
-procedure above and editing this CSV, `cleaning_fix_categories.csv` (Table 3) and
-`residual_taxonomy.csv`.
+`ADDED_TRANSCRIPT_UNDERSCORE`; plus the one provider-verified restoration. Refresh by
+re-running the procedure above and editing this CSV and `cleaning_fix_categories.csv`
+(Table 3), and `residual_taxonomy.csv` from the `search_residual.csv` worksheet.
 
 Table 3's "% of all searches" column and `fix_fired_pct`, measured 2026-12-09 with cdot
 0.2.40 (repository checkout): the same loop as `analyze_cleaning.py` (parse, `clean_hgvs()`

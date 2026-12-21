@@ -476,9 +476,10 @@ parse after cleaning. This is the limit of cleaning the string alone.
 Classified under a fixed set of classes
 (Supplementary Table S6), well over half is incomplete or reference-less input that no
 string-level cleaning can invent, about a quarter is in principle fixable by new cleaning
-rules, and the remaining
+rules,
 ~{{ cleaning_corpus.residual_grammar_gap_pct | pct(0) }} is valid HGVS the biocommons
-grammar rejects.
+grammar rejects, and the other
+~{{ cleaning_corpus.residual_other_pct | pct(0) }} fits none of the classes.
 
 ### Injection control
 

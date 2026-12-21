@@ -104,9 +104,9 @@ quote = "which UTA holds no GRCh38 alignment and"
 reason = "method wording: 'holds no GRCh38 alignment'"
 
 [[claim]]
-quote = "Classified under a fixed set of classes … about a quarter is in principle fixable"
-assert = "cleaning_corpus.residual_incomplete_pct > 55 and 20 < cleaning_corpus.residual_fixable_pct < 30 and (cleaning_corpus.residual_incomplete_pct + cleaning_corpus.residual_fixable_pct + cleaning_corpus.residual_grammar_gap_pct - 100) | abs < 0.5"
-message = "Table S6 residual: 'well over half' incomplete, 'about a quarter' fixable, 'the remaining' grammar gap"
+quote = "Classified under a fixed set of classes … fits none of the classes"
+assert = "cleaning_corpus.residual_incomplete_pct > 55 and 20 < cleaning_corpus.residual_fixable_pct < 30 and (cleaning_corpus.residual_incomplete_pct + cleaning_corpus.residual_fixable_pct + cleaning_corpus.residual_grammar_gap_pct + cleaning_corpus.residual_other_pct - 100) | abs < 0.5"
+message = "Table S6 residual: 'well over half' incomplete, 'about a quarter' fixable, then grammar gap and other"
 
 [[claim]]
 quote = "the most dangerous case, a partial substitution … is rare"
@@ -204,3 +204,7 @@ reason = "'over' is a preposition here (a rate across both pair sets), not a com
 [[check]]
 assert = "search_residual.rule_n + search_residual.hand_n == search_residual.failing_n"
 message = "Table S6 method: every failing query is classified by rule or by hand"
+
+[[check]]
+assert = "search_residual.failing_n == cleaning_corpus.residual_n + 1"
+message = "The worksheet holds the residual plus the one query only the provider-verified prefix restoration rescues"

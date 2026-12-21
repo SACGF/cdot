@@ -34,7 +34,8 @@ EDIT_PREFIX = "d|de|deli|delin|delins|du|i|in|ins"
 VALID_REFERENCE = "NM_000059.4"
 # The classes of Table S6, and NON_HGVS for a query typed by hand as not HGVS, which is left out
 CLASSES = ["Truncated", "No reference", "Edit syntax", "Grammar gap", "Bad accession",
-           "Concatenated", "Insertion (length only)", "Wrong character", "Other"]
+           "Concatenated", "Insertion (length only)", "Wrong character", "Brackets",
+           "Other"]
 NON_HGVS = "Non-HGVS"
 
 _parser = hgvs.parser.Parser()
@@ -68,10 +69,7 @@ PUNCTUATION = "._:>-+()[];"
 
 
 def wrong_character(s):
-    """ The rule if removing the brackets and quotes, or changing, removing or adding one
-    character, makes s parse, else "" """
-    if parses(re.sub(r"[()\[\]\"'`]", "", s)):
-        return "brackets or quotes"
+    """ The rule if changing, removing or adding one character makes s parse, else "" """
     for i in range(len(s) + 1):
         if i < len(s) and parses(s[:i] + s[i + 1:]):
             return "one character extra"
@@ -86,6 +84,10 @@ def wrong_character(s):
 def classify(s):
     """ (class, rule) for a cleaned string, or ("", "") to leave it for classification by hand """
     cls, rule = classify_by_shape(s)
+    # Brackets in the variant (not round a gene symbol) that are unbalanced or not needed
+    kind = re.search(r":[cgmnr]\.", s)
+    if not rule and kind and parses(s[:kind.end()] + re.sub(r"[()\[\]]", "", s[kind.end():])):
+        cls, rule = "Brackets", "parses without the brackets"
     if not rule and (rule := wrong_character(s)):
         cls = "Wrong character"
     return cls, rule
