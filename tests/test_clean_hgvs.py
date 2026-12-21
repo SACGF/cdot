@@ -270,6 +270,31 @@ CLEAN_CASES = [
     ("NM_000059.4:c.67+3_c.67+6del",             "NM_000059.4:c.67+3_67+6del",                 {C.FIXED_MULTIPLE_KIND}),
     # #227: gene symbol repeated after its parens
     ("NM_000059.4(BRCA2):BRCA2:c.68del",         "NM_000059.4(BRCA2):c.68del",                 {C.FIXED_GENE_WRAPPER}),
+    # #349: protein annotation after a colon
+    ("NM_000546.6:c.743G>A: p.(Arg248Gln)",      "NM_000546.6:c.743G>A",                       {C.STRIPPED_PROTEIN_SUFFIX}),
+    ("NM_000546.6:c.743G>A:p.(Arg248Gln)",       "NM_000546.6:c.743G>A",                       {C.STRIPPED_PROTEIN_SUFFIX}),
+    # #349: trailing '+' or ']' after an edit
+    ("NM_001754.5:c.497G>A+",                    "NM_001754.5:c.497G>A",                       {C.STRIPPED_SURROUNDING_PUNCTUATION}),
+    ("NM_007294.4:c.1175del]",                   "NM_007294.4:c.1175del",                      {C.STRIPPED_UNBALANCED_BRACKETS}),
+    # #349: punctuation between the reference and the kind
+    ("NM_000059.4,:c.1813del",                   "NM_000059.4:c.1813del",                      {C.FIXED_SEPARATOR_TYPO}),
+    ("NM_000059.4,c.1813del",                    "NM_000059.4:c.1813del",                      {C.FIXED_SEPARATOR_TYPO}),
+    ("NM_001754.5.:c.611G>A",                    "NM_001754.5:c.611G>A",                       {C.FIXED_SEPARATOR_TYPO}),
+    ("NM_001754.5:.c.611G>A",                    "NM_001754.5:c.611G>A",                       {C.FIXED_SEPARATOR_TYPO}),
+    ("NM_007294.4.c.5266dup",                    "NM_007294.4:c.5266dup",                      {C.FIXED_SEPARATOR_TYPO}),
+    ("NM_007294.4\\:c.5266dup",                  "NM_007294.4:c.5266dup",                      {C.FIXED_SEPARATOR_TYPO}),
+    ("RUNX1:.c.611G>A",                          "RUNX1:c.611G>A",                             {C.FIXED_SEPARATOR_TYPO}),
+    ("NM_000059.4(BRCA2);c.1813del",             "NM_000059.4(BRCA2):c.1813del",               {C.FIXED_SEPARATOR_TYPO}),
+    ("NM_000059.4(BRCA2),c.1813del",             "NM_000059.4(BRCA2):c.1813del",               {C.FIXED_SEPARATOR_TYPO}),
+    # #349: legacy substitution with the base before the position
+    ("NM_000546.6:c.C818T",                      "NM_000546.6:c.818C>T",                       {C.FIXED_LEGACY_SUBSTITUTION}),
+    ("NM_001754.5:c.g497a",                      "NM_001754.5:c.497G>A",                       {C.FIXED_LEGACY_SUBSTITUTION}),
+    # #349: unclosed '[' around a single variant
+    ("NM_007294.4:c.[1175A>G",                   "NM_007294.4:c.1175A>G",                      {C.STRIPPED_UNBALANCED_BRACKETS}),
+    # #349: version moved past the colon, bracket before the kind, '_' for '.'
+    ("NM_001754.:4c.611G>A",                     "NM_001754.4:c.611G>A",                       {C.FIXED_SEPARATOR_TYPO}),
+    ("NM_001754.5:(c.509-1_509+1)_(611+1_612-1)del", "NM_001754.5:c.(509-1_509+1)_(611+1_612-1)del", {C.FIXED_SEPARATOR_TYPO}),
+    ("NM_001754_5:c_611G>A",                     "NM_001754.5:c.611G>A",                       {C.FIXED_SEPARATOR_TYPO}),
 ]
 
 
@@ -929,7 +954,13 @@ ALREADY_VALID = [
     # Gene symbols that start with a two-letter RefSeq prefix (AC, NS, ...)
     "ACTB:c.100A>G",
     "NSD1:c.100A>G",
+    "NM_000059.4:c.[68A>G;70C>T]",
 ]
+
+
+def test_trailing_plus_after_a_position_kept():
+    # A '+' ending a truncated intronic position is not stripped like one after an edit
+    assert clean_hgvs("NM_000059.4:c.68+")[0] == "NM_000059.4:c.68+"
 
 
 @pytest.mark.parametrize("hgvs_string", ALREADY_VALID)

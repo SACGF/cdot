@@ -1,5 +1,13 @@
 ## [unreleased]
 
+### Added
+
+- #349 - `clean_hgvs` fixes legacy substitutions (`c.C818T` → `c.818C>T`, `FIXED_LEGACY_SUBSTITUTION`), punctuation runs between reference and kind, a protein suffix after `:`, a trailing `+` or `]`, and an unclosed `[`
+
+### Fixed
+
+- #349 - `clean_hgvs` no longer adds a second kind (`c.4c.`, `c.(c.`) to an allele that already has one
+
 ## [0.2.42] - 2026-12-15
 
 ### Added
