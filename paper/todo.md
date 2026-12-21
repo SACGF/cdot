@@ -40,6 +40,21 @@ None of these statements is in the paper yet.
 
 ## Supplement
 
+## Search corpus (cleaning numbers, Table 3, Table S6)
+
+- After PR #350 (#349, more `clean_hgvs` fixes) is in a release: re-run
+  `classify_search_residual.py` (the worksheet keeps `hand_class`), recount
+  `residual_taxonomy.csv` and `cleaning_corpus.csv` as in PROVENANCE `search_residual.csv`,
+  recount Table 3, and add `FIXED_LEGACY_SUBSTITUTION` to a Table 3 category (PROVENANCE
+  lists the grouping). It rescues 46 more queries.
+- Grammar gap includes uncertain ranges (`c.(…)_(…)del`), which biocommons hgvs parses on
+  main (#835, merged 2026-08-08) but not in 1.5.7 or 1.5.8rc1. Undecided: say so in the
+  supplement, and recount Table S6 when it is released.
+- Undecided: report rule vs hand agreement in the Table S6 method (DML classified 35
+  strings a rule also decides, and agrees on 30) in place of "no second rating".
+- `paper/slides/make_figs.py` residual and cleaning charts have old hard-coded numbers
+  (n = 1,118, 1,678 rescued). Only matters if the talk deck is reused.
+
 ## Re-measuring (if the co-authors' changes need it)
 
 Final re-measure of 2026-12-15: PyPI cdot 0.2.42, data_v0.2.41, ClinVar 2026-12. Config
