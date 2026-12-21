@@ -704,14 +704,16 @@ left out. Percentages are of the {{ cleaning_corpus.residual_n | commas }}.
   align: left
 -->
 
-*Method and limitation:* a script (`paper/scripts/classify_search_residual.py`) first
-classified the queries that a simple rule decides. For example, a query that starts with
-`c.` has no reference, and one that ends at a position has no edit. The rules decided
-{{ search_residual.rule_n | commas }} of the {{ search_residual.failing_n | commas }}
-queries that fail to parse after cleaning ({{ search_residual.rule_pct | pct(1) }}), a
-count that includes the queries that are not HGVS. One author (DML) classified the other
+*Method and limitation:* we wrote a script (`paper/scripts/classify_search_residual.py`) to
+classify the queries automatically where a simple rule decides the class. For example, a
+query that starts with `c.` has no reference, one that ends at a position has no edit, and
+one that parses once a single punctuation character is changed, removed or added has a
+wrong character. The rules classified {{ search_residual.rule_n | commas }} of the
+{{ search_residual.failing_n | commas }} queries that fail to parse after cleaning
+({{ search_residual.rule_pct | pct(1) }}). One author (DML) then classified the other
 {{ search_residual.hand_n | commas }} by hand
-({{ search_residual.hand_strings_n | commas }} unique strings). There was no second
+({{ search_residual.hand_strings_n | commas }} unique strings). A query with more than one
+problem was given the class of the first, reading left to right. There was no second
 rating, so no inter-rater agreement (κ) is reported. Counts
 are for the cdot client {{ clinvar_vcf._prov.tools.cdot }}. The examples are synthesised
 from public `NM_000059.4` and `NM_001754.5`, and no corpus string is reproduced.
