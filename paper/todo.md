@@ -48,8 +48,9 @@ None of these statements is in the paper yet.
   recount Table 3, and add `FIXED_LEGACY_SUBSTITUTION` to a Table 3 category (PROVENANCE
   lists the grouping). It rescues 46 more queries.
 - Grammar gap includes uncertain ranges (`c.(…)_(…)del`), which biocommons hgvs parses on
-  main (#835, merged 2026-08-08) but not in 1.5.7 or 1.5.8rc1. Undecided: say so in the
-  supplement, and recount Table S6 when it is released.
+  main (#835, merged 2026-08-08) but not in 1.5.7 or 1.5.8rc1. The supplement says so
+  ("What cleaning could not fix"). When it is released, update that sentence and recount
+  Table S6.
 - Undecided: report rule vs hand agreement in the Table S6 method (DML classified 35
   strings a rule also decides, and agrees on 30) in place of "no second rating".
 - `paper/slides/make_figs.py` residual and cleaning charts have old hard-coded numbers

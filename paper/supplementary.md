@@ -479,7 +479,9 @@ string-level cleaning can invent, about a quarter is in principle fixable by new
 rules,
 ~{{ cleaning_corpus.residual_grammar_gap_pct | pct(0) }} is valid HGVS the biocommons
 grammar rejects, and the other
-~{{ cleaning_corpus.residual_other_pct | pct(0) }} fits none of the classes.
+~{{ cleaning_corpus.residual_other_pct | pct(0) }} fits none of the classes. The grammar gap
+includes uncertain ranges (`NM_000059.4:c.(67+1_68-1)_(70+1_71-1)del`), which biocommons
+HGVS parses on its main branch but not in release {{ versions.hgvs_version }}.
 
 ### Injection control
 
