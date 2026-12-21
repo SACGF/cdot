@@ -3,10 +3,11 @@
 fails to parse after clean_hgvs(), where a simple rule decides it.
 
 The corpus is private (cdot_private `combined_search_hgvs.csv`, column `hgvs`). The
-worksheet is written beside it: one row per unique failing string, with `class` and `rule`
-filled in where a rule fires. Rows with no `rule` are classified by hand in the `class`
-column (one of CLASSES, or NON_HGVS to leave the query out of the counts), and a re-run
-keeps what has been typed there. Only the counts go into the facts.
+worksheet is written beside it: one row per unique failing string, with
+`rule_class` and `rule` filled in where a rule fires, and the rows with no rule first. Classes
+typed by hand go in the `hand_class` column (one of CLASSES, or NON_HGVS to leave the query
+out of the counts), which a re-run keeps. Where both are set the rule's class is counted, and
+the rows where they differ are printed. Only the counts go into the facts.
 
     python paper/scripts/classify_search_residual.py ../cdot_private/combined_search_hgvs.csv \\
         --worksheet ../cdot_private/residual_to_classify.csv \\
@@ -160,7 +161,7 @@ def main():
     by_hand = {}
     if Path(args.worksheet).exists():
         with open(args.worksheet, newline="") as f:
-            by_hand = {r["hgvs"]: r["class"] for r in csv.DictReader(f) if not r["rule"]}
+            by_hand = {r["hgvs"]: r["hand_class"] for r in csv.DictReader(f) if r["hand_class"]}
 
     queries = Counter()
     with open(args.corpus, newline="") as f:
@@ -169,28 +170,39 @@ def main():
 
     n = Counter()
     unknown = Counter()
+    differ = []
+    rows = []
+    for string, count in queries.items():
+        if parses(string):
+            continue
+        cleaned, _ = clean_hgvs(string)
+        if parses(cleaned):
+            continue
+        rule_class, rule = classify(cleaned)
+        hand_class = by_hand.get(string, "")
+        rows.append([string, cleaned, count, parse_error(cleaned), hand_class, rule_class, rule])
+        if hand_class and rule:
+            n["compared"] += 1
+            if hand_class != rule_class:
+                differ.append((hand_class, rule_class, rule, cleaned))
+        cls = NON_HGVS if hand_class == NON_HGVS else rule_class or hand_class
+        if cls == NON_HGVS:
+            n["nonhgvs_n"] += count
+            continue
+        if cls and cls not in CLASSES:
+            unknown[cls] += 1
+        who = "rule" if rule else "hand"
+        n[f"{who}_n"] += count
+        n[f"{who}_strings_n"] += 1
+        if not cls:
+            n["unclassified"] += 1
+
+    # The rows to classify by hand first
+    rows.sort(key=lambda row: bool(row[6]))
     with open(args.worksheet, "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["hgvs", "cleaned", "queries", "parse_error", "class", "rule"])
-        for string, count in queries.items():
-            if parses(string):
-                continue
-            cleaned, _ = clean_hgvs(string)
-            if parses(cleaned):
-                continue
-            cls, rule = classify(cleaned)
-            who = "rule" if rule else "hand"
-            cls = cls or by_hand.get(string, "")
-            w.writerow([string, cleaned, count, parse_error(cleaned), cls, rule])
-            if cls == NON_HGVS:
-                n["nonhgvs_n"] += count
-                continue
-            if cls and cls not in CLASSES:
-                unknown[cls] += 1
-            n[f"{who}_n"] += count
-            n[f"{who}_strings_n"] += 1
-            if not cls:
-                n["unclassified"] += 1
+        w.writerow(["hgvs", "cleaned", "queries", "parse_error", "hand_class", "rule_class", "rule"])
+        w.writerows(rows)
 
     facts = {
         "failing_n": n["rule_n"] + n["hand_n"],
@@ -205,6 +217,9 @@ def main():
     print(f"strings a rule classified: {n['rule_strings_n']}")
     print(f"strings still to classify by hand: {n['unclassified']}")
     print("classes:", ", ".join(CLASSES + [NON_HGVS]))
+    print(f"hand and rule classes agree on {n['compared'] - len(differ)} of {n['compared']} strings with both")
+    for hand_class, rule_class, rule, cleaned in sorted(differ):
+        print(f"  hand {hand_class!r}, rule {rule_class!r} ({rule}): {cleaned}")
     for cls, count in unknown.items():
         print(f"WARNING: {count} strings have a class that is not one of these: {cls!r}")
     if args.facts_out:
