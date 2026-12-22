@@ -11,6 +11,10 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ## [unreleased]
 
+### Fixed
+
+- #351 - splign no longer refuses a version as `ambiguous` when the newest other version of the accession is placed on the chromosome at the best alignment and not at the close ones (eg CYP21A2 `NM_000500.6`, KIR2DS4 `NM_012314.3`)
+
 ## [0.2.41] - 2026-12-15
 
 ### Added
