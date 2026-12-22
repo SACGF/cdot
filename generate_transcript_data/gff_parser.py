@@ -110,6 +110,7 @@ class GFFParser(abc.ABC):
         self.off_scaffold_alignments = Counter()  # Ensembl patch alignments not within their scaffold
         self.skipped_features_no_parents = Counter()  # if skip_missing_parents
         self.skipped_match_rows: Counter[str] = Counter()  # GFF3 match rows of a transcript not added, by reason
+        self.unknown_gaps_alignments: Counter[str] = Counter()  # Discarded, by get_unknown_gaps_reason
 
         name_ac_map = {}
         self.patch_placements = {}
@@ -193,6 +194,16 @@ class GFFParser(abc.ABC):
                     self.off_scaffold_alignments[alignment.contig] += 1
                     self.builder.discard_alignment(transcript_accession, key)
 
+    def _discard_unknown_gaps_alignments(self):
+        """ Alignments whose exons would number the transcript wrongly, so another source or splign places it """
+        for transcript_accession, alignments in list(self.builder.alignments.items()):
+            for key, alignment in list(alignments.items()):
+                if reason := self.consortium.get_unknown_gaps_reason(alignment):
+                    logging.info("%s %s:%d-%d discarded: %s", transcript_accession, alignment.contig,
+                                 alignment.start, alignment.end, reason)
+                    self.unknown_gaps_alignments[reason] += 1
+                    self.builder.discard_alignment(transcript_accession, key)
+
     @staticmethod
     def _is_refseq_contig(contig) -> bool:
         """ RefSeq chromosome, alt locus and patch accessions (NC_, NT_, NW_) are kept. Contig names with an
@@ -206,6 +217,7 @@ class GFFParser(abc.ABC):
         self._parse()
         self._finish_parse()
         self._discard_off_scaffold_alignments()
+        self._discard_unknown_gaps_alignments()
         genes, transcripts = self.builder.finish()
 
         if self.discarded_contigs:
@@ -219,6 +231,9 @@ class GFFParser(abc.ABC):
 
         if self.skipped_match_rows:
             print("Skipped match rows: %s" % self.skipped_match_rows)
+
+        if self.unknown_gaps_alignments:
+            print("Discarded alignments with transcript gaps no row places: %s" % self.unknown_gaps_alignments)
 
         return genes, transcripts
 

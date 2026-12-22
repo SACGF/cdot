@@ -35,6 +35,7 @@ class AlignmentFeatures:
     strand: str
     start: int  # Span of the rows so far
     end: int
+    source: Optional[str] = None  # GFF source column of its first row, eg RefSeq 'BestRefSeq', 'Curated Genomic'
     exons: list[tuple[int, int]] = field(default_factory=list)  # (start, end)
     cdna_matches: list[tuple] = field(default_factory=list)  # (start, end, cdna_start, cdna_end, gap)
     match_rows: list[tuple] = field(default_factory=list)  # As cdna_matches, from old RefSeq GFF match rows
@@ -109,7 +110,8 @@ class TranscriptBuilder:
             (eg the contig, or the ID of the GFF3 transcript row), created if it is the first row of it """
         alignment = self.alignments[transcript_accession].get(key)
         if alignment is None:
-            alignment = AlignmentFeatures(feature.iv.chrom, feature.iv.strand, feature.iv.start, feature.iv.end)
+            alignment = AlignmentFeatures(feature.iv.chrom, feature.iv.strand, feature.iv.start, feature.iv.end,
+                                          feature.source)
             self.alignments[transcript_accession][key] = alignment
         else:
             alignment.start = min(alignment.start, feature.iv.start)

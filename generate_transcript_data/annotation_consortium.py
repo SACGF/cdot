@@ -59,6 +59,11 @@ class AnnotationConsortium:
         """ A row of a transcript that isn't a standard exon/CDS/codon. Returns whether it was handled """
         return False
 
+    def get_unknown_gaps_reason(self, alignment: AlignmentFeatures) -> Optional[str]:
+        """ Why the alignment's exons can't give its transcript coordinates (the transcript has a gap against the
+            genome that no row says where it is), None if they can. The alignment is then discarded """
+        return None
+
     def get_fake_transcript_accession_and_parent(self, feature, builder: TranscriptBuilder) \
             -> Optional[tuple[str, Optional[str]]]:
         """ For rows that belong to a transcript but have no transcript_id """
@@ -72,6 +77,7 @@ class RefSeq(AnnotationConsortium):
 
     EXCEPTION_GENOME_MISMATCH = "annotated by transcript or proteomic data"
     EXCEPTION_RIBOSOMAL_SLIPPAGE = "ribosomal slippage"
+    SOURCE_CURATED_GENOMIC = "Curated Genomic"
     MITO_CONTIG = "NC_012920.1"
     MITO_FAKE_TRANSCRIPT_FEATURES = {"mRNA", "tRNA", "rRNA"}  # Transcript rows of the 37 MT genes
     # Note=The RefSeq transcript has 1 substitution%2C 1 non-frameshifting indel compared to this genomic sequence
@@ -173,6 +179,21 @@ class RefSeq(AnnotationConsortium):
 
     def add_transcript_annotations(self, alignment, feature, builder):
         self._add_genome_mismatch_note(alignment, feature, builder)
+
+    def get_unknown_gaps_reason(self, alignment):
+        """ Exon rows have no transcript coordinates, so the exons are numbered end to end. That is wrong after an
+            indel, and only cDNA_match (or old match) rows say where the transcript is gapped. 'Curated Genomic'
+            rows are the transcript's exons placed from a curated genomic record, not an alignment of the
+            transcript, so a difference from the genome (the exception) can be an indel the rows don't show """
+        if alignment.cdna_matches or alignment.match_rows:
+            return None
+        transcript_mismatch = alignment.genome_mismatch.get("transcript") or {}
+        if any(count for kind, count in transcript_mismatch.items() if "indel" in kind):
+            return "indel_without_cdna_match"
+        if alignment.source == self.SOURCE_CURATED_GENOMIC and \
+                self.EXCEPTION_GENOME_MISMATCH in alignment.genome_mismatch_exceptions:
+            return "curated_genomic_mismatch"
+        return None
 
     def add_feature_annotations(self, alignment, feature, builder):
         self._add_genome_mismatch_note(alignment, feature, builder)
