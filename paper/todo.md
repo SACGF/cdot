@@ -5,9 +5,16 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
 
 ## Next
 
-1. He sends the print to the co-authors: `output/cdot_2026-12-16.{pdf,docx}` and
-   `output/cdot_supplementary_2026-12-16.{pdf,docx}`, built from `main` at df3db06.
-2. Fold in their comments; re-measure only if they need new or different facts (below).
+The 2026-12-16 print (`output/cdot_2026-12-16.{pdf,docx}` and
+`output/cdot_supplementary_2026-12-16.{pdf,docx}`, built from `main` at df3db06) is with the
+co-authors (sent by 2026-12-22). They are commenting in a Google Doc.
+
+1. Fold in their comments, from a Word (.docx) export of the Google Doc. Keep the export out of
+   this repo, which is public.
+2. Release cdot 0.2.43 (#349) and data 0.2.42 (#351, #352, and NCBI's `RS_2026_11` GRCh38
+   historical alignments, published 2026-12-21, which have 21 versions data 0.2.41 lacks on
+   GRCh38). The data needs a draft build, a splign rerun on its merged files, then a rebuild.
+3. Re-measure once, after both the comments and the releases (below).
 
 ## Before submission (needs facts from him)
 
@@ -28,7 +35,8 @@ None of these statements is in the paper yet.
 - Corresponding author: him (2026-12-12); confirm with Scott and Spurdle.
 - Abstract: Motivation and Results are 154 words rendered (2026-12-16); the guidelines recommend
   at most 150.
-- Archive `data_v0.2.41` and the `v0.2.42` code on Zenodo, fill `[Zenodo DOI]` in `abstract.md`.
+- Archive the data and code releases the final re-measure uses on Zenodo (not `data_v0.2.41` and
+  `v0.2.42` if step 3 above is done), fill `[Zenodo DOI]` in `abstract.md`.
 - A web server must be HTTPS, have its URL in the manuscript and be supported for 3 years.
 - Fonts: Bioinformatics asks for no formatting at submission, only at revision after acceptance
   (`bioinformatics_submission_guide.md`). `reference.docx` is Times New Roman 12 pt, and
@@ -56,9 +64,12 @@ None of these statements is in the paper yet.
 - `paper/slides/make_figs.py` residual and cleaning charts have old hard-coded numbers
   (n = 1,118, 1,678 rescued). Only matters if the talk deck is reused.
 
-## Re-measuring (if the co-authors' changes need it)
+## Re-measuring
 
-Final re-measure of 2026-12-15: PyPI cdot 0.2.42, data_v0.2.41, ClinVar 2026-12. Config
+Check for newer releases of every external resource first. `vvta_2026_07` is out, but
+VariantValidator's production site still ran `vvta_2025_02` on 2026-12-22, which is the version to match.
+
+Last re-measure, 2026-12-15: PyPI cdot 0.2.42, data_v0.2.41, ClinVar 2026-12. Config
 `/data/clinvar/2026-12/remeasure.yaml` (`workers: 4`), driver
 `/data/clinvar/2026-12/run_remeasure_resume.sh` (12 GB cgroup), worktree
 `/data/cdot/paper-remeasure-worktree-final-2026-12-15`, work dir `/data/clinvar/2026-12/remeasure`
