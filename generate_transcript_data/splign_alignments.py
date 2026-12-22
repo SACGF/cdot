@@ -71,7 +71,9 @@ PSEUDOAUTOSOMAL_REGIONS = [
     (("NC_000023.11", 10000, 2781479), ("NC_000024.10", 10000, 2781479)),  # GRCh38 PAR1
     (("NC_000023.11", 155701382, 156030895), ("NC_000024.10", 56887902, 57217415)),  # GRCh38 PAR2
 ]
-JOB_FIELDS = ["transcript", "kind", "contig", "locus_start", "locus_end", "region_start", "region_end"]
+# wide_ is the locus with the alignments cdot made too, used when nothing aligns at the locus
+JOB_FIELDS = ["transcript", "kind", "contig", "locus_start", "locus_end", "wide_start", "wide_end",
+              "region_start", "region_end"]
 REFUSED_FIELDS = ["transcript", "kind", "reason", "detail"]
 
 
@@ -89,31 +91,39 @@ def _genome_builds(filename) -> list[str]:
 
 
 def read_cdot_alignments(filename):
-    """ (genome_build, {transcript_id: (gene_id, [(contig, start, stop), ...])}, {gene_id: [(contig, start, stop)]})
+    """ (genome_build, {transcript_id: (gene_id, [(contig, start, stop), ...])}, {gene_id: (loci, wide loci)})
         from a single build cdot JSON. Only NM_/NR_ transcripts, every alignment (primary and alt) except the ones
-        cdot made (aligned_by), so a file with splign alignments merged in gives the same jobs as one without """
+        cdot made (aligned_by). A gene's loci are the chromosome extents [(contig, start, stop)] of those alignments,
+        from all its transcripts (also XM_/XR_), its wide loci are with the ones cdot made. They are apart so an
+        alignment cdot made on a paralogue doesn't put the paralogue in the locus of the next run """
     genome_builds = _genome_builds(filename)
     if len(genome_builds) != 1:
         raise ValueError(f"{filename}: needs one genome build, has {genome_builds}")
     genome_build = genome_builds[0]
     with gzip.open(filename) as f:
         transcripts = {}
+        gene_loci = defaultdict(list)
+        wide_gene_loci = defaultdict(list)
         for transcript_id, transcript in ijson.kvitems(f, "transcripts", use_float=True):
-            if not transcript_id.startswith(("NM_", "NR_")):
-                continue
             build_data = transcript["genome_builds"][genome_build]
             build_alignments = [(build_data["contig"], build_data)]
             for contig, contig_alignments in (build_data.get("alt_alignments") or {}).items():
                 build_alignments.extend((contig, a) for a in contig_alignments)
-            alignments = [(contig, a["exons"][0][0], a["exons"][-1][1])
-                          for contig, a in build_alignments if not a.get("aligned_by")]
-            if alignments:
-                transcripts[transcript_id] = (transcript.get("gene_version"), alignments)
-        f.seek(0)
-        genes = {}
-        for gene_id, gene in ijson.kvitems(f, "genes", use_float=True):
-            extents = (gene.get("genome_builds") or {}).get(genome_build) or []
-            genes[gene_id] = [(e["contig"], e["start"], e["stop"]) for e in extents if _on_chromosome(e["contig"])]
+            gene_id = transcript.get("gene_version")
+            alignments = []
+            for contig, a in build_alignments:
+                locus = (contig, a["exons"][0][0], a["exons"][-1][1])
+                if not a.get("aligned_by"):
+                    alignments.append(locus)
+                if gene_id and _on_chromosome(contig):
+                    wide_gene_loci[gene_id].append(locus)
+                    if not a.get("aligned_by"):
+                        gene_loci[gene_id].append(locus)
+            if alignments and transcript_id.startswith(("NM_", "NR_")):
+                transcripts[transcript_id] = (gene_id, alignments)
+    genes = {gene_id: tuple([(contig, *span) for contig, span in _merge_loci(loci).items()]
+                            for loci in (gene_loci.get(gene_id, []), wide_loci))
+             for gene_id, wide_loci in wide_gene_loci.items()}
     return genome_build, transcripts, genes
 
 
@@ -212,16 +222,20 @@ def find_jobs(genome_build, transcripts_by_build, genes, placements):
                 if (p := placements.get(contig))]
         if not loci:
             loci = on_chromosome_by_accession.get(_accession(transcript_id))
+        wide_loci = loci
         if not loci:
-            loci = genes.get(gene_id)
-        if not loci:
+            loci, wide_loci = genes.get(gene_id, ([], []))
+        if not wide_loci:
             yield transcript_id, kind, "no_locus"
             continue
         # Also align at the chrY copy of a pseudoautosomal locus, and the other way round
-        loci = [*loci, *filter(None, (par_copy(*locus) for locus in loci))]
-        for contig, (start, end) in _merge_loci(loci).items():
+        loci, wide_loci = ([*x, *filter(None, (par_copy(*locus) for locus in x))] for x in (loci, wide_loci))
+        merged_loci = _merge_loci(loci)
+        for contig, (start, end) in _merge_loci(wide_loci).items():
+            locus_start, locus_end = merged_loci.get(contig, (0, 0))
             yield {"transcript": transcript_id, "kind": kind, "contig": contig,
-                   "locus_start": max(0, start), "locus_end": end,
+                   "locus_start": max(0, locus_start), "locus_end": locus_end,
+                   "wide_start": max(0, start), "wide_end": end,
                    "region_start": max(0, start - REGION_PADDING), "region_end": end + REGION_PADDING}
 
 
@@ -540,12 +554,12 @@ def choose_alignment(jobs, compartments_by_contig, transcript_length, gene_keys=
         other_versions is [(contig, start, end)], chromosome placements of another version of the accession on the
         build (newest_other_version), which choose between alignments close in matching bases
         (_placed_by_other_versions) """
-    at_locus = []
-    for job in jobs:
-        locus_start, locus_end = int(job["locus_start"]), int(job["locus_end"])
-        for compartment in compartments_by_contig.get(job["contig"], []):
-            if compartment.overlaps(locus_start, locus_end):
-                at_locus.append((compartment.matches, job["contig"], compartment))
+    for locus in ("locus", "wide"):
+        at_locus = [(compartment.matches, job["contig"], compartment) for job in jobs
+                    for compartment in compartments_by_contig.get(job["contig"], [])
+                    if compartment.overlaps(int(job[f"{locus}_start"]), int(job[f"{locus}_end"]))]
+        if at_locus:
+            break
     if not at_locus:
         raise ValueError("not_at_locus", "")
     # On a tie chrX (NC_000023) comes before chrY (NC_000024), so is primary for a pseudoautosomal transcript

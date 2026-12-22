@@ -25,8 +25,9 @@ class TestSplignAlignments(unittest.TestCase):
         contig, compartments = read_splign(SPLIGN_FILENAME)
         self.compartments_by_contig = {contig: compartments}
 
-    def _choose(self, locus_start, locus_end, gene_id=None, transcripts_by_contig=None, other_versions=()):
-        job = {"contig": "NC_000017.11", "locus_start": locus_start, "locus_end": locus_end}
+    def _choose(self, locus_start, locus_end, gene_id=None, transcripts_by_contig=None, other_versions=(), wide=None):
+        job = {"contig": "NC_000017.11", "locus_start": locus_start, "locus_end": locus_end,
+               "wide_start": locus_start, "wide_end": locus_end} | (wide or {})
         return choose_alignment([job], self.compartments_by_contig, 776, gene_id, transcripts_by_contig,
                                 other_versions)
 
@@ -65,6 +66,13 @@ class TestSplignAlignments(unittest.TestCase):
         with self.assertRaises(ValueError) as cm:
             self._choose(36080000, 36200000)
         self.assertEqual(cm.exception.args[0], "ambiguous")
+
+    def test_wide_locus_only_when_nothing_at_locus(self):
+        ccl3 = (36088258, 36090141)
+        _, compartment = self._choose(36080000, 36100000, wide={"wide_end": 36200000})  # The paralogue is in it
+        self.assertEqual((compartment.start, compartment.end), ccl3)
+        _, compartment = self._choose(36000000, 36000100, wide={"wide_end": 36100000})
+        self.assertEqual((compartment.start, compartment.end), ccl3)
 
     def test_other_version_resolves_ambiguous(self):
         """ #351 - Another version placed at the best alignment (CCL3) and not at the paralogue's """
@@ -123,7 +131,7 @@ class TestPseudoautosomal(unittest.TestCase):
 
         chr_x, chr_y = compartment(585078), compartment(535078)
         compartments_by_contig = {"NC_000024.9": [chr_y], "NC_000023.10": [chr_x]}
-        jobs = [{"contig": contig, "locus_start": c.start, "locus_end": c.end}
+        jobs = [{"contig": contig, "locus_start": c.start, "locus_end": c.end, "wide_start": c.start, "wide_end": c.end}
                 for contig, (c,) in compartments_by_contig.items()]
         # The same sequence on both isn't ambiguous
         contig, best = choose_alignment(jobs, compartments_by_contig, 259)
@@ -148,6 +156,20 @@ class TestCheck(unittest.TestCase):
         job = {"transcript": "NM_002983.1", "contig": "NC_000017.11", "region_start": "100", "region_end": "200"}
         moved = job | {"region_start": "150"}
         self.assertNotEqual(_splign_filename("d", job), _splign_filename("d", moved))
+
+    def test_gene_loci_from_source_alignments(self):
+        with tempfile.TemporaryDirectory() as d:
+            exons = {"gene_version": "1", "genome_builds": {"GRCh38": {"contig": "NC_000001.11", "exons": [[100, 200]]}}}
+            splign = {"gene_version": "1", "genome_builds": {"GRCh38": {
+                "contig": "NC_000001.11", "exons": [[900, 950]], "aligned_by": "splign 2.1.0"}}}
+            filename = os.path.join(d, "38.json.gz")
+            with gzip.open(filename, "wt") as f:
+                json.dump({"genome_builds": ["GRCh38"], "transcripts": {
+                    "XM_000001.1": exons, "NM_000001.1": splign, "NM_000002.1": splign | {"gene_version": "2"}}}, f)
+            # An alignment cdot made only widens the wide loci
+            self.assertEqual(read_cdot_alignments(filename), ("GRCh38", {}, {
+                "1": ([("NC_000001.11", 100, 200)], [("NC_000001.11", 100, 950)]),
+                "2": ([], [("NC_000001.11", 900, 950)])}))
 
     def test_check(self):
         with tempfile.TemporaryDirectory() as d:

@@ -12,20 +12,20 @@ use the gene/transcript version from the **most recent** GTF.
 
 | Annotation Consortium | Build | File |
 |------------------------|-------|------|
-| Ensembl | GRCh37 | `cdot-0.2.41.ensembl.GRCh37.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.41.ensembl.GRCh38.json.gz` |
-| Ensembl | T2T-CHM13v2.0 | `cdot-0.2.41.ensembl.T2T-CHM13v2.0.json.gz` |
-| Ensembl | All builds | `cdot-0.2.41.all-builds-ensembl-grch37_grch38_t2t-chm13v2.0.json.gz` |
-| RefSeq | GRCh37 | `cdot-0.2.41.refseq.GRCh37.json.gz` |
-| RefSeq | GRCh38 | `cdot-0.2.41.refseq.GRCh38.json.gz` |
-| RefSeq | T2T-CHM13v2.0 | `cdot-0.2.41.refseq.T2T-CHM13v2.0.json.gz` |
-| RefSeq | All builds | `cdot-0.2.41.all-builds-refseq-grch37_grch38_t2t-chm13v2.0.json.gz` |
+| Ensembl | GRCh37 | `cdot-0.2.42.ensembl.GRCh37.json.gz` |
+| Ensembl | GRCh38 | `cdot-0.2.42.ensembl.GRCh38.json.gz` |
+| Ensembl | T2T-CHM13v2.0 | `cdot-0.2.42.ensembl.T2T-CHM13v2.0.json.gz` |
+| Ensembl | All builds | `cdot-0.2.42.all-builds-ensembl-grch37_grch38_t2t-chm13v2.0.json.gz` |
+| RefSeq | GRCh37 | `cdot-0.2.42.refseq.GRCh37.json.gz` |
+| RefSeq | GRCh38 | `cdot-0.2.42.refseq.GRCh38.json.gz` |
+| RefSeq | T2T-CHM13v2.0 | `cdot-0.2.42.refseq.T2T-CHM13v2.0.json.gz` |
+| RefSeq | All builds | `cdot-0.2.42.all-builds-refseq-grch37_grch38_t2t-chm13v2.0.json.gz` |
 
 The all-builds file holds GRCh37, GRCh38 and T2T-CHM13v2.0 coordinates in one file, so you only need
 it or the per-build files, not both.
 
 RefSeq transcript alignments on RefSeqGenes (`NG_`), and the LRG and genome placements of each `NG_`, are
-in a separate file, `cdot-0.2.41.refseqgene.json.gz`. You only need it to map to `NG_` or LRG genomic
+in a separate file, `cdot-0.2.42.refseqgene.json.gz`. You only need it to map to `NG_` or LRG genomic
 coordinates (see [NG_ and LRG](examples_biocommons.md#refseqgene-ng_-and-lrg)), with a RefSeq file above. To find these files for the latest release in code, see
 [Finding the latest data programmatically](local_json_files.md#finding-the-latest-data-programmatically).
 
@@ -38,18 +38,18 @@ annotation:
 
 | Annotation Consortium | Build | File |
 |------------------------|-------|------|
-| Ensembl | GRCh37 | `cdot-0.2.41.Homo_sapiens_GRCh37_Ensembl_85.gtf.json.gz` |
-| Ensembl | GRCh37 | `cdot-0.2.41.Homo_sapiens_GRCh37_Ensembl_87.gtf.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.41.Homo_sapiens_GRCh38_Ensembl_115.gtf.json.gz` |
-| Ensembl | GRCh38 | `cdot-0.2.41.Homo_sapiens_GRCh38_Ensembl_116.gtf.json.gz` |
-| Ensembl | T2T-CHM13v2.0 | `cdot-0.2.41.Homo_sapiens_T2T-CHM13v2.0_Ensembl_2022_06.gtf.json.gz` |
-| Ensembl | T2T-CHM13v2.0 | `cdot-0.2.41.Homo_sapiens_T2T-CHM13v2.0_Ensembl_2022_07.gtf.json.gz` |
-| RefSeq | GRCh37 | `cdot-0.2.41.Homo_sapiens_GRCh37_RefSeq_105.20220307.gff.json.gz` |
-| RefSeq | GRCh37 | `cdot-0.2.41.Homo_sapiens_GRCh37_RS_2024_09.json.gz` |
-| RefSeq | GRCh38 | `cdot-0.2.41.Homo_sapiens_GRCh38_RefSeq_RS_2025_08.gff.json.gz` |
-| RefSeq | GRCh38 | `cdot-0.2.41.Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff.json.gz` |
-| RefSeq | T2T-CHM13v2.0 | `cdot-0.2.41.Homo_sapiens_T2T-CHM13v2.0_RefSeq_RS_2025_08.gff.json.gz` |
-| RefSeq | T2T-CHM13v2.0 | `cdot-0.2.41.Homo_sapiens_T2T-CHM13v2.0_RefSeq_RS_2026_11.gff.json.gz` |
+| Ensembl | GRCh37 | `cdot-0.2.42.Homo_sapiens_GRCh37_Ensembl_85.gtf.json.gz` |
+| Ensembl | GRCh37 | `cdot-0.2.42.Homo_sapiens_GRCh37_Ensembl_87.gtf.json.gz` |
+| Ensembl | GRCh38 | `cdot-0.2.42.Homo_sapiens_GRCh38_Ensembl_115.gtf.json.gz` |
+| Ensembl | GRCh38 | `cdot-0.2.42.Homo_sapiens_GRCh38_Ensembl_116.gtf.json.gz` |
+| Ensembl | T2T-CHM13v2.0 | `cdot-0.2.42.Homo_sapiens_T2T-CHM13v2.0_Ensembl_2022_06.gtf.json.gz` |
+| Ensembl | T2T-CHM13v2.0 | `cdot-0.2.42.Homo_sapiens_T2T-CHM13v2.0_Ensembl_2022_07.gtf.json.gz` |
+| RefSeq | GRCh37 | `cdot-0.2.42.Homo_sapiens_GRCh37_RefSeq_105.20220307.gff.json.gz` |
+| RefSeq | GRCh37 | `cdot-0.2.42.Homo_sapiens_GRCh37_RS_2024_09.json.gz` |
+| RefSeq | GRCh38 | `cdot-0.2.42.Homo_sapiens_GRCh38_RefSeq_RS_2025_08.gff.json.gz` |
+| RefSeq | GRCh38 | `cdot-0.2.42.Homo_sapiens_GRCh38_RefSeq_RS_2026_11.gff.json.gz` |
+| RefSeq | T2T-CHM13v2.0 | `cdot-0.2.42.Homo_sapiens_T2T-CHM13v2.0_RefSeq_RS_2025_08.gff.json.gz` |
+| RefSeq | T2T-CHM13v2.0 | `cdot-0.2.42.Homo_sapiens_T2T-CHM13v2.0_RefSeq_RS_2026_11.gff.json.gz` |
 
 The list of released files comes from
 [`cdot_transcripts.yaml`](../generate_transcript_data/cdot_transcripts.yaml), via

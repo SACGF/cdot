@@ -55,8 +55,9 @@ generate_transcript_data/splign_alignments.py --work-dir $WORK to_json \
   chromosome to look in. For a scaffold-only version, its scaffold alignment projected onto the chromosome
   with NCBI's `all_alt_scaffold_placement.txt` (every patch release, downloaded to the work directory), widened
   by 100 kb plus the difference in length of the scaffold and the region it replaces, as it is approximate. For
-  the rest, the chromosome span of the accession's other versions on the build, or the gene's. Versions
-  with neither are listed in `<build>/no_locus.tsv`. The region aligned against is that locus with 1 Mb
+  the rest, the chromosome span of the accession's other versions on the build, or the gene's. The alignments
+  cdot made aren't in these spans, but the gene's span with them is also kept, to look in when nothing aligns
+  in the first (`wide_start`, `wide_end`). Versions with neither are listed in `<build>/no_locus.tsv`. The region aligned against is that locus with 1 Mb
   either side. A locus inside a pseudoautosomal region (PAR) is also aligned against at its copy on the other
   sex chromosome (GRCh37 and GRCh38 only). T2T-CHM13v2.0 has no patches or alt loci, so has no scaffold-only
   versions.

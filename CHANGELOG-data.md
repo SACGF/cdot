@@ -11,6 +11,8 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 
 ## [unreleased]
 
+## [0.2.42] - 2026-12-22
+
 ### Added
 
 - #51 - NCBI's RS_2026_11 historical alignments (GRCh38), alongside RS_2024_08
@@ -176,7 +178,8 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 <!-- Data releases before 0.2.29 were not separately recorded; see the git history of
      generate_transcript_data/ for those. -->
 
-[unreleased]: https://github.com/SACGF/cdot/compare/data_v0.2.41...HEAD
+[unreleased]: https://github.com/SACGF/cdot/compare/data_v0.2.42...HEAD
+[0.2.42]: https://github.com/SACGF/cdot/compare/data_v0.2.41...data_v0.2.42
 [0.2.41]: https://github.com/SACGF/cdot/compare/data_v0.2.40...data_v0.2.41
 [0.2.40]: https://github.com/SACGF/cdot/compare/data_v0.2.39...data_v0.2.40
 [0.2.39]: https://github.com/SACGF/cdot/compare/data_v0.2.38...data_v0.2.39
