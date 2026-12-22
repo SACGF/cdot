@@ -340,7 +340,10 @@ report row too, keeping only its first variant, and gives the same `rescued`,
 `residual_n` and Table 3 counts once all three are excluded. The same procedure on PyPI cdot 0.2.33 reproduces the
 previous snapshot (1,721 rescued, 994 residual) and the previous Table 3 row counts exactly.
 
-Table 3 groups the rescued rows by `HGVSFixCode` (a row counts once per category):
+Table 3 groups the rescued rows by `HGVSFixCode` (a row counts once per category). In the
+order of its rows, the groups are structural punctuation, whitespace, wrapper, reconstruction,
+protein suffix, genomic ref in parens, prefix/kind, base re-casing, other, and the
+provider-verified restoration:
 whitespace `STRIPPED_WHITESPACE`; structural punctuation `FIXED_SEPARATOR_TYPO`,
 `STRIPPED_SURROUNDING_PUNCTUATION`, `FIXED_MULTIPLE_COLON`, `STRIPPED_UNBALANCED_BRACKETS`,
 `FIXED_MULTIPLE_DOT`, `FIXED_MULTIPLE_UNDERSCORE`, `STRIPPED_LEADING_JUNK`,

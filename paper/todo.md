@@ -11,7 +11,7 @@ co-authors (sent by 2026-12-22). They are commenting in a Google Doc.
 
 1. Main text comments are folded in (2026-12-22). Author order settled the same
    day (Spurdle second last, Scott last). Keep the comments export out of this repo, which is public.
-2. Release cdot 0.2.43 (#349) and data 0.2.42 (#351, #352, and NCBI's `RS_2026_11` GRCh38
+2. cdot 0.2.43 (#349) is on PyPI (2026-12-22). Release data 0.2.42 (#351, #352, and NCBI's `RS_2026_11` GRCh38
    historical alignments, published 2026-12-21, which have 21 versions data 0.2.41 lacks on
    GRCh38). The data needs a draft build, a splign rerun on its merged files, then a rebuild.
 3. Re-measure once, after both the comments and the releases (below).
@@ -50,7 +50,7 @@ None of these statements is in the paper yet.
 
 ## Search corpus (cleaning numbers, Table 3, Table S6)
 
-- After PR #350 (#349, more `clean_hgvs` fixes) is in a release: re-run
+- cdot 0.2.43 (#349, more `clean_hgvs` fixes) is out: re-run
   `classify_search_residual.py` (the worksheet keeps `hand_class`), recount
   `residual_taxonomy.csv` and `cleaning_corpus.csv` as in PROVENANCE `search_residual.csv`,
   recount Table 3, and add `FIXED_LEGACY_SUBSTITUTION` to a Table 3 category (PROVENANCE
@@ -79,11 +79,12 @@ Last re-measure, 2026-12-15: PyPI cdot 0.2.42, data_v0.2.41, ClinVar 2026-12. Co
 ## Fixed since the last build (as of 2026-12-22)
 
 The 2026-12-16 print and its facts use cdot 0.2.42 and data_v0.2.41. These were merged after that
-release and are not in the paper's numbers. Measuring them needs new client and data releases.
+release and are not in the paper's numbers. The client fix is in cdot 0.2.43, the data ones will
+be in data 0.2.42.
 
-cdot, all unreleased:
+cdot:
 
-- #349 (client): more `clean_hgvs` fixes. Changes the cleaning numbers, see "Search corpus" above.
+- #349 (client, in 0.2.43): more `clean_hgvs` fixes. Changes the cleaning numbers, see "Search corpus" above.
 - #351 (data): splign places a version it refused as `ambiguous` when the accession's newest other
   version shows which copy is right. Takes effect once the splign alignments are regenerated.
   About 54 more versions on GRCh38 (replay in PR #354; GRCh37 and T2T not checked). Four of them

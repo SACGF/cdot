@@ -1,0 +1,6 @@
+/* PDF only (the docx style is reference.docx). Tables are smaller than the text so that the
+   HGVS strings of Table 3 fit on one line, and a row stays on one page. */
+table { font-size: 10pt; }
+td code { font-size: 8pt; }
+col { width: auto !important; }
+tr { break-inside: avoid; }

@@ -20,6 +20,7 @@ facts_dir    = "../output/facts"
 output_dir   = "../output"
 bibliography = "references.bib"
 csl          = "oup-scimed-numeric.csl"
+pdf_css      = "pdf.css"
 
 # Tolerances for judgement words, used in asserts as `x is nearly_uniform(y)`.
 [claims]
