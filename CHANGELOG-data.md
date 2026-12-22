@@ -18,7 +18,7 @@ is built and published see [docs/data_release_workflow.md](docs/data_release_wor
 ### Fixed
 
 - #351 - splign no longer refuses a version as `ambiguous` when the newest other version of the accession is placed on the chromosome at the best alignment and not at the close ones (eg CYP21A2 `NM_000500.6`, KIR2DS4 `NM_012314.3`)
-- #352 - RefSeq alignments with exon rows only, where the transcript has an indel against the genome that no `cDNA_match` places, are left out, so another source or cdot's splign alignment places the version. Their exons were numbered end to end, so every exon after the indel was off (eg KIR2DS4 `NM_012314.3` on GRCh37). They are `Curated Genomic` placements that differ from the genome, and rows whose Note counts an indel
+- #352 - RefSeq alignments with exon rows only, where the transcript has an indel against the genome that no `cDNA_match` places, are left out, so another source or cdot's splign alignment can place the version. Their exons were numbered end to end, so every exon after the indel was off (eg KIR2DS4 `NM_012314.3` on GRCh37). They are `Curated Genomic` placements that differ from the genome, and rows whose Note counts an indel
 
 ## [0.2.41] - 2026-12-15
 

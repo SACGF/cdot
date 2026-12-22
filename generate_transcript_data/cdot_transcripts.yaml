@@ -101,8 +101,8 @@ config:
       # Transcript versions no other source places on a chromosome of the build, aligned by cdot with splign
       # (#319, generate_transcript_data/splign_alignments.py, docs/splign_alignments.md). First, so any other
       # chromosome placement replaces them, and a later patch or alt locus one goes to alt_alignments
-      Homo_sapiens_GRCh37_RefSeq_splign_2026_12_22:
-        json_url: "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12_22/cdot_splign_alignments.GRCh37.json.gz"
+      Homo_sapiens_GRCh37_RefSeq_splign_2026_12_22b:
+        json_url: "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12_22b/cdot_splign_alignments.GRCh37.json.gz"
       # NCBI's archived knownrefseq_alignments (#345), daily alignments of every current known RefSeq, apart
       # from the annotation releases. Only cDNA_match rows, so the gene, codons and protein come from a table of
       # NCBI's records (generate_transcript_data/ncbi_alignments.py). After the splign alignments, so these
@@ -140,8 +140,8 @@ config:
       # Transcript versions no other source places on a chromosome of the build, aligned by cdot with splign
       # (#319, generate_transcript_data/splign_alignments.py, docs/splign_alignments.md). First, so any other
       # chromosome placement replaces them, and a later patch or alt locus one goes to alt_alignments
-      Homo_sapiens_GRCh38_RefSeq_splign_2026_12_22:
-        json_url: "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12_22/cdot_splign_alignments.GRCh38.json.gz"
+      Homo_sapiens_GRCh38_RefSeq_splign_2026_12_22b:
+        json_url: "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12_22b/cdot_splign_alignments.GRCh38.json.gz"
       # NCBI's archived knownrefseq_alignments (#345), daily alignments of every current known RefSeq, apart
       # from the annotation releases. Only cDNA_match rows, so the gene, codons and protein come from a table of
       # NCBI's records (generate_transcript_data/ncbi_alignments.py). After the splign alignments, so these
@@ -255,8 +255,8 @@ config:
     T2T-CHM13v2.0:
       # Transcript versions no other source places on a chromosome of the build, aligned by cdot with splign
       # (#323, as for GRCh37/GRCh38). First, so any other placement replaces them
-      Homo_sapiens_T2T-CHM13v2.0_RefSeq_splign_2026_12_22:
-        json_url: "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12_22/cdot_splign_alignments.T2T-CHM13v2.0.json.gz"
+      Homo_sapiens_T2T-CHM13v2.0_RefSeq_splign_2026_12_22b:
+        json_url: "https://github.com/SACGF/cdot/releases/download/splign_alignments_2026_12_22b/cdot_splign_alignments.T2T-CHM13v2.0.json.gz"
       Homo_sapiens_T2T-CHM13v2.0_RefSeq_110.gff:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/110/GCF_009914755.1_T2T-CHM13v2.0/GCF_009914755.1_T2T-CHM13v2.0_genomic.gff.gz"
       Homo_sapiens_T2T-CHM13v2.0_RefSeq_RS_2023_03.gff:
