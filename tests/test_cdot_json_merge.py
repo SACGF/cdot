@@ -15,6 +15,8 @@ import tempfile
 import unittest
 from inspect import getsourcefile
 
+from generate_transcript_data.cdot_json import _remove_rejected_alignments
+
 THIS_FILE_DIR = os.path.dirname(os.path.abspath(getsourcefile(lambda: 0)))
 REPO_DIR = os.path.dirname(THIS_FILE_DIR)
 CDOT_JSON = os.path.join(REPO_DIR, "generate_transcript_data", "cdot_json.py")
@@ -433,6 +435,42 @@ class TestCdotJsonMerge(unittest.TestCase):
         self.assertEqual(merged["NM_007300.4"]["stop_codon"], 90)
         self.assertEqual(merged["NM_007300.4"]["genome_builds"]["GRCh38"],
                          chromosome | {"alt_alignments": {"NC_000017.11": [second]}})
+
+    def test_merge_historical_rejected_alignments(self):
+        """ #352 - KIR2DS4 NM_012314.3's exon rows on NC_000019.9 hide an indel, which only annotation 105 shows.
+            The same exons from 104 aren't used either """
+        input_filenames = []
+        for release in ["104", "105"]:
+            input_filenames.append(self._path(f"{release}.json.gz"))
+            self._run("gff3_to_json", os.path.join(TEST_DATA_DIR, f"refseq_test.GRCh37.{release}.KIR.gff3"),
+                      "--url", f"http://example.com/{release}", "--genome-build=GRCh37",
+                      "--gene-info-json", self._gene_info({}), "--output", input_filenames[-1])
+        build_104 = self._load(input_filenames[0])["transcripts"]["NM_012314.3"]["genome_builds"]["GRCh37"]
+        self.assertEqual(build_104["contig"], "NC_000019.9")
+        output_filename = self._path("merged.json.gz")
+        self._run("merge_historical", *input_filenames, "--genome-build=GRCh37", "--output", output_filename)
+        merged = self._load(output_filename)["transcripts"]
+        build_data = merged["NM_012314.3"]["genome_builds"]["GRCh37"]
+        self.assertEqual(build_data["contig"], "NW_003571055.1")
+        self.assertNotIn("alt_alignments", build_data)
+        self.assertEqual(merged["NM_001080772.1"]["genome_builds"]["GRCh37"]["contig"], "NC_000019.9")
+
+    def test_remove_rejected_alignments(self):
+        """ The same exons are kept from a source that says how the transcript differs """
+        exception = {"exceptions": ["annotated by transcript or proteomic data"]}
+        rejected = [["NW_000001.1", [[10, 110]]]]
+        for genome_mismatch, gap, kept in [(exception, None, False),
+                                           (exception, "M50 I3 M50", True),
+                                           (exception | {"transcript": {"substitutions": 1}}, None, True),
+                                           (exception | {"alignment": {"num_mismatch": 1}}, None, True)]:
+            with self.subTest(genome_mismatch=genome_mismatch, gap=gap):
+                patch = {"exons": [[10, 110, 0, 1, 100, gap]], "genome_mismatch": genome_mismatch}
+                build_data = {"contig": "NC_000017.11", "exons": [[100, 200, 0, 1, 100, None]],
+                              "alt_alignments": {"NW_000001.1": [patch]}, "other_chroms": ["NW_000001.1"]}
+                self.assertFalse(_remove_rejected_alignments(build_data, rejected))
+                self.assertEqual("alt_alignments" in build_data, kept)
+                self.assertEqual("other_chroms" in build_data, kept)
+                self.assertEqual(_remove_rejected_alignments({"contig": "NW_000001.1"} | patch, rejected), not kept)
 
     def test_merge_historical_no_genes(self):
         input_filenames = self._merge_inputs()

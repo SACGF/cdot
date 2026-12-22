@@ -977,6 +977,14 @@ class TestRefSeqUnknownGaps(unittest.TestCase):
                 self.assertEqual(build["exons"][-1][4], 138 if cdna_match else 116)
                 self.assertFalse(parser.unknown_gaps_alignments)
 
+    def test_curated_genomic_cds_exception_kept(self):
+        """ KIR2DL4 NM_001080772.1 has the exception on its CDS rows only, and matches the genome """
+        filename = os.path.join(Test.test_data_dir, "refseq_test.GRCh37.105.KIR.gff3")
+        _genes, transcripts = GFF3Parser(filename, "GRCh37", "http://fake.url").get_genes_and_transcripts()
+        build = transcripts["NM_001080772.1"]["genome_builds"]["GRCh37"]
+        self.assertEqual(build["contig"], "NC_000019.9")
+        self.assertIn("genome_mismatch", build)
+
     def test_indel_without_cdna_match_discarded(self):
         """ The Note counts an indel, but no row says where it is. The transcript had no other alignment """
         indel = "Note=The RefSeq transcript has 1 indel compared to this genomic sequence;"

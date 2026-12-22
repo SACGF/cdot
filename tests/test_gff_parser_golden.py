@@ -57,6 +57,9 @@ FIXTURES = [
     ("refseq_test.RS_2024_08.selenoprotein.gff", GFF3Parser, "GRCh38", {}),
     ("refseq_test.RS_2025_08.ribosomal_slippage.gff", GFF3Parser, "GRCh38", {}),
     ("refseq_test.GRCh37.105.20220307.ACTN3.gff", GFF3Parser, "GRCh37", {}),
+    # Exon rows only for a transcript with an indel (#352). Only 105 has what shows it, the Curated Genomic source
+    ("refseq_test.GRCh37.104.KIR.gff3", GFF3Parser, "GRCh37", {}),
+    ("refseq_test.GRCh37.105.KIR.gff3", GFF3Parser, "GRCh37", {}),
     # NCBI's alignment is in match rows, not cDNA_match (#337): on an NT_ scaffold of the chromosome, with the
     # first transcript base unaligned, and on the chromosome with a deletion on the - strand
     ("refseq_test.GRCh37.p5.CDK4.gff3", GFF3Parser, "GRCh37", {}),

@@ -241,9 +241,12 @@ def _gff_to_json(args, parser_class, filename, method):
     refseq_gene_summary_api_retrieval_date = add_gene_info(args.gene_info_json, genes)
     add_gencode_hgnc(args.gencode_hgnc_metadata, genes, transcripts)
     add_canonical_transcripts(args.gene_canonical_transcripts_csv, args.genome_build, transcripts)
+    # Read by merge_historical
+    extra_metadata = {"rejected_alignments": parser.rejected_alignments} if parser.rejected_alignments else None
     write_cdot_json(args.output, method, [filename],
                     genes, transcripts, [args.genome_build],
-                    refseq_gene_summary_api_retrieval_date=refseq_gene_summary_api_retrieval_date)
+                    refseq_gene_summary_api_retrieval_date=refseq_gene_summary_api_retrieval_date,
+                    extra_metadata=extra_metadata)
 
 
 def _add_cds_start_end(alignment, start_codon, stop_codon):
@@ -530,6 +533,7 @@ def merge_historical(args):
     gene_versions = {}  # We only keep those that are in the latest transcript version
     transcript_versions = {}
     gene_accessions_for_symbol = defaultdict(set)
+    rejected_alignments = _read_rejected_alignments(args.json_filenames)
 
     for filename in args.json_filenames:
         print(f"Loading '{filename}'")
@@ -546,6 +550,10 @@ def merge_historical(args):
 
             f.seek(0)  # Reset for next ijson call
             for transcript_accession, historical_transcript_version in ijson.kvitems(f, "transcripts", use_float=True):
+                if rejected := rejected_alignments.get(transcript_accession):
+                    build_data = historical_transcript_version["genome_builds"][args.genome_build]
+                    if _remove_rejected_alignments(build_data, rejected):
+                        continue
                 gene_accession = historical_transcript_version["gene_version"]
                 gene_version = gene_versions.get(gene_accession)
                 if gene_version is None:
@@ -602,6 +610,35 @@ def merge_historical(args):
     method = "Merge historical"
     write_cdot_json(args.output, method, input_files,
                     genes, transcript_versions, [args.genome_build])
+
+
+def _read_rejected_alignments(json_filenames) -> dict[str, list]:
+    """ {transcript accession: [[contig, exon (start, end)s]]} the parser rejected in any of the files """
+    rejected_alignments = defaultdict(list)
+    for filename in json_filenames:
+        with gzip.open(filename) as f:
+            metadata = next(ijson.items(f, "metadata", use_float=True), {})
+            for transcript_accession, rejected in metadata.get("rejected_alignments", {}).items():
+                rejected_alignments[transcript_accession].extend(rejected)
+    return rejected_alignments
+
+
+def _remove_rejected_alignments(build_data, rejected) -> bool:
+    """ Removes the alt_alignments with the exons of one the parser rejected in another source, where this source
+        only has the exception (no gaps, cDNA_match stats or Note counts) so doesn't show it as wrong. Returns
+        whether the primary alignment is one, so the version can't be used from this source """
+    def is_rejected(contig, alignment):
+        exons = alignment["exons"]
+        return [contig, [exon[:2] for exon in exons]] in rejected and not any(exon[5] for exon in exons) \
+            and alignment.get("genome_mismatch", {}).keys() == {"exceptions"}
+
+    if alt_alignments := build_data.pop("alt_alignments", None):
+        build_data.pop("other_chroms", None)
+        kept = {contig: [a for a in alignments if not is_rejected(contig, a)]
+                for contig, alignments in alt_alignments.items()}
+        if kept := {contig: alignments for contig, alignments in kept.items() if alignments}:
+            _set_alt_alignments(build_data, kept)
+    return is_rejected(build_data["contig"], build_data)
 
 
 def _on_chromosome(build_data) -> bool:

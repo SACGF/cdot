@@ -184,14 +184,14 @@ class RefSeq(AnnotationConsortium):
         """ Exon rows have no transcript coordinates, so the exons are numbered end to end. That is wrong after an
             indel, and only cDNA_match (or old match) rows say where the transcript is gapped. 'Curated Genomic'
             rows are the transcript's exons placed from a curated genomic record, not an alignment of the
-            transcript, so a difference from the genome (the exception) can be an indel the rows don't show """
+            transcript, so a difference from the genome (the exception on the exon rows) can be an indel the rows
+            don't show. The exception on the CDS rows alone doesn't count, as the transcript matches the genome """
         if alignment.cdna_matches or alignment.match_rows:
             return None
         transcript_mismatch = alignment.genome_mismatch.get("transcript") or {}
         if any(count for kind, count in transcript_mismatch.items() if "indel" in kind):
             return "indel_without_cdna_match"
-        if alignment.source == self.SOURCE_CURATED_GENOMIC and \
-                self.EXCEPTION_GENOME_MISMATCH in alignment.genome_mismatch_exceptions:
+        if alignment.source == self.SOURCE_CURATED_GENOMIC and alignment.transcript_mismatch:
             return "curated_genomic_mismatch"
         return None
 
@@ -216,6 +216,7 @@ class RefSeq(AnnotationConsortium):
                     builder.add_translation_exception(alignment, exception)
         else:
             # RefSeq exon rows: the transcript differs from this genome
+            alignment.transcript_mismatch |= self.EXCEPTION_GENOME_MISMATCH in exceptions
             for exception in exceptions:
                 builder.add_genome_mismatch_exception(alignment, exception)
 
