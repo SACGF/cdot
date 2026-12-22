@@ -202,6 +202,12 @@ config:
           - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/historical/GRCh38/GCF_000001405.40-RS_2024_08_historical/GCF_000001405.40-RS_2024_08_knownrefseq_alns.gff.gz"
         genbank_cds_url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/historical/GRCh38/GCF_000001405.40-RS_2024_08_historical/GCF_000001405.40-RS_2024_08_knownrefseq_rna.gbff.gz"
         cdot_args: "--skip-missing-parents"
+      Homo_sapiens_GRCh38_RefSeq_historical_RS_2026_11.gff:
+        urls:
+          - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/historical/GRCh38/GCF_000001405.40-RS_2026_11_historical/GCF_000001405.40-RS_2026_11_genomic.gff.gz"
+          - "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/historical/GRCh38/GCF_000001405.40-RS_2026_11_historical/GCF_000001405.40-RS_2026_11_knownrefseq_alns.gff.gz"
+        genbank_cds_url: "https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/historical/GRCh38/GCF_000001405.40-RS_2026_11_historical/GCF_000001405.40-RS_2026_11_knownrefseq_rna.gbff.gz"
+        cdot_args: "--skip-missing-parents"
       Homo_sapiens_GRCh38_RefSeq_106.gff3:
         url: "https://ftp.ncbi.nlm.nih.gov/genomes/archive/old_refseq/Homo_sapiens/ARCHIVE/ANNOTATION_RELEASE.106/GFF/ref_GRCh38_top_level.gff3.gz"
       Homo_sapiens_GRCh38_RefSeq_107.gff3:
