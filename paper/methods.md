@@ -18,7 +18,7 @@ GitHub.
 
 The JSON format has one entry per transcript version with build-specific alignment data in
 a `genome_builds` dictionary keyed by build. The schema remains the same for a single or
-multiple build file, except for having more entries in `genome_builds`. We copy tags from the original GFF or GTF, such as MANE
+multiple build file, except for having more entries in `genome_builds`. We copy tags from the original GFF or GTF, such as MANE (Matched Annotation from NCBI and EMBL-EBI)
 Select, MANE Plus Clinical [@Morales2022; @Wright2023], RefSeq Select, and Ensembl canonical. We include a top-level
 `schema_version`, which can be used to check what information it contains and whether it
 can be parsed by older clients (Supplementary Table S3).

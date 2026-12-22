@@ -75,24 +75,23 @@ and {{ literature.mutalyzer_error_pct | pct(0) }} had errors that could not be [
 Errors are also found in curated databases: of over 11,000 variants checked in 3 mutation
 databases, 87%, 25% and 38% were error-free [@Wildeman2008].
 
-Valid HGVS strings can fail to resolve (transcript versions unavailable) and many real-world strings are invalid. cdot, a Python library and
-transcript data resource, is designed to address both these issues. Shariant needed to lift over variant classifications between genome builds
-then re-generate the c.HGVS. As not all
-transcript versions were officially released in all builds, we attempted to find the nearest
-transcript version available for that build that had the same exonic structure and was safe
-to substitute (opt-in and flagged). We evaluate version substitution safety and our flag's performance
-by substituting consecutive versions, and recording whether coordinates change.
+cdot is a Python library and transcript data resource, split out of the Shariant project,
+designed to address this: valid HGVS strings can fail to resolve (transcript versions
+unavailable) and many real-world strings are invalid. cdot does not perform its own HGVS
+resolution, but instead extends existing libraries, by providing transcript resources or as a
+cleaning pre-processor. cdot reads the official GFF or GTF releases from RefSeq and Ensembl as
+well as produces additional alignments with splign [@Kapustin2008], then converts them into a
+widely supported JSON format. Almost all programming languages have JSON libraries that have been
+highly optimized. JSON is also the standard format for transferring data across the internet via
+a REST server, which we provide at cdotlib.org. This allows access through most workplace
+firewalls, which typically permit web traffic. We provide our cleaning library, which fixes many
+common mistakes and returns a record of what fixes were made.
 
-cdot was split out of the Shariant project. cdot does not perform its own HGVS resolution, but instead extends existing libraries, by
-providing transcript resources or as a cleaning pre-processor. cdot reads the official GFF
-or GTF releases from RefSeq and Ensembl as well as produces additional alignments with
-splign [@Kapustin2008], then converts them into a widely supported JSON
-format. Almost all
-programming languages have JSON libraries that have been highly optimized. JSON is also the standard
-format for transferring data across the internet via a REST server, which we provide at
-cdotlib.org. This allows access through most workplace firewalls, which typically permit web
-traffic. We provide our cleaning library, which fixes many common mistakes and returns a
-record of what fixes were made.
+Shariant needed to lift over variant classifications between genome builds then re-generate the
+c.HGVS. As not all transcript versions were officially released in all builds, we attempted to
+find the nearest transcript version available for that build that had the same exonic structure
+and was safe to substitute (opt-in and flagged). We evaluate version substitution safety and our
+flag's performance by substituting consecutive versions, and recording whether coordinates change.
 
 We validate and benchmark cdot by comparing it against UTA on ClinVar [@Landrum2025] {{ versions.clinvar_version }} VCV XML, which records
 the original transcript version that was submitted by the lab at the time, giving a

@@ -9,10 +9,8 @@ The 2026-12-16 print (`output/cdot_2026-12-16.{pdf,docx}` and
 `output/cdot_supplementary_2026-12-16.{pdf,docx}`, built from `main` at df3db06) is with the
 co-authors (sent by 2026-12-22). They are commenting in a Google Doc.
 
-1. Main text comments are folded in (2026-12-22). Waiting on Emma Tudini for 2 author list items:
-   who is last author, and Grace Pendlebury (authorship and affiliation). When settled, update
-   `abstract.md` and `author_contributions.md`. Keep the comments export out of this repo, which
-   is public.
+1. Main text comments are folded in (2026-12-22). Author order settled the same
+   day (Spurdle second last, Scott last). Keep the comments export out of this repo, which is public.
 2. Release cdot 0.2.43 (#349) and data 0.2.42 (#351, #352, and NCBI's `RS_2026_11` GRCh38
    historical alignments, published 2026-12-21, which have 21 versions data 0.2.41 lacks on
    GRCh38). The data needs a draft build, a splign rerun on its merged files, then a rebuild.
@@ -25,8 +23,8 @@ None of these statements is in the paper yet.
 
 - ORCID iD for the submitting author (his is on the Shariant paper's record); the others to collect.
 - Author contributions as CRediT roles, one line per author.
-- Funding (funders and grant numbers), Conflict of interest, Acknowledgements (the NCBI RefSeq,
-  Ensembl and biocommons teams).
+- Funding (funders and grant numbers), Conflict of interest, whether to add the NCBI RefSeq and
+  Ensembl teams to `acknowledgements.md`.
 - Data availability. The draft in `bioinformatics_submission_guide.md` covers the data files; add
   the code, the ClinVar inputs, and that the search and Shariant corpora are private with
   aggregate counts in the repository.
@@ -121,23 +119,20 @@ cdot_rest, all merged, none changes what a transcript lookup should return:
 
 ## Author list (given 2026-12-12, in the paper since 2026-12-16)
 
-David M Lawrence, Emma Tudini, James Andrews, Thomas Litster, Grace Pendlebury, Chung Hoow Kok,
-Hamish S Scott, Amanda B Spurdle. Affiliations: Lawrence, Andrews, Litster, Kok 1, 2 and 3 (confirmed 2026-12-16);
+David M Lawrence, Emma Tudini, James Andrews, Thomas Litster, Chung Hoow Kok,
+Amanda B Spurdle, Hamish S Scott. Affiliations: Lawrence, Andrews, Litster, Kok 1, 2 and 3 (confirmed 2026-12-16);
 Scott 1 and 3; Tudini and Spurdle QIMR (as in the Shariant paper, Tudini 2022). Litster and Kok
 are not on the Shariant paper, so their names are as he gave them.
 
-Pendlebury added after Litster on 2026-12-16, for testing HGVS search and cleaning in
-VariantGrid/Shariant (12 issues with HGVS in the title across SACGF/variantgrid,
-variantgrid_private and shariant-admin, 2023 to 2025). Affiliation left blank at his request;
-her GitHub comments give a QIMR Berghofer address, so ask her. Her name is as on GitHub (no
-middle initial), so confirm it with her.
+Grace Pendlebury is in `acknowledgements.md`, not an author (2026-12-22), for testing HGVS search
+and cleaning in Shariant. Confirm the spelling and agreement to be named.
 
 Author contributions (CRediT roles), as he gave them on 2026-12-16, in the paper as
 `author_contributions.md` (after the Discussion):
 
 - Conceptualization, Software, Writing - original draft: David M Lawrence.
 - Software: James Andrews.
-- Validation: Emma Tudini, Thomas Litster, Grace Pendlebury.
+- Validation: Emma Tudini, Thomas Litster.
 - Supervision: Chung Hoow Kok (not in the Shariant project, so not its administration or funding).
 - Project administration, Funding acquisition, Supervision: Hamish S Scott, Amanda B Spurdle.
 - Writing - review & editing: James Andrews, Thomas Litster, Chung Hoow Kok, Amanda B Spurdle
