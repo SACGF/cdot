@@ -1,8 +1,10 @@
 ## [unreleased]
 
+## [0.2.43] - 2026-12-22
+
 ### Added
 
-- #349 - `clean_hgvs` fixes legacy substitutions (`c.C818T` → `c.818C>T`, `FIXED_LEGACY_SUBSTITUTION`), punctuation runs between reference and kind, a protein suffix after `:`, a trailing `+` or `]`, and an unclosed `[`
+- #349 - `clean_hgvs` fixes legacy substitutions (`c.C818T` → `c.818C>T`, `FIXED_LEGACY_SUBSTITUTION`), punctuation runs between reference and kind, a protein suffix after `:`, a trailing `+` or `]`, an unclosed `[`, a misplaced version (`NM_000059.:4c.`, `NM_000059_4:c.`), and a bracket before the kind (`:(c.`)
 
 ### Fixed
 
@@ -473,7 +475,8 @@ All other changes in this release were for data (and contained in data_v0.2.26)
 
 - Initial commit
 
-[unreleased]: https://github.com/SACGF/cdot/compare/v0.2.42...HEAD
+[unreleased]: https://github.com/SACGF/cdot/compare/v0.2.43...HEAD
+[0.2.43]: https://github.com/SACGF/cdot/compare/v0.2.42...v0.2.43
 [0.2.42]: https://github.com/SACGF/cdot/compare/v0.2.41...v0.2.42
 [0.2.41]: https://github.com/SACGF/cdot/compare/v0.2.40...v0.2.41
 [0.2.40]: https://github.com/SACGF/cdot/compare/v0.2.39...v0.2.40
