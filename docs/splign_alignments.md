@@ -69,7 +69,9 @@ generate_transcript_data/splign_alignments.py --work-dir $WORK to_json \
   transcript when:
   - nothing aligns at the locus (`not_at_locus`),
   - a second alignment at the locus, other than the PAR copy, has at least 90% of the best one's matching
-    bases, eg a paralogue (`ambiguous`),
+    bases, eg a paralogue (`ambiguous`). Unless the newest other version of the accession that a source places
+    on the build's chromosome overlaps the best alignment, and none of those close to it. Only the newest, as
+    NCBI has moved some genes between copies (CYP21A2 `NM_000500.1` to `.3` are on the CYP21A1P copy),
   - for a scaffold-only version, transcripts of the build overlap its exons on the same strand and none is of
     its gene (accession, GeneID, symbol or HGNC), eg a paralogue when the gene is only on an alt locus
     (`other_gene`),

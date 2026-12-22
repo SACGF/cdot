@@ -534,9 +534,12 @@ def build_alignment(compartment: Compartment) -> dict:
 
 
 def choose_alignment(jobs, compartments_by_contig, transcript_length, gene_keys=frozenset(),
-                     transcripts_by_contig=None) -> tuple[str, Compartment]:
+                     transcripts_by_contig=None, other_versions=()) -> tuple[str, Compartment]:
     """ The (contig, compartment) to use, raises ValueError(reason, detail) to refuse.
-        transcripts_by_contig is from read_transcripts_by_contig, to refuse a paralogue (_gene_keys) """
+        transcripts_by_contig is from read_transcripts_by_contig, to refuse a paralogue (_gene_keys).
+        other_versions is [(contig, start, end)], chromosome placements of another version of the accession on the
+        build (newest_other_version), which choose between alignments close in matching bases
+        (_placed_by_other_versions) """
     at_locus = []
     for job in jobs:
         locus_start, locus_end = int(job["locus_start"]), int(job["locus_end"])
@@ -550,7 +553,8 @@ def choose_alignment(jobs, compartments_by_contig, transcript_length, gene_keys=
     matches, contig, best = at_locus[0]
     copy = find_par_copy(contig, best, compartments_by_contig)
     others = [c for c in at_locus[1:] if copy is None or c[2] is not copy[1]]
-    if others and others[0][0] >= AMBIGUOUS_FRACTION * matches:
+    close = [(c[1], c[2]) for c in others if c[0] >= AMBIGUOUS_FRACTION * matches]
+    if close and not _placed_by_other_versions(contig, best, close, other_versions):
         second = others[0]
         raise ValueError("ambiguous", f"{second[1]}:{second[2].start}-{second[2].end} has {second[0]} "
                                       f"matching bases, best {matches}")
@@ -563,6 +567,17 @@ def choose_alignment(jobs, compartments_by_contig, transcript_length, gene_keys=
     if (coverage := _coverage(best, transcript_length)) < MIN_COVERAGE:
         raise ValueError("low_coverage", f"{coverage:.3f}")
     return contig, best
+
+
+def _placed_by_other_versions(contig, best: Compartment, close, other_versions) -> bool:
+    """ Whether another version's placement says which of alignments close in matching bases (eg on paralogous
+        copies in the locus) is right: it overlaps the best one (contig, best), and none of close [(contig,
+        compartment)] """
+    def overlaps_other_version(c, compartment):
+        return any(c == v_contig and compartment.overlaps(v_start, v_end)
+                   for v_contig, v_start, v_end in other_versions)
+
+    return overlaps_other_version(contig, best) and not any(overlaps_other_version(c, cc) for c, cc in close)
 
 
 def find_par_copy(contig, compartment: Compartment, compartments_by_contig) -> Optional[tuple[str, Compartment]]:
@@ -625,6 +640,26 @@ def read_transcripts_by_contig(filename, genome_build) -> dict[str, IntervalTree
     return trees
 
 
+def read_chromosome_placements(filename) -> dict[str, list[tuple[str, list[tuple[str, int, int]]]]]:
+    """ {accession: [(transcript_id, [(chromosome, start, end), ...])]} of the NM_/NR_ versions placed on a
+        chromosome by a source, not by cdot (aligned_by), from a single build cdot JSON """
+    _genome_build, transcripts, _genes = read_cdot_alignments(filename)
+    placements = defaultdict(list)
+    for transcript_id, (_gene_id, alignments) in transcripts.items():
+        if loci := [a for a in alignments if _on_chromosome(a[0])]:
+            placements[_accession(transcript_id)].append((transcript_id, loci))
+    return placements
+
+
+def newest_other_version(placements_by_accession, transcript_id) -> list[tuple[str, int, int]]:
+    """ Chromosome placements of the newest other version of the accession that has any, from
+        read_chromosome_placements. Not every version: NCBI has moved some genes between paralogous copies, eg
+        CYP21A2 NM_000500.1-3 are on the CYP21A1P copy """
+    others = [(int(version.split(".")[1]), loci) for version, loci in placements_by_accession.get(
+        _accession(transcript_id), []) if version != transcript_id]
+    return max(others)[1] if others else []
+
+
 def _coverage(compartment: Compartment, transcript_length) -> float:
     """ Fraction of the transcript, less any poly-A tail, that aligns """
     poly_a = sum(end - start + 1 for gap_type, start, end in compartment.gaps if gap_type == "<poly-A>")
@@ -681,6 +716,7 @@ def to_json(args):
         filenames = sorted(args.cdot_json, key=lambda f: _genome_builds(f) != [genome_build])
         transcripts, genes = read_transcripts(filenames, set(jobs_by_transcript))
         transcripts_by_contig = read_transcripts_by_contig(filenames[0], genome_build)
+        placements_by_accession = read_chromosome_placements(filenames[0])
 
         url = args.url.format(genome_build=genome_build)
         aligned = {}
@@ -703,7 +739,8 @@ def to_json(args):
                 # chromosome is the risk. Other loci come from the gene's own transcripts on the build.
                 paralogue_check = transcripts_by_contig if kind == "scaffold" else None
                 contig, compartment = choose_alignment(transcript_jobs, compartments_by_contig, len(sequence),
-                                                       _gene_keys(transcript_id, source), paralogue_check)
+                                                       _gene_keys(transcript_id, source), paralogue_check,
+                                                       newest_other_version(placements_by_accession, transcript_id))
                 for build_data in source["genome_builds"].values():
                     check_split_exons(compartment, build_data["exons"])
                 transcript = {k: v for k, v in source.items() if k not in _NOT_COPIED}

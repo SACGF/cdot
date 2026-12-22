@@ -12,7 +12,7 @@ from intervaltree import IntervalTree
 
 from generate_transcript_data.splign_alignments import read_splign, choose_alignment, build_alignment, \
     alignment_stats, check_split_exons, check, read_cdot_alignments, par_copy, find_par_copy, Compartment, SplignExon, \
-    _splign_filename
+    _splign_filename, newest_other_version
 
 THIS_FILE_DIR = os.path.dirname(os.path.abspath(getsourcefile(lambda: 0)))
 SPLIGN_FILENAME = os.path.join(THIS_FILE_DIR, "test_data", "splign", "NM_002983.1__NC_000017.11.splign")
@@ -25,9 +25,10 @@ class TestSplignAlignments(unittest.TestCase):
         contig, compartments = read_splign(SPLIGN_FILENAME)
         self.compartments_by_contig = {contig: compartments}
 
-    def _choose(self, locus_start, locus_end, gene_id=None, transcripts_by_contig=None):
+    def _choose(self, locus_start, locus_end, gene_id=None, transcripts_by_contig=None, other_versions=()):
         job = {"contig": "NC_000017.11", "locus_start": locus_start, "locus_end": locus_end}
-        return choose_alignment([job], self.compartments_by_contig, 776, gene_id, transcripts_by_contig)
+        return choose_alignment([job], self.compartments_by_contig, 776, gene_id, transcripts_by_contig,
+                                other_versions)
 
     @staticmethod
     def _transcripts_by_contig(gene_name, strand):
@@ -64,6 +65,32 @@ class TestSplignAlignments(unittest.TestCase):
         with self.assertRaises(ValueError) as cm:
             self._choose(36080000, 36200000)
         self.assertEqual(cm.exception.args[0], "ambiguous")
+
+    def test_other_version_resolves_ambiguous(self):
+        """ #351 - Another version placed at the best alignment (CCL3) and not at the paralogue's """
+        _, compartment = self._choose(36080000, 36200000, other_versions=[("NC_000017.11", 36088300, 36090100)])
+        self.assertEqual((compartment.start, compartment.end), (36088258, 36090141))
+
+    def test_other_version_doesnt_resolve_ambiguous(self):
+        """ At the paralogue, at both (eg a span over them), on another contig, or none placed """
+        for other_versions in [[("NC_000017.11", 36194900, 36196700)],
+                               [("NC_000017.11", 36088300, 36196700)],
+                               [("NC_000017.11", 36088300, 36090100), ("NC_000017.11", 36194900, 36196700)],
+                               [("NC_000001.11", 36088300, 36090100)],
+                               []]:
+            with self.subTest(other_versions=other_versions):
+                with self.assertRaises(ValueError) as cm:
+                    self._choose(36080000, 36200000, other_versions=other_versions)
+                self.assertEqual(cm.exception.args[0], "ambiguous")
+
+    def test_newest_other_version(self):
+        """ CYP21A2: NM_000500.1 is on the CYP21A1P copy, later versions on CYP21A2 """
+        placements = {"NM_000500": [("NM_000500.1", [("NC_000006.12", 32005688, 32008399)]),
+                                    ("NM_000500.10", [("NC_000006.12", 32038414, 32041644)]),
+                                    ("NM_000500.9", [("NC_000006.12", 32038414, 32041644)])]}
+        self.assertEqual(newest_other_version(placements, "NM_000500.6"), [("NC_000006.12", 32038414, 32041644)])
+        self.assertEqual(newest_other_version(placements, "NM_000500.10"), [("NC_000006.12", 32038414, 32041644)])
+        self.assertEqual(newest_other_version(placements, "NM_000059.3"), [])
 
     def test_nothing_at_locus(self):
         with self.assertRaises(ValueError) as cm:
