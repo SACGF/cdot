@@ -914,3 +914,81 @@ class TestRefSeqMatchRows(unittest.TestCase):
         parser, build = self._parse(lines)
         self.assertEqual(build["exons"], [(11422539, 11422641, 0, 1, 102, None)])
         self.assertEqual(parser.skipped_match_rows, {"has_cdna_match": 5})
+
+
+class TestRefSeqUnknownGaps(unittest.TestCase):
+    """ #352 - Exon rows can't number a transcript that has an indel against the genome, so an alignment with no
+        cDNA_match/match rows to place the gap is discarded. KIR2DS4 NM_012314.3 in GRCh37 annotation 105 """
+    EXCEPTION = "exception=annotated by transcript or proteomic data;"
+    GENE = "{contig}\t{source}\tgene\t{start}\t{end}\t.\t+\t.\tID=gene-{contig};Name=KIR2DS4;" \
+           "Dbxref=GeneID:3809,HGNC:6336;gbkey=Gene;gene=KIR2DS4\n"
+    MRNA = "{contig}\t{source}\tmRNA\t{start}\t{end}\t.\t+\t.\tID=rna-{contig};Parent=gene-{contig};" \
+           "Name=NM_012314.3;Dbxref=GeneID:3809,Genbank:NM_012314.3,HGNC:6336;{attrs}gbkey=mRNA;gene=KIR2DS4;" \
+           "transcript_id=NM_012314.3\n"
+    EXON = "{contig}\t{source}\texon\t{start}\t{end}\t.\t+\t.\tID=exon-{contig}-{n};Parent=rna-{contig};" \
+           "Dbxref=GeneID:3809,Genbank:NM_012314.3,HGNC:6336;{attrs}gbkey=mRNA;gene=KIR2DS4;" \
+           "transcript_id=NM_012314.3\n"
+    CDNA_MATCH = "{contig}\tRefSeq\tcDNA_match\t{start}\t{end}\t.\t+\t.\tID=match-{contig};" \
+                 "Target=NM_012314.3 {target_start} {target_end} +;Gap={gap}\n"
+
+    def _placement(self, contig, source, offset, attrs="", cdna_match=False):
+        """ The first 2 exons, 80 and 36 bases """
+        exons = [(offset + 1, offset + 80), (offset + 2361, offset + 2396)]
+        rows = [self.GENE.format(contig=contig, source=source, start=exons[0][0], end=exons[-1][1]),
+                self.MRNA.format(contig=contig, source=source, start=exons[0][0], end=exons[-1][1], attrs=attrs)]
+        rows += [self.EXON.format(contig=contig, source=source, start=start, end=end, n=n, attrs=attrs)
+                 for n, (start, end) in enumerate(exons, start=1)]
+        if cdna_match:
+            rows += [self.CDNA_MATCH.format(contig=contig, start=exons[0][0], end=exons[0][1], target_start=1,
+                                            target_end=80, gap="M80"),
+                     self.CDNA_MATCH.format(contig=contig, start=exons[1][0], end=exons[1][1], target_start=81,
+                                            target_end=138, gap="M30 I22 M6")]
+        return rows
+
+    def _parse(self, lines):
+        with tempfile.NamedTemporaryFile("w", suffix=".gff3") as f:
+            f.write("##gff-version 3\n")
+            f.writelines(lines)
+            f.flush()
+            parser = GFF3Parser(f.name, "GRCh37", "http://fake.url", annotation_consortium="refseq")
+            _genes, transcripts = parser.get_genes_and_transcripts()
+        return parser, transcripts
+
+    def test_curated_genomic_mismatch_discarded(self):
+        """ The chromosome placement is from the curated genomic record, the alt locus one aligns the transcript
+            (it only has substitutions) """
+        substitutions = "Note=The RefSeq transcript has 39 substitutions compared to this genomic sequence;"
+        lines = self._placement("NC_000019.9", "Curated Genomic", 55344173, self.EXCEPTION) + \
+            self._placement("NW_003571055.1", "BestRefSeq", 450957, substitutions + self.EXCEPTION)
+        parser, transcripts = self._parse(lines)
+        build = transcripts["NM_012314.3"]["genome_builds"]["GRCh37"]
+        self.assertEqual(build["contig"], "NW_003571055.1")
+        self.assertNotIn("alt_alignments", build)
+        self.assertEqual(parser.unknown_gaps_alignments, {"curated_genomic_mismatch": 1})
+
+    def test_curated_genomic_kept(self):
+        """ Kept with cDNA_match rows to place the gap, or no exception (the transcript matches the genome) """
+        for attrs, cdna_match in [(self.EXCEPTION, True), ("", False)]:
+            with self.subTest(attrs=attrs, cdna_match=cdna_match):
+                lines = self._placement("NC_000019.9", "Curated Genomic", 55344173, attrs, cdna_match)
+                parser, transcripts = self._parse(lines)
+                build = transcripts["NM_012314.3"]["genome_builds"]["GRCh37"]
+                self.assertEqual(build["contig"], "NC_000019.9")
+                self.assertEqual(build["exons"][-1][4], 138 if cdna_match else 116)
+                self.assertFalse(parser.unknown_gaps_alignments)
+
+    def test_indel_without_cdna_match_discarded(self):
+        """ The Note counts an indel, but no row says where it is. The transcript had no other alignment """
+        indel = "Note=The RefSeq transcript has 1 indel compared to this genomic sequence;"
+        parser, transcripts = self._parse(self._placement("NW_003571056.1", "BestRefSeq", 812596,
+                                                          indel + self.EXCEPTION))
+        self.assertNotIn("NM_012314.3", transcripts)
+        self.assertEqual(parser.unknown_gaps_alignments, {"indel_without_cdna_match": 1})
+
+    def test_indel_with_cdna_match_kept(self):
+        indel = "Note=The RefSeq transcript has 1 indel compared to this genomic sequence;"
+        parser, transcripts = self._parse(self._placement("NW_003571056.1", "BestRefSeq", 812596,
+                                                          indel + self.EXCEPTION, cdna_match=True))
+        build = transcripts["NM_012314.3"]["genome_builds"]["GRCh37"]
+        self.assertEqual(build["exons"][-1][4], 138)
+        self.assertFalse(parser.unknown_gaps_alignments)
