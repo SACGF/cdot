@@ -65,13 +65,37 @@ Final re-measure of 2026-12-15: PyPI cdot 0.2.42, data_v0.2.41, ClinVar 2026-12.
 (pass tables and the web-service caches are reused). Facts committed in 0dc92d3; PROVENANCE
 "Current snapshot". Run nothing else large beside it.
 
+## Fixed since the last build (as of 2026-12-22)
+
+The 2026-12-16 print and its facts use cdot 0.2.42 and data_v0.2.41. These were merged after that
+release and are not in the paper's numbers. Measuring them needs new client and data releases.
+
+cdot, all unreleased:
+
+- #349 (client): more `clean_hgvs` fixes. Changes the cleaning numbers, see "Search corpus" above.
+- #351 (data): splign places a version it refused as `ambiguous` when the accession's newest other
+  version shows which copy is right. Takes effect once the splign alignments are regenerated.
+  About 54 more versions on GRCh38 (replay in PR #354; GRCh37 and T2T not checked). Four of them
+  account for 79 ClinVar submitted pairs that VVTA gets right and cdot has no data for, so the
+  ClinVar and VVTA comparisons and the splign counts (Table 1) should move.
+- #352 (data): RefSeq alignments with an indel that no row places are left out, so another source
+  or splign places the version. 42 alignments in the GRCh37 105 GFF and 52 in GRCh38 106, some
+  already replaced by newer sources. The effect on the release is not measured. Four alt or patch
+  scaffold alignments stay wrong. The issue lists them, and the checks to run on the draft release.
+
+cdot_rest, all merged, none changes what a transcript lookup should return:
+
+- #47, #51: the Redis provider returns `cdot.models` structs, and data written by older code is
+  reloaded. The REST timings were measured before this.
+- #50, #56: region queries are faster, and work on T2T-CHM13v2.0. The paper doesn't mention them.
+- #58: Redis snapshots are paused during a data load, which ran out of memory.
+- #48: the front page shows the alignment count (live).
+
 ## Follow-ups outside the paper
 
 - VVTA GRCh38 alignment that drops unaligned 5' bases and shifts the transcript (VariantValidator's
   one wrong answer, `NM_014747.2`): noted on SACGF/cdot_private#1, raise with VariantValidator
   together with the rest of that issue.
-- cdotlib.org front page: cdot_rest #48, PR #49. After it is deployed: `redis-cli SET
-  alignment_count 2417742` on the server (the next data release sets it).
 - Server-side HGVS resolution on cdot_rest: discussed 2026-12-15, not decided.
 - Ensembl benchmark (SACGF/cdot_private#5): ClinVar has no ENST pairs; candidate sources are
   ClinVar pairs restated on MANE Select ENSTs, or the ClinGen Allele Registry. Not decided for
