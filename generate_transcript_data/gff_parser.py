@@ -6,7 +6,7 @@ import csv
 import logging
 import re
 from bioutils.assemblies import get_assembly
-from collections import Counter
+from collections import Counter, defaultdict
 from typing import Optional
 
 from cdot.hgvs.dataproviders.json_data_provider import _get_patch_assembly_name
@@ -111,6 +111,8 @@ class GFFParser(abc.ABC):
         self.skipped_features_no_parents = Counter()  # if skip_missing_parents
         self.skipped_match_rows: Counter[str] = Counter()  # GFF3 match rows of a transcript not added, by reason
         self.unknown_gaps_alignments: Counter[str] = Counter()  # Discarded, by get_unknown_gaps_reason
+        # {transcript accession: [[contig, exon (start, end)s]]} of those, for merge_historical
+        self.rejected_alignments: dict[str, list] = defaultdict(list)
 
         name_ac_map = {}
         self.patch_placements = {}
@@ -202,6 +204,7 @@ class GFFParser(abc.ABC):
                     logging.info("%s %s:%d-%d discarded: %s", transcript_accession, alignment.contig,
                                  alignment.start, alignment.end, reason)
                     self.unknown_gaps_alignments[reason] += 1
+                    self.rejected_alignments[transcript_accession].append([alignment.contig, sorted(alignment.exons)])
                     self.builder.discard_alignment(transcript_accession, key)
 
     @staticmethod

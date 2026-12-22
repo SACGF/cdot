@@ -46,6 +46,7 @@ class AlignmentFeatures:
     ribosomal_slippage_cds: list[tuple[int, int]] = field(default_factory=list)  # (start, end)
     translation_exceptions: list[str] = field(default_factory=list)
     genome_mismatch_exceptions: list[str] = field(default_factory=list)
+    transcript_mismatch: bool = False  # An exon row has the genome mismatch exception, not only the CDS rows
     genome_mismatch: dict = field(default_factory=dict)  # Extra genome_mismatch keys, eg note counts
     note: Optional[str] = None
 

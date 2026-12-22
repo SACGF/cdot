@@ -1,0 +1,329 @@
+{
+ "genes": {
+  "3805": {
+   "biotype": [
+    "mRNA"
+   ],
+   "description": "killer cell immunoglobulin-like receptor%2C two domains%2C long cytoplasmic tail%2C 4",
+   "gene_symbol": "KIR2DL4",
+   "hgnc": "6332",
+   "source": [
+    "BestRefSeq,Gnomon",
+    "Curated Genomic,Gnomon"
+   ],
+   "url": "http://fake.url"
+  },
+  "3809": {
+   "biotype": [
+    "mRNA"
+   ],
+   "description": "killer cell immunoglobulin-like receptor%2C two domains%2C short cytoplasmic tail%2C 4",
+   "gene_symbol": "KIR2DS4",
+   "hgnc": "6336",
+   "source": [
+    "BestRefSeq,Gnomon",
+    "Curated Genomic"
+   ],
+   "url": "http://fake.url"
+  }
+ },
+ "transcripts": {
+  "NM_001080772.1": {
+   "biotype": [
+    "mRNA"
+   ],
+   "description": "killer cell immunoglobulin-like receptor, two domains, long cytoplasmic tail, 4, transcript variant 2",
+   "gene_name": "KIR2DL4",
+   "gene_version": "3805",
+   "genome_builds": {
+    "GRCh37": {
+     "alt_alignments": {
+      "NW_003571055.1": [
+       {
+        "cds_end": 431565,
+        "cds_start": 421506,
+        "exons": [
+         [
+          421466,
+          421546,
+          0,
+          1,
+          80,
+          null
+         ],
+         [
+          421745,
+          421781,
+          1,
+          81,
+          116,
+          null
+         ],
+         [
+          422647,
+          422932,
+          2,
+          117,
+          401,
+          null
+         ],
+         [
+          423811,
+          424105,
+          3,
+          402,
+          695,
+          null
+         ],
+         [
+          426693,
+          426744,
+          4,
+          696,
+          746,
+          null
+         ],
+         [
+          430987,
+          431091,
+          5,
+          747,
+          850,
+          null
+         ],
+         [
+          431553,
+          431606,
+          6,
+          851,
+          903,
+          null
+         ],
+         [
+          431705,
+          432381,
+          7,
+          904,
+          1579,
+          null
+         ]
+        ],
+        "genome_mismatch": {
+         "exceptions": [
+          "annotated by transcript or proteomic data"
+         ],
+         "protein": {
+          "substitutions": 1
+         },
+         "transcript": {
+          "substitutions": 2
+         }
+        },
+        "start": 421466,
+        "stop": 432381,
+        "strand": "+"
+       }
+      ]
+     },
+     "ccds": "CCDS42620.1",
+     "cds_end": 55325156,
+     "cds_start": 55315106,
+     "contig": "NC_000019.9",
+     "exons": [
+      [
+       55315066,
+       55315146,
+       0,
+       1,
+       80,
+       null
+      ],
+      [
+       55315345,
+       55315381,
+       1,
+       81,
+       116,
+       null
+      ],
+      [
+       55316247,
+       55316532,
+       2,
+       117,
+       401,
+       null
+      ],
+      [
+       55317405,
+       55317699,
+       3,
+       402,
+       695,
+       null
+      ],
+      [
+       55320287,
+       55320338,
+       4,
+       696,
+       746,
+       null
+      ],
+      [
+       55324579,
+       55324683,
+       5,
+       747,
+       850,
+       null
+      ],
+      [
+       55325144,
+       55325197,
+       6,
+       851,
+       903,
+       null
+      ],
+      [
+       55325296,
+       55325972,
+       7,
+       904,
+       1579,
+       null
+      ]
+     ],
+     "genome_mismatch": {
+      "exceptions": [
+       "annotated by transcript or proteomic data"
+      ]
+     },
+     "other_chroms": [
+      "NW_003571055.1"
+     ],
+     "source": [
+      "BestRefSeq",
+      "Curated Genomic"
+     ],
+     "start": 55315066,
+     "stop": 55325972,
+     "strand": "+",
+     "url": "http://fake.url"
+    }
+   },
+   "hgnc": "6332",
+   "id": "NM_001080772.1",
+   "protein": "NP_001074241.1",
+   "start_codon": 40,
+   "stop_codon": 862
+  },
+  "NM_012314.3": {
+   "biotype": [
+    "mRNA"
+   ],
+   "description": "killer cell immunoglobulin-like receptor, two domains, short cytoplasmic tail, 4",
+   "gene_name": "KIR2DS4",
+   "gene_version": "3809",
+   "genome_builds": {
+    "GRCh37": {
+     "cds_end": 493198,
+     "cds_start": 451003,
+     "contig": "NW_003571055.1",
+     "exons": [
+      [
+       450957,
+       451037,
+       0,
+       1,
+       80,
+       null
+      ],
+      [
+       480367,
+       480403,
+       1,
+       81,
+       116,
+       null
+      ],
+      [
+       482851,
+       483151,
+       2,
+       117,
+       416,
+       null
+      ],
+      [
+       484676,
+       484970,
+       3,
+       417,
+       710,
+       null
+      ],
+      [
+       488124,
+       488175,
+       4,
+       711,
+       761,
+       null
+      ],
+      [
+       492438,
+       492543,
+       5,
+       762,
+       866,
+       null
+      ],
+      [
+       493005,
+       493058,
+       6,
+       867,
+       919,
+       null
+      ],
+      [
+       493156,
+       493823,
+       7,
+       920,
+       1586,
+       null
+      ]
+     ],
+     "genome_mismatch": {
+      "exceptions": [
+       "annotated by transcript or proteomic data"
+      ],
+      "protein": {
+       "substitutions": 24
+      },
+      "transcript": {
+       "substitutions": 39
+      }
+     },
+     "note": "The RefSeq protein has 24 substitutions compared to this genomic sequence",
+     "source": [
+      "BestRefSeq",
+      "Curated Genomic"
+     ],
+     "start": 450957,
+     "stop": 493823,
+     "strand": "+",
+     "url": "http://fake.url"
+    }
+   },
+   "hgnc": "6336",
+   "id": "NM_012314.3",
+   "protein": "NP_036446.3",
+   "start_codon": 46,
+   "stop_codon": 961
+  }
+ }
+}
