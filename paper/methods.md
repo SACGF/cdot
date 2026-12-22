@@ -27,7 +27,8 @@ can be parsed by older clients (Supplementary Table S3).
 
 For cleaning HGVS strings, we provide a function `clean_hgvs_with_transcripts()`. Calling the function with an
 HGVS string returns the repaired string plus a list of fixes applied. Some examples include
-whitespace, quoting, double dots (`NM_000059..4`), uppercase, lowercase (`c.123delg`), and
+whitespace (`NM_000059.4: c.68del`), quoting (`"NM_000059.4:c.68del"`), double dots (`NM_000059..4`),
+uppercase (`C.68DEL`), lowercase (`c.123delg`), and
 the swapped gene and transcript (`BRCA2(NM_000059.4)` → `NM_000059.4(BRCA2)`) (Supplementary
 Table S7). Passing a data provider to `clean_hgvs_with_transcripts()` provides transcripts and can fix
 additional errors, such as a dropped accession prefix (`000059.4:c.68del` →
@@ -57,7 +58,7 @@ coordinates may have moved.
 
 ## Access and client libraries
 
-cdot implements a biocommons HGVS data provider, so it can be swapped in to load the cdot
+cdot implements a biocommons hgvs data provider, so it can be swapped in to load the cdot
 transcript versions (Figure 1B). We provide 3 providers: `JSONDataProvider`, which loads
 the gzipped JSON into memory; `RESTDataProvider`, which makes network calls to cdotlib.org (it
 also has a prefetch, which batches them into more efficient calls); and
@@ -65,7 +66,7 @@ also has a prefetch, which batches them into more efficient calls); and
 also provide transcripts to PyHGVS. biocommons uses the `SeqFetcher` interface for sequence
 retrieval and provides a SeqRepo implementation. cdot implements a `SeqFetcher`
 (`FastaSeqFetcher`) that can load a local FASTA file, which pulls out the exon sequences and
-pastes them together to make a transcript. This works perfectly for Ensembl transcripts, which
+pastes them together to make a transcript. This works for Ensembl transcripts, which
 exactly match the genome, but is not guaranteed to be safe for RefSeq, where the transcript
 reference and the genome reference can have gaps and mismatches. cdot data records if
 transcript/genome mismatches from the original GTF/GFF or our own splign alignments. `FastaSeqFetcher` gives a warning on
@@ -80,7 +81,7 @@ FASTA file.
 Results from this paper that involve public data can be reproduced from a pipeline in this
 repository (`paper/scripts`, described in the Supplementary Methods). We used cdot code
 version {{ versions.cdot_version }}, data release {{ versions.cdot_data_version }},
-biocommons HGVS {{ versions.hgvs_version }}, latest UTA {{ versions.uta_version }} and VVTA {{ versions.vvta_version }} (the version
+biocommons hgvs {{ versions.hgvs_version }}, latest UTA {{ versions.uta_version }} and VVTA {{ versions.vvta_version }} (the version
 VariantValidator's production site runs).
 
 For HGVS resolution,
@@ -95,23 +96,15 @@ genomic coordinate (CHROM/POS/REF/ALT). The HGVS sent from clinical labs into Sh
 also used as a benchmark.
 
 For a performance benchmark, we ran
-{{ benchmark.n_pairs | int }} ClinVar pairs through the cdot local JSON, REST and the UTA
+{{ benchmark.n_pairs | int }} ClinVar pairs (a c.HGVS and its genomic coordinate) through the cdot local JSON, REST and the UTA
 local. We did not benchmark VVTA performance as it is the same Postgres database, with some
 extra alignments. We ran only {{ benchmark.uta_remote_n | int }} pairs on the public UTA instance
 for performance reasons. For the internet servers, the round trip between client and
 server takes part of the time, and will vary based on location. The client and cdotlib.org
 are in the ARDC Nectar Research Cloud in Adelaide (routed through Cloudflare), while UTA is
-in AWS us-west-2. For UTA, {{ benchmark.uta_remote_round_trip_s_per_hgvs | dp(2) }} s of
-~{{ benchmark.uta_remote_s_per_hgvs | dp(1) }} s per HGVS
-({{ benchmark.uta_remote_round_trip_pct | pct(0) }}) is round trip, so a closer server would
-be marginally faster. Even with client and cdot REST server in the same city, the
-network round trip to the server accounts for {{ benchmark.cdot_rest_wait_pct | pct(0) }} of the time
-({{ benchmark.cdot_rest_wait_ms_per_hgvs | dp(1) }} ms of
-{{ benchmark.cdot_rest_ms_per_hgvs | dp(1) }} ms), so individual calls would be much slower
-from the other side of the world. Batch requests require fewer network trips, so we estimate
-they would only be {{ benchmark.cdot_rest_prefetch_far_slower_pct | pct(0) }} slower. The HGVS engine and sequence source were held consistent between
+in AWS us-west-2. The HGVS engine and sequence source were held consistent between
 runs. Benchmarks were taken after an untimed run to warm the OS cache and file systems, with the
-SeqRepo file descriptor cache enabled. Biocommons HGVS internally caches transcripts, so this
+SeqRepo file descriptor cache enabled. biocommons hgvs internally caches transcripts, so this
 measures retrieving each transcript once.
 The initial JSON load and HGVS resolution timings were recorded separately.
 
@@ -138,7 +131,7 @@ sets to test cleaning functionality: our own private search corpus, which is
 {{ cleaning.inject_sample_ensembl_n | commas }} from Ensembl) with synthetically injected
 errors, {{ lovd_comparison.n_cases | commas }} cases in total. The synthetic data
 was also run on third-party cleaners LOVD, VariantValidator, and
-Mutalyzer. The invalid HGVS from production
+Mutalyzer (VariantValidator and Mutalyzer using their public APIs on {{ vv_mutalyzer_comparison.service_date }}). The invalid HGVS from production
 searches, used as examples of real-world data cleaning, are private because they contain
 clinical information. We have
 provided aggregate counts which are included in the repository. We measure only whether the

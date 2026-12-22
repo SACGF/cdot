@@ -3,11 +3,12 @@
 David M Lawrence^1,2,3,\*^, Emma Tudini^4^, James Andrews^1,2,3^, Thomas Litster^1,2,3^,
 Grace Pendlebury, Chung Hoow Kok^1,2,3^, Hamish S Scott^1,3^, Amanda B Spurdle^4^
 
-^1^ Centre for Cancer Biology, Adelaide University and SA Pathology, Adelaide, SA 5000, Australia\
+^1^ Department of Genetics and Molecular Pathology, Centre for Cancer Biology, SA Pathology,
+Adelaide, SA 5000, Australia\
 ^2^ Data and Bioinformatics Innovation, Department of Genetics and Molecular Pathology, SA Pathology,
 Adelaide, SA 5000, Australia\
-^3^ Department of Genetics and Molecular Pathology, Centre for Cancer Biology, SA Pathology,
-Adelaide, SA 5000, Australia\
+^3^ Centre for Cancer Biology, School of Pharmacy and Biomedical Science, College of Health,
+Adelaide University, Adelaide, SA 5000, Australia\
 ^4^ Population Health, QIMR Berghofer Medical Research Institute, Brisbane, QLD 4006, Australia
 
 ^\*^ To whom correspondence should be addressed.
@@ -21,15 +22,15 @@ version as the reference sequence. Transcripts are replaced over time, leaving a
 of historical clinical data recorded against legacy transcripts.
 
 Existing transcript resources such as the Universal Transcript Archive (UTA) and VariantValidator's VVTA are
-incomplete.
+incomplete, so valid HGVS strings can fail to resolve.
 
-Users of our production systems searching for variants regularly entered invalid HGVS
-strings.
+Many real-world strings are invalid: users of our production systems regularly entered
+malformed HGVS strings.
 
 **Results:**
 
-We introduce cdot, which complements existing HGVS libraries by providing them with more
-transcript versions, and cleaning invalid HGVS strings.
+We introduce cdot, a Python library and transcript data resource which complements existing HGVS
+libraries by providing them with more transcript versions, and cleaning invalid HGVS strings.
 
 We provide {{ (coverage.total_count / 1e6) | dp(1) }}M transcript/genome alignments
 from {{ sources.refseq_grch37_releases + sources.refseq_grch38_releases + sources.refseq_t2t_releases }}
@@ -45,7 +46,7 @@ cdot matched ClinVar for
 
 cdot REST was {{ benchmark.cdot_rest_vs_uta_remote_ratio | int | commas }}x faster than the public UTA.
 
-After cleaning free text HGVS entered by users in a search box, parsing improved from
+cdot's automated cleaning of free text HGVS entered by users in a search box improved parsing from
 {{ cleaning_corpus.as_submitted_pct | pct(1) }} to {{ cleaning_corpus.after_pct | pct(1) }}.
 
 **Availability and Implementation:**

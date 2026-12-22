@@ -12,6 +12,6 @@ assert = "benchmark.cdot_rest_vs_uta_remote_ratio > 1"
 message = "abstract: cdot REST 'faster' than the public UTA"
 
 [[claim]]
-quote = "parsing improved from … to …"
+quote = "improved parsing from … to …"
 assert = "cleaning_corpus.after_pct > cleaning_corpus.as_submitted_pct"
-message = "abstract: 'parsing improved' after cleaning (more of the search strings parse)"
+message = "abstract: 'improved parsing' after cleaning (more of the search strings parse)"

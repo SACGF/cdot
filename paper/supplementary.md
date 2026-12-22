@@ -202,8 +202,8 @@ version they use. `official_alignments_only` leaves out the alignments cdot made
 is on a patch or alt locus. By default the primary alignment is on a chromosome whenever
 the version has one.
 
-**biocommons HGVS**: cdot implements the whole of
-`hgvs.dataproviders.interface.Interface`, so it can replace UTA in a biocommons HGVS
+**biocommons hgvs**: cdot implements the whole of
+`hgvs.dataproviders.interface.Interface`, so it can replace UTA in a biocommons hgvs
 pipeline:
 
 ```python
@@ -212,7 +212,7 @@ hdp = JSONDataProvider(["cdot-{{ clinvar_vcf._prov.tools.cdot_data }}.refseq.GRC
 ```
 
 **PyHGVS**: `JSONPyHGVSTranscriptFactory` gives the same data to the Counsyl PyHGVS
-library. PyHGVS is no longer maintained, so new development is on the biocommons HGVS
+library. PyHGVS is no longer maintained, so new development is on the biocommons hgvs
 side.
 
 **Sequences**: sequence data comes from SeqRepo [@Hart2020] or from cdot's
@@ -275,7 +275,7 @@ a missing accession prefix), so every tool is eligible on every case.
 `lovd_head_to_head.py` runs the injected cases through `clean_hgvs()` and the LOVD HGVS
 syntax checker [@LovdHgvsChecker] ({{ lovd_comparison.lovd_version }}, run locally as a
 PHP CLI). A case is recovered when the tool's output (for LOVD, its top-ranked
-correction) exactly matches the canonical target. biocommons HGVS keeps a gene symbol in
+correction) exactly matches the canonical target. biocommons hgvs keeps a gene symbol in
 parentheses (`NM_x.y(GENE):c.`) and LOVD removes it, so the comparison ignores the gene
 symbol on both sides. The uncorrupted originals are run through each tool as well, to
 count false corrections.
@@ -320,7 +320,7 @@ refused {{ version_safety_validation.n_unsafe_substitutions | commas }}
 
 **Throughput.** `compute_benchmark.py` measures throughput (Table 2). Each configuration
 resolves the same committed set of {{ benchmark.n_pairs | commas }} ClinVar pairs through
-the same biocommons HGVS engine and the same sequence source (one shared local SeqRepo),
+the same biocommons hgvs engine and the same sequence source (one shared local SeqRepo),
 so that the transcript data provider is the one thing that differs between rows. A
 configuration is timed for {{ benchmark.n_repeats | int }} passes and reported as the
 median (IQR). The REST rows ran against the production server at cdotlib.org over the
@@ -345,11 +345,11 @@ request to cdotlib.org, `select 1` to the public UTA), and the round trips per H
 counted over the timed passes. The share of the REST time spent on the network is the time
 inside its requests (network and server) during the timed passes, timed around each request.
 A pass with an error (eg a dropped connection to the public UTA) is not counted and is run
-again. The Methods estimate for a distant client gives each
+again. The Results estimate for a distant client gives each
 cdotlib.org request the public UTA's round trip time
 ({{ benchmark.uta_remote_round_trip_ms | int }} ms) in place of the
 {{ benchmark.cdot_rest_round_trip_ms | dp(1) }} ms measured, with the batch of
-{{ benchmark.n_pairs | int }} used here: a larger batch is slowed less. biocommons HGVS keeps its own cache of
+{{ benchmark.n_pairs | int }} used here: a larger batch is slowed less. biocommons hgvs keeps its own cache of
 the data provider's answers (the last 100 calls of each method). It is cleared before
 every timed pass, so each pass fetches every transcript from the provider again, and the
 rates are for transcripts the client has not already cached. The absolute numbers depend
@@ -481,7 +481,7 @@ rules,
 grammar rejects, and the other
 ~{{ cleaning_corpus.residual_other_pct | pct(0) }} fits none of the classes. The grammar gap
 includes uncertain ranges (`NM_000059.4:c.(67+1_68-1)_(70+1_71-1)del`), which biocommons
-HGVS parses on its main branch but not in release {{ versions.hgvs_version }}.
+hgvs parses on its main branch but not in release {{ versions.hgvs_version }}.
 
 ### Injection control
 
@@ -622,12 +622,12 @@ differences; {{ clinvar_vcf_residual.snv_diff_pos | commas }} SNVs concentrated 
 {{ clinvar_vcf_residual.snv_diff_pos_transcripts }} transcripts (paralog and copy-number
 genes that map to more than one genomic locus, each with a constant per-transcript offset);
 {{ clinvar_vcf_residual.long_cdot_allele | commas }} alleles much longer than ClinVar's, almost
-all c. ranges whose two ends lie in different exons, which biocommons HGVS maps to a
+all c. ranges whose two ends lie in different exons, which biocommons hgvs maps to a
 genomic span that includes the intron; {{ clinvar_vcf_residual.ambiguity_code_allele }} IUPAC ambiguity-code
 alleles (position matches, only the degenerate base differs); and
 {{ clinvar_vcf_residual.identity_or_symbolic }} identity/symbolic alleles. On the
 transcripts with unaligned bases, an intronic offset anchored on one of those bases stays
-unresolved, because biocommons HGVS drops the offset when its anchor base has no
+unresolved, because biocommons hgvs drops the offset when its anchor base has no
 genomic position.
 
 Binning these coordinate differences by relative CDS position (the decile scheme of

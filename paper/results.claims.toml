@@ -58,12 +58,12 @@ quote = "A local process resolved all"
 reason = "'all' describes the full corpus run"
 
 [[claim]]
-quote = "Those parseable by biocommons HGVS rose from"
+quote = "Those parseable by biocommons hgvs rose from"
 assert = "cleaning_corpus.after_pct > cleaning_corpus.as_submitted_pct"
 message = "parseable rate 'rose'"
 
 [[claim]]
-quote = "All parseable strings remained so after cleaning."
+quote = "All parseable strings remained so after cleaning, so it introduced no new parsing errors."
 assert = "cleaning_corpus.regressions == 0"
 message = "no parseable string failed after cleaning"
 
@@ -99,14 +99,29 @@ assert = "version_safety_validation.n_coordinate_changes == 0 and version_safety
 message = "two accepted substitutions returned no data, and every other one gives the same coordinate"
 
 [[claim]]
-quote = "just over a third are in the latest release"
+quote = "just over a third are included in the latest release"
 assert = "33.3 < coverage.refseq_grch38_latest_pct < 37"
 message = "Transcript coverage: 'just over a third' of RefSeq GRCh38 transcript versions are in the latest release"
 
 [[ok]]
-quote = "Only counting RefSeq GRCh37 and GRCh38, cdot provides"
+quote = "Considering only RefSeq alignments to GRCh37 and GRCh38, cdot provides"
 reason = "'Only' sets the scope of the count (RefSeq on GRCh37 and GRCh38, no T2T or Ensembl); the numbers are computed from the coverage facts"
 
 [[ok]]
 quote = "A local cdot JSON file containing all … RefSeq GRCh38 transcript versions"
 reason = "'all': coverage.refseq_grch38_count is counted on the file the benchmark loads (REFSEQ_GRCH38 in the Snakefile)"
+
+[[claim]]
+quote = "is round trip, so a closer server would be marginally faster"
+assert = "benchmark.uta_remote_round_trip_pct < 10"
+message = "public UTA 'marginally' faster from nearby: round trips are under 10% of its time"
+
+[[claim]]
+quote = "so individual calls would be much slower from the other side of the world"
+assert = "benchmark.cdot_rest_wait_pct > 50 and benchmark.cdot_rest_far_slowdown_ratio > 5"
+message = "REST: the network is most of its time 'even' this close, and 'much slower' (over 5x) at the public UTA's distance"
+
+[[claim]]
+quote = "Batch requests require fewer network trips, so we estimate they would only be … slower"
+assert = "benchmark.cdot_rest_prefetch_requests_per_hgvs < benchmark.cdot_rest_requests_per_hgvs and benchmark.cdot_rest_prefetch_far_slower_pct < benchmark.cdot_rest_wait_pct"
+message = "prefetch makes 'fewer' requests per HGVS and is 'only' slowed by less than the individual calls' round-trip share"

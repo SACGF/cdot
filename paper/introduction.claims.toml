@@ -25,3 +25,7 @@ assert = "clinvar_submitted.no_official_alignment_pct < 5"
 message = "'A small fraction' of submitted pairs cite a version with no official GRCh38 chromosome alignment"
 
 
+
+[[ok]]
+quote = "variants checked in 3 mutation databases, 87%, 25% and 38% were error-free"
+reason = "quoted from Wildeman 2008's abstract (PAH, BIC BRCA2, HbVar)"

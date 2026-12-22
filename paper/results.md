@@ -2,29 +2,32 @@
 
 ## Transcript coverage
 
-Subsequent counts are of alignments: a transcript version aligned against a particular
+Subsequent counts refer to alignments, defined as a specific transcript version aligned to a particular
 genome build.
-cdot has {{ coverage.total_count | commas }} total alignments compared to
-{{ coverage.uta_count | commas }} in the latest 2024 UTA release,
-{{ coverage.improvement_fold | dp(1) }} times as many. This gain comes from ingesting every
-archived RefSeq release, bringing in Ensembl transcript versions (UTA only has unversioned
-Ensembl transcripts), and systematically performing our own alignments for transcript
-version / build combinations that were not officially released. Only counting RefSeq GRCh37
-and GRCh38, cdot provides
-{{ coverage.refseq_grch37_grch38_count | commas }} compared to UTA with
-{{ coverage.uta_grch37_grch38_count | commas }},
-{{ coverage.refseq_grch37_grch38_fold | dp(1) }}x as many, and VVTA with
-{{ coverage.vvta_refseq_grch37_grch38_count | commas }},
-{{ coverage.refseq_grch37_grch38_vvta_fold | dp(1) }}x as many. VVTA also produces
-some of their own alignments, comparing against cdot's exon/gaps VVTA's
-{{ splign_comparison.n_vvta_compared | commas }} alignments agree
-{{ splign_comparison.vvta_agree_pct | pct(1) }} of the time.
-GRCh38 has had many releases since {{ sources.grch38_first_release_year }}, so transcript
-versions have churned.
-Of the {{ coverage.refseq_grch38_official_count | commas }} RefSeq GRCh38 transcript versions, just
-over a third are in the latest release (Table 1).
-Ensembl GRCh38 alone accounts for {{ coverage.ensembl_unique_count | commas }} transcript
-versions. T2T brings in {{ coverage.t2t_unique_count | commas }} additional alignments.
+cdot contains {{ coverage.total_count | commas }} total alignments, compared with
+{{ coverage.uta_count | commas }} in the latest UTA release (2024),
+{{ coverage.improvement_fold | dp(1) }} times as many. This reflects the inclusion of all
+archived RefSeq releases, Ensembl transcript versions (UTA includes only unversioned
+Ensembl transcripts), and systematically generated alignments for transcript
+version and build combinations not available in official releases.
+
+Considering only RefSeq alignments to GRCh37 and GRCh38, cdot provides
+{{ coverage.refseq_grch37_grch38_count | commas }} compared with
+{{ coverage.uta_grch37_grch38_count | commas }} in UTA
+({{ coverage.refseq_grch37_grch38_fold | dp(1) }}x as many) and
+{{ coverage.vvta_refseq_grch37_grch38_count | commas }} in VVTA
+({{ coverage.refseq_grch37_grch38_vvta_fold | dp(1) }}x as many). VVTA also generates alignments
+independently. Comparison of exon and gap structures showed that
+{{ splign_comparison.vvta_agree_pct | pct(1) }} of the
+{{ splign_comparison.n_vvta_compared | commas }} VVTA alignments that we also generated agreed
+with cdot.
+
+GRCh38 has had many releases since {{ sources.grch38_first_release_year }}, resulting in
+substantial turnover in RefSeq transcript versions.
+Of the {{ coverage.refseq_grch38_official_count | commas }} RefSeq GRCh38 transcript versions in
+official releases, just over a third are included in the latest release (Table 1).
+Ensembl GRCh38 alone contributes a further {{ coverage.ensembl_unique_count | commas }} transcript
+versions, while the inclusion of the T2T reference adds {{ coverage.t2t_unique_count | commas }} alignments.
 
 **Table 1. cdot alignments by source/build.** Each alignment is counted once, under the source it was taken from, so the NCBI archived
 and cdot (splign) columns only hold alignments missing from the official releases.
@@ -109,7 +112,17 @@ HGVS/s against public UTA's {{ benchmark.uta_remote_tps | dp(2) }}
 cdot REST ran at {{ benchmark.rest_prefetch_vs_local_pct | pct(0) }} of the throughput of
 local JSON ({{ benchmark.cdot_rest_prefetch_tps | int }} HGVS/s),
 {{ benchmark.cdot_rest_prefetch_vs_uta_remote_ratio | int | commas }}x faster than public
-UTA. The public HGVS REST services ran at {{ web_services.mutalyzer_tps | dp(2) }} (Mutalyzer)
+UTA.
+For UTA, {{ benchmark.uta_remote_round_trip_s_per_hgvs | dp(2) }} s of
+~{{ benchmark.uta_remote_s_per_hgvs | dp(1) }} s per HGVS
+({{ benchmark.uta_remote_round_trip_pct | pct(0) }}) is round trip, so a closer server would
+be marginally faster. Even with client and cdot REST server in the same city, the
+network round trip to the server accounts for {{ benchmark.cdot_rest_wait_pct | pct(0) }} of the time
+({{ benchmark.cdot_rest_wait_ms_per_hgvs | dp(1) }} ms of
+{{ benchmark.cdot_rest_ms_per_hgvs | dp(1) }} ms), so individual calls would be much slower
+from the other side of the world. Batch requests require fewer network trips, so we estimate
+they would only be {{ benchmark.cdot_rest_prefetch_far_slower_pct | pct(0) }} slower.
+The public HGVS REST services ran at {{ web_services.mutalyzer_tps | dp(2) }} (Mutalyzer)
 to {{ web_services.clingen_batch_tps | dp(0) }} HGVS/s (ClinGen Allele Registry, one bulk
 request). We are using these services as a way for a user to resolve HGVS without local
 transcript data, but it is not a like for like comparison as they also perform validation,
@@ -121,18 +134,18 @@ in {{ benchmark_clinvar_pairs.wall_min | int }} minutes.
 
 ## String cleaning recovers malformed real-world HGVS
 
-We evaluated HGVS string cleaning against our private search
+We evaluated cdot's HGVS string cleaning against our private search
 corpus of {{ cleaning_corpus.corpus_n | commas }} HGVS-like strings entered into
 production search boxes on VariantGrid [@VariantGrid] based platforms (Shariant,
 variantgrid.com, RUNX1db [@Homan2021], SA Pathology Clinical intranet server) by users
 searching for variants. Errors were typically whitespace
 and non-printable characters from copy-pasting from Word and PDFs, lost casing,
 rearranged syntax and genes and protein pasted before or after (Table 3). Those parseable by
-biocommons HGVS rose from {{ cleaning_corpus.as_submitted_pct | pct(1) }} to
+biocommons hgvs rose from {{ cleaning_corpus.as_submitted_pct | pct(1) }} to
 {{ cleaning_corpus.after_pct | pct(1) }} after cleaning (rescuing
 {{ cleaning_corpus.rescued | commas }} strings, or
 {{ cleaning_corpus.rescued_share_pct | pct(0) }} of those that failed originally, see
-Supplementary Table S6 for details on what could not be fixed). All parseable strings remained so after cleaning.
+Supplementary Table S6 for details on what could not be fixed). All parseable strings remained so after cleaning, so it introduced no new parsing errors.
 
 **Table 3. HGVS string errors detected from private search corpus (N =
 {{ cleaning_corpus.corpus_n | commas }}) by fix category** ({{ cleaning_corpus.fix_fired_pct | pct(0) }} of searches had
@@ -148,8 +161,7 @@ We produced a synthetic test set of invalid HGVS strings with errors weighted by
 production data. In an unfair comparison to benchmark other tools using our own data
 set (which we tuned our own tool to fix, so it scores
 {{ lovd_comparison.cdot_weighted_pct | pct(0) }}), LOVD {{ lovd_comparison.lovd_version }} fixed
-{{ lovd_comparison.lovd_top1_weighted_pct | pct(0) }}. Using their public APIs on
-{{ vv_mutalyzer_comparison.service_date }} VariantValidator fixed
+{{ lovd_comparison.lovd_top1_weighted_pct | pct(0) }}. VariantValidator fixed
 {{ vv_mutalyzer_comparison.vv_weighted_pct | pct(0) }} and Mutalyzer
 {{ vv_mutalyzer_comparison.mut_weighted_pct | pct(0) }} (see Supplementary Table S5). None altered a valid input.
 

@@ -9,8 +9,10 @@ The 2026-12-16 print (`output/cdot_2026-12-16.{pdf,docx}` and
 `output/cdot_supplementary_2026-12-16.{pdf,docx}`, built from `main` at df3db06) is with the
 co-authors (sent by 2026-12-22). They are commenting in a Google Doc.
 
-1. Fold in their comments, from a Word (.docx) export of the Google Doc. Keep the export out of
-   this repo, which is public.
+1. Main text comments are folded in (2026-12-22). Waiting on Emma Tudini for 2 author list items:
+   who is last author, and Grace Pendlebury (authorship and affiliation). When settled, update
+   `abstract.md` and `author_contributions.md`. Keep the comments export out of this repo, which
+   is public.
 2. Release cdot 0.2.43 (#349) and data 0.2.42 (#351, #352, and NCBI's `RS_2026_11` GRCh38
    historical alignments, published 2026-12-21, which have 21 versions data 0.2.41 lacks on
    GRCh38). The data needs a draft build, a splign rerun on its merged files, then a rebuild.
