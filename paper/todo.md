@@ -140,4 +140,5 @@ Author contributions (CRediT roles), as he gave them on 2026-12-16, in the paper
 - Validation: Emma Tudini, Thomas Litster, Grace Pendlebury.
 - Supervision: Chung Hoow Kok (not in the Shariant project, so not its administration or funding).
 - Project administration, Funding acquisition, Supervision: Hamish S Scott, Amanda B Spurdle.
-- Still to add: Writing - review & editing for every author who reads and comments on the draft.
+- Writing - review & editing: James Andrews, Thomas Litster, Chung Hoow Kok, Amanda B Spurdle
+  (added 2026-12-22). Add it for any other author who comments on the draft.
