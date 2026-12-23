@@ -4,7 +4,7 @@
 
 cdot data collection works via a Snakemake [@Molder2021] pipeline downloading all of the official RefSeq
 GFF3 [@Goldfarb2025] and Ensembl GTF [@Dyer2025] releases for GRCh37, GRCh38, and T2T-CHM13v2.0 (T2T) [@Nurk2022]
-(Figure 1A; Supplementary Tables S1 and S2). We also produce our own alignments to genome builds or main chromosomes that were never in
+(Figure 1A). We also produce our own alignments to genome builds or main chromosomes that were never in
 the official releases.
 We also provide a cdot download which includes all of the historical releases RefSeq or
 Ensembl have made for a particular genome build. The merged historical cdot releases are created

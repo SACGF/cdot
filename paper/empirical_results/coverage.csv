@@ -22,6 +22,11 @@ refseq_grch37_splign_count,4775,count
 refseq_grch38_splign_count,706,count
 t2t_splign_count,105976,count
 splign_count,111457,count
+refseq_grch37_gapped_count,15381,count
+refseq_grch37_gapped_pct,6.2,percent
+refseq_grch38_gapped_count,13420,count
+refseq_grch38_gapped_pct,2.4,percent
+ensembl_gapped_count,0,count
 refseq_grch37_knownrefseq_count,59516,count
 refseq_grch38_knownrefseq_count,9527,count
 refseq_grch37_official_count,184143,count

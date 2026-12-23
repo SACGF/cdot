@@ -57,6 +57,25 @@ The list of released files comes from
 single release files (eg data_v0.2.39 has Ensembl 112 to 116 for GRCh38), and used different file names (eg data_v0.2.25 used lowercase builds such as
 `cdot-0.2.25.refseq.grch38.json.gz`).
 
+## Annotation releases in the merged files
+
+The annotation releases merged into the files above, from
+[`cdot_transcripts.yaml`](../generate_transcript_data/cdot_transcripts.yaml). Newer releases take precedence.
+
+| Annotation Consortium | Build | Releases | Names |
+|------------------------|-------|---------:|-------|
+| Ensembl | GRCh37 | 3 | 82, 85, 87 |
+| Ensembl | GRCh38 | 36 | 81 to 116 |
+| Ensembl | T2T-CHM13v2.0 | 2 | 2022_06, 2022_07 |
+| RefSeq | GRCh37 | 8 | p5, 103 to 105, 105.20190906, 105.20201022, 105.20220307, RS_2024_09 |
+| RefSeq | GRCh38 | 21 | 106 to 109, 109.GCF, 109.20190607, 109.20190905, 109.20191205, 109.20200228, 109.20200522, 109.20200815, 109.20201120, 109.20210226, 109.20210514, 109.20211119, 110, RS_2023_03, RS_2023_10, RS_2024_08, RS_2025_08, RS_2026_11 |
+| RefSeq | T2T-CHM13v2.0 | 6 | 110, RS_2023_03, RS_2023_10, RS_2024_08, RS_2025_08, RS_2026_11 |
+
+RefSeq numbered releases with a date are updates of that release, and `RS_` releases are named by year and month.
+Ensembl's T2T-CHM13v2.0 annotations are rapid releases, also named by year and month. The RefSeq files also have
+NCBI's archived `knownrefseq_alignments` and cdot's own [splign alignments](splign_alignments.md), for versions no
+annotation release places on a chromosome.
+
 ## See also
 
 - [Using local downloaded JSON.gz files](local_json_files.md)

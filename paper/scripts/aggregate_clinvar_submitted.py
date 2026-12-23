@@ -16,7 +16,7 @@ pass tables (``resolve_clinvar_pass.py --uta``, with ``UTA_DB_URL`` naming each)
                      where UTA aligns the cited version: GRCh38, GRCh37 only, or no chromosome
 
 ``--by-year-out`` writes the same head-to-head by the year a pair was first submitted
-(``clinvar_submitted_by_year.csv``, Figure 2): ``y<year>_n``, ``y<year>_cdot_pct``,
+(``clinvar_submitted_by_year.csv``): ``y<year>_n``, ``y<year>_cdot_pct``,
 ``y<year>_uta_pct`` and ``y<year>_vvta_pct``, with the years to 2015 as one bucket,
 ``y2008_2015``.
 
@@ -215,7 +215,7 @@ def main():
     ap.add_argument("--clinvar", help="ClinVar release of the pairs (eg 2026-10), for the provenance")
     ap.add_argument("--out", required=True)
     ap.add_argument("--residual-out", required=True)
-    ap.add_argument("--by-year-out", help="facts by year of first submission (Figure 2)")
+    ap.add_argument("--by-year-out", help="facts by year of first submission")
     ap.add_argument("--vvta-diff-out", help="CSV of the pairs where cdot and VVTA disagree")
     args = ap.parse_args()
     csv.field_size_limit(10**9)

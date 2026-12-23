@@ -73,6 +73,8 @@ unused_ok = [
     # VVTA beside UTA (cdot_private#4): the author's sentences citing these are still to
     # come (todo.md)
     "coverage.vvta_*",
+    # the counts behind the alignment gap percentages
+    "coverage.*_gapped_count",
     "clinvar_submitted.*vvta*",
     "clinvar_submitted_by_year.*_vvta_pct",
     # the counts behind the moved and refused percentages
@@ -87,7 +89,7 @@ unused_ok = [
     "uta_alignments.*",
     # the same count for VVTA (vvta_2025_02); the Introduction sentence citing its total is still to come (todo.md)
     "vvta_alignments.*",
-    # the bars of Figure 2; its caption cites 2 of them
+    # the per-year table in notes/evaluation_details.md
     "clinvar_submitted_by_year.*",
     # alignments cdot made with splign, all builds: the author's Methods and Results
     # sentences on them are still to come (todo.md)
@@ -121,6 +123,17 @@ unused_ok = [
     "clinvar.refseq_pct",
     "clinvar.ensembl_pct",
     "version_stability.build",
+    # in notes/evaluation_details.md and docs/transcript_version_safety.md, not in the paper
+    "clinvar.n_refseq",
+    "clinvar.n_ensembl",
+    "clinvar.cdot_*_pct",
+    "clinvar.uta_*_pct",
+    "splign_comparison.n_vvta_gap_moved",
+    "splign_comparison.n_vvta_differ",
+    "version_stability.*_accessions_drift_pct",
+    "version_stability.*_top5_drift_share_pct",
+    "version_stability.*_pervariant_safety",
+    "version_stability.*_struct_portable_n",
     # what the CDS structure step of the version check does alone; Table S9 has the whole check
     "version_stability.*_drift_struct_flagged_pct",
     "version_stability.*_struct_unchanged_preserved_pct",

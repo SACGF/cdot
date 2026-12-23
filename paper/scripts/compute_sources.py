@@ -5,7 +5,7 @@ one and give the year of the first GRCh38 one and of the last GRCh37 ones, in ou
 
 Source of truth is generate_transcript_data/cdot_transcripts.yaml — the committed
 list of every RefSeq GFF3 / Ensembl GTF release cdot merges, per genome build.
-This is what Supplementary Tables S1/S2 enumerate, so the counts match the paper.
+docs/release_files.md lists them by name.
 
 Usage:
     python paper/scripts/compute_sources.py
@@ -37,18 +37,6 @@ GRCH38_FIRST_RELEASE_YEAR = "2014"
 ENSEMBL_GRCH37_LAST_RELEASE_YEAR = "2016"
 
 
-def join_runs(names):
-    """Comma-separated names, with a run of consecutive release numbers as "81–116"."""
-    out = []
-    for name in names:
-        if out and name.isdigit() and out[-1][-1].isdigit() and int(name) == int(out[-1][-1]) + 1:
-            out[-1][1:] = [name]
-        else:
-            out.append([name])
-    return ", ".join("–".join(run) if len(run) == 2 and int(run[1]) > int(run[0]) + 1 else ", ".join(run)
-                     for run in out)
-
-
 def main():
     cfg = yaml.safe_load(YAML.read_text())["config"]
     row = {}
@@ -59,11 +47,6 @@ def main():
         # but not annotation releases.
         releases = [name for name, v in entries.items() if "url" in v and "transcript_table_url" not in v]
         row[f"{key}_releases"] = len(releases)
-        # Release names for Supplementary Tables S1/S2: the yaml key without species, build,
-        # consortium and file extension (Homo_sapiens_GRCh38_RefSeq_RS_2023_03.gff -> RS_2023_03)
-        row[f"{key}_release_names"] = join_runs(
-            re.sub(r"\.(gff3?|gtf)$", "", name.split(f"{build}_", 1)[1]).removeprefix("RefSeq_").removeprefix("Ensembl_")
-            for name in releases)
         if key in ("refseq_grch37", "refseq_grch38"):
             row[f"{key}_knownrefseq_files"] = sum(1 for v in entries.values() if "transcript_table_url" in v)
     refseq_urls = [v["url"] for entries in cfg["refseq"].values() for v in entries.values() if "url" in v]

@@ -32,17 +32,15 @@ Main text:
 - [ ] Table 3 caption. Must keep: what the last 2 columns count, and why the counts add up to more than the total.
 - [ ] Figure 1 caption, A and B.
 
-Supplement, all of it (`supplementary.md`). Claude did a first pass of cuts on 2026-12-23 (6,700 words to
-3,200, text only deleted, not reworded). He reads it next and says what else can go, then retypes what is left.
-Words per section, without the tables:
+Supplement, all of it (`supplementary.md`). Cut on 2026-12-23 from 6,700 words to about 1,250, the second time from
+his feedback. The detail that was cut is in `notes/evaluation_details.md`, linked from the supplement. He says what
+else can go, then retypes what is left:
 
-- [ ] Methods: Version substitution (260), Evaluation (850)
-- [ ] Results: VVTA's own alignments (50), Current-version ClinVar check (90), Transcript versions cited in ClinVar
-  submissions (290), Shariant (30), What cleaning could not fix (120), How transcript versions drift (150)
-- [ ] Captions and notes: Tables S1 and S2 (50), S4 (190), S5 (240), S6 (150), S8 (50), S9 (110), Figures S1 (130)
-  and S2 (80)
-- [ ] Tables S3 (JSON fields) and S7 (cleaning operations) are removed, they are in `docs/json_data_format.md` and
-  `docs/advanced_usage.md`. When the cuts are finished, renumber Tables S4 to S9 here, in the main text, `README.md`, `PROVENANCE.md`, the claims, the Snakefile and scripts.
+- [ ] Methods: Version substitution, Evaluation.
+- [ ] Results: Transcript versions cited in ClinVar submissions, How transcript versions drift
+- [ ] Captions and notes: Tables S4, S5, S6, S8, S9, Figure S1
+- [ ] Tables S1 and S2 (annotation releases), S3 (JSON fields) and S7 (cleaning operations) are removed, they are in
+  `docs/release_files.md`, `docs/json_data_format.md` and `docs/advanced_usage.md`. When the cuts are finished, renumber Tables S4 to S9 here, in the main text, `README.md`, `PROVENANCE.md`, the claims, the Snakefile and scripts.
 
 ## Before submission (needs facts from him)
 
@@ -69,6 +67,6 @@ After submission: delete `rewrite/outline.md` and the line in `AGENTS.md` that p
 ## Search corpus
 
 - When biocommons hgvs releases uncertain ranges (`c.(…)_(…)del`, #835, on main but not in 1.5.7 or
-  1.5.8rc1), update "What cleaning could not fix" in the supplement and recount Table S6.
+  1.5.8rc1), update the Grammar gap row of Table S6 and recount it.
 - Undecided: report rule vs hand agreement in the Table S6 method (DML classified 35
   strings a rule also decides, and agrees on 30) in place of "no second rating".

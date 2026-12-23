@@ -251,9 +251,9 @@ Multi-row table CSVs rendered inline by the `<!-- include-csv: ... -->` directiv
 in the markdown. `vibepaper`'s fact loader skips multi-row CSVs, so these are not `{{ }}`
 facts; edit the CSV to change the table.
 
-* `injection_benchmark.csv` (Table S5): per-category recovery of `clean_hgvs()` vs LOVD /
-  VariantValidator / Mutalyzer on the injection benchmark. Body rows from
-  `inject_and_clean.py` + the LOVD / VV / Mutalyzer head-to-heads; the **Total** row is
+* `injection_benchmark.csv` (Table S5): per-category recovery of LOVD /
+  VariantValidator / Mutalyzer on the injection benchmark (`clean_hgvs()` recovers every case, so has
+  no column). Body rows from the LOVD / VV / Mutalyzer head-to-heads; the **Total** row is
   the frozen aggregate (matches `lovd_comparison.csv` / `vv_mutalyzer_comparison.csv`).
   Refresh by re-running those scripts and re-transcribing.
 * `residual_taxonomy.csv` (Table S6): the residual classes of the private cleaning corpus,
@@ -564,6 +564,10 @@ include SACGF and biocommons projects, unlike `n_projects`.
 ## Release-file, cleaning and Table 1 results
 
 ### coverage.csv
+
+Run again 2026-12-23 over data 0.2.42 (rule `coverage`), which adds the alignment gap counts (`*_gapped_*`: alignments
+with an indel between transcript and genome in any exon, over all RefSeq alignments to the build, `XM_`/`XR_` included).
+Every other fact is unchanged.
 
 `paper/scripts/compute_coverage.py` over the release JSON.gz files. Committed snapshot: data 0.2.36, measured 2026-10-13 (counts
 identical to 0.2.34, as no transcript sources were added between them); re-run

@@ -73,7 +73,8 @@ def count_in_release(transcripts: dict, latest_json_gz_path: str, latest_url: st
 
 
 def alignment_sources(transcripts: dict) -> tuple[Counter, set]:
-    """Where the alignments of a merged RefSeq file come from: ``cdot_aligned`` (made by cdot,
+    """How many alignments of a merged file have an alignment gap in an exon (``gapped``), and where
+    those of a RefSeq file come from: ``cdot_aligned`` (made by cdot,
     ``aligned_by``), ``knownrefseq`` (from NCBI's archived knownrefseq_alignments), and for curated NM_/NR_ versions ``historical`` (a chromosome alignment
     from NCBI's historical alignments file) and ``no_official_chromosome`` (no official
     alignment to a chromosome: cdot aligned it, or it is on a patch or alt scaffold only).
@@ -83,6 +84,7 @@ def alignment_sources(transcripts: dict) -> tuple[Counter, set]:
     scaffold_only = set()
     for tx_id, tx in transcripts.items():
         for build_data in tx.get("genome_builds", {}).values():
+            counts["gapped"] += any(exon[5] for exon in build_data["exons"])
             counts["cdot_aligned"] += bool(build_data.get("aligned_by"))
             counts["knownrefseq"] += "_knownrefseq_alignments" in build_data["url"]
             if tx_id.startswith(("NM_", "NR_")):
@@ -156,11 +158,11 @@ def main():
     refseq_grch38_count, refseq_grch38_ids, refseq_grch38_latest, refseq_grch38_splign = count_transcript_build_pairs(
         args.refseq_grch38, args.refseq_grch38_latest)
     t2t_count, t2t_ids, t2t_latest, t2t_splign = count_transcript_build_pairs(args.refseq_t2t, args.refseq_t2t_latest)
-    ensembl_grch37_count, ensembl_grch37_ids, ensembl_grch37_latest, _ = count_transcript_build_pairs(
+    ensembl_grch37_count, ensembl_grch37_ids, ensembl_grch37_latest, ensembl_grch37_sources = count_transcript_build_pairs(
         args.ensembl_grch37, args.ensembl_grch37_latest)
-    ensembl_grch38_count, ensembl_grch38_ids, ensembl_grch38_latest, _ = count_transcript_build_pairs(
+    ensembl_grch38_count, ensembl_grch38_ids, ensembl_grch38_latest, ensembl_grch38_sources = count_transcript_build_pairs(
         args.ensembl_grch38, args.ensembl_grch38_latest)
-    ensembl_t2t_count, ensembl_t2t_ids, ensembl_t2t_latest, _ = count_transcript_build_pairs(
+    ensembl_t2t_count, ensembl_t2t_ids, ensembl_t2t_latest, ensembl_t2t_sources = count_transcript_build_pairs(
         args.ensembl_t2t, args.ensembl_t2t_latest)
     ensembl_unique_count = len(ensembl_grch38_ids)
     # A transcript version aligned to several builds is one alignment per build, counted once here
@@ -208,6 +210,12 @@ def main():
         "refseq_grch38_splign_count": refseq_grch38_splign[0]["cdot_aligned"],
         "t2t_splign_count":           t2t_splign[0]["cdot_aligned"],
         "splign_count":               sum(c["cdot_aligned"] for c, _ in (refseq_grch37_splign, refseq_grch38_splign, t2t_splign)),
+        # Alignments with a gap (an indel between transcript and genome) in an exon
+        "refseq_grch37_gapped_count": refseq_grch37_splign[0]["gapped"],
+        "refseq_grch37_gapped_pct":   round(100 * refseq_grch37_splign[0]["gapped"] / refseq_grch37_count, 1),
+        "refseq_grch38_gapped_count": refseq_grch38_splign[0]["gapped"],
+        "refseq_grch38_gapped_pct":   round(100 * refseq_grch38_splign[0]["gapped"] / refseq_grch38_count, 1),
+        "ensembl_gapped_count":       sum(c["gapped"] for c, _ in (ensembl_grch37_sources, ensembl_grch38_sources, ensembl_t2t_sources)),
         # Alignments from NCBI's archived knownrefseq_alignments, for versions no annotation release places
         "refseq_grch37_knownrefseq_count": refseq_grch37_splign[0]["knownrefseq"],
         "refseq_grch38_knownrefseq_count": refseq_grch38_splign[0]["knownrefseq"],

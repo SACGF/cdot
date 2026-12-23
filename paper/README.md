@@ -97,7 +97,7 @@ Either form adds `--pdf`, which needs the **weasyprint** toolchain (pulled in by
 snakemake -s paper/Snakefile remeasure --cores 1 --configfile remeasure.yaml
 ```
 
-computes every facts CSV that has a rule into `output/facts/`, redraws Figures 2 and S1, renders
+computes every facts CSV that has a rule into `output/facts/`, redraws Figure S1, renders
 the paper and, if the render succeeds, copies the new facts to `paper/empirical_results/`.
 Then read `vibepaper diff --config paper/paper.toml --facts-dir paper/empirical_results
 --against main`, fix any claim the new numbers break (see `AGENTS.md`) and update
@@ -191,7 +191,7 @@ that directory.
 | (submitted pass tables) | `submitted_pass_cdot`, `submitted_pass_uta`, `submitted_pass_vvta` | `resolve_clinvar_pass.py --with-fixes`, `--uta` (UTA and VVTA) | 1 h 30, 3 h 30, not yet timed |
 | (submitter transcript versions TSV) | `submitter_transcript_versions` | `submitter_attribution.py --xml` | 21 min |
 | `submitter_attribution.csv` | `submitter_attribution` | `submitter_attribution.py --transcript-versions` | seconds |
-| `clinvar_submitted.csv`, `clinvar_submitted_residual.csv`, `clinvar_submitted_by_year.csv` (Figure 2, drawn by `make_submitted_year_figure.py`) | `submitted_version_age`, `clinvar_submitted` | `compute_submitted_version_age.py`, `aggregate_clinvar_submitted.py` | 2 min |
+| `clinvar_submitted.csv`, `clinvar_submitted_residual.csv`, `clinvar_submitted_by_year.csv` | `submitted_version_age`, `clinvar_submitted` | `compute_submitted_version_age.py`, `aggregate_clinvar_submitted.py` | 2 min |
 | `benchmark.csv` | `benchmark` | `compute_benchmark.py` | 1 min, plus 20 for the public UTA rows |
 | `benchmark_clinvar_pairs.csv` | `benchmark_clinvar_pairs`, `benchmark_clinvar_pairs_facts` | `benchmark_clinvar_pairs.py` | 3 h 50 |
 
@@ -211,7 +211,7 @@ Not computed by any rule, and copied from `paper/empirical_results/` by both bui
 - `cleaning_corpus.csv` and the table CSVs `cleaning_fix_categories.csv` and
   `residual_taxonomy.csv`: the private cleaning corpus (see below).
 - `injection_benchmark.csv` (Table S5): its per-category rows are transcribed from the
-  output of `inject_and_clean.py` and the 3 head-to-heads.
+  output of the 3 head-to-heads. The number of cases is in the row name when under 200.
 
 To change one of these, edit the CSV and its entry in `PROVENANCE.md`.
 
@@ -237,4 +237,5 @@ compute that file into `output/facts/` and copy it into `paper/empirical_results
 
 - `AGENTS.md`: conventions for agents and the pre-submission checklist
 - `literature/literature_review.md` — literature synthesis with all references
+- `notes/evaluation_details.md`: how the results were measured, and secondary results, linked from the supplement
 - `notes/`: analysis write-ups cited from `empirical_results/PROVENANCE.md`

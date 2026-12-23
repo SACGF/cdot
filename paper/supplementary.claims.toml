@@ -1,14 +1,9 @@
 # Claims for supplementary.md (vibepaper claims sidecar, see the
 # README's "Claims sidecars"). A quote must match one sentence.
 
-[[claim]]
-quote = "most of them the same coordinate UTA gives, … (position matches, only"
+[[check]]
 assert = "clinvar_vcf_residual.unaligned_between_exons + clinvar_vcf_residual.indel_mismatch + clinvar_vcf_residual.snv_diff_pos + clinvar_vcf_residual.long_cdot_allele + clinvar_vcf_residual.ambiguity_code_allele + clinvar_vcf_residual.identity_or_symbolic == clinvar_vcf_residual.n_incorrect == clinvar_vcf.incorrect"
-message = "Table S4: each coordinate difference is in one of the listed classes ('overwhelmingly representation, multi-mapping or alignment choice')"
-
-[[ok]]
-quote = "with at most 200 cases per category"
-reason = "method wording: 'at most 200 cases' is the cap per category in inject_and_clean.py"
+message = "Table S4: the causes add up to the coordinate differences"
 
 [[ok]]
 quote = "sub-100% ceilings in the categories they otherwise fix are service-level rejections independent of the injected error, measured on the uncorrupted originals: VariantValidator rejects … of the … valid originals (all"
@@ -27,26 +22,6 @@ message = "Figure S1B: 'falls only slightly' (under 2 points) and 'most pairs th
 # Moved with the Supplementary Results from results.md.
 
 [[claim]]
-quote = "On RefSeq the two backends were at parity"
-assert = "clinvar.cdot_refseq_pct == clinvar.uta_refseq_pct"
-message = "'On RefSeq the two backends were at parity'"
-
-[[claim]]
-quote = "not one submitted string cites an Ensembl transcript"
-assert = "clinvar_submitted.ensembl_pct == 0"
-message = "'not one submitted string cites an Ensembl transcript'"
-
-[[claim]]
-quote = "Most submitted traffic is historical, yet only … cited versions (… submissions) are absent from cdot's GRCh38 data"
-assert = "clinvar_submitted.version_not_current_pct > 50 and clinvar_submitted.absent_cdot_pct < 1"
-message = "'submitted traffic is historical' (most cite a superseded version); 'only N cited versions are absent' (under 1% of strings)"
-
-[[claim]]
-quote = "Of … submitters only … ever cite a version cdot lacks"
-assert = "submitter_attribution.n_submitters_with_absent * 10 < submitter_attribution.n_submitters_total"
-message = "'only N submitters ever cite a version cdot lacks' (under a tenth)"
-
-[[claim]]
 quote = "lowest on the oldest submissions ... and lower on the newest than on 2016-2020"
 assert = "clinvar_submitted.era_old_uta_pct < clinvar_submitted.era_recent_uta_pct < clinvar_submitted.era_mid_uta_pct"
 message = "UTA by era: 'lowest on the oldest submissions ... and lower on the newest than on 2016-2020'"
@@ -61,47 +36,16 @@ quote = "is mostly descriptions that do not fit the cited version"
 assert = "clinvar_submitted_residual.position_out_of_bounds + clinvar_submitted_residual.reference_mismatch + clinvar_submitted_residual.grammar_unsupported > clinvar_submitted_residual.n_residual / 2"
 message = "'The residual ... is mostly descriptions that do not fit the cited version' (position, base or notation)"
 
-[[ok]]
-quote = "which UTA holds no GRCh38 alignment and"
-reason = "method wording: 'holds no GRCh38 alignment'"
-
-[[claim]]
-quote = "Classified under a fixed set of classes … fits none of the classes"
-assert = "63 < cleaning_corpus.residual_incomplete_pct < 70 and 20 < cleaning_corpus.residual_fixable_pct < 25 and (cleaning_corpus.residual_incomplete_pct + cleaning_corpus.residual_fixable_pct + cleaning_corpus.residual_grammar_gap_pct + cleaning_corpus.residual_other_pct - 100) | abs < 0.5"
-message = "Table S6 residual: 'about two thirds' incomplete, 'over a fifth' fixable, then grammar gap and other"
-
 [[claim]]
 quote = "the most dangerous case, a partial substitution … is rare"
 assert = "version_stability.refseq_full_drift_pct > 2 * version_stability.refseq_partial_drift_pct and version_stability.ensembl_full_drift_pct > 2 * version_stability.ensembl_partial_drift_pct"
 message = "'When a coordinate does move it is usually the whole CDS'"
 
-[[claim]]
-quote = "Drift is also concentrated: only … so the risky transcripts form a short, identifiable list"
-assert = "version_stability.refseq_accessions_drift_pct < 10 and version_stability.ensembl_accessions_drift_pct < 10 and version_stability.refseq_top5_drift_share_pct > 50 and version_stability.ensembl_top5_drift_share_pct > 50"
-message = "'only X% of RefSeq accessions (Y% of Ensembl) ever drift', the top 5% hold most of the drifting pairs: 'a short, identifiable list'"
-
-[[ok]]
-quote = "the 5% of accessions with the most drifting pairs"
-reason = "5% is the top-accession cutoff compute_version_stability.py uses for top5_drift_share_pct"
-
 # Supplementary Methods, Evaluation.
-
-[[claim]]
-quote = "UTA stores no versioned Ensembl transcripts … so on the Ensembl set it resolved"
-assert = "clinvar.uta_ensembl_pct == 0 and clinvar.cdot_ensembl_pct > clinvar.uta_ensembl_pct"
-message = "UTA resolves no Ensembl pairs (it has no versioned ENST and none on GRCh38); cdot does"
 
 [[ok]]
 quote = "a larger batch is slowed less"
 reason = "arithmetic, not a measurement: a batch makes one request, so the added round trip is spread over more HGVS"
-
-[[ok]]
-quote = "(n pairs under each group)"
-reason = "'under' is where the count is drawn in the figure"
-
-[[ok]]
-quote = "n is the number of strings it could be injected into, at most 200"
-reason = "method wording: 200 is the per-category cap in inject_and_clean.py"
 
 [[ok]]
 quote = "**(A)** Only the pairs where some coding bases move and others do not"
@@ -124,21 +68,24 @@ message = "Table S6 method: every failing query is classified by rule or by hand
 assert = "search_residual.failing_n == cleaning_corpus.residual_n + 1"
 message = "The worksheet holds the residual plus the one query only the provider-verified prefix restoration rescues"
 
-[[claim]]
-quote = "on every accession that cdot holds at 2 or more coding versions"
-assert = "version_stability.refseq_pairs >= version_stability.refseq_accessions and version_stability.ensembl_pairs >= version_stability.ensembl_accessions"
-message = "every accession counted has at least 1 pair of consecutive versions"
-
-[[claim]]
-quote = "It also compares the CDS structure of every coding version … no Ensembl coding version on T2T is also on another build"
-assert = "version_stability.refseq_struct_portable_builds == 3 and version_stability.ensembl_struct_portable_builds == 2"
-message = "RefSeq structures are compared over 3 builds, Ensembl over GRCh37 and GRCh38 only"
-
-[[claim]]
-quote = "have the same exons and indels with an indel placed differently within an exon"
-assert = "splign_comparison.n_vvta_agree + splign_comparison.n_vvta_gap_moved + splign_comparison.n_vvta_differ == splign_comparison.n_vvta_compared"
-message = "the 3 outcomes add up to every alignment compared"
-
 [[ok]]
 quote = "the first version that compares alignment gaps only up to the variant's position"
 reason = "describes what the check compares (cdot 0.3.0 changelog, #357), not a measured share"
+
+[[ok]]
+quote = "or fewer where given"
+reason = "method wording: the row gives the number of cases where it is under 200"
+
+[[claim]]
+quote = "recovered every case, so it has no column"
+assert = "cleaning.inject_total_recovered == cleaning.inject_total_attempted == lovd_comparison.n_cases"
+message = "Table S5 leaves out the clean_hgvs() column because it is 100% in every row"
+
+[[claim]]
+quote = "Alignment gaps are RefSeq only, present in … (GRCh37) and … (GRCh38) of transcript versions"
+assert = "coverage.ensembl_gapped_count == 0"
+message = "no Ensembl alignment on any build has a gap"
+
+[[ok]]
+quote = "can move when only the UTR changes"
+reason = "method wording; lint reads the list steps as one sentence with the gap percentages"

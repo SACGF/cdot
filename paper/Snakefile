@@ -201,7 +201,6 @@ PAPER_SOURCES = [
     "paper/acknowledgements.md",
     "paper/figures.md",
     "paper/figures/figure1.svg",
-    "paper/figures/figure2_submitted_by_year.svg",
     "paper/figures/figure_s1_positional_drift.svg",
     "paper/supplementary.md",
     "paper/references.bib",
@@ -259,7 +258,7 @@ rule pdf:
 
 
 rule remeasure:
-    """Compute every fact that has a rule into output/facts/, redraw Figures 2 and S1, render,
+    """Compute every fact that has a rule into output/facts/, redraw Figure S1, render,
     then refresh paper/empirical_results/. The snapshot is only refreshed after a good
     render, so a run whose new numbers break a claim leaves it alone (the new facts are in
     output/facts/). About 17 hours with ClinVar 2026-10; run it with --cores 1 on a machine
@@ -272,7 +271,6 @@ rule remeasure:
         touch("output/.paper_remeasured"),
     shell:
         "{PYTHON} {SCRIPTS}/make_positional_figure.py --facts {GEN_FACTS}/positional_drift.csv"
-        " && {PYTHON} {SCRIPTS}/make_submitted_year_figure.py --facts {GEN_FACTS}/clinvar_submitted_by_year.csv"
         " && {VIBE} {PDF_FLAG} && cp {WRITEBACK} {EMPIRICAL}/"
 
 
