@@ -2626,4 +2626,5 @@ its own alignments were wrong.
 - **R2b:** "cdot had all but 4 of the non-current transcript versions used" (was "100.0% of", which was rounded).
 - **R3:** "network" deleted from "the network round trip to the server accounts for". The supplement says why the 83% is round trip.
 - **I1b:** "had errors that they could not fix" (was "could not be").
+- **M4:** "(before the variant)" added after "alignment gaps" (Claude's words, his OK).
 - **Not changed:** the abstract stays at 174 words, Lansdon 2026 is not cited, the Discussion does not compare cdot with VVTA.

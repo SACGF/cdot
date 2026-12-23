@@ -5,11 +5,9 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
 
 ## Next
 
-1. For him to word in Methods, Version substitution: "identical CDS structure, alignment gaps, UTR lengths".
-   Gaps only have to match up to the variant.
-2. Rebuild, then update the Google Docs (main and supplement), where the co-authors are commenting.
+1. Rebuild, then update the Google Docs (main and supplement), where the co-authors are commenting.
    Keep the comments export out of this repo, which is public.
-3. Pangram, Zenodo, submit.
+2. Pangram, Zenodo, submit.
 
 ## Before submission (needs facts from him)
 

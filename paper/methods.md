@@ -48,7 +48,7 @@ quantify the safety of this at scale, and propose checks to
 reduce the risk of doing so. The function accepts a parameter `version_fallback`, where the
 caller sets the resolution strategy, such as trying higher versions then lower, closest or
 the latest. The version substitution safety check ensures the original and substituted transcript versions
-have an identical CDS structure, alignment gaps, UTR lengths (UTR variants) and
+have an identical CDS structure, alignment gaps (before the variant), UTR lengths (UTR variants) and
 contig/position on the same genome build (Supplementary Methods). The CDS structure is
 almost always the same on every build, so the two versions can be compared even when one of them is not
 aligned or not available for the requested genome build. The
