@@ -264,29 +264,6 @@ rapid releases, named by year and month.
 | GRCh38 | {{ sources.ensembl_grch38_releases | int }} | {{ sources.ensembl_grch38_release_names }} |
 | T2T-CHM13v2.0 | {{ sources.ensembl_t2t_releases | int }} | {{ sources.ensembl_t2t_release_names }} |
 
-### Table S3: Main fields of the cdot JSON format (data release {{ clinvar_vcf._prov.tools.cdot_data }})
-
-Level is where a field sits: the file (root), a transcript, or one genome build of a
-transcript. The full JSON Schema is `docs/cdot-json-schema.json` in the repository.
-
-| Field | Level | Description |
-|-------|-------|-------------|
-| `schema_version` | root | Schema compatibility version (major.minor checked on load) |
-| `transcripts` | root | Dict keyed by transcript accession.version |
-| `gene_name` | transcript | Gene symbol |
-| `hgnc` | transcript | HGNC ID |
-| `biotype` | transcript | Sorted list of transcript types, e.g. `["mRNA", "protein_coding"]` |
-| `protein` | transcript | Protein accession.version (coding only) |
-| `start_codon` / `stop_codon` | transcript | 0-based transcript (cDNA) CDS start and exclusive end (coding only) |
-| `genome_builds` | transcript | Dict keyed by build name (`GRCh37`, `GRCh38`, `T2T-CHM13v2.0`) |
-| `contig` | build | Chromosome/contig accession, e.g. `NC_000007.14` |
-| `strand` | build | `"+"` or `"-"` |
-| `exons` | build | List of `[alt_start, alt_end, exon_id, cds_start, cds_end, gap]`; `gap` records transcript-vs-genome indels, `null` when the exon aligns without one |
-| `cds_start` / `cds_end` | build | 0-based genomic CDS coordinates (coding only) |
-| `tag` | build | Comma-separated canonical tags from the source, e.g. `MANE_Select,Ensembl_canonical` (MANE Select, MANE Plus Clinical, RefSeq Select, Ensembl canonical) |
-| `url` | build | Source annotation file the alignment was taken from |
-| `aligned_by` | build | The aligner, when cdot made the alignment itself (eg `splign 2.1.0`) |
-
 ### Table S4: ClinVar's current-version transcript HGVS resolved through cdot
 
 Each pair is a transcript HGVS from the Name column of ClinVar's `variant_summary`

@@ -1,0 +1,78 @@
+{
+  "biotype": ["mRNA"],
+  "description": "RUNX family transcription factor 1, transcript variant 2",
+  "gene_name": "RUNX1",
+  "gene_version": "861",
+  "genome_builds": {
+    "GRCh37": {
+      "ccds": "CCDS42922.1",
+      "cds_end": 36259409,
+      "cds_start": 36164431,
+      "contig": "NC_000021.8",
+      "exons": [
+        [36160097, 36164907, 5, 2474, 7283, null],
+        [36171597, 36171759, 4, 2312, 2473, null],
+        [36206706, 36206898, 3, 2120, 2311, null],
+        [36231770, 36231875, 2, 2015, 2119, null],
+        [36252853, 36253010, 1, 1858, 2014, null],
+        [36259139, 36260996, 0, 1, 1857, null]
+      ],
+      "note": "isoform AML1b is encoded by transcript variant 2",
+      "source": ["BestRefSeq"],
+      "start": 36160097,
+      "stop": 36260996,
+      "strand": "-",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/GCF_000001405.25-RS_2024_09/GCF_000001405.25_GRCh37.p13_genomic.gff.gz"
+    },
+    "GRCh38": {
+      "ccds": "CCDS42922.1",
+      "cds_end": 34887112,
+      "cds_start": 34792134,
+      "contig": "NC_000021.9",
+      "exons": [
+        [34787800, 34792610, 5, 2474, 7283, null],
+        [34799300, 34799462, 4, 2312, 2473, null],
+        [34834409, 34834601, 3, 2120, 2311, null],
+        [34859473, 34859578, 2, 2015, 2119, null],
+        [34880556, 34880713, 1, 1858, 2014, null],
+        [34886842, 34888699, 0, 1, 1857, null]
+      ],
+      "note": "isoform AML1b is encoded by transcript variant 2",
+      "source": ["BestRefSeq"],
+      "start": 34787800,
+      "stop": 34888699,
+      "strand": "-",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/GCF_000001405.40-RS_2026_11/GCF_000001405.40_GRCh38.p14_genomic.gff.gz"
+    },
+    "T2T-CHM13v2.0": {
+      "cds_end": 33269970,
+      "cds_start": 33174739,
+      "contig": "NC_060945.1",
+      "exons": [
+        [33170405, 33175215, 5, 2474, 7283, null],
+        [33181904, 33182066, 4, 2312, 2473, null],
+        [33217004, 33217196, 3, 2120, 2311, null],
+        [33242344, 33242449, 2, 2015, 2119, null],
+        [33263416, 33263573, 1, 1858, 2014, null],
+        [33269700, 33271557, 0, 1, 1857, null]
+      ],
+      "genome_mismatch": {
+        "exceptions": ["annotated by transcript or proteomic data"],
+        "transcript": {
+          "substitutions": 2
+        }
+      },
+      "note": "isoform AML1b is encoded by transcript variant 2",
+      "source": ["BestRefSeq"],
+      "start": 33170405,
+      "stop": 33271557,
+      "strand": "-",
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9606/GCF_009914755.1-RS_2026_11/GCF_009914755.1_T2T-CHM13v2.0_genomic.gff.gz"
+    }
+  },
+  "hgnc": "10471",
+  "id": "NM_001001890.3",
+  "protein": "NP_001001890.1",
+  "start_codon": 1587,
+  "stop_codon": 2949
+}

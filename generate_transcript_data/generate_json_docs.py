@@ -64,6 +64,7 @@ QUIRKS = """\
 """
 MODELS_PY = os.path.join(os.path.dirname(models.__file__), "models.py")
 DOCS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
+EXAMPLE_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "example_transcript.json")
 SCHEMA_FILENAME = "cdot-json-schema.json"
 MARKDOWN_FILENAME = "json_data_format.md"
 
@@ -181,6 +182,8 @@ def build_schema(field_docs):
 
 
 def render_markdown(field_docs):
+    with open(EXAMPLE_JSON) as f:
+        example = f.read().rstrip()
     lines = [
         "# cdot JSON data format",
         "",
@@ -202,6 +205,16 @@ def render_markdown(field_docs):
         "for build_name, build in tx.genome_builds.items():",
         "    for exon in build.exons:",
         "        print(exon.alt_start, exon.alt_end, exon.cds_start, exon.gap)",
+        "```",
+        "",
+        "## Example",
+        "",
+        "One entry of `transcripts`, RUNX1 `NM_001001890.3` "
+        "([live version](https://cdotlib.org/transcript/NM_001001890.3)). `alt_alignments` is left out. "
+        "Each exon is `[alt_start, alt_end, exon_id, cds_start, cds_end, gap]`, see [Exon](#exon).",
+        "",
+        "```json",
+        example,
         "```",
         "",
     ]

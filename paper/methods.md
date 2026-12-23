@@ -21,7 +21,7 @@ a `genome_builds` dictionary keyed by build. The schema remains the same for a s
 multiple build file, except for having more entries in `genome_builds`. We copy tags from the original GFF or GTF, such as MANE (Matched Annotation from NCBI and EMBL-EBI)
 Select, MANE Plus Clinical [@Morales2022; @Wright2023], RefSeq Select, and Ensembl canonical. We include a top-level
 `schema_version`, which can be used to check what information it contains and whether it
-can be parsed by older clients (Supplementary Table S3).
+can be parsed by older clients (Supplementary Methods).
 
 ## String cleaning
 

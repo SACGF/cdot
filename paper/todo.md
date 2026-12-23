@@ -39,8 +39,10 @@ Words per section, without the tables:
 - [ ] Methods: Version substitution (260), Evaluation (850)
 - [ ] Results: VVTA's own alignments (50), Current-version ClinVar check (90), Transcript versions cited in ClinVar
   submissions (290), Shariant (30), What cleaning could not fix (120), How transcript versions drift (150)
-- [ ] Captions and notes: Tables S1 to S3 (80), S4 (190), S5 (240), S6 (150), S7 (310), S8 (50), S9 (110), Figures S1 (130)
+- [ ] Captions and notes: Tables S1 and S2 (50), S4 (190), S5 (240), S6 (150), S7 (310), S8 (50), S9 (110), Figures S1 (130)
   and S2 (80)
+- [ ] Table S3 (JSON fields) is removed, the example is in `docs/json_data_format.md`. When the cuts are finished, renumber
+  Tables S4 to S9 here, in the main text, `README.md`, `PROVENANCE.md`, the claims, the Snakefile and scripts.
 
 ## Before submission (needs facts from him)
 
