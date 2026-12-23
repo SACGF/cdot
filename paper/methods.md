@@ -30,7 +30,7 @@ HGVS string returns the repaired string plus a list of fixes applied. Some examp
 whitespace (`NM_000059.4: c.68del`), quoting (`"NM_000059.4:c.68del"`), double dots (`NM_000059..4`),
 uppercase (`C.68DEL`), lowercase (`c.123delg`), and
 the swapped gene and transcript (`BRCA2(NM_000059.4)` → `NM_000059.4(BRCA2)`) (Supplementary
-Table S7). Passing a data provider to `clean_hgvs_with_transcripts()` provides transcripts and can fix
+Methods). Passing a data provider to `clean_hgvs_with_transcripts()` provides transcripts and can fix
 additional errors, such as a dropped accession prefix (`000059.4:c.68del` →
 `NM_000059.4:c.68del`). It only does this when exactly one candidate is possible. Another
 conversion that requires transcripts and a genome build is converting a gene HGVS string, such as

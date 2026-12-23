@@ -145,6 +145,44 @@ runs it, but warns with `HGVSCleanOpWarning`, as some inputs it would otherwise 
 Silence it with the standard `warnings` filters if that is what you want. Pass `validate=False` to skip
 the ERROR-level validation pass when you only want normalisation.
 
+#### Operations
+
+The `HGVSCleanOp` members, in the order they run. Each records an `HGVSFix` when it changes the string.
+
+| Operation | What it does | Example |
+|-----------|--------------|---------|
+| `STRIP_SURROUNDING_PUNCTUATION` | Strip wrapping quotes and backticks, and trailing punctuation | `"NM_000059.4:c.68del"` → `NM_000059.4:c.68del` |
+| `REPLACE_UNICODE_DASH` | Replace a typographic dash from a word processor with `-` | `NM_000059.4:c.67–2A>G` → `NM_000059.4:c.67-2A>G` |
+| `STRIP_PROTEIN_SUFFIX` | Drop a protein description after the variant | `NM_000059.4:c.316+5G>A p.Arg106*` → `NM_000059.4:c.316+5G>A` |
+| `STRIP_CONTIG_NAME` | Drop a chromosome name before its own accession (one that doesn't match the accession is left) | `chr13 NC_000013.11:g.32316528del` → `NC_000013.11:g.32316528del` |
+| `STRIP_BUILD_NAME` | Drop a genome build name before the accession | `GRCh38.p2 NM_000059.4:c.68del` → `NM_000059.4:c.68del` |
+| `STRIP_LEADING_JUNK` | Drop stray characters before the accession | `#NM_000059.4:c.68del` → `NM_000059.4:c.68del` |
+| `FIX_SYMBOL_BEFORE_ACCESSION` | Put a gene symbol written before the accession in parentheses after it | `BRCA2 NM_000059.4:c.68del` → `NM_000059.4(BRCA2):c.68del` |
+| `FIX_SPACE_BEFORE_KIND` | Replace a space before the kind with a colon | `BRCA2 c.68del` → `BRCA2:c.68del` |
+| `STRIP_WHITESPACE` | Remove all whitespace and non-printable characters | `NM_000059.4: c.68del` → `NM_000059.4:c.68del` |
+| `ADD_N_PREFIX` | Restore a missing `N` in the accession prefix | `M_000059.4:c.68del` → `NM_000059.4:c.68del` |
+| `ADD_TRANSCRIPT_UNDERSCORE` | Restore a missing underscore in the accession | `NM000059.4:c.68del` → `NM_000059.4:c.68del` |
+| `FIX_MULTIPLE_COLON` | Collapse a doubled colon | `NM_000059.4::c.68del` → `NM_000059.4:c.68del` |
+| `FIX_GENE_WRAPPER` | Fix a gene symbol between extra colons or stray parentheses | `NM_000059.4:(BRCA2):c.68del` → `NM_000059.4(BRCA2):c.68del` |
+| `FIX_MULTIPLE_DOT` | Collapse a doubled dot | `NM_000059..4:c.68del` → `NM_000059.4:c.68del` |
+| `FIX_MULTIPLE_UNDERSCORE` | Collapse a doubled underscore | `NM__000059.4:c.68del` → `NM_000059.4:c.68del` |
+| `FIX_PREFIX_COLON` | Fix a colon in the accession prefix | `NM:_000059.4:c.68del` → `NM_000059.4:c.68del` |
+| `FIX_MULTIPLE_KIND` | Collapse a doubled kind | `NM_000059.4:c.c.68del` → `NM_000059.4:c.68del` |
+| `FIX_SEPARATOR_TYPO` | Fix the wrong character in place of the colon, the kind's dot or the `>` of a substitution | `NM_000059.4;c.68del` → `NM_000059.4:c.68del` |
+| `DROP_EMPTY_VERSION` | Drop the dot of an empty transcript version | `NM_000059.:c.68del` → `NM_000059:c.68del` |
+| `DROP_DEL_DUP_COUNT` | Drop a redundant base count after a ranged del/dup (one that contradicts the range is an error, and left) | `NM_000059.4:c.1315_1337dup23` → `NM_000059.4:c.1315_1337dup` |
+| `STRIP_UNBALANCED_BRACKETS` | Strip unbalanced brackets (balanced ones are valid, eg uncertain ranges) | `NM_000059.4:c.68del)` → `NM_000059.4:c.68del` |
+| `RECONSTRUCT_STRUCTURE` | Rebuild `transcript(gene):kind.variant`: insert a missing `:` or `.`, fix the case of the accession and kind | `nm_000059.4C.68del` → `NM_000059.4:c.68del` |
+| `LOWERCASE_MUTATION_TYPE` | Lowercase the mutation type, leaving gene symbols alone | `NM_000059.4:c.68DEL` → `NM_000059.4:c.68del` |
+| `UPPERCASE_BASES` | Uppercase the bases of an edit | `NM_000059.4:c.123delg` → `NM_000059.4:c.123delG` |
+| `FIX_LEGACY_SUBSTITUTION` | Rewrite a legacy substitution, with the reference base before the position | `NM_000059.4:c.G68A` → `NM_000059.4:c.68G>A` |
+| `ADD_MISSING_KIND` | Add a missing kind where the accession type makes it unambiguous | `NM_000059.4:68del` → `NM_000059.4:c.68del` |
+| `FIX_GENE_TRANSCRIPT` | Swap a gene symbol and transcript that are the wrong way round | `BRCA2(NM_000059.4):c.68del` → `NM_000059.4(BRCA2):c.68del` |
+| `DROP_GENOMIC_REF_IN_PARENS` | Drop a genomic accession in the gene symbol's parentheses (or the transcript, for a `g.` description) | `NM_000059.4(NC_000013.11):c.68del` → `NM_000059.4:c.68del` |
+
+Restoring an accession prefix that was dropped completely (`000059.4:c.68del` → `NM_000059.4:c.68del`)
+needs transcript data, so only `clean_hgvs_with_transcripts` does it, when it is given a data provider.
+
 ## Read-ahead batch retrieval
 
 The biocommons HGVS `Interface` is **one transcript at a time**: each `c_to_g` (etc.) triggers a

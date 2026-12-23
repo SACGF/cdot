@@ -395,41 +395,6 @@ HGVS, exactly as submitted (no cleaning or version substitution), resolved to Cl
 GRCh38 coordinate. UTA is release {{ versions.uta_version }}, and VVTA, VariantValidator's
 transcript archive, release {{ versions.vvta_version }}.
 
-### Table S7: `clean_hgvs()` operations
-
-The operations, grouped by what they fix. `clean_hgvs()` runs them in a fixed order that
-mixes the groups. Each operation makes one kind of change and records an `HGVSFix` when
-it changes the string.
-
-- **Stripping**: stray leading characters before the accession (e.g. a `GRCh38.p2` build tag
-  or a stray `#`/`:`), all internal and surrounding whitespace and non-printable characters,
-  wrapping quotes/backticks, trailing separators, and brackets only when unbalanced. Also a
-  trailing protein description (`NM_000059.4:c.316+5G>A p.Arg106*` →
-  `NM_000059.4:c.316+5G>A`), and a chromosome name in front of its own accession (`chr13
-  NC_000013.11:g.32316528del` → `NC_000013.11:g.32316528del`).
-- **Structural punctuation**: collapsing a doubled colon, dot, or underscore (`NM_000059..4`
-  → `NM_000059.4`); normalising a gene symbol wedged between extra colons or stray
-  parentheses so that `NM_000059.4:(BRCA2):c.…` becomes the canonical
-  `transcript(GENE):c.…`; collapsing a doubled kind token (`c.c.` → `c.`); fixing a comma or
-  colon used in place of the kind dot, a period used in place of a substitution `>`, a
-  semicolon, underscore, or space used in place of the reference:allele colon
-  (`NM_000059.4;c.68del` and `BRCA2 c.68del` → `NM_000059.4:c.68del` / `BRCA2:c.68del`); and
-  dropping the dangling dot of an empty transcript version (`NM_000059.:c.68del` →
-  `NM_000059:c.68del`).
-- **Casing and prefixes**: uppercasing nucleotides in substitutions and del/ins/dup edits
-  (`c.123delg` → `c.123delG`), lowercasing an uppercased mutation type, restoring a missing
-  `N` prefix (`M_000059.4` → `NM_000059.4`) or transcript underscore, and adding a missing
-  `c.`/`g.` kind where the accession type makes it unambiguous.
-- **Allele notation**: replacing a typographic dash from a word processor with `-`
-  (`c.67–2A>G` → `c.67-2A>G`), and dropping a redundant base count after a ranged del/dup
-  (`c.1315_1337dup23` → `c.1315_1337dup`).
-- **Reconstruction and gene/transcript cleaning**: a lenient pattern that rebuilds the
-  canonical `transcript(gene):kind.variant` shape from a mangled one, and a final step that
-  detects and fixes the common clinical mistake of swapping the gene symbol and transcript
-  accession (`BRCA2(NM_000059.4):c.…` → `NM_000059.4(BRCA2):c.…`), then dropping a genomic
-  accession written in the gene-symbol parentheses (`NM_000059.4(NC_000013.11):c.68del` →
-  `NM_000059.4:c.68del`).
-
 ### Table S8: Submitted strings that did not match ClinVar's coordinate, by cause
 
 The {{ clinvar_submitted.residual_n | commas }} of
