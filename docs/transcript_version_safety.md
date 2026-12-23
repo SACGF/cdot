@@ -12,22 +12,21 @@ API, and the empirical study that the check is built on.
 - API entry points: [`clean_hgvs_with_transcripts` / `resolve_transcript_version`](advanced_usage.md), and in
   `cdot.hgvs.version_safety`: `is_version_substitution_safe` (two transcript records) and
   `is_version_substitution_safe_by_accession` (two versioned accessions, via a data provider).
-- Reproducible analysis: `paper/scripts/exploratory/transcript_version_drift.py`,
-  `paper/scripts/exploratory/transcript_version_crossbuild.py`, and the paper facts script
-  `paper/scripts/compute_version_stability.py` (paper Results R5).
+- Reproducible analysis: `paper/scripts/compute_version_stability.py`, which writes the numbers below
+  (and in the paper) to `paper/empirical_results/version_stability.csv`.
 
 ## The check, in one sentence
 
-> A version bump is coordinate-preserving **iff** the version's *intrinsic CDS structure* —
-> its CDS length plus the lengths of its coding-exon segments in transcript coordinates — is
-> unchanged.
+> A version bump is accepted as coordinate-preserving when the version's *intrinsic CDS structure*
+> (its CDS length plus the lengths of its coding-exon segments in transcript coordinates) is
+> unchanged, its alignment gaps match up to the variant's position, and, when both versions are on
+> the requested build, their genomic CDS placement is the same.
 
-That structure is **build-independent** (only a version's *genomic placement* changes
-between GRCh37/GRCh38/T2T), so it can be read for the requested version from *any* build
-that holds it, even when that version is absent from the build you're mapping in. Comparing
-the requested version's structure to the substitute's is therefore near-deterministic, needs
-no flanking pair, and — crucially — catches the transient-revert versions (a coordinate that
-goes A→B→A) that a genomic-neighbour check is blind to.
+The structure is almost always the same on every build (98.5% of RefSeq versions, 99.8% of
+Ensembl), so it can be read for the requested version from *any* build that holds it, even when
+that version is absent from the build you're mapping in. Comparing the requested version's
+structure to the substitute's needs no flanking pair, and catches the transient-revert versions
+(a coordinate that goes A→B→A) that a genomic-neighbour check is blind to.
 
 ## Using it
 
@@ -89,57 +88,56 @@ pool to versions placeable in the target build.
 
 ## The evidence
 
-Measured over a 12,000-accession sample on GRCh38 (cdot 0.2.33). cdot stores the genome
-*alignment*, not the sequence, so a version bump can only move a coordinate if it changes
-that alignment — which is exactly what is measured. Anchoring at the start codon means
-UTR-only edits count as preserving; drift is reported only when the *coding* alignment moves.
+Measured on GRCh38 over consecutive versions of every accession with 2 or more coding versions, in
+data release 0.2.42 with cdot 0.3.0: 187,510 RefSeq pairs (104,489 accessions) and 170,081 Ensembl
+pairs (164,827 accessions). cdot stores the genome *alignment*, not the sequence, so a version bump
+can only move a coordinate if it changes that alignment, which is what is measured. Coding bases are
+compared when they have a genomic coordinate in both versions. Anchoring at the start codon means
+UTR-only edits count as preserving: drift is reported only when the *coding* alignment moves.
 
 **How often a bump is coordinate-preserving**
 
 | | RefSeq | Ensembl |
 |---|---|---|
-| coordinate-preserving (every coding base) | **97.8%** | **85.0%** |
-| per-variant safety (a random coding base) | 0.981 | 0.907 |
-| partial drift (some variants move, some don't) | 0.1% | 2.9% |
-| whole-CDS drift | 2.1% | 12.1% |
+| coordinate-preserving (every coding base) | **94.2%** | **97.6%** |
+| per-variant safety (a random coding base) | 0.959 | 0.986 |
+| partial drift (some variants move, some don't) | 1.8% | 0.5% |
+| whole-CDS drift | 4.0% | 1.9% |
 
-By class: RefSeq `NM_` (curated) 98.2% preserving, `XM_` (predicted) 97.6%. When a
-coordinate does move it is almost always the **whole CDS** (a re-annotation of the coding
-region), never a contig/strand change; the genuinely insidious *partial* drift is rare.
-Drift is also highly concentrated: only 2.9% of RefSeq accessions ever drift, and the
-worst-affected 5% hold 100% of it.
+When a coordinate does move it is usually the **whole CDS** (a re-annotation of the coding region).
+*Partial* drift, which moves some variants and not others, is rarer. Drift is concentrated: 8.4% of
+RefSeq accessions and 2.4% of Ensembl ever drift, and the 5% of accessions with the most drifting
+pairs hold 66.9% (RefSeq) and 100% (Ensembl) of them.
 
-**The pivotal result — structure ⇔ drift equivalence**
-
-A version's intrinsic CDS structure is identical across builds for **99.5%** of RefSeq /
-99.8% of Ensembl versions, and a change in it is almost exactly equivalent to a genomic
-drift:
+**What the check catches**
 
 | | RefSeq | Ensembl |
 |---|---|---|
-| drifting bumps flagged by an intrinsic-structure change | **100%** | 99.3% |
-| structure-unchanged bumps that are genomically preserved | **100%** | 99.9% |
+| drifting bumps refused on the CDS structure alone | 96.6% | 99.7% |
+| structure-unchanged bumps that are genomically preserved | 99.8% | 100.0% |
+| drifting bumps refused by the whole check | **100%** | **100%** |
+| bumps that didn't drift but are refused (false positives) | 1.1% | 0.92% |
 
-Because the structure is build-portable and cdot returns every version in every build, the
-requested version's structure is readable even when it's absent from the target build — so
-the safety question becomes essentially deterministic.
+The CDS structure does most of the work. The alignment gap and genomic placement steps catch the
+drifting bumps it misses. As cdot returns every version in every build, the requested version's
+structure is usually readable even when it's absent from the target build.
 
 ## Why structural, and not the alternatives
 
-Several other signals were measured and rejected as the *primary* check:
+Several other signals were considered and rejected as the *primary* check:
 
-- **Genomic bracketing** ("hold v2 and v4; if they agree, v3 is safe"): a strong signal
-  (P(safe | bracket agrees) ≈ 0.995 RefSeq), but it needs a flanking pair and is capped by
+- **Genomic bracketing** ("hold v2 and v4; if they agree, v3 is safe"): a strong signal,
+  but it needs a flanking pair and is capped by
   **transient-revert** versions (A→B→A): the two stable flanks agree with each other while
   the requested middle version differs, and a bracket can't see a version it doesn't hold.
   The structural check reads that middle version's changed structure from another build and
   catches it.
-- **Single-version alignment-gap flag**: a gapped cDNA→genome alignment is ~29× more likely
-  to drift on the next bump — high precision, but gaps are rare (57/29,206 RefSeq versions,
-  none in Ensembl), so coverage is tiny.
-- **Known-unstable blocklist**: because drift is so concentrated (≤5% of RefSeq accessions
-  hold all of it), a precomputed blocklist is a cheap defence-in-depth — but it's a
-  denylist, not a positive safety proof.
+- **Single-version alignment-gap flag**: a gapped cDNA→genome alignment is more likely to drift on
+  the next bump, but Ensembl transcripts have no gaps, so it says nothing about them. The check
+  compares the two versions' gaps instead.
+- **Known-unstable blocklist**: as drift is concentrated, a precomputed blocklist is a cheap extra
+  defence, but the worst 5% of RefSeq accessions hold only two thirds of it, and it's a denylist, not a
+  positive safety proof.
 - **Stored-odds model** (`P(safe | features)`): useful for triage and transparency, but a
   *global* probability smears over the dangerous partial-drift case and is never
   deterministic.
@@ -159,8 +157,8 @@ requested version is in no build at all.
 - A bump that only *extends* the CDS (same shared region, longer) counts as a structure
   change and is conservatively refused even though a variant in the shared region is fine —
   an acceptable false-negative for a safety gate.
-- Structure is build-portable ~99.5%, not 100%: rare build-specific realignments exist.
-- Identical CDS structure is necessary but not sufficient. An alignment gap (a
+- Structure is not build-portable for 1.5% of RefSeq versions and 0.2% of Ensembl versions.
+- Identical CDS structure is not sufficient. An alignment gap (a
   transcript-vs-genome indel) present in one version and not the other shifts every coding
   base downstream of it, so the check also requires the two versions' CDS alignment gaps to
   match (`cds_alignment_gaps`). Gaps are build-specific, so this is exact when both versions
@@ -193,17 +191,8 @@ requested version is in no build at all.
 ## Reproduce
 
 ```bash
-# Single-build drift, concentration, per-variant safety (Q1-Q7 in the analysis script)
-python paper/scripts/exploratory/transcript_version_drift.py \
-    --json /path/to/cdot-0.2.33.refseq.GRCh38.json.gz --build GRCh38 --sample 12000 --seed 1
-
-# Cross-build structure portability + structure<=>drift equivalence
-python paper/scripts/exploratory/transcript_version_crossbuild.py \
-    --json /path/to/cdot-0.2.33.all-builds-refseq-grch37_grch38_t2t-chm13v2.0.json.gz \
-    --target GRCh38 --other GRCh37 --sample 12000 --seed 1
-
-# The paper's one-row facts CSV (reuses cdot.hgvs.version_safety)
 python paper/scripts/compute_version_stability.py \
-    --refseq-grch38 ... --ensembl-grch38 ... \
-    --refseq-allbuilds ... --ensembl-allbuilds ... --sample 12000 --seed 1
+    --refseq-grch38 cdot-0.2.42.refseq.GRCh38.json.gz \
+    --ensembl-grch38 cdot-0.2.42.ensembl.GRCh38.json.gz \
+    --refseq-allbuilds ... --ensembl-allbuilds ...
 ```

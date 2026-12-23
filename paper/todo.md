@@ -41,8 +41,6 @@ Words per section, without the tables:
   submissions (290), Shariant (30), What cleaning could not fix (120), How transcript versions drift (150)
 - [ ] Captions and notes: Tables S1 to S3 (80), S4 (190), S5 (240), S6 (150), S7 (310), S8 (50), S9 (110), Figures S1 (130)
   and S2 (80)
-- [ ] The supplement links to `docs/transcript_version_safety.md`, whose numbers are from cdot 0.2.33 and differ from
-  the paper's. Update or remove them.
 
 ## Before submission (needs facts from him)
 
