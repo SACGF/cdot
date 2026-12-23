@@ -68,7 +68,8 @@ retrieval and provides a SeqRepo [@Hart2020] implementation. cdot implements a `
 (`FastaSeqFetcher`) that can load a local FASTA file, which pulls out the exon sequences and
 pastes them together to make a transcript. This works for Ensembl transcripts, which
 exactly match the genome, but is not guaranteed to be safe for RefSeq, where the transcript
-reference and the genome reference can have gaps and mismatches. cdot data records
+reference and the genome reference have gaps (GRCh37: {{ coverage.refseq_grch37_gapped_pct | pct(1) }},
+GRCh38: {{ coverage.refseq_grch38_gapped_pct | pct(1) }}) and mismatches. cdot data records
 transcript/genome mismatches from the original GTF/GFF or our own splign alignments. `FastaSeqFetcher` gives a warning on
 first use of this transcript by default, which can be configured by the user to raise an
 error. We also provide

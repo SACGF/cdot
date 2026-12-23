@@ -26,9 +26,7 @@ The check has 4 steps for a coding transcript.
 2. **Alignment gaps.** An alignment gap (a transcript-vs-genome indel) that is in one
    version and not the other shifts every coding base downstream of it, so the CDS alignment
    gaps of the two versions must match up to the variant's position. A gap after the
-   position cannot move it and is not compared. Alignment gaps are RefSeq only, present in
-   {{ coverage.refseq_grch37_gapped_pct | pct(1) }} (GRCh37) and
-   {{ coverage.refseq_grch38_gapped_pct | pct(1) }} (GRCh38) of transcript versions.
+   position cannot move it and is not compared.
 3. **Genomic placement.** When both versions are on the requested build, they must be on the
    same contig with the same genomic CDS coordinates.
 4. **UTR.** A 5' or 3' UTR position can move when only the UTR changes, so for a cited UTR

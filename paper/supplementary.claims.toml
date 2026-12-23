@@ -80,12 +80,3 @@ reason = "method wording: the row gives the number of cases where it is under 20
 quote = "recovered every case, so it has no column"
 assert = "cleaning.inject_total_recovered == cleaning.inject_total_attempted == lovd_comparison.n_cases"
 message = "Table S5 leaves out the clean_hgvs() column because it is 100% in every row"
-
-[[claim]]
-quote = "Alignment gaps are RefSeq only, present in … (GRCh37) and … (GRCh38) of transcript versions"
-assert = "coverage.ensembl_gapped_count == 0"
-message = "no Ensembl alignment on any build has a gap"
-
-[[ok]]
-quote = "can move when only the UTR changes"
-reason = "method wording; lint reads the list steps as one sentence with the gap percentages"
