@@ -3,7 +3,7 @@
 
 [[check]]
 assert = "clinvar_vcf_residual.unaligned_between_exons + clinvar_vcf_residual.indel_mismatch + clinvar_vcf_residual.snv_diff_pos + clinvar_vcf_residual.long_cdot_allele + clinvar_vcf_residual.ambiguity_code_allele + clinvar_vcf_residual.identity_or_symbolic == clinvar_vcf_residual.n_incorrect == clinvar_vcf.incorrect"
-message = "Table S4: the causes add up to the coordinate differences"
+message = "Table S1: the causes add up to the coordinate differences"
 
 [[ok]]
 quote = "sub-100% ceilings in the categories they otherwise fix are service-level rejections independent of the injected error, measured on the uncorrupted originals: VariantValidator rejects … of the … valid originals (all"
@@ -58,11 +58,11 @@ reason = "panel label: which pairs panel B shows"
 [[claim]]
 quote = "so the counts add up to less than the total"
 assert = "clinvar_submitted_residual.version_refused + clinvar_submitted_residual.unknown_accession + clinvar_submitted_residual.coordinate_drift + clinvar_submitted_residual.position_out_of_bounds + clinvar_submitted_residual.reference_mismatch + clinvar_submitted_residual.grammar_unsupported < clinvar_submitted_residual.n_residual"
-message = "Table S8: pairs that failed with any other error are in no row"
+message = "Table S5: pairs that failed with any other error are in no row"
 
 [[check]]
 assert = "search_residual.rule_n + search_residual.hand_n == search_residual.failing_n"
-message = "Table S6 method: every failing query is classified by rule or by hand"
+message = "Table S2 method: every failing query is classified by rule or by hand"
 
 [[check]]
 assert = "search_residual.failing_n == cleaning_corpus.residual_n + 1"
@@ -79,4 +79,4 @@ reason = "method wording: the row gives the number of cases where it is under 20
 [[claim]]
 quote = "recovered every case, so it has no column"
 assert = "cleaning.inject_total_recovered == cleaning.inject_total_attempted == lovd_comparison.n_cases"
-message = "Table S5 leaves out the clean_hgvs() column because it is 100% in every row"
+message = "Table S3 leaves out the clean_hgvs() column because it is 100% in every row"

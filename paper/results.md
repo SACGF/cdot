@@ -54,7 +54,7 @@ library and ensuring we have the same result as NCBI. cdot was able to resolve
 {{ clinvar_vcf.matched_of_resolved_pct | pct(2) }} of those that resolved matched
 ClinVar's provided genomic (VCF) coordinates. The {{ clinvar_vcf.incorrect_pct | pct(2) }}
 that resolved to a different coordinate than ClinVar were mostly differences in indel
-representation, and paralog transcripts with multiple loci (Supplementary Table S4).
+representation, and paralog transcripts with multiple loci (Supplementary Table S1).
 
 ClinVar regularly releases new VCV XMLs which contain historical submissions (of which
 {{ clinvar_submitted.version_not_current_pct | pct(1) }} used non-current transcript
@@ -147,7 +147,7 @@ biocommons hgvs rose from {{ cleaning_corpus.as_submitted_pct | pct(1) }} to
 {{ cleaning_corpus.after_pct | pct(1) }} after cleaning (rescuing
 {{ cleaning_corpus.rescued | commas }} strings, or
 {{ cleaning_corpus.rescued_share_pct | pct(0) }} of those that failed originally, see
-Supplementary Table S6 for details on what could not be fixed). All parseable strings remained so after cleaning, so it introduced no new parsing errors.
+Supplementary Table S2 for details on what could not be fixed). All parseable strings remained so after cleaning, so it introduced no new parsing errors.
 
 **Table 3. HGVS string errors detected from private search corpus (N =
 {{ cleaning_corpus.corpus_n | commas }}) by fix category** ({{ cleaning_corpus.fix_fired_pct | pct(0) }} of searches had
@@ -165,7 +165,7 @@ set (which we tuned our own tool to fix, so it scores
 {{ lovd_comparison.cdot_weighted_pct | pct(0) }}), LOVD {{ lovd_comparison.lovd_version }} fixed
 {{ lovd_comparison.lovd_top1_weighted_pct | pct(0) }}. VariantValidator fixed
 {{ vv_mutalyzer_comparison.vv_weighted_pct | pct(0) }} and Mutalyzer
-{{ vv_mutalyzer_comparison.mut_weighted_pct | pct(0) }} (see Supplementary Table S5). None altered a valid input.
+{{ vv_mutalyzer_comparison.mut_weighted_pct | pct(0) }} (see Supplementary Table S3). None altered a valid input.
 
 ## Transcript version substitution and coordinate safety
 
@@ -177,7 +177,7 @@ version pairs with no check,
 check (Methods) identified all coordinates that moved, with a
 {{ version_stability.refseq_unmoved_refused_pct | pct(1) }} false positive rate for RefSeq and
 {{ version_stability.ensembl_unmoved_refused_pct | pct(1) }} for Ensembl (see Supplementary
-Table S9). Details are in
+Table S4). Details are in
 Supplementary Results and Supplementary Figure S1. Transcript structures were compared
 across genome builds: {{ version_stability.refseq_struct_portable_pct | pct(1) }} of RefSeq
 and {{ version_stability.ensembl_struct_portable_pct | pct(1) }} of Ensembl transcript

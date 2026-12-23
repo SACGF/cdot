@@ -78,11 +78,11 @@ unused_ok = [
     "clinvar_submitted.*vvta*",
     "clinvar_submitted_by_year.*_vvta_pct",
     # the counts behind the moved and refused percentages
-    # per-decile and UTR breakdowns behind Figure S1 and Supplementary S4; the text
+    # per-decile and UTR breakdowns behind Figure S1 and Supplementary S1; the text
     # cites a few of them
     "positional_drift.*",
     "clinvar_residual_positions.*",
-    # per-service and per-source breakdowns of the head-to-heads (Table S5 holds them)
+    # per-service and per-source breakdowns of the head-to-heads (Table S3 holds them)
     "vv_mutalyzer_comparison.*",
     "lovd_comparison.*",
     # per-build breakdown of the UTA alignment count; the text cites the total as coverage.uta_count
@@ -134,7 +134,7 @@ unused_ok = [
     "version_stability.*_top5_drift_share_pct",
     "version_stability.*_pervariant_safety",
     "version_stability.*_struct_portable_n",
-    # what the CDS structure step of the version check does alone; Table S9 has the whole check
+    # what the CDS structure step of the version check does alone; Table S4 has the whole check
     "version_stability.*_drift_struct_flagged_pct",
     "version_stability.*_struct_unchanged_preserved_pct",
     # literature values cited in earlier drafts, kept with their citations

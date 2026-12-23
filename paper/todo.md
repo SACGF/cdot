@@ -38,9 +38,7 @@ else can go, then retypes what is left:
 
 - [ ] Methods: Version substitution, Evaluation.
 - [ ] Results: Transcript versions cited in ClinVar submissions, How transcript versions drift
-- [ ] Captions and notes: Tables S4, S5, S6, S8, S9, Figure S1
-- [ ] Tables S1 and S2 (annotation releases), S3 (JSON fields) and S7 (cleaning operations) are removed, they are in
-  `docs/release_files.md`, `docs/json_data_format.md` and `docs/advanced_usage.md`. When the cuts are finished, renumber Tables S4 to S9 here, in the main text, `README.md`, `PROVENANCE.md`, the claims, the Snakefile and scripts.
+- [ ] Captions and notes: Tables S1 to S5, Figure S1
 
 ## Before submission (needs facts from him)
 
@@ -67,6 +65,6 @@ After submission: delete `rewrite/outline.md` and the line in `AGENTS.md` that p
 ## Search corpus
 
 - When biocommons hgvs releases uncertain ranges (`c.(…)_(…)del`, #835, on main but not in 1.5.7 or
-  1.5.8rc1), update the Grammar gap row of Table S6 and recount it.
-- Undecided: report rule vs hand agreement in the Table S6 method (DML classified 35
+  1.5.8rc1), update the Grammar gap row of Table S2 and recount it.
+- Undecided: report rule vs hand agreement in the Table S2 method (DML classified 35
   strings a rule also decides, and agrees on 30) in place of "no second rating".

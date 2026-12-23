@@ -44,8 +44,8 @@ reproduced from public data with the scripts.
 gaps only up to the variant's position. The other results were measured with cdot
 {{ versions.cdot_version }}. The conversion code is the same in both.
 
-**Throughput.** The Results estimate for a distant client gives each cdotlib.org request the public UTA's round trip time
-({{ benchmark.uta_remote_round_trip_ms | int }} ms) in place of the
+**Throughput.** The Results estimate for a distant client gives each cdotlib.org request the
+public UTA's round trip time ({{ benchmark.uta_remote_round_trip_ms | int }} ms) in place of the
 {{ benchmark.cdot_rest_round_trip_ms | dp(1) }} ms measured, with the batch of
 {{ benchmark.n_pairs | int }} used here: a larger batch is slowed less.
 
@@ -72,7 +72,7 @@ aligns to GRCh38 ({{ clinvar_submitted.uta_missed_2024_2025_grch38_pct | pct(1) 
 The residual {{ clinvar_submitted.residual_pct | pct(1) }} after cleaning and version
 substitution ({{ clinvar_submitted.residual_n | commas }} of
 {{ clinvar_submitted.full_n | commas }}) is mostly descriptions that do not fit the cited
-version (Supplementary Table S8).
+version (Supplementary Table S5).
 
 ### How transcript versions drift
 
@@ -87,7 +87,7 @@ alignment change and moves what lies downstream (Supplementary Figure S1).
 
 ## Supplementary Tables
 
-### Table S4: ClinVar's current-version transcript HGVS resolved through cdot
+### Table S1: ClinVar's current-version transcript HGVS resolved through cdot
 
 Each pair is a transcript HGVS from the Name column of ClinVar's `variant_summary`
 (GRCh38 rows) and the allele's coordinate in ClinVar's VCF, joined on AlleleID. Each HGVS
@@ -117,7 +117,30 @@ The {{ clinvar_vcf_residual.n_incorrect | commas }} coordinate differences by ca
 | IUPAC ambiguity code (position matches, only the degenerate base differs) | {{ clinvar_vcf_residual.ambiguity_code_allele }} |
 | Identity or symbolic allele | {{ clinvar_vcf_residual.identity_or_symbolic }} |
 
-### Table S5: Recovery of injected errors, by error type
+### Table S2: Search queries that still fail to parse after cleaning, by class
+
+**[private data].** Each of the {{ cleaning_corpus.residual_n | commas }} queries of the
+private search corpus that look like HGVS but still fail to parse after cleaning
+is given one class from a fixed
+set. The {{ cleaning_corpus.nonhgvs_n | int }} queries that are not HGVS are
+left out. Percentages are of the {{ cleaning_corpus.residual_n | commas }}.
+
+<!-- include-csv: empirical_results/residual_taxonomy.csv
+  {align: {Class: left, Queries: right, "%": right, "What it is (*example*)": left}}
+-->
+
+*Method and limitation:* we wrote a script (`paper/scripts/classify_search_residual.py`) to
+classify the queries automatically where a simple rule decides the class. The rules
+classified {{ search_residual.rule_n | commas }} of the
+{{ search_residual.failing_n | commas }} queries that fail to parse after cleaning
+({{ search_residual.rule_pct | pct(1) }}). One author (DML) then classified the other
+{{ search_residual.hand_n | commas }} by hand ({{ search_residual.hand_strings_n | commas }}
+unique strings). A query with more than one problem was given the class of the first,
+reading left to right. There was no second rating, so no inter-rater agreement (κ) is
+reported. The examples are synthesised from public `NM_000059.4`, and no
+corpus string is reproduced.
+
+### Table S3: Recovery of injected errors, by error type
 
 Each row is one error type, injected into 200 of the
 {{ cleaning.inject_sample_size | commas }} public ClinVar c.HGVS strings, or fewer where given
@@ -145,28 +168,44 @@ suggestions in {{ vv_mutalyzer_comparison.vv_lovd_suggestion_cases | commas }} o
 {{ vv_mutalyzer_comparison.n_cases | commas }} cases without applying them, which it has
 done since version 4.0.0 [@VariantValidator400].
 
-### Table S6: Search queries that still fail to parse after cleaning, by class
+### Table S4: Consecutive transcript versions refused by the version substitution check
 
-**[private data].** Each of the {{ cleaning_corpus.residual_n | commas }} queries of the
-private search corpus that look like HGVS but still fail to parse after cleaning
-is given one class from a fixed
-set. The {{ cleaning_corpus.nonhgvs_n | int }} queries that are not HGVS are
-left out. Percentages are of the {{ cleaning_corpus.residual_n | commas }}.
+Pairs of consecutive coding versions from every accession with 2 or more (Results, Transcript
+version substitution and coordinate safety), compared on GRCh38 in the release files that
+hold every genome build. A pair moved when any coding base aligned in both versions has a
+different GRCh38 coordinate in them. A pair that moved is judged at its first base that
+moved, and one that did not at the last coding base the versions share.
+The moved counts in Results are from the GRCh38-only files
+({{ version_stability.refseq_moved_pairs | commas }} of
+{{ version_stability.refseq_pairs | commas }} RefSeq and
+{{ version_stability.ensembl_moved_pairs | commas }} of
+{{ version_stability.ensembl_pairs | commas }} Ensembl pairs), so they differ slightly
+from these. False positives are pairs that did not move but were refused.
 
-<!-- include-csv: empirical_results/residual_taxonomy.csv
-  {align: {Class: left, Queries: right, "%": right, "What it is (*example*)": left}}
--->
+| | RefSeq | Ensembl |
+|---|---|---|
+| Pairs that moved | {{ version_stability.refseq_check_moved_pairs | commas }} | {{ version_stability.ensembl_check_moved_pairs | commas }} |
+| Refused by the check | {{ version_stability.refseq_check_moved_refused_pairs | commas }} ({{ version_stability.refseq_drift_flagged_pct | pct(0) }}) | {{ version_stability.ensembl_check_moved_refused_pairs | commas }} ({{ version_stability.ensembl_drift_flagged_pct | pct(0) }}) |
+| Pairs that did not move | {{ version_stability.refseq_check_unmoved_pairs | commas }} | {{ version_stability.ensembl_check_unmoved_pairs | commas }} |
+| Refused by the check (false positives) | {{ version_stability.refseq_check_unmoved_refused_pairs | commas }} ({{ version_stability.refseq_unmoved_refused_pct | pct(2) }}) | {{ version_stability.ensembl_check_unmoved_refused_pairs | commas }} ({{ version_stability.ensembl_unmoved_refused_pct | pct(2) }}) |
 
-*Method and limitation:* we wrote a script (`paper/scripts/classify_search_residual.py`) to
-classify the queries automatically where a simple rule decides the class. The rules
-classified {{ search_residual.rule_n | commas }} of the
-{{ search_residual.failing_n | commas }} queries that fail to parse after cleaning
-({{ search_residual.rule_pct | pct(1) }}). One author (DML) then classified the other
-{{ search_residual.hand_n | commas }} by hand ({{ search_residual.hand_strings_n | commas }}
-unique strings). A query with more than one problem was given the class of the first,
-reading left to right. There was no second rating, so no inter-rater agreement (κ) is
-reported. The examples are synthesised from public `NM_000059.4` and `NM_001754.5`, and no
-corpus string is reproduced.
+### Table S5: Submitted strings that did not match ClinVar's coordinate, by cause
+
+The {{ clinvar_submitted.residual_n | commas }} of
+{{ clinvar_submitted.full_n | commas }} submitted-string pairs (Results, ClinVar and
+clinical resolution accuracy) that still did not match ClinVar's coordinate after
+cleaning and version substitution. Pairs that failed with any other error are in no row,
+so the counts add up to less than the total.
+
+| Cause | n |
+|---|---|
+| Cited version has no chromosome alignment in the data (absent, or aligned only to a patch or alt locus), so there is no coordinate to compare | {{ clinvar_submitted_residual.version_refused | commas }} |
+| Resolves through the cited historical version to a coordinate that differs from ClinVar's current interpretation | {{ clinvar_submitted_residual.coordinate_drift | commas }} |
+| Cited position does not exist on the cited version | {{ clinvar_submitted_residual.position_out_of_bounds | commas }} |
+| Cited reference base does not exist on the cited version | {{ clinvar_submitted_residual.reference_mismatch | commas }} |
+| Repeat or allele notation the biocommons grammar rejects | {{ clinvar_submitted_residual.grammar_unsupported | commas }} |
+
+## Supplementary Figures
 
 ### Figure S1: Coordinate preservation along the CDS between consecutive transcript versions
 
@@ -190,40 +229,3 @@ to {{ positional_drift.refseq_all_decile10_pct | pct(1) }}; Ensembl
 {{ positional_drift.ensembl_all_decile1_pct | pct(1) }} to
 {{ positional_drift.ensembl_all_decile10_pct | pct(1) }}), because most pairs that move move
 the whole CDS.
-
-### Table S8: Submitted strings that did not match ClinVar's coordinate, by cause
-
-The {{ clinvar_submitted.residual_n | commas }} of
-{{ clinvar_submitted.full_n | commas }} submitted-string pairs (Results, ClinVar and
-clinical resolution accuracy) that still did not match ClinVar's coordinate after
-cleaning and version substitution. Pairs that failed with any other error are in no row,
-so the counts add up to less than the total.
-
-| Cause | n |
-|---|---|
-| Cited version has no chromosome alignment in the data (absent, or aligned only to a patch or alt locus), so there is no coordinate to compare | {{ clinvar_submitted_residual.version_refused | commas }} |
-| Resolves through the cited historical version to a coordinate that differs from ClinVar's current interpretation | {{ clinvar_submitted_residual.coordinate_drift | commas }} |
-| Cited position does not exist on the cited version | {{ clinvar_submitted_residual.position_out_of_bounds | commas }} |
-| Cited reference base does not exist on the cited version | {{ clinvar_submitted_residual.reference_mismatch | commas }} |
-| Repeat or allele notation the biocommons grammar rejects | {{ clinvar_submitted_residual.grammar_unsupported | commas }} |
-
-### Table S9: Consecutive transcript versions refused by the version substitution check
-
-Pairs of consecutive coding versions from every accession with 2 or more (Results, Transcript
-version substitution and coordinate safety), compared on GRCh38 in the release files that
-hold every genome build. A pair moved when any coding base aligned in both versions has a
-different GRCh38 coordinate in them. A pair that moved is judged at its first base that
-moved, and one that did not at the last coding base the versions share.
-The moved counts in Results are from the GRCh38-only files
-({{ version_stability.refseq_moved_pairs | commas }} of
-{{ version_stability.refseq_pairs | commas }} RefSeq and
-{{ version_stability.ensembl_moved_pairs | commas }} of
-{{ version_stability.ensembl_pairs | commas }} Ensembl pairs), so they differ slightly
-from these. False positives are pairs that did not move but were refused.
-
-| | RefSeq | Ensembl |
-|---|---|---|
-| Pairs that moved | {{ version_stability.refseq_check_moved_pairs | commas }} | {{ version_stability.ensembl_check_moved_pairs | commas }} |
-| Refused by the check | {{ version_stability.refseq_check_moved_refused_pairs | commas }} ({{ version_stability.refseq_drift_flagged_pct | pct(0) }}) | {{ version_stability.ensembl_check_moved_refused_pairs | commas }} ({{ version_stability.ensembl_drift_flagged_pct | pct(0) }}) |
-| Pairs that did not move | {{ version_stability.refseq_check_unmoved_pairs | commas }} | {{ version_stability.ensembl_check_unmoved_pairs | commas }} |
-| Refused by the check (false positives) | {{ version_stability.refseq_check_unmoved_refused_pairs | commas }} ({{ version_stability.refseq_unmoved_refused_pct | pct(2) }}) | {{ version_stability.ensembl_check_unmoved_refused_pairs | commas }} ({{ version_stability.ensembl_unmoved_refused_pct | pct(2) }}) |

@@ -8,7 +8,7 @@ reason = "'almost all' describes the corpus; clinvar_source_breakdown.csv has no
 [[claim]]
 quote = "that resolved to a different coordinate than ClinVar were mostly differences in indel representation, and paralog transcripts"
 assert = "clinvar_vcf_residual.indel_mismatch * 2 > clinvar_vcf_residual.n_incorrect and clinvar_vcf_residual.snv_diff_pos > [clinvar_vcf_residual.unaligned_between_exons, clinvar_vcf_residual.long_cdot_allele, clinvar_vcf_residual.ambiguity_code_allele, clinvar_vcf_residual.identity_or_symbolic] | max"
-message = "mismatches 'mostly' indels (over half of Table S4), then paralog SNVs (the next class)"
+message = "mismatches 'mostly' indels (over half of Table S1), then paralog SNVs (the next class)"
 
 [[claim]]
 quote = "cdot had all but 4 of the non-current transcript versions used (UTA: … ) and matched … of provided genomic coordinates (UTA: …"

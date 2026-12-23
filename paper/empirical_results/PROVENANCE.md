@@ -27,8 +27,8 @@ The commands below are the ones the rules run, shown with the file names of the 
 published data_v0.2.42, ClinVar 2026-12, `uta_20241220` and `vvta_2025_02` (the sidecars and
 `versions.csv` hold the versions), with `web_services: true` and `workers: 4`. The UTA and VVTA
 passes and the web services' answers are those of 2026-12-15: their inputs did not change. The
-public UTA rows of Table 2 were measured on their own, before the rest of the run. Figures 2 and
-S1 are drawn from these facts. The sections below give how each file is produced; where they give
+public UTA rows of Table 2 were measured on their own, before the rest of the run. Figure S1
+is drawn from these facts. The sections below give how each file is produced; where they give
 an older date or release, the numbers have since been replaced by this run.
 
 `version_stability.csv`, `positional_drift.csv` and `version_safety_validation.csv` were computed again
@@ -246,23 +246,23 @@ in days: the same pass against the public remote UTA): 663 at 0.08 HGVS/s.
 ## injection_benchmark.csv, residual_taxonomy.csv, cleaning_fix_categories.csv (table CSVs, not facts)
 
 Multi-row table CSVs rendered inline by the `<!-- include-csv: ... -->` directive in
-`supplementary.md` (Tables S5 and S6) and `results.md` (Table 3, frozen with
+`supplementary.md` (Tables S2 and S3) and `results.md` (Table 3, frozen with
 `cleaning_corpus.csv`), so the numbers live in a CSV rather than hardcoded
 in the markdown. `vibepaper`'s fact loader skips multi-row CSVs, so these are not `{{ }}`
 facts; edit the CSV to change the table.
 
-* `injection_benchmark.csv` (Table S5): per-category recovery of LOVD /
+* `injection_benchmark.csv` (Table S3): per-category recovery of LOVD /
   VariantValidator / Mutalyzer on the injection benchmark (`clean_hgvs()` recovers every case, so has
   no column). Body rows from the LOVD / VV / Mutalyzer head-to-heads; the **Total** row is
   the frozen aggregate (matches `lovd_comparison.csv` / `vv_mutalyzer_comparison.csv`).
   Refresh by re-running those scripts and re-transcribing.
-* `residual_taxonomy.csv` (Table S6): the residual classes of the private cleaning corpus,
+* `residual_taxonomy.csv` (Table S2): the residual classes of the private cleaning corpus,
   counted from the `classify_search_residual.py` worksheet (see `search_residual.csv`).
   Percentages are of the 888 residual queries.
 
 ## search_residual.csv
 
-How the Table S6 classes were given: `classify_search_residual.py` (rule `search_residual`,
+How the Table S2 classes were given: `classify_search_residual.py` (rule `search_residual`,
 with `private_dir`) over `cdot_private/combined_search_hgvs.csv`. It writes the worksheet
 `cdot_private/residual_to_classify.csv`, one row per unique string that fails to parse after
 cleaning, with `rule_class` and `rule` where a rule decides it. Classes typed by hand go in
@@ -305,7 +305,7 @@ describe earlier corpora.
 R4 production cleaning-corpus headline numbers, transcribed from a deterministic run of
 `cdot_private/analyze_cleaning.py` (`clean_hgvs()` plus provider-verified accession
 restoration) over the private search-box corpus (issue #112). Not reproducible here (the
-corpus is private); these are the literal constants R4 / Table 3 / Table S6 render from.
+corpus is private); these are the literal constants R4 / Table 3 / Table S2 render from.
 
 `corpus_n` (37,517) is the loosely-HGVS search-box corpus after removing a small residue
 of non-HGVS input (88 queries: pasted URLs, report templates, prose, file names) that slipped the
@@ -314,7 +314,7 @@ collection regex and is a data-collection artifact, not something cleaning could
 `as_submitted_pct` 92.1%, after-cleaning `after_pct` 97.4% (`gain_pct` +5.3%, `rescued`
 2,004 = `rescued_share_pct` ~68% of the `failed_pp` 7.9 points that failed
 as-submitted, `regressions` 0 parseable rows made unparseable), residual `residual_n` 960 (`residual_pct` 2.6%); `nonhgvs_n` 88.
-The three `residual_*_pct` shares are of the 960 residual queries, summed from the Table S6
+The three `residual_*_pct` shares are of the 960 residual queries, summed from the Table S2
 classes (`residual_taxonomy.csv`): incomplete = Truncated + No reference (595), fixable =
 Edit syntax + Bad accession + Trailing / concatenated + Insertion (length only) (264),
 grammar gap = Grammar gap (101).
@@ -337,7 +337,7 @@ Updated 2026-12-09 for PyPI cdot 0.2.40 by comparing `clean_hgvs()` on every cor
 between 0.2.37 and 0.2.40: 4 more rows are rescued, none regress, and 3 other rows (2 of
 them non-HGVS) are cleaned differently but still fail. The 4 are a transcript variant
 followed by a protein description, which `STRIPPED_PROTEIN_SUFFIX` now removes, so they
-leave the Trailing / concatenated class of Table S6 (36 to 32) and Table 3 gains 4 in
+leave the Trailing / concatenated class of Table S2 (36 to 32) and Table 3 gains 4 in
 protein suffix and 1 each in structural punctuation and wrapper (one row has all three).
 Recomputing Table 3 from the 0.2.37 results gave the committed counts. The
 provider-verified restoration was not run again and is taken as still 1. The paragraph
@@ -429,7 +429,7 @@ is 15 whole years before that day.
 ## clinvar_vcf.csv, clinvar_vcf_residual.csv
 
 Full-ClinVar cdot-only resolution accuracy scored against the ClinVar VCF coordinate
-(R1 / Supplementary S4). Built by `paper/scripts/build_clinvar_pairs.py` (joining
+(R1 / Supplementary S1). Built by `paper/scripts/build_clinvar_pairs.py` (joining
 variant_summary c.HGVS to the VCF ground truth via AlleleID) and resolved by
 `paper/scripts/resolve_clinvar_pass.py` over the full pair set (rule `vcf_pass`);
 `summarize_clinvar_pass.py --facts-out` counts the table into `clinvar_vcf.csv`.
@@ -491,10 +491,10 @@ plus the same release JSON.gz.
 
 ## clinvar_source_breakdown.csv
 
-Per-source resolution outcome breakdown of the full-ClinVar pass (Supplementary S4),
+Per-source resolution outcome breakdown of the full-ClinVar pass (Supplementary S1),
 produced by `paper/scripts/summarize_clinvar_pass.py` from the same per-variant table.
 A table (one row per transcript source plus a total), not a facts file.
-Not rendered by any template; it supports the Table S4 caveat that the Ensembl share of
+Not rendered by any template; it supports the Table S1 caveat that the Ensembl share of
 `variant_summary` is zero. Regenerated 2026-11-05 from the 2026-11-05 pass table (cdot
 0.2.37 from PyPI, data_v0.2.36, ClinVar 2026-10); its totals equal `clinvar_vcf.csv`.
 

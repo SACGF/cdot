@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""First pass of the Table S6 classification: give a class to each search query that still
+"""First pass of the Table S2 classification: give a class to each search query that still
 fails to parse after clean_hgvs(), where a simple rule decides it.
 
 The corpus is private (cdot_private `combined_search_hgvs.csv`, column `hgvs`). The
@@ -32,7 +32,7 @@ ACCESSION = r"(?:N[MRCG]_\d+(?:\.\d+)?|ENST\d+(?:\.\d+)?|LRG_\d+(?:t\d+)?)"
 REFERENCE = rf"(?:{ACCESSION}(?:\([A-Za-z0-9-]+\))?|[A-Za-z][A-Za-z0-9-]*)"
 EDIT_PREFIX = "d|de|deli|delin|delins|du|i|in|ins"
 VALID_REFERENCE = "NM_000059.4"
-# The classes of Table S6, and NON_HGVS for a query typed by hand as not HGVS, which is left out
+# The classes of Table S2, and NON_HGVS for a query typed by hand as not HGVS, which is left out
 CLASSES = ["Truncated", "No reference", "Edit syntax", "Grammar gap", "Bad accession",
            "Concatenated", "Insertion (length only)", "Wrong character", "Brackets",
            "Other"]

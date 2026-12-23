@@ -495,7 +495,7 @@ if config.get("private_dir"):
             " --facts-out {output} --keep-from {EMPIRICAL}/historical.csv"
 
     rule search_residual:
-        """Rule-based first pass of the Table S6 classes over the private search corpus. The
+        """Rule-based first pass of the Table S2 classes over the private search corpus. The
         worksheet beside the corpus lists the strings left to classify by hand, and keeps the
         classes typed into it. Only the counts are written as facts."""
         input:  f"{config['private_dir']}/combined_search_hgvs.csv"
@@ -567,7 +567,7 @@ rule clinvar_vcf:
 
 
 rule clinvar_vcf_residual:
-    """Causes of the VCF pass rows that do not match ClinVar's coordinate (Table S4)."""
+    """Causes of the VCF pass rows that do not match ClinVar's coordinate (Table S1)."""
     input:
         pairs = PAIRS,
         table = VCF_PASS,
@@ -729,7 +729,7 @@ rule submitter_attribution:
 
 rule clinvar_submitted:
     """Join the cdot, UTA and VVTA passes over the submitted pairs, and class the pairs cdot
-    does not match (Table S8). The pairs where cdot and VVTA disagree are written beside the
+    does not match (Table S5). The pairs where cdot and VVTA disagree are written beside the
     pass tables for investigation."""
     input:
         pairs = SUBMITTED_PAIRS,

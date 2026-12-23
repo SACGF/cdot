@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """cdot vs UTA and VVTA over the submitted-HGVS ClinVar corpus (``clinvar_submitted.csv``)
-and the causes of the pairs cdot does not match (``clinvar_submitted_residual.csv``, Table S8).
+and the causes of the pairs cdot does not match (``clinvar_submitted_residual.csv``, Table S5).
 
 Joins, row by row, the submitted pairs TSV (``build_clinvar_submitted_pairs.py``) with the
 cdot pass table (``resolve_clinvar_pass.py --json ... --with-fixes``) and the UTA and VVTA

@@ -210,7 +210,7 @@ Not computed by any rule, and copied from `paper/empirical_results/` by both bui
   fork of UTA) release `vvta_2025_02`.
 - `cleaning_corpus.csv` and the table CSVs `cleaning_fix_categories.csv` and
   `residual_taxonomy.csv`: the private cleaning corpus (see below).
-- `injection_benchmark.csv` (Table S5): its per-category rows are transcribed from the
+- `injection_benchmark.csv` (Table S3): its per-category rows are transcribed from the
   output of the 3 head-to-heads. The number of cases is in the row name when under 200.
 
 To change one of these, edit the CSV and its entry in `PROVENANCE.md`.
@@ -226,7 +226,7 @@ To change one of these, edit the CSV and its entry in `PROVENANCE.md`.
   `residual_taxonomy.csv`), not regenerable here. No corpus string ever enters this repo.
   When the corpus is re-analysed (`cdot_private/analyze_cleaning.py`), transcribe the new
   aggregate numbers into those CSVs by hand. These are flagged `[private data]` in the text.
-  The Table S6 classes are given by `classify_search_residual.py` where a rule decides, and
+  The Table S2 classes are given by `classify_search_residual.py` where a rule decides, and
   by hand in the worksheet it writes into `cdot_private` (`residual_to_classify.csv`) for
   the rest. How many queries each covers is `search_residual.csv`.
 

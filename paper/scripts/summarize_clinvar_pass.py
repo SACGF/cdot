@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Per-source / failure-reason breakdown of the ClinVar pass (paper Supplementary S4).
+"""Per-source / failure-reason breakdown of the ClinVar pass (paper Supplementary S1).
 
 Consumes the per-variant table from resolve_clinvar_pass.py (paper infra A1) and
-aggregates it into the Supplementary Table S4 breakdown: for each transcript source
+aggregates it into the Supplementary Table S1 breakdown: for each transcript source
 (RefSeq vs Ensembl) the resolution outcome (resolved / matched / no_data / error),
 and the failure reasons behind the unresolved variants. This is the cdot-only view
 at full ClinVar scale: unlike the R1 cdot-vs-UTA comparison (gated by UTA throughput
@@ -21,11 +21,11 @@ practice at large; it is a clean, public, reproducible sanity check that the
 pipeline resolves real variants at scale, NOT an unbiased sample of the transcripts
 clinical labs actually use. The unbiased real-world complement is the Shariant
 historical corpus (Results R1, Tier 2), whose older-version, multi-lab traffic is
-exactly what ClinVar's recency and submitter skew leave out. S4 should be read with
+exactly what ClinVar's recency and submitter skew leave out. S1 should be read with
 that caveat stated.
 
 Per AGENTS.md: never run against full datasets in development. Verify on a table
-built from tests/test_data/clinvar_hgvs/; the real S4 is a dedicated full run.
+built from tests/test_data/clinvar_hgvs/; the real S1 is a dedicated full run.
 
 Usage:
     # pure aggregation (no provider, instant); --facts-out also writes the totals as the
@@ -166,7 +166,7 @@ def main():
         write_pass_provenance(args.facts_out, args.results, clinvar=args.clinvar)
         print(f"  Written: {args.facts_out}")
 
-    print("== ClinVar pass breakdown by source (Supplementary S4) ==")
+    print("== ClinVar pass breakdown by source (Supplementary S1) ==")
     print("   NOTE: ClinVar is skewed to large (largely US) labs and current RefSeq")
     print("   versions; this is a scale sanity check, not an unbiased transcript sample.")
     print(breakdown.to_string(index=False))
