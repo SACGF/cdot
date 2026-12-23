@@ -384,6 +384,45 @@ def test_substitution_unsafe_gap_differs_same_structure():
     assert "gap" in reason
 
 
+@pytest.mark.parametrize("cited_position, expected_safe", [
+    ("15A>G", True),        # The D1 is between c.15 and c.16
+    ("16A>G", False),
+    ("10+5G>A", True),
+    ("11-5G>A", True),
+    ("12_15del", True),
+    ("12_16del", False),
+    ("14_15insA", True),
+    # Not read as a CDS position, so the whole CDS is compared
+    (None, False),
+    ("(3_5)_(7_9)del", False),
+    ("5_*10del", False),
+    ("5+?_10del", False),
+    ("5CAG[20]", False),
+    ("-3A>G", False),
+])
+def test_substitution_compares_gaps_up_to_cited_position(cited_position, expected_safe):
+    transcript = _tx("NM_000059.4", 0, 30, {"GRCh38": EXONS})
+    substitute_transcript = _tx("NM_000059.5", 0, 30, {"GRCh38": EXONS_GAP})
+    safe, reason = is_version_substitution_safe(transcript, substitute_transcript, "GRCh38",
+                                                cited_position=cited_position)
+    assert safe is expected_safe, reason
+    assert safe or "gap" in reason
+
+
+def test_substitution_gap_position_counted_from_cds_start():
+    # The same gap, 5 bases into the CDS, in versions whose 5'UTR lengths differ
+    transcript = _tx("NM_000059.4", 2, 22, {"GRCh38": [[100, 123, 0, 1, 22, "M7 D1 M15"]]})
+    substitute_transcript = _tx("NM_000059.5", 4, 24, {"GRCh38": [[98, 123, 0, 1, 24, "M9 D1 M15"]]})
+    assert is_version_substitution_safe(transcript, substitute_transcript, "GRCh38", cited_position="10A>G")[0]
+
+
+def test_substitution_gap_before_cds_start_unsafe():
+    # A gap in the 5'UTR part of the first coding exon is before every CDS position
+    transcript = _tx("NM_000059.4", 5, 25, {"GRCh38": [[100, 125, 0, 1, 25, None]]})
+    substitute_transcript = _tx("NM_000059.5", 5, 25, {"GRCh38": [[100, 126, 0, 1, 25, "M2 D1 M23"]]})
+    assert not is_version_substitution_safe(transcript, substitute_transcript, "GRCh38", cited_position="1A>G")[0]
+
+
 def test_substitution_safe_when_gaps_match():
     # Both versions carry the same alignment gap → coding coordinates agree → safe.
     transcript = _tx("NM_000059.4", 0, 30, {"GRCh38": EXONS_GAP})

@@ -1,5 +1,9 @@
 ## [unreleased]
 
+### Changed
+
+- #357 - Transcript version substitution for a coding position only needs the alignment gaps before it to match, so fewer are refused
+
 ## [0.2.43] - 2026-12-22
 
 ### Added
