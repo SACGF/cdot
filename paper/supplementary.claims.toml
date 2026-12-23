@@ -6,32 +6,12 @@ quote = "most of them the same coordinate UTA gives, … (position matches, only
 assert = "clinvar_vcf_residual.unaligned_between_exons + clinvar_vcf_residual.indel_mismatch + clinvar_vcf_residual.snv_diff_pos + clinvar_vcf_residual.long_cdot_allele + clinvar_vcf_residual.ambiguity_code_allele + clinvar_vcf_residual.identity_or_symbolic == clinvar_vcf_residual.n_incorrect == clinvar_vcf.incorrect"
 message = "Table S4: each coordinate difference is in one of the listed classes ('overwhelmingly representation, multi-mapping or alignment choice')"
 
-[[claim]]
-quote = "over CDS length) shows no 3'-end concentration: … nearly uniform"
-assert = "([clinvar_residual_positions.correct_decile1_pct, clinvar_residual_positions.correct_decile2_pct, clinvar_residual_positions.correct_decile3_pct, clinvar_residual_positions.correct_decile4_pct, clinvar_residual_positions.correct_decile5_pct, clinvar_residual_positions.correct_decile6_pct, clinvar_residual_positions.correct_decile7_pct, clinvar_residual_positions.correct_decile8_pct, clinvar_residual_positions.correct_decile9_pct, clinvar_residual_positions.correct_decile10_pct] | max) is nearly_uniform(10) and ([clinvar_residual_positions.correct_decile1_pct, clinvar_residual_positions.correct_decile2_pct, clinvar_residual_positions.correct_decile3_pct, clinvar_residual_positions.correct_decile4_pct, clinvar_residual_positions.correct_decile5_pct, clinvar_residual_positions.correct_decile6_pct, clinvar_residual_positions.correct_decile7_pct, clinvar_residual_positions.correct_decile8_pct, clinvar_residual_positions.correct_decile9_pct, clinvar_residual_positions.correct_decile10_pct] | min) is nearly_uniform(10)"
-message = "'correct projections are nearly uniform across deciles' (each decile near 10%)"
-
-[[claim]]
-quote = "over CDS length) shows no 3'-end concentration: … nearly uniform"
-assert = "clinvar_residual_positions.incorrect_decile5_pct > clinvar_residual_positions.correct_decile5_pct and clinvar_residual_positions.incorrect_decile6_pct > clinvar_residual_positions.correct_decile6_pct and clinvar_residual_positions.incorrect_decile10_pct < clinvar_residual_positions.correct_decile10_pct"
-message = "'a mild mid-CDS excess and a depleted 3'-most decile' (no 3'-end concentration)"
-
 [[ok]]
 quote = "with at most 200 cases per category"
 reason = "method wording: 'at most 200 cases' is the cap per category in inject_and_clean.py"
 
-[[claim]]
-quote = "accepting the target anywhere in LOVD's ranked correction list changes no case"
-assert = "lovd_comparison.lovd_anyrank_pct == lovd_comparison.lovd_top1_pct and lovd_comparison.lovd_anyrank_weighted_pct == lovd_comparison.lovd_top1_weighted_pct"
-message = "'accepting the target anywhere in LOVD's ranked correction list changes no case'"
-
-[[claim]]
-quote = "no tool falsely corrects any input"
-assert = "lovd_comparison.cdot_false_corrections == 0 and lovd_comparison.lovd_false_corrections == 0 and vv_mutalyzer_comparison.vv_false_corrections == 0 and vv_mutalyzer_comparison.mut_false_corrections == 0"
-message = "'no tool falsely corrects any input'"
-
 [[ok]]
-quote = "sub-100% ceilings in the categories they otherwise fix are service-level rejections independent of the injected error, measured on the same uncorrupted originals: VariantValidator rejects … of the … valid originals (all"
+quote = "sub-100% ceilings in the categories they otherwise fix are service-level rejections independent of the injected error, measured on the uncorrupted originals: VariantValidator rejects … of the … valid originals (all"
 reason = "'all Ensembl transcripts' characterises the rejected cases"
 
 [[claim]]
@@ -45,10 +25,6 @@ assert = "0 < positional_drift.refseq_all_decile1_pct - positional_drift.refseq_
 message = "Figure S1B: 'falls only slightly' (under 2 points) and 'most pairs that move move the whole CDS'"
 
 # Moved with the Supplementary Results from results.md.
-
-[[ok]]
-quote = "no Ensembl pair is dropped"
-reason = "'no Ensembl pair is dropped' states why FastaSeqFetcher is used"
 
 [[claim]]
 quote = "On RefSeq the two backends were at parity"
@@ -66,14 +42,9 @@ assert = "clinvar_submitted.version_not_current_pct > 50 and clinvar_submitted.a
 message = "'submitted traffic is historical' (most cite a superseded version); 'only N cited versions are absent' (under 1% of strings)"
 
 [[claim]]
-quote = "Because cdot ingests every RefSeq and Ensembl annotation release, … submitters only"
+quote = "Of … submitters only … ever cite a version cdot lacks"
 assert = "submitter_attribution.n_submitters_with_absent * 10 < submitter_attribution.n_submitters_total"
 message = "'only N submitters ever cite a version cdot lacks' (under a tenth)"
-
-[[claim]]
-quote = "The RefSeq gap invisible at the current-version ceiling (both backends ...)"
-assert = "clinvar.cdot_refseq_pct == clinvar.uta_refseq_pct"
-message = "'The RefSeq gap invisible at the current-version ceiling (both backends ...)'"
 
 [[claim]]
 quote = "lowest on the oldest submissions ... and lower on the newest than on 2016-2020"
@@ -84,15 +55,6 @@ message = "UTA by era: 'lowest on the oldest submissions ... and lower on the ne
 quote = "In 2024 and 2025, the 2 years with the most pairs, the … pairs UTA does not match mostly cite a version UTA aligns to GRCh37 only (…), or one it has no chromosome alignment for (…), rather than one it aligns to GRCh38 (…)"
 assert = "clinvar_submitted.uta_missed_2024_2025_grch37_only_pct + clinvar_submitted.uta_missed_2024_2025_no_chrom_pct > 90 and [clinvar_submitted_by_year.y2024_n, clinvar_submitted_by_year.y2025_n] | min > [clinvar_submitted_by_year.y2008_2015_n, clinvar_submitted_by_year.y2016_n, clinvar_submitted_by_year.y2017_n, clinvar_submitted_by_year.y2018_n, clinvar_submitted_by_year.y2019_n, clinvar_submitted_by_year.y2020_n, clinvar_submitted_by_year.y2021_n, clinvar_submitted_by_year.y2022_n, clinvar_submitted_by_year.y2023_n, clinvar_submitted_by_year.y2026_n] | max"
 message = "UTA's 2024-2025 misses are mostly GRCh37-only or unaligned versions, and those 2 years have the most pairs"
-
-[[claim]]
-quote = "The pair sets hold a much higher share of Ensembl descriptions than ClinVar does (… of the pairs, against … of the submitted strings)"
-assert = "clinvar.ensembl_pct > 10 * clinvar_submitted.ensembl_pct and clinvar.ensembl_pct > 10"
-message = "the pair sets' Ensembl share is far above ClinVar's submitted strings"
-
-[[ok]]
-quote = "Of … potential substitutions over … variants"
-reason = "'over' is a preposition here (substitutions across variants), not a comparison"
 
 [[claim]]
 quote = "is mostly descriptions that do not fit the cited version"
@@ -114,19 +76,9 @@ assert = "version_stability.refseq_full_drift_pct > 2 * version_stability.refseq
 message = "'When a coordinate does move it is usually the whole CDS'"
 
 [[claim]]
-quote = "Within that tail the risk is positional: … so preservation falls"
-assert = "positional_drift.refseq_partial_decile1_pct > positional_drift.refseq_partial_decile10_pct and positional_drift.ensembl_partial_decile1_pct > positional_drift.ensembl_partial_decile10_pct"
-message = "'preservation falls from the 5'-most decile to the 3'-most'"
-
-[[claim]]
 quote = "Drift is also concentrated: only … so the risky transcripts form a short, identifiable list"
 assert = "version_stability.refseq_accessions_drift_pct < 10 and version_stability.ensembl_accessions_drift_pct < 10 and version_stability.refseq_top5_drift_share_pct > 50 and version_stability.ensembl_top5_drift_share_pct > 50"
 message = "'only X% of RefSeq accessions (Y% of Ensembl) ever drift', the top 5% hold most of the drifting pairs: 'a short, identifiable list'"
-
-[[claim]]
-quote = "because UTA holds no GRCh38 alignment for"
-assert = "clinvar_submitted.uta_no_data_pct >= clinvar_submitted.cdot_only_pct"
-message = "the cdot-only gap is explained 'because UTA holds no GRCh38 alignment' (UTA's no-data share covers it)"
 
 [[ok]]
 quote = "the 5% of accessions with the most drifting pairs"
@@ -140,41 +92,12 @@ assert = "clinvar.uta_ensembl_pct == 0 and clinvar.cdot_ensembl_pct > clinvar.ut
 message = "UTA resolves no Ensembl pairs (it has no versioned ENST and none on GRCh38); cdot does"
 
 [[ok]]
-quote = "the round trips per HGVS are counted over the timed passes"
-reason = "'over' is a method term: the count is taken across the timed passes"
-
-[[ok]]
 quote = "a larger batch is slowed less"
 reason = "arithmetic, not a measurement: a batch makes one request, so the added round trip is spread over more HGVS"
 
 [[ok]]
-quote = "some RefSeq transcript versions have no alignment to a chromosome … annotated them on another build only"
-reason = "method wording: which versions cdot aligns itself ('no', 'only' describe the sources)"
-
-[[ok]]
-quote = "scores within 90% of the best one, … or when less than 95% of it aligns"
-reason = "the splign_alignments.py refusal thresholds (90% ambiguous, 95% low coverage), design values"
-
-[[ok]]
-quote = "Of the rest, … cite an accession absent entirely"
-reason = "method wording: the Table S8 classes ('no chromosome alignment', 'absent entirely' are their definitions)"
-
-[[ok]]
-quote = "until February 2024 NCBI published daily alignments of every current known RefSeq transcript"
-reason = "'every' describes NCBI's knownrefseq_alignments files, not a measured fact"
-
-[[ok]]
-quote = "for the versions no annotation release places on a chromosome"
-reason = "how the merge works: annotation releases are merged after the knownrefseq alignments and replace them, so the counts are of the alignments left"
-
-[[ok]]
 quote = "(n pairs under each group)"
 reason = "'under' is where the count is drawn in the figure"
-
-[[claim]]
-quote = "From 2016 on, UTA is lowest for 2024 (…) and 2025 (…), the 2 years that hold the most pairs"
-assert = "[clinvar_submitted_by_year.y2024_uta_pct, clinvar_submitted_by_year.y2025_uta_pct] | max < [clinvar_submitted_by_year.y2016_uta_pct, clinvar_submitted_by_year.y2017_uta_pct, clinvar_submitted_by_year.y2018_uta_pct, clinvar_submitted_by_year.y2019_uta_pct, clinvar_submitted_by_year.y2020_uta_pct, clinvar_submitted_by_year.y2021_uta_pct, clinvar_submitted_by_year.y2022_uta_pct, clinvar_submitted_by_year.y2023_uta_pct, clinvar_submitted_by_year.y2026_uta_pct] | min and [clinvar_submitted_by_year.y2024_n, clinvar_submitted_by_year.y2025_n] | min > [clinvar_submitted_by_year.y2008_2015_n, clinvar_submitted_by_year.y2016_n, clinvar_submitted_by_year.y2017_n, clinvar_submitted_by_year.y2018_n, clinvar_submitted_by_year.y2019_n, clinvar_submitted_by_year.y2020_n, clinvar_submitted_by_year.y2021_n, clinvar_submitted_by_year.y2022_n, clinvar_submitted_by_year.y2023_n, clinvar_submitted_by_year.y2026_n] | max"
-message = "Figure S2: UTA's 2024 and 2025 rates are below every other year from 2016, and those 2 years have the most pairs"
 
 [[ok]]
 quote = "n is the number of strings it could be injected into, at most 200"
@@ -192,10 +115,6 @@ reason = "panel label: which pairs panel B shows"
 quote = "so the counts add up to less than the total"
 assert = "clinvar_submitted_residual.version_refused + clinvar_submitted_residual.unknown_accession + clinvar_submitted_residual.coordinate_drift + clinvar_submitted_residual.position_out_of_bounds + clinvar_submitted_residual.reference_mismatch + clinvar_submitted_residual.grammar_unsupported < clinvar_submitted_residual.n_residual"
 message = "Table S8: pairs that failed with any other error are in no row"
-
-[[ok]]
-quote = "so a rate over both together would not be a fair accuracy score"
-reason = "'over' is a preposition here (a rate across both pair sets), not a comparison"
 
 [[check]]
 assert = "search_residual.rule_n + search_residual.hand_n == search_residual.failing_n"
@@ -219,11 +138,6 @@ message = "RefSeq structures are compared over 3 builds, Ensembl over GRCh37 and
 quote = "have the same exons and indels with an indel placed differently within an exon"
 assert = "splign_comparison.n_vvta_agree + splign_comparison.n_vvta_gap_moved + splign_comparison.n_vvta_differ == splign_comparison.n_vvta_compared"
 message = "the 3 outcomes add up to every alignment compared"
-
-[[claim]]
-quote = "ms per HGVS, about the same as … requests per HGVS at the … ms round trip of a `/capabilities` request, so looking up the transcripts on the server adds little"
-assert = "(benchmark.cdot_rest_wait_ms_per_hgvs - benchmark.cdot_rest_requests_per_hgvs * benchmark.cdot_rest_round_trip_ms) | abs < 0.1 * benchmark.cdot_rest_wait_ms_per_hgvs"
-message = "REST: the time inside requests is within 10% of the same number of near-empty requests"
 
 [[ok]]
 quote = "the first version that compares alignment gaps only up to the variant's position"

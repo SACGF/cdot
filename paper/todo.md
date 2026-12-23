@@ -32,15 +32,17 @@ Main text:
 - [ ] Table 3 caption. Must keep: what the last 2 columns count, and why the counts add up to more than the total.
 - [ ] Figure 1 caption, A and B.
 
-Supplement, all of it (`supplementary.md`, about 6,750 words without the tables). Cutting is easier than retyping, so
-ask first which sections he wants to keep. Words per section:
+Supplement, all of it (`supplementary.md`). Claude did a first pass of cuts on 2026-12-23 (6,700 words to
+3,200, text only deleted, not reworded). He reads it next and says what else can go, then retypes what is left.
+Words per section, without the tables:
 
-- [ ] Methods: Data sources and generation (630), JSON format (160), HGVS string cleaning (290), Canonical transcript
-  selection (180), Version substitution (560), Access and client libraries (350), Evaluation (1,560)
-- [ ] Results: Current-version ClinVar check (190), Transcript versions cited in ClinVar submissions (470), Shariant (30),
-  What cleaning could not fix (130), Injection control (80), How transcript versions drift (260)
-- [ ] Captions and notes: Tables S1 to S3 (80), S4 (360), S5 (380), S6 (190), S7 (430), S8 (50), S9 (110), Figures S1 (150)
-  and S2 (100)
+- [ ] Methods: Version substitution (260), Evaluation (850)
+- [ ] Results: VVTA's own alignments (50), Current-version ClinVar check (90), Transcript versions cited in ClinVar
+  submissions (290), Shariant (30), What cleaning could not fix (120), How transcript versions drift (150)
+- [ ] Captions and notes: Tables S1 to S3 (80), S4 (190), S5 (240), S6 (150), S7 (310), S8 (50), S9 (110), Figures S1 (130)
+  and S2 (80)
+- [ ] The supplement links to `docs/transcript_version_safety.md`, whose numbers are from cdot 0.2.33 and differ from
+  the paper's. Update or remove them.
 
 ## Before submission (needs facts from him)
 

@@ -121,6 +121,9 @@ unused_ok = [
     "clinvar.refseq_pct",
     "clinvar.ensembl_pct",
     "version_stability.build",
+    # what the CDS structure step of the version check does alone; Table S9 has the whole check
+    "version_stability.*_drift_struct_flagged_pct",
+    "version_stability.*_struct_unchanged_preserved_pct",
     # literature values cited in earlier drafts, kept with their citations
     # (PROVENANCE.md, literature/literature_review.md) in case the text cites them again
     "literature.clinvar_variants",
