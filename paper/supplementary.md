@@ -163,7 +163,9 @@ The check has 4 steps for a coding transcript.
    versions cannot see.
 2. **Alignment gaps.** An alignment gap (a transcript-vs-genome indel) that is in one
    version and not the other shifts every coding base downstream of it, so the CDS
-   alignment gaps of the two versions must match.
+   alignment gaps of the two versions must match up to the variant's position. A gap after
+   the position cannot move it and is not compared. All the CDS gaps must match when the
+   position cannot be read (eg an uncertain range or a repeat).
 3. **Genomic placement.** When both versions are on the requested build, they must be on
    the same contig with the same genomic CDS coordinates. A placement belongs to one
    genome build, so this step cannot run across builds. It matters for RefSeq versions
@@ -304,14 +306,21 @@ separately, because a rejection reflects what the service accepts or holds data 
 safety on GRCh38, for each consortium, on every accession that cdot holds at 2 or more
 coding versions ({{ version_stability.refseq_accessions | commas }} RefSeq and
 {{ version_stability.ensembl_accessions | commas }} Ensembl accessions with a pair to
-compare). It calls the steps of the shipped check on each consecutive pair of versions.
+compare). Coding bases are compared when they have a genomic coordinate in both versions, so
+a base that is aligned in only one of them is not compared. The script calls the steps of the
+shipped check on each consecutive pair of versions. The check depends on the position, so a
+pair that moved is judged at its first base that moved, and a pair that did not move at the
+last coding base the two versions share, where every alignment gap before it counts.
 It also compares the CDS structure of every coding version aligned to 2 or more genome
 builds, and counts a version as identical only when its structure is the same on all of
 them ({{ version_stability.refseq_struct_portable_n | commas }} RefSeq versions over GRCh37,
 GRCh38 and T2T, and {{ version_stability.ensembl_struct_portable_n | commas }} Ensembl versions
 over GRCh37 and GRCh38: no Ensembl coding version on T2T is also on another build).
 The same run bins preserved coding bases by relative CDS position (Supplementary Figure
-S1).
+S1). The version substitution results were measured with cdot
+{{ version_safety_validation._prov.tools.cdot }}, the first version that
+compares alignment gaps only up to the variant's position. The other results were measured with cdot
+{{ versions.cdot_version }}. The conversion code is the same in both.
 
 `validate_safe_versions.py` tests the check on ClinVar. It takes the VCF-coordinate ClinVar
 pass resolved through cdot's RefSeq GRCh38 file and keeps each variant that resolved under
@@ -546,12 +555,10 @@ bumps and {{ version_stability.ensembl_drift_struct_flagged_pct | pct(1) }} of d
 Ensembl bumps, and
 {{ version_stability.refseq_struct_unchanged_preserved_pct | pct(1) }} (RefSeq) and
 {{ version_stability.ensembl_struct_unchanged_preserved_pct | pct(1) }} (Ensembl) of the
-bumps it passed kept their genomic coordinates. Adding the genomic placement step, the
-whole check refused
+bumps it passed kept their genomic coordinates. Adding the alignment gap and genomic
+placement steps, the whole check refused
 {{ version_stability.refseq_drift_flagged_pct | pct(1) }} (RefSeq) and
 {{ version_stability.ensembl_drift_flagged_pct | pct(1) }} (Ensembl) of drifting bumps.
-Pairs with an alignment gap in either version are left out of this comparison, so the
-alignment gap step refused none of them.
 
 The counts behind the whole check, and how many pairs that did not move it refused, are in
 Supplementary Table S9.
@@ -745,7 +752,8 @@ from public `NM_000059.4` and `NM_001754.5`, and no corpus string is reproduced.
 
 **Figure S1. Share of coding bases that keep their GRCh38 coordinate between consecutive
 transcript versions, by position along the CDS.** Pairs of consecutive versions from
-every accession with 2 or more coding versions, leaving out pairs with an alignment gap in either version.
+every accession with 2 or more coding versions. Bases with a genomic coordinate in only one
+of the two versions are not counted.
 Position is the decile of the CDS shared by the two versions, 1 being the 5'-most tenth.
 **(A)** Only the pairs where some coding bases move and others do not
 ({{ positional_drift.refseq_partial_pairs | commas }} RefSeq and
@@ -757,7 +765,7 @@ falls with every decile toward the 3' end, from
 {{ positional_drift.refseq_partial_decile10_pct | pct(1) }} of coding bases for RefSeq
 and from {{ positional_drift.ensembl_partial_decile1_pct | pct(1) }} to
 {{ positional_drift.ensembl_partial_decile10_pct | pct(1) }} for Ensembl. **(B)** All
-pairs. The curve is essentially flat (RefSeq
+pairs. The curve falls only slightly (RefSeq
 {{ positional_drift.refseq_all_decile1_pct | pct(1) }} to
 {{ positional_drift.refseq_all_decile10_pct | pct(1) }}; Ensembl
 {{ positional_drift.ensembl_all_decile1_pct | pct(1) }} to
@@ -849,8 +857,9 @@ so the counts add up to less than the total.
 
 Pairs of consecutive coding versions from every accession with 2 or more (Results, Transcript
 version substitution and coordinate safety), compared on GRCh38 in the release files that
-hold every genome build, leaving out pairs with an alignment gap in either version. A
-pair moved when any coding base has a different GRCh38 coordinate in the two versions.
+hold every genome build. A pair moved when any coding base aligned in both versions has a
+different GRCh38 coordinate in them. A pair that moved is judged at its first base that
+moved, and one that did not at the last coding base the versions share.
 The moved counts in Results are from the GRCh38-only files
 ({{ version_stability.refseq_moved_pairs | commas }} of
 {{ version_stability.refseq_pairs | commas }} RefSeq and

@@ -58,6 +58,7 @@ from benchmark_resolution import build_provider, classify, classify_vcf  # noqa:
 from cdot.hgvs.gene_hgvs import _cited_position  # noqa: E402
 from cdot.hgvs.version_safety import is_version_substitution_safe_by_accession  # noqa: E402
 from facts_io import FACTS  # noqa: E402
+from vibepaper.provenance import write_provenance  # noqa: E402
 
 
 def under_version(c_hgvs, tx, w):
@@ -225,6 +226,7 @@ def main():
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     FACTS.write(out, facts)
+    write_provenance(out, tools=["cdot"])
     with open(args.unresolved_out, "w", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["tx", "version", "substitute_version", "c_hgvs_substituted",

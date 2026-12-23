@@ -185,7 +185,7 @@ FACT_FILES = COMPUTED_FACTS + FROZEN_FACTS
 
 # Provenance sidecars (<fact>.provenance.json: the tool versions and date behind a facts
 # CSV, read in templates as {{ <fact>._prov.tools.cdot }}), written by the scripts.
-PROV_FACTS = ["clinvar_vcf", "clinvar_vcf_residual", "clinvar_submitted", "clinvar_submitted_residual"]
+PROV_FACTS = ["clinvar_vcf", "clinvar_vcf_residual", "clinvar_submitted", "clinvar_submitted_residual", "version_safety_validation"]
 PROV_FILES = [f"{EMPIRICAL}/{name}.provenance.json" for name in PROV_FACTS]
 WRITEBACK = ([f"{GEN_FACTS}/{f}" for f in COMPUTED_FACTS]
              + [f"{GEN_FACTS}/{name}.provenance.json" for name in PROV_FACTS]
@@ -609,6 +609,7 @@ rule version_safety_validation:
         fasta = FASTA,
     output:
         facts      = f"{GEN_FACTS}/version_safety_validation.csv",
+        prov       = f"{GEN_FACTS}/version_safety_validation.provenance.json",
         unresolved = f"{RUN}/version_safety_unresolved.csv",
         refusals   = f"{RUN}/version_safety_refusals.csv",
     log: f"{RUN}/logs/version_safety_validation.log"

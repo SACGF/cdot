@@ -175,8 +175,8 @@ version pairs with no check,
 {{ version_stability.ensembl_pairs | commas }} Ensembl pairs,
 {{ version_stability.ensembl_moved_pct | pct(1) }} moved. The version substitution safety
 check (Methods) identified all coordinates that moved, with a
-{{ version_stability.refseq_unmoved_refused_pct | pct(2) }} false positive rate for RefSeq and
-{{ version_stability.ensembl_unmoved_refused_pct | pct(0) }} for Ensembl (see Supplementary
+{{ version_stability.refseq_unmoved_refused_pct | pct(1) }} false positive rate for RefSeq and
+{{ version_stability.ensembl_unmoved_refused_pct | pct(1) }} for Ensembl (see Supplementary
 Table S9). Details are in
 Supplementary Results and Supplementary Figure S1. Transcript structures were compared
 across genome builds: {{ version_stability.refseq_struct_portable_pct | pct(1) }} of RefSeq

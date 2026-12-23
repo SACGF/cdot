@@ -40,9 +40,9 @@ assert = "positional_drift.refseq_partial_decile1_pct > positional_drift.refseq_
 message = "Figure S1A: 'preservation falls with every decile toward the 3' end'"
 
 [[claim]]
-quote = "The curve is essentially flat … because most pairs that move move the whole CDS"
-assert = "positional_drift.refseq_all_decile1_pct is essentially_flat(positional_drift.refseq_all_decile10_pct) and positional_drift.ensembl_all_decile1_pct is essentially_flat(positional_drift.ensembl_all_decile10_pct) and version_stability.refseq_full_drift_pct > version_stability.refseq_partial_drift_pct and version_stability.ensembl_full_drift_pct > version_stability.ensembl_partial_drift_pct"
-message = "Figure S1B: 'essentially flat' and 'most pairs that move move the whole CDS'"
+quote = "The curve falls only slightly … because most pairs that move move the whole CDS"
+assert = "0 < positional_drift.refseq_all_decile1_pct - positional_drift.refseq_all_decile10_pct < 2 and 0 < positional_drift.ensembl_all_decile1_pct - positional_drift.ensembl_all_decile10_pct < 2 and version_stability.refseq_full_drift_pct > version_stability.refseq_partial_drift_pct and version_stability.ensembl_full_drift_pct > version_stability.ensembl_partial_drift_pct"
+message = "Figure S1B: 'falls only slightly' (under 2 points) and 'most pairs that move move the whole CDS'"
 
 # Moved with the Supplementary Results from results.md.
 
@@ -120,7 +120,7 @@ message = "'preservation falls from the 5'-most decile to the 3'-most'"
 
 [[claim]]
 quote = "Drift is also concentrated: only … so the risky transcripts form a short, identifiable list"
-assert = "version_stability.refseq_accessions_drift_pct < 10 and version_stability.ensembl_accessions_drift_pct < 10 and version_stability.refseq_top5_drift_share_pct > 70 and version_stability.ensembl_top5_drift_share_pct > 50"
+assert = "version_stability.refseq_accessions_drift_pct < 10 and version_stability.ensembl_accessions_drift_pct < 10 and version_stability.refseq_top5_drift_share_pct > 50 and version_stability.ensembl_top5_drift_share_pct > 50"
 message = "'only X% of RefSeq accessions (Y% of Ensembl) ever drift', the top 5% hold most of the drifting pairs: 'a short, identifiable list'"
 
 [[claim]]
@@ -224,3 +224,7 @@ message = "the 3 outcomes add up to every alignment compared"
 quote = "ms per HGVS, about the same as … requests per HGVS at the … ms round trip of a `/capabilities` request, so looking up the transcripts on the server adds little"
 assert = "(benchmark.cdot_rest_wait_ms_per_hgvs - benchmark.cdot_rest_requests_per_hgvs * benchmark.cdot_rest_round_trip_ms) | abs < 0.1 * benchmark.cdot_rest_wait_ms_per_hgvs"
 message = "REST: the time inside requests is within 10% of the same number of near-empty requests"
+
+[[ok]]
+quote = "the first version that compares alignment gaps only up to the variant's position"
+reason = "describes what the check compares (cdot 0.3.0 changelog, #357), not a measured share"

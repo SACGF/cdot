@@ -31,8 +31,10 @@ public UTA rows of Table 2 were measured on their own, before the rest of the ru
 S1 are drawn from these facts. The sections below give how each file is produced; where they give
 an older date or release, the numbers have since been replaced by this run.
 
-`version_stability.csv` and `positional_drift.csv` were computed again on 2026-12-23 with the same
-client and data, over every accession instead of a sample of 12,000 (see their section).
+`version_stability.csv`, `positional_drift.csv` and `version_safety_validation.csv` were computed again
+on 2026-12-23 with cdot 0.3.0 from PyPI and the same data (see their sections), because 0.3.0 changes the
+version substitution check (#357). It changes no conversion code: the submitted pass run with it is
+byte for byte the 0.2.43 one, and the substitution test starts from the 0.2.43 VCF pass.
 
 ---
 
@@ -530,6 +532,11 @@ neither of two adjacent exons: more VCF-pass rows on them resolve and so enter t
 and substitutes onto them now resolve. The structural Tier-1 claim of
 `version_stability.csv` becomes an observed zero error rate.
 
+Measured again 2026-12-23 with PyPI cdot 0.3.0, data_v0.2.42 and the ClinVar 2026-12 VCF pass of cdot
+0.2.43 (`--workers 4`, 64 min). 4,371,021 variants, 12,653,488 potential substitutions, 2,324,263
+refused (18.4%, 26.4% with 0.2.43, which compared the gaps of the whole CDS), 10,329,225 accepted, 0
+moved the coordinate and 2 did not resolve (`NM_012335.4` to `.1`).
+
 `n_potential_substitutions` is every (variant, other version) pair the check was asked
 about: the ones it accepted (`n_safe_substitutions`) plus the ones it refused
 (`n_unsafe_substitutions`). `unsafe_substitutions_pct` is the refused share of it.
@@ -648,12 +655,18 @@ merging rows from separate runs.
 
 ### version_stability.csv, positional_drift.csv
 
-`paper/scripts/compute_version_stability.py`, data 0.2.42, PyPI cdot 0.2.43, 2026-12-23. It measures
+`paper/scripts/compute_version_stability.py`, data 0.2.42, PyPI cdot 0.3.0, 2026-12-23. It measures
 every accession with 2 or more coding versions on GRCh38. A sample of 12,000 accessions is not
 stable between data releases: 1 more accession in the sorted list gives a different sample, and
 the partial-drift deciles rest on 165 RefSeq and 49 Ensembl pairs. Over all accessions data 0.2.41 and
 0.2.42 give nearly the same RefSeq numbers (moved 4.1% and 4.0%, partial drift 0.8% in both, last
-partial decile 36.1% in both).
+partial decile 36.1% in both). Those shares left out pairs with an alignment gap in either version. The
+committed ones include them, comparing only bases with a coordinate in both versions: 187,510 RefSeq pairs
+(174,159 without), 5.8% moved, 1.8% partial. Ensembl has no gaps, so its numbers are the same.
+
+The `*_check_*` counts come from the all-builds files, where a version that is only on another build
+separates two GRCh38 versions, so they cover fewer pairs than `*_pairs`. Run on the RefSeq GRCh38 file,
+the check refuses all 10,877 pairs that moved.
 
 `*_struct_portable_pct` is over every coding version with a CDS structure on 2 or more builds
 (`*_struct_portable_n`), identical on all of them. `*_struct_portable_builds` is how many builds
