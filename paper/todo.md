@@ -37,15 +37,3 @@ After submission: delete `rewrite/outline.md` and the line in `AGENTS.md` that p
   1.5.8rc1), update "What cleaning could not fix" in the supplement and recount Table S6.
 - Undecided: report rule vs hand agreement in the Table S6 method (DML classified 35
   strings a rule also decides, and agrees on 30) in place of "no second rating".
-
-## Follow-ups outside the paper
-
-- Raise with VariantValidator, with the rest of SACGF/cdot_private#1: the VVTA GRCh38 alignment that drops
-  unaligned 5' bases and shifts the transcript (`NM_014747.2`, its one wrong answer).
-- Undecided: server-side HGVS resolution on cdot_rest.
-- Undecided: Ensembl benchmark (SACGF/cdot_private#5). ClinVar has no ENST pairs; candidate sources are
-  ClinVar pairs restated on MANE Select ENSTs, or the ClinGen Allele Registry.
-- `NM_001100631.1` (PRAMEF22): add to BRL-BCM/Allele-Registry#9 as a second example, and raise an issue on
-  whether a transcript aligned over 40% of its length should resolve at all.
-- `README.md`: say that `vibepaper` needs Python 3.11+ (the `.venv` on his laptop is 3.10) and that the docx
-  needs `rsvg-convert` to embed the SVG figures.
