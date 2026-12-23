@@ -180,6 +180,57 @@ def cds_alignment_gaps(transcript, genome_build: Optional[str] = None):
     return tuple(gaps)
 
 
+_GAP_OP = re.compile(r"([MID])(\d+)")
+
+
+def _cds_gap_offsets(transcript, genome_build: Optional[str], cds_end: int):
+    """Return the alignment gaps that can move CDS bases ``1..cds_end``, or ``None``.
+
+    Each gap in a coding exon is ``(offset, op, length)``, where ``offset`` is the
+    number of bases from the CDS start to the gap (negative in the 5'UTR part of the
+    exon). A gap only moves the bases after it, so those at or after ``cds_end`` are
+    left out. Read from the same build as :func:`cds_alignment_gaps`; ``None`` for a
+    no-build / malformed record.
+    """
+    gb = _pick_build(transcript, genome_build)
+    exons = _exon_tx_coords(gb) if gb is not None else None
+    if exons is None:
+        return None
+    cds_start = transcript["start_codon"]
+    gaps = []
+    for tx_start, tx_end, gap in sorted(exons, key=lambda e: e[0]):
+        if not gap or tx_end <= cds_start or tx_start > transcript["stop_codon"]:
+            continue
+        offset = tx_start - 1 - cds_start
+        for op, length in _GAP_OP.findall(gap):
+            length = int(length)
+            if op != "M" and offset < cds_end:
+                gaps.append((offset, op, length))
+            if op != "D":  # D is genome only, so uses no transcript bases
+                offset += length
+    return gaps
+
+
+# A CDS position or range at the start of a cited position, each with an optional
+# intronic offset ("386G>A", "2604-1G>C", "10_12+3del"). The lookahead rejects a
+# position or range that continues in a form not read here ("5_*10del", "5+?_10del").
+_CDS_POSITION = re.compile(r"(\d+)(?:[+-]\d+)?(?:_(\d+)(?:[+-]\d+)?)?(?![\d_+-])")
+
+
+def _last_cds_base(cited_position: Optional[str]) -> Optional[int]:
+    """Return the last CDS base a cited position depends on, or ``None`` if that isn't
+    known (no position, a UTR or uncertain position, or a repeat, which can extend past it).
+
+    An intronic position depends on the exon base it is counted from.
+    """
+    if not cited_position or "(" in cited_position or "[" in cited_position:
+        return None
+    match = _CDS_POSITION.match(cited_position)
+    if match is None:
+        return None
+    return max(int(base) for base in match.groups() if base)
+
+
 def utr_lengths(transcript, genome_build: Optional[str] = None):
     """Return ``(five_prime_len, three_prime_len)`` in transcript bases, or ``None``.
 
@@ -473,15 +524,24 @@ def _cds_structure_safe(transcript, substitute_transcript, genome_build: Optiona
     return True, ""
 
 
-def _cds_gaps_safe(transcript, substitute_transcript, genome_build: Optional[str] = None) -> tuple[bool, str]:
-    """The two versions have the same CDS alignment gaps.
+def _cds_gaps_safe(transcript, substitute_transcript, genome_build: Optional[str] = None,
+                   cited_position: Optional[str] = None) -> tuple[bool, str]:
+    """The two versions have the same CDS alignment gaps, up to the cited position.
 
     Identical transcript structure is necessary but not sufficient: an alignment
     gap (a transcript-vs-genome indel) present in one version and not the other
     shifts every coding base downstream of it.  Gaps are build-specific, so this
     is exact when both versions are placed in ``genome_build``, conservative
-    across builds.
+    across builds.  Gaps after the cited position can't move it, so they are not
+    compared.  The whole CDS is compared when there is no cited position, or
+    :func:`_last_cds_base` can't read it.
     """
+    cds_end = _last_cds_base(cited_position)
+    if cds_end is not None:
+        if (_cds_gap_offsets(transcript, genome_build, cds_end)
+                != _cds_gap_offsets(substitute_transcript, genome_build, cds_end)):
+            return False, "CDS alignment gap differs before the position (coding coordinate would shift)"
+        return True, ""
     if cds_alignment_gaps(transcript, genome_build) != cds_alignment_gaps(substitute_transcript, genome_build):
         return False, "CDS alignment gap differs (coding coordinate would shift)"
     return True, ""
@@ -564,7 +624,8 @@ def is_version_substitution_safe(transcript, substitute_transcript, genome_build
     so when the position is in a UTR the matching UTR length must also be equal,
     and that UTR must have the same alignment gaps and unaligned transcript bases.
     Coding / CDS-intronic positions (and the default ``cited_position=None``) are
-    covered by the CDS-structure check alone.
+    covered by the CDS steps alone.  For a coding or CDS-intronic position, only the
+    alignment gaps before it have to match, as later ones can't move it.
 
     Non-coding transcripts (both versions without a CDS, eg ``NR_``) are compared
     on their whole exon structure instead: the same strand and per-exon transcript
@@ -611,13 +672,13 @@ def is_version_substitution_safe(transcript, substitute_transcript, genome_build
                 return False, "exon genomic placement differs (coordinate would shift)"
         return True, "identical exon structure (non-coding)"
 
-    for step in (_cds_structure_safe, _cds_gaps_safe, _cds_placement_safe):
-        safe, reason = step(transcript, substitute_transcript, genome_build)
+    pair = (transcript, substitute_transcript, genome_build)
+    for safe, reason in (_cds_structure_safe(*pair),
+                         _cds_gaps_safe(*pair, cited_position),
+                         _cds_placement_safe(*pair),
+                         _utr_safe(*pair, cited_position)):
         if not safe:
             return False, reason
-    safe, reason = _utr_safe(transcript, substitute_transcript, genome_build, cited_position)
-    if not safe:
-        return False, reason
     return True, "identical CDS structure"
 
 

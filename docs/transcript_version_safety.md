@@ -164,7 +164,8 @@ requested version is in no build at all.
   transcript-vs-genome indel) present in one version and not the other shifts every coding
   base downstream of it, so the check also requires the two versions' CDS alignment gaps to
   match (`cds_alignment_gaps`). Gaps are build-specific, so this is exact when both versions
-  are placed in the target build and conservative across builds.
+  are placed in the target build and conservative across builds. Given a coding or
+  CDS-intronic position, only the gaps before it are compared, as a later one can't move it.
 - The check is position-aware. Coding (`c.`) and CDS-intronic positions are covered by the
   CDS structure plus alignment gaps. A 5'UTR (`c.-N`) or 3'UTR (`c.*N`) position additionally
   requires the matching UTR *length* to be unchanged (`utr_lengths`), since UTR annotations

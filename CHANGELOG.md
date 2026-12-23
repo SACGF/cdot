@@ -1,5 +1,12 @@
 ## [unreleased]
 
+## [0.3.0] - 2026-12-23
+
+### Changed
+
+- #357 - `cdot.data_release` finds the latest data release the client can read, instead of only one with the same major.minor version, so client 0.3 uses data 0.2
+- #357 - Transcript version substitution for a coding position only needs the alignment gaps before it to match, so fewer are refused
+
 ## [0.2.43] - 2026-12-22
 
 ### Added
@@ -475,7 +482,8 @@ All other changes in this release were for data (and contained in data_v0.2.26)
 
 - Initial commit
 
-[unreleased]: https://github.com/SACGF/cdot/compare/v0.2.43...HEAD
+[unreleased]: https://github.com/SACGF/cdot/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/SACGF/cdot/compare/v0.2.43...v0.3.0
 [0.2.43]: https://github.com/SACGF/cdot/compare/v0.2.42...v0.2.43
 [0.2.42]: https://github.com/SACGF/cdot/compare/v0.2.41...v0.2.42
 [0.2.41]: https://github.com/SACGF/cdot/compare/v0.2.40...v0.2.41

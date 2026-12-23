@@ -71,6 +71,15 @@ class TestDataRelease(unittest.TestCase):
         with patch("cdot.data_release.requests.get", return_value=_mock_releases_response(CURRENT_ASSETS)):
             self.assertEqual(data_release.get_latest_release_version(), _data_version(99))
 
+    def test_older_data_schema(self):
+        """ #357 - Data with an older schema than the client is used, as the client can read it """
+        response = MagicMock()
+        response.json.return_value = [{"tag_name": "data_v0.3.0", "assets": []}, {"tag_name": "data_v0.2.42", "assets": []}]
+        for client_version, expected in [("0.3.0", "0.3.0"), ("0.2.43", "0.2.42"), ("0.4.1", "0.3.0")]:
+            with (patch("cdot.data_release.requests.get", return_value=response),
+                  patch("cdot.__version__", client_version)):
+                self.assertEqual(data_release.get_latest_release_version(), expected)
+
     def test_current_per_build(self):
         self.assertEqual(self._combo(CURRENT_ASSETS, ["refseq"], ["grch38"]),
                          ["cdot-0.2.36.refseq.GRCh38.json.gz"])

@@ -2,9 +2,9 @@
 Find the latest cdot transcript data release on GitHub.
 
 Data is released separately from the client code, as GitHub releases tagged ``data_v<version>``
-(eg ``data_v0.2.39``). These helpers query the GitHub releases API for the newest data release whose
-schema version matches this client (see ``cdot.get_data_schema_int``), and return download URLs for
-its assets.
+(eg ``data_v0.2.39``). These helpers query the GitHub releases API for the newest data release this
+client can read (schema not newer than its own, see ``cdot.get_data_schema_int``), and return download
+URLs for its assets.
 
 Release asset names (current scheme)::
 
@@ -49,8 +49,8 @@ def _get_version_from_tag_name(tag_name, data_version=False):
 
 
 def get_latest_data_version_and_release() -> tuple[Optional[str], dict]:
-    """ Returns (data_version, release) for the newest data release with the same data schema as this
-        client, where release is the GitHub API release dict. Returns (None, {}) if there is none """
+    """ Returns (data_version, release) for the newest data release this client can read (data schema
+        not newer than its own), where release is the GitHub API release dict. Returns (None, {}) if there is none """
     client_data_schema = get_data_schema_int(cdot.__version__)
 
     url = "https://api.github.com/repos/SACGF/cdot/releases?per_page=100"
@@ -65,7 +65,7 @@ def get_latest_data_version_and_release() -> tuple[Optional[str], dict]:
             continue
 
         data_schema = get_data_schema_int(data_version)
-        if data_schema != client_data_schema:
+        if data_schema > client_data_schema:
             continue
         return data_version, release
     return None, {}
