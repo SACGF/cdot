@@ -175,7 +175,7 @@ that directory.
 | `coverage.csv` | `coverage` | `compute_coverage.py` over the 6 release files, the newest single release file of each, and `uta_alignments.csv` | 1 min |
 | `sources.csv` | `sources` | `compute_sources.py` over `cdot_transcripts.yaml` | seconds |
 | `versions.csv` | `versions` | `compute_versions.py` over the provenance sidecars of the ClinVar passes | seconds |
-| `version_stability.csv`, `positional_drift.csv` | `version_stability` | `compute_version_stability.py` | 2 min |
+| `version_stability.csv`, `positional_drift.csv` | `version_stability` | `compute_version_stability.py` | 4 min |
 | `cleaning.csv` | `cleaning` | `inject_and_clean.py` over committed pairs | seconds |
 | `lovd_comparison.csv` | `lovd_comparison` (with `lovd_checker`) | `lovd_head_to_head.py` | seconds |
 | `vv_mutalyzer_comparison.csv` | `vv_mutalyzer_comparison` (with `vv_mutalyzer`) | `vv_mutalyzer_head_to_head.py`, responses cached in `output/rest_cache/` | minutes from the cache, about 1 h without |

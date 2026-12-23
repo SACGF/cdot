@@ -341,7 +341,7 @@ rule sources:
 
 rule version_stability:
     """How often a transcript version bump keeps coordinates, and where along the CDS it
-    does not (deterministic: --sample 12000 --seed 1)."""
+    does not, over every accession with 2 or more coding versions."""
     input:
         refseq_grch38  = REFSEQ_GRCH38,
         ensembl_grch38 = ENSEMBL_GRCH38,

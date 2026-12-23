@@ -21,14 +21,18 @@ facts from the table pass them on (`write_pass_provenance` in `paper/scripts/fac
 
 The commands below are the ones the rules run, shown with the file names of the measurement.
 
-**Current snapshot (2026-12-15, final re-measure).** Every computed facts CSV (`COMPUTED_FACTS` in
-`paper/Snakefile`), `historical.csv`, `web_services.csv`, the `*.provenance.json` sidecars and
-`clinvar_vcf_residual_examples.csv` come from a `remeasure` run with cdot 0.2.42 from PyPI, the
-published data_v0.2.41, ClinVar 2026-12, `uta_20241220` and `vvta_2025_02` (the sidecars and
-`versions.csv` hold the versions), with `web_services: true` and `workers: 4`. The public UTA
-rows of Table 1 were measured in the `benchmark` rule at the end of the run. Figures 2 and S1
-are drawn from these facts. The sections below give how each file is produced; where they give
+**Current snapshot (2026-12-22).** Every computed facts CSV (`COMPUTED_FACTS` in
+`paper/Snakefile`), `historical.csv`, the re-scored part of `web_services.csv` and the
+`*.provenance.json` sidecars come from a `remeasure` run with cdot 0.2.43 from PyPI, the
+published data_v0.2.42, ClinVar 2026-12, `uta_20241220` and `vvta_2025_02` (the sidecars and
+`versions.csv` hold the versions), with `web_services: true` and `workers: 4`. The UTA and VVTA
+passes and the web services' answers are those of 2026-12-15: their inputs did not change. The
+public UTA rows of Table 2 were measured on their own, before the rest of the run. Figures 2 and
+S1 are drawn from these facts. The sections below give how each file is produced; where they give
 an older date or release, the numbers have since been replaced by this run.
+
+`version_stability.csv` and `positional_drift.csv` were computed again on 2026-12-23 with the same
+client and data, over every accession instead of a sample of 12,000 (see their section).
 
 ---
 
@@ -252,7 +256,7 @@ facts; edit the CSV to change the table.
   Refresh by re-running those scripts and re-transcribing.
 * `residual_taxonomy.csv` (Table S6): the residual classes of the private cleaning corpus,
   counted from the `classify_search_residual.py` worksheet (see `search_residual.csv`).
-  Percentages are of the 934 residual queries.
+  Percentages are of the 888 residual queries.
 
 ## search_residual.csv
 
@@ -260,9 +264,9 @@ How the Table S6 classes were given: `classify_search_residual.py` (rule `search
 with `private_dir`) over `cdot_private/combined_search_hgvs.csv`. It writes the worksheet
 `cdot_private/residual_to_classify.csv`, one row per unique string that fails to parse after
 cleaning, with `rule_class` and `rule` where a rule decides it. Classes typed by hand go in
-`hand_class`, which a re-run keeps. DML classified the 37 strings no rule decides, and also
-gave a class to 35 strings a rule decides, which agree with the rule on 30. Run 2026-12-21
-with the cdot main checkout (cleaning unchanged from 0.2.42 on this corpus), over the corpus without the searches `process_search_hgvs.py` drops as not HGVS:
+`hand_class`, which a re-run keeps. Run 2026-12-22 with cdot 0.2.43 from PyPI: no rule decides 33 strings, which DML
+classified. DML also gave a class to 33 strings a rule decides, which agree
+with the rule on 25. The corpus is without the searches `process_search_hgvs.py` drops as not HGVS:
 ontology and gene IDs (`HGNC:` and a symbol), URLs, genomic coordinates with no variant,
 SPDI, file and sample names, and pasted text of 8 words or more. That is 111 queries, leaving
 37,494 rows. 110 of them failed to parse before and after cleaning. The other is a pasted
@@ -271,10 +275,19 @@ sentence that cleaning took a variant out of. 3 more queries (2 strings) were cl
 
 `residual_taxonomy.csv` sums the `queries` column of the worksheet per class (the rule's
 class where there is one, else the hand class), less the one query the provider-verified
-prefix restoration rescues (a Bad accession row with no `NM` prefix), so it is over the 934
-of `residual_n` while `failing_n` is 935.
+prefix restoration rescues (a Bad accession row with no `NM` prefix), so it is over the 888
+of `residual_n` while `failing_n` is 889.
 
 ## cleaning_corpus.csv (frozen, Tier 2)
+
+Updated 2026-12-22 for cdot 0.2.43 from PyPI, over the same corpus (37,491 queries). The same
+counting script run with cdot 0.2.42 gives the numbers of 2026-12-21 below exactly. 34,553
+parse as submitted, cleaning rescues 2,049 and the provider-verified restoration is taken as
+still 1 (`rescued` 2,050), none regress, and 888 still fail (`residual_n`). 46 more queries are
+rescued than with 0.2.42. In Table 3 `FIXED_LEGACY_SUBSTITUTION` (7 rescued) is in "other",
+which is counted as 42 fired and 18 rescued. A fix fired on 2,478 queries (`fix_fired_pct`).
+The `residual_*_pct` shares are of the 888: incomplete 591, fixable 197, grammar gap 90, other
+10.
 
 Updated 2026-12-21, with the cdot main checkout, over the corpus `process_search_hgvs.py`
 now builds (37,494 rows) less the 3 queries classified `Non-HGVS` by hand: `corpus_n`
@@ -635,15 +648,18 @@ merging rows from separate runs.
 
 ### version_stability.csv, positional_drift.csv
 
-`paper/scripts/compute_version_stability.py`. Committed snapshot: GRCh38,
-`--sample 12000 --seed 1`, data 0.2.36 (re-measured 2026-10-13; re-run 2026-11-04 on
-PyPI cdot 0.2.36, identical). The only change from
-0.2.34 is `refseq_struct_portable_pct` 99.3 -> 99.4; everything else, including
-positional_drift.csv, is identical. Relative to the pre-0.2.33 snapshot, the
-RefSeq drift increase comes from the #51 historical alignments (old versions drift
-more), and the large Ensembl stability improvement from Ensembl 116 entering the data
-(verified by re-running on the 0.2.33 files: RefSeq matched the old snapshot exactly,
-Ensembl already matched the new numbers).
+`paper/scripts/compute_version_stability.py`, data 0.2.42, PyPI cdot 0.2.43, 2026-12-23. It measures
+every accession with 2 or more coding versions on GRCh38. A sample of 12,000 accessions is not
+stable between data releases: 1 more accession in the sorted list gives a different sample, and
+the partial-drift deciles rest on 165 RefSeq and 49 Ensembl pairs. Over all accessions data 0.2.41 and
+0.2.42 give nearly the same RefSeq numbers (moved 4.1% and 4.0%, partial drift 0.8% in both, last
+partial decile 36.1% in both).
+
+`*_struct_portable_pct` is over every coding version with a CDS structure on 2 or more builds
+(`*_struct_portable_n`), identical on all of them. `*_struct_portable_builds` is how many builds
+those versions cover: 3 for RefSeq, and 2 for Ensembl, which has no coding version on both T2T and
+another build. RefSeq between GRCh38 and one other build is 99.1% (GRCh37) and 99.3% (T2T), over
+accessions with 2 or more versions.
 
 ### cleaning.csv
 

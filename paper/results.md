@@ -47,18 +47,20 @@ and cdot (splign) columns only hold alignments missing from the official release
 
 As a test of resolving c.HGVS to genomic coordinates, we used ClinVar
 ({{ clinvar_vcf._prov.tools.clinvar }}) variant summary
-({{ clinvar_vcf.n_pairs | commas }} pairs, almost all RefSeq). cdot was able to resolve
+({{ clinvar_vcf.n_pairs | commas }} pairs, almost all RefSeq). This is an end to end
+test of reading GTF/GFFs, converting to JSON then providing them to the biocommons hgvs
+library and ensuring we have the same result as NCBI. cdot was able to resolve
 {{ clinvar_vcf.resolved_pct | pct(1) }}, and
 {{ clinvar_vcf.matched_of_resolved_pct | pct(2) }} of those that resolved matched
 ClinVar's provided genomic (VCF) coordinates. The {{ clinvar_vcf.incorrect_pct | pct(2) }}
 that resolved to a different coordinate than ClinVar were mostly differences in indel
 representation, and paralog transcripts with multiple loci (Supplementary Table S4).
 
-ClinVar regularly release new VCV XMLs which contain historical submissions (of which
+ClinVar regularly releases new VCV XMLs which contain historical submissions (of which
 {{ clinvar_submitted.version_not_current_pct | pct(1) }} used non-current transcript
 versions). We
 used these {{ clinvar_submitted.full_n | commas }} unique pairs as a historical test. cdot
-had {{ clinvar_submitted.not_current_in_cdot_pct | pct(1) }} of the non-current transcript
+had all but 4 of the non-current transcript
 versions used (UTA: {{ clinvar_submitted.not_current_in_uta_pct | pct(1) }},
 VVTA: {{ clinvar_submitted.not_current_in_vvta_pct | pct(1) }}) and
 matched {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} of provided genomic coordinates
@@ -94,7 +96,7 @@ services were timed on new pairs (Methods, measured on {{ web_services.vv_servic
 | VariantValidator: public REST API (batches of 10) | {{ web_services.vv_batch_tps | dp(2) }} ({{ web_services.vv_batch_tps_q1 | dp(2) }}–{{ web_services.vv_batch_tps_q3 | dp(2) }}) |
 | ClinGen Allele Registry: public REST API | {{ web_services.clingen_tps | dp(2) }} ({{ web_services.clingen_tps_q1 | dp(2) }}–{{ web_services.clingen_tps_q3 | dp(2) }}) |
 | ClinGen Allele Registry: public REST API (one bulk request) | {{ web_services.clingen_batch_tps | dp(1) }} ({{ web_services.clingen_batch_tps_q1 | dp(1) }}–{{ web_services.clingen_batch_tps_q3 | dp(1) }}) |
-| UTA: local PostgreSQL | {{ benchmark.uta_local_tps | int }} ({{ benchmark.uta_local_tps_q1 | int }}–{{ benchmark.uta_local_tps_q3 | int }}) |
+| UTA: local Postgres | {{ benchmark.uta_local_tps | int }} ({{ benchmark.uta_local_tps_q1 | int }}–{{ benchmark.uta_local_tps_q3 | int }}) |
 | cdot REST (one request per transcript) | {{ benchmark.cdot_rest_tps | int }} ({{ benchmark.cdot_rest_tps_q1 | int }}–{{ benchmark.cdot_rest_tps_q3 | int }}) |
 | cdot REST (one batch `prefetch()`, timed with the pairs) | {{ benchmark.cdot_rest_prefetch_tps | int }} ({{ benchmark.cdot_rest_prefetch_tps_q1 | int }}–{{ benchmark.cdot_rest_prefetch_tps_q3 | int }}) |
 | cdot local JSON | {{ benchmark.cdot_local_tps | int }} ({{ benchmark.cdot_local_tps_q1 | int }}–{{ benchmark.cdot_local_tps_q3 | int }}) |
@@ -108,7 +110,7 @@ HGVS/s, and outperformed local UTA by a factor of
 {{ benchmark.cdot_local_vs_uta_local_ratio | dp(0) }}.
 The remote cdot REST server (without batch requests) ran at {{ benchmark.cdot_rest_tps | int }}
 HGVS/s against public UTA's {{ benchmark.uta_remote_tps | dp(2) }}
-({{ benchmark.cdot_rest_vs_uta_remote_ratio | int }}x faster). Using batch prefetching,
+({{ benchmark.cdot_rest_vs_uta_remote_ratio | int | commas }}x faster). Using batch prefetching,
 cdot REST ran at {{ benchmark.rest_prefetch_vs_local_pct | pct(0) }} of the throughput of
 local JSON ({{ benchmark.cdot_rest_prefetch_tps | int }} HGVS/s),
 {{ benchmark.cdot_rest_prefetch_vs_uta_remote_ratio | int | commas }}x faster than public
@@ -117,7 +119,7 @@ For UTA, {{ benchmark.uta_remote_round_trip_s_per_hgvs | dp(2) }} s of
 ~{{ benchmark.uta_remote_s_per_hgvs | dp(1) }} s per HGVS
 ({{ benchmark.uta_remote_round_trip_pct | pct(0) }}) is round trip, so a closer server would
 be marginally faster. Even with client and cdot REST server in the same city, the
-network round trip to the server accounts for {{ benchmark.cdot_rest_wait_pct | pct(0) }} of the time
+round trip to the server accounts for {{ benchmark.cdot_rest_wait_pct | pct(0) }} of the time
 ({{ benchmark.cdot_rest_wait_ms_per_hgvs | dp(1) }} ms of
 {{ benchmark.cdot_rest_ms_per_hgvs | dp(1) }} ms), so individual calls would be much slower
 from the other side of the world. Batch requests require fewer network trips, so we estimate
@@ -179,7 +181,7 @@ Table S9). Details are in
 Supplementary Results and Supplementary Figure S1. Transcript structures were compared
 across genome builds: {{ version_stability.refseq_struct_portable_pct | pct(1) }} of RefSeq
 and {{ version_stability.ensembl_struct_portable_pct | pct(1) }} of Ensembl transcript
-versions were identical across GRCh37, GRCh38 and T2T, so the check is robust even
+versions were identical across GRCh37, GRCh38 and T2T (Ensembl: GRCh37 and GRCh38 only), so the check is robust even
 when the requested transcript version was never aligned to the desired build. The check
 flagged {{ version_safety_validation.unsafe_substitutions_pct | pct(1) }} of the
 {{ version_safety_validation.n_potential_substitutions | commas }} potential ClinVar

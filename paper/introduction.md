@@ -1,6 +1,6 @@
 # Introduction
 
-Human Genome Variation Society (HGVS) nomenclature is the clinical standard for describing genetic variants [@DenDunnen2016]. The c. form
+Human Genome Variation Society (HGVS) nomenclature is the clinical standard for describing genetic variants [@DenDunnen2016; @Hart2024]. The c. form
 uses a transcript version as the reference sequence (`NM_000492.4(CFTR):c.1521_1523del`).
 Transcript accessions and sequences are maintained by RefSeq and Ensembl, who align them to
 genomes and provide releases as GTF/GFF files. A new transcript version indicates a sequence
@@ -39,7 +39,7 @@ build. RefSeq and Ensembl only provide new transcript version alignments to the 
 meaning many older, obsolete transcript versions lack alignments to modern reference genomes. The last
 GRCh37 alignments from RefSeq were in {{ sources.refseq_grch37_last_release_year }} and Ensembl
 in {{ sources.ensembl_grch37_last_release_year }}. NCBI released
-historical alignments (RS_2024_08) and daily knownrefseq_alignments until February 2024,
+historical alignments (RS_2024_08 and RS_2026_11) and daily knownrefseq_alignments until February 2024,
 but they are incomplete. Some RefSeq
 transcript versions are also only placed on patch / alt scaffolds where they have the best
 alignments, but not to the transcript's locus on the main chromosomal contigs.
@@ -71,7 +71,7 @@ classifications. We found these were regularly invalid in ways suggesting they w
 or had been copy-pasted incorrectly. Mutalyzer, an HGVS validation web application, also
 reports errors: from its 26 million unique descriptions submitted over 5 years, only half
 were correct, {{ literature.mutalyzer_autocorrect_pct | pct(0) }} had errors that could be fixed,
-and {{ literature.mutalyzer_error_pct | pct(0) }} had errors that could not be [@Lefter2021].
+and {{ literature.mutalyzer_error_pct | pct(0) }} had errors that they could not fix [@Lefter2021].
 Errors are also found in curated databases: of over 11,000 variants checked in 3 mutation
 databases, 87%, 25% and 38% were error-free [@Wildeman2008].
 
@@ -93,7 +93,7 @@ find the nearest transcript version available for that build that had the same e
 and was safe to substitute (opt-in and flagged). We evaluate version substitution safety and our
 flag's performance by substituting consecutive versions, and recording whether coordinates change.
 
-We validate and benchmark cdot by comparing it against UTA on ClinVar [@Landrum2025] {{ versions.clinvar_version }} VCV XML, which records
+We validate and benchmark cdot by comparing it against UTA and VVTA on ClinVar [@Landrum2025] {{ versions.clinvar_version }} VCV XML, which records
 the original transcript version that was submitted by the lab at the time, giving a
 historical test record. We measure performance in HGVS resolved per second and the
 number resolved. To test the HGVS string cleaning and fixes, we take public ClinVar data and then

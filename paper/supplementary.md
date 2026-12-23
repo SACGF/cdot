@@ -9,12 +9,12 @@ alignments it makes itself,
 into one dataset per genome build (Figure 1A). It downloads every historical release that
 RefSeq and Ensembl keep on their FTP sites.
 
-1. **RefSeq GFF3** [@OLeary2016]: {{ sources.refseq_grch37_releases | int }} GRCh37,
+1. **RefSeq GFF3** [@Goldfarb2025]: {{ sources.refseq_grch37_releases | int }} GRCh37,
    {{ sources.refseq_grch38_releases | int }} GRCh38 and
    {{ sources.refseq_t2t_releases | int }} T2T-CHM13v2.0 NCBI annotation releases, up to
    {{ sources.refseq_latest_release }} (Supplementary Table S1). NCBI's historical
-   transcript alignment file (RS_2024_08) adds GRCh38 alignments for versions that were
-   replaced or suppressed before any archived release, with their coding sequence
+   transcript alignment files (RS_2024_08 and RS_2026_11) add GRCh38 alignments for versions
+   that were replaced or suppressed before any archived release, with their coding sequence
    boundaries from NCBI's GenBank records of those versions. The oldest GFF3 files
    (GRCh37 p5 to 105, GRCh38 106 to 108) give each exon without its alignment gaps, and
    NCBI's alignment of the transcript (the transcript coordinates of each exon, unaligned
@@ -32,7 +32,7 @@ RefSeq and Ensembl keep on their FTP sites.
    from NCBI's GenBank record of that version. They are merged after cdot's own alignments
    and before the annotation releases.
 
-3. **Ensembl GTF** [@Martin2023]: {{ sources.ensembl_grch37_releases | int }} GRCh37,
+3. **Ensembl GTF** [@Dyer2025]: {{ sources.ensembl_grch37_releases | int }} GRCh37,
    {{ sources.ensembl_grch38_releases | int }} GRCh38 and
    {{ sources.ensembl_t2t_releases | int }} T2T-CHM13v2.0 releases (Supplementary
    Table S2). The GRCh38 releases run from 81 to 116, and the GRCh37 releases are 82, 85
@@ -55,6 +55,13 @@ RefSeq and Ensembl keep on their FTP sites.
    cdot JSON and merged first, so a chromosome placement from NCBI's knownrefseq alignments
    or any annotation release replaces them. Each records the aligner in `aligned_by` (eg
    `splign 2.1.0`), and the alignment statistics where it differs from the genome.
+
+   VVTA also aligned some of these versions to the same chromosome. Of the
+   {{ splign_comparison.n_vvta_compared | commas }} alignments compared,
+   {{ splign_comparison.n_vvta_agree | commas }} are the same in both,
+   {{ splign_comparison.n_vvta_gap_moved | commas }} have the same exons and indels with an indel
+   placed differently within an exon, and {{ splign_comparison.n_vvta_differ | commas }} differ in
+   exon coordinates or indels.
 
 Releases are merged in date order, and a newer entry replaces an older one for the same
 transcript version. This also fills in fields that early files lack. There is one
@@ -148,7 +155,7 @@ The check has 4 steps for a coding transcript.
 
 1. **CDS structure.** The requested version's CDS structure (the CDS length and the
    lengths of the coding exon segments, in transcript coordinates) must equal the
-   substitute's. The structure is the same on every build, so the requested version can
+   substitute's. The structure is almost always the same on every build (Results), so the requested version can
    be read from any build that has it. To substitute on GRCh38, a GRCh37 or T2T record
    of the requested version is enough. Because the comparison is on the structure and
    not on flanking genomic coordinates, it also catches a version that changes and then
@@ -294,9 +301,15 @@ that the service alters is a false correction. One that it rejects is counted
 separately, because a rejection reflects what the service accepts or holds data for.
 
 **Version substitution.** `compute_version_stability.py` measures version substitution
-safety on GRCh38, for each consortium, in a seeded sample of
-{{ version_stability.sample_n | commas }} accessions that cdot holds at 2 or more
-versions. It calls the steps of the shipped check on each consecutive pair of versions.
+safety on GRCh38, for each consortium, on every accession that cdot holds at 2 or more
+coding versions ({{ version_stability.refseq_accessions | commas }} RefSeq and
+{{ version_stability.ensembl_accessions | commas }} Ensembl accessions with a pair to
+compare). It calls the steps of the shipped check on each consecutive pair of versions.
+It also compares the CDS structure of every coding version aligned to 2 or more genome
+builds, and counts a version as identical only when its structure is the same on all of
+them ({{ version_stability.refseq_struct_portable_n | commas }} RefSeq versions over GRCh37,
+GRCh38 and T2T, and {{ version_stability.ensembl_struct_portable_n | commas }} Ensembl versions
+over GRCh37 and GRCh38: no Ensembl coding version on T2T is also on another build).
 The same run bins preserved coding bases by relative CDS position (Supplementary Figure
 S1).
 
@@ -342,8 +355,13 @@ process of its own after the load minus before. The public UTA row was measured 
 The round trip time of each remote row is the median of
 {{ benchmark.n_round_trips | int }} requests on an open connection (a `/capabilities`
 request to cdotlib.org, `select 1` to the public UTA), and the round trips per HGVS are
-counted over the timed passes. The share of the REST time spent on the network is the time
+counted over the timed passes. The share of the REST time spent on round trips is the time
 inside its requests (network and server) during the timed passes, timed around each request.
+That is {{ benchmark.cdot_rest_wait_ms_per_hgvs | dp(1) }} ms per HGVS, about the same as
+{{ benchmark.cdot_rest_requests_per_hgvs | dp(2) }} requests per HGVS at the
+{{ benchmark.cdot_rest_round_trip_ms | dp(1) }} ms round trip of a `/capabilities` request, so
+looking up the transcripts on the server adds little. That round trip includes Cloudflare and
+the web server's handling of a request, so it is not the network alone.
 A pass with an error (eg a dropped connection to the public UTA) is not counted and is run
 again. The Results estimate for a distant client gives each
 cdotlib.org request the public UTA's round trip time
@@ -394,7 +412,8 @@ which is all RefSeq (not one submitted string cites an Ensembl transcript; Ensem
 accessions enter ClinVar through the names it computes, not through submitters).
 Weighted by submission count,
 {{ clinvar_submitted.scv_weighted_not_current_pct | pct(1) }} of submitted strings cite
-a superseded version, and {{ clinvar_submitted.base_retired_pct | pct(1) }} cite a
+a superseded version (the {{ clinvar_submitted.version_not_current_pct | pct(1) }} in Results
+counts each unique pair once), and {{ clinvar_submitted.base_retired_pct | pct(1) }} cite a
 transcript that is no longer annotated at any version. Most submitted traffic is
 historical, yet only {{ submitter_attribution.n_absent_versions | int }} cited versions
 ({{ submitter_attribution.n_absent_version_submissions | commas }} submissions) are absent
@@ -474,8 +493,8 @@ The remaining {{ cleaning_corpus.residual_pct | pct(1) }}
 ({{ cleaning_corpus.residual_n | commas }} queries) looked like HGVS and still failed to
 parse after cleaning. This is the limit of cleaning the string alone.
 Classified under a fixed set of classes
-(Supplementary Table S6), well over half is incomplete or reference-less input that no
-string-level cleaning can invent, about a quarter is in principle fixable by new cleaning
+(Supplementary Table S6), about two thirds is incomplete or reference-less input that no
+string-level cleaning can invent, over a fifth is in principle fixable by new cleaning
 rules,
 ~{{ cleaning_corpus.residual_grammar_gap_pct | pct(0) }} is valid HGVS the biocommons
 grammar rejects, and the other
@@ -725,13 +744,12 @@ from public `NM_000059.4` and `NM_001754.5`, and no corpus string is reproduced.
 ![](paper/figures/figure_s1_positional_drift.svg)
 
 **Figure S1. Share of coding bases that keep their GRCh38 coordinate between consecutive
-transcript versions, by position along the CDS.** Pairs of consecutive versions from a
-seeded sample of {{ version_stability.sample_n | commas }} accessions per consortium with
-2 or more coding versions, leaving out pairs with an alignment gap in either version.
+transcript versions, by position along the CDS.** Pairs of consecutive versions from
+every accession with 2 or more coding versions, leaving out pairs with an alignment gap in either version.
 Position is the decile of the CDS shared by the two versions, 1 being the 5'-most tenth.
 **(A)** Only the pairs where some coding bases move and others do not
-({{ positional_drift.refseq_partial_pairs }} RefSeq and
-{{ positional_drift.ensembl_partial_pairs }} Ensembl pairs,
+({{ positional_drift.refseq_partial_pairs | commas }} RefSeq and
+{{ positional_drift.ensembl_partial_pairs | commas }} Ensembl pairs,
 {{ version_stability.refseq_partial_drift_pct | pct(1) }} and
 {{ version_stability.ensembl_partial_drift_pct | pct(1) }} of the pairs compared). Preservation
 falls with every decile toward the 3' end, from
@@ -829,8 +847,7 @@ so the counts add up to less than the total.
 
 ### Table S9: Consecutive transcript versions refused by the version substitution check
 
-Pairs of consecutive coding versions from a seeded sample of
-{{ version_stability.sample_n | commas }} accessions per consortium (Results, Transcript
+Pairs of consecutive coding versions from every accession with 2 or more (Results, Transcript
 version substitution and coordinate safety), compared on GRCh38 in the release files that
 hold every genome build, leaving out pairs with an alignment gap in either version. A
 pair moved when any coding base has a different GRCh38 coordinate in the two versions.

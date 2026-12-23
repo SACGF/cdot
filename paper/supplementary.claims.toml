@@ -105,8 +105,8 @@ reason = "method wording: 'holds no GRCh38 alignment'"
 
 [[claim]]
 quote = "Classified under a fixed set of classes … fits none of the classes"
-assert = "cleaning_corpus.residual_incomplete_pct > 55 and 20 < cleaning_corpus.residual_fixable_pct < 30 and (cleaning_corpus.residual_incomplete_pct + cleaning_corpus.residual_fixable_pct + cleaning_corpus.residual_grammar_gap_pct + cleaning_corpus.residual_other_pct - 100) | abs < 0.5"
-message = "Table S6 residual: 'well over half' incomplete, 'about a quarter' fixable, then grammar gap and other"
+assert = "63 < cleaning_corpus.residual_incomplete_pct < 70 and 20 < cleaning_corpus.residual_fixable_pct < 25 and (cleaning_corpus.residual_incomplete_pct + cleaning_corpus.residual_fixable_pct + cleaning_corpus.residual_grammar_gap_pct + cleaning_corpus.residual_other_pct - 100) | abs < 0.5"
+message = "Table S6 residual: 'about two thirds' incomplete, 'over a fifth' fixable, then grammar gap and other"
 
 [[claim]]
 quote = "the most dangerous case, a partial substitution … is rare"
@@ -185,10 +185,6 @@ quote = "**(A)** Only the pairs where some coding bases move and others do not"
 reason = "method wording: which pairs panel A shows"
 
 [[ok]]
-quote = "in the release files that hold every genome build"
-reason = "names the all-builds release files, not a measured fact"
-
-[[ok]]
 quote = "**(B)** All pairs"
 reason = "panel label: which pairs panel B shows"
 
@@ -208,3 +204,23 @@ message = "Table S6 method: every failing query is classified by rule or by hand
 [[check]]
 assert = "search_residual.failing_n == cleaning_corpus.residual_n + 1"
 message = "The worksheet holds the residual plus the one query only the provider-verified prefix restoration rescues"
+
+[[claim]]
+quote = "on every accession that cdot holds at 2 or more coding versions"
+assert = "version_stability.refseq_pairs >= version_stability.refseq_accessions and version_stability.ensembl_pairs >= version_stability.ensembl_accessions"
+message = "every accession counted has at least 1 pair of consecutive versions"
+
+[[claim]]
+quote = "It also compares the CDS structure of every coding version … no Ensembl coding version on T2T is also on another build"
+assert = "version_stability.refseq_struct_portable_builds == 3 and version_stability.ensembl_struct_portable_builds == 2"
+message = "RefSeq structures are compared over 3 builds, Ensembl over GRCh37 and GRCh38 only"
+
+[[claim]]
+quote = "have the same exons and indels with an indel placed differently within an exon"
+assert = "splign_comparison.n_vvta_agree + splign_comparison.n_vvta_gap_moved + splign_comparison.n_vvta_differ == splign_comparison.n_vvta_compared"
+message = "the 3 outcomes add up to every alignment compared"
+
+[[claim]]
+quote = "ms per HGVS, about the same as … requests per HGVS at the … ms round trip of a `/capabilities` request, so looking up the transcripts on the server adds little"
+assert = "(benchmark.cdot_rest_wait_ms_per_hgvs - benchmark.cdot_rest_requests_per_hgvs * benchmark.cdot_rest_round_trip_ms) | abs < 0.1 * benchmark.cdot_rest_wait_ms_per_hgvs"
+message = "REST: the time inside requests is within 10% of the same number of near-empty requests"

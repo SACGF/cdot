@@ -2618,3 +2618,12 @@ its own alignments were wrong.
   new pairs (Methods, measured on {date})."
 - **Results, ClinVar web-services sentence (his OK):** "(cdot: {x}, UTA: {y}, VVTA: {z})" after
   "On a random sample of {n} pairs" (`web_services.sample_*_resolved_pct`, the same pairs).
+
+## Edits of 2026-12-23 (sentences from the outside review, as typed)
+
+- **R2a, new sentence after "almost all RefSeq)."**: "This is an end to end test of reading GTF/GFFs, converting to JSON then
+  providing them to the biocommons hgvs library and ensuring we have the same result as NCBI."
+- **R2b:** "cdot had all but 4 of the non-current transcript versions used" (was "100.0% of", which was rounded).
+- **R3:** "network" deleted from "the network round trip to the server accounts for". The supplement says why the 83% is round trip.
+- **I1b:** "had errors that they could not fix" (was "could not be").
+- **Not changed:** the abstract stays at 174 words, Lansdon 2026 is not cited, the Discussion does not compare cdot with VVTA.

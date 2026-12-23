@@ -11,7 +11,7 @@ assert = "clinvar_vcf_residual.indel_mismatch * 2 > clinvar_vcf_residual.n_incor
 message = "mismatches 'mostly' indels (over half of Table S4), then paralog SNVs (the next class)"
 
 [[claim]]
-quote = "cdot had … of the non-current transcript versions used (UTA: … ) and matched … of provided genomic coordinates (UTA: …"
+quote = "cdot had all but 4 of the non-current transcript versions used (UTA: … ) and matched … of provided genomic coordinates (UTA: …"
 assert = "clinvar_submitted.not_current_in_cdot_pct > clinvar_submitted.not_current_in_uta_pct and clinvar_submitted.cdot_resolved_pct > clinvar_submitted.uta_resolved_pct"
 message = "submitted pairs: cdot holds and resolves more than UTA"
 
@@ -78,8 +78,13 @@ message = "no tool altered a valid input"
 
 [[claim]]
 quote = "safety check (Methods) identified all coordinates that moved"
-assert = "version_stability.refseq_drift_flagged_pct == 100 and version_stability.ensembl_drift_flagged_pct == 100"
+assert = "version_stability.refseq_check_moved_refused_pairs == version_stability.refseq_check_moved_pairs and version_stability.ensembl_check_moved_refused_pairs == version_stability.ensembl_check_moved_pairs"
 message = "the whole check (structure, alignment gaps, placement) refuses every consecutive pair that moved, RefSeq and Ensembl"
+
+[[claim]]
+quote = "versions were identical across GRCh37, GRCh38 and T2T (Ensembl: GRCh37 and GRCh38 only)"
+assert = "version_stability.refseq_struct_portable_builds == 3 and version_stability.ensembl_struct_portable_builds == 2 and version_stability.refseq_struct_portable_pct > 95 and version_stability.ensembl_struct_portable_pct > 95"
+message = "RefSeq structures are compared over all 3 builds and Ensembl over 2, and nearly all are the same"
 
 [[ok]]
 quote = "version pairs with no check"

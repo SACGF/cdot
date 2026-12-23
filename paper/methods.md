@@ -3,7 +3,7 @@
 ## Data sources and generation
 
 cdot data collection works via a Snakemake [@Molder2021] pipeline downloading all of the official RefSeq
-GFF3 [@OLeary2016] and Ensembl GTF [@Martin2023] releases for GRCh37, GRCh38, and T2T-CHM13v2.0 (T2T) [@Nurk2022]
+GFF3 [@Goldfarb2025] and Ensembl GTF [@Dyer2025] releases for GRCh37, GRCh38, and T2T-CHM13v2.0 (T2T) [@Nurk2022]
 (Figure 1A; Supplementary Tables S1 and S2). We also produce our own alignments to genome builds or main chromosomes that were never in
 the official releases.
 We also provide a cdot download which includes all of the historical releases RefSeq or
@@ -49,8 +49,8 @@ reduce the risk of doing so. The function accepts a parameter `version_fallback`
 caller sets the resolution strategy, such as trying higher versions then lower, closest or
 the latest. The version substitution safety check ensures the original and substituted transcript versions
 have an identical CDS structure, alignment gaps, UTR lengths (UTR variants) and
-contig/position on the same genome build (Supplementary Methods). The CDS structure is the
-same on every build, so the two versions can be compared even when one of them is not
+contig/position on the same genome build (Supplementary Methods). The CDS structure is
+almost always the same on every build, so the two versions can be compared even when one of them is not
 aligned or not available for the requested genome build. The
 string is left unchanged if the version substitution is unsafe, and a `HGVSFix` error is
 returned. It is possible to override this to return a changed string and a warning that the
@@ -64,11 +64,11 @@ the gzipped JSON into memory; `RESTDataProvider`, which makes network calls to c
 also has a prefetch, which batches them into more efficient calls); and
 `EnsemblTarkDataProvider`, which reads from Ensembl's official transcript archive, TARK. We
 also provide transcripts to PyHGVS. biocommons uses the `SeqFetcher` interface for sequence
-retrieval and provides a SeqRepo implementation. cdot implements a `SeqFetcher`
+retrieval and provides a SeqRepo [@Hart2020] implementation. cdot implements a `SeqFetcher`
 (`FastaSeqFetcher`) that can load a local FASTA file, which pulls out the exon sequences and
 pastes them together to make a transcript. This works for Ensembl transcripts, which
 exactly match the genome, but is not guaranteed to be safe for RefSeq, where the transcript
-reference and the genome reference can have gaps and mismatches. cdot data records if
+reference and the genome reference can have gaps and mismatches. cdot data records
 transcript/genome mismatches from the original GTF/GFF or our own splign alignments. `FastaSeqFetcher` gives a warning on
 first use of this transcript by default, which can be configured by the user to raise an
 error. We also provide
@@ -138,5 +138,5 @@ provided aggregate counts which are included in the repository. We measure only 
 HGVS could be parsed without error, as there was no correct coordinate to validate against.
 
 We checked transcript version substitution
-safety by comparing consecutive versions of {{ version_stability.sample_n | commas }}
-transcripts each from both RefSeq and Ensembl GRCh38.
+safety by comparing consecutive versions of {{ version_stability.refseq_accessions | commas }}
+RefSeq and {{ version_stability.ensembl_accessions | commas }} Ensembl GRCh38 transcripts.

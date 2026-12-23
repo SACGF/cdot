@@ -11,10 +11,9 @@ co-authors (sent by 2026-12-22). They are commenting in a Google Doc.
 
 1. Main text comments are folded in (2026-12-22). Author order settled the same
    day (Spurdle second last, Scott last). Keep the comments export out of this repo, which is public.
-2. cdot 0.2.43 (#349) is on PyPI (2026-12-22). Release data 0.2.42 (#351, #352, and NCBI's `RS_2026_11` GRCh38
-   historical alignments, published 2026-12-21, which have 21 versions data 0.2.41 lacks on
-   GRCh38). The data needs a draft build, a splign rerun on its merged files, then a rebuild.
-3. Re-measure once, after both the comments and the releases (below).
+2. The numbers are re-measured with cdot 0.2.43 and data 0.2.42 (2026-12-22), and transcript version drift
+   now uses every accession (2026-12-23).
+3. Next: "Sentences for him to write or change" below, then the Google Docs (main and supplement).
 
 ## Before submission (needs facts from him)
 
@@ -33,10 +32,7 @@ None of these statements is in the paper yet.
   written with Claude; the main text is his).
 - Cover letter (checklist in `bioinformatics_submission_guide.md`), with suggested reviewers.
 - Corresponding author: him (2026-12-12); confirm with Scott and Spurdle.
-- Abstract: Motivation and Results are 154 words rendered (2026-12-16); the guidelines recommend
-  at most 150.
-- Archive the data and code releases the final re-measure uses on Zenodo (not `data_v0.2.41` and
-  `v0.2.42` if step 3 above is done), fill `[Zenodo DOI]` in `abstract.md`.
+- Archive the data and code releases the final re-measure uses on Zenodo (`data_v0.2.42`, `v0.2.43` and `v0.3.0`), fill `[Zenodo DOI]` in `abstract.md`.
 - A web server must be HTTPS, have its URL in the manuscript and be supported for 3 years.
 - Fonts: Bioinformatics asks for no formatting at submission, only at revision after acceptance
   (`bioinformatics_submission_guide.md`). `reference.docx` is Times New Roman 12 pt, and
@@ -46,15 +42,24 @@ None of these statements is in the paper yet.
 - Order: co-authors read it, his remaining sentences, abstract to 150 words, Pangram, Zenodo,
   submit. Delete `rewrite/outline.md` after submission (and the line in `AGENTS.md` that points to it).
 
+## Sentences for him to write or change
+
+From an outside AI review, checked against the paper and facts on 2026-12-22. Its mechanical fixes
+are applied. He types these (`AGENTS.md`), most important first, then the same edit goes in the
+Google Doc. The quotes are the current text.
+
+- [ ] **Results, Transcript version substitution:** no new sentence. The numbers now include pairs with an
+  alignment gap and use the cdot 0.3.0 check (#357), so they change after its re-run.
+- [x] The other seven, 2026-12-23. Typed: ClinVar ("all but 4 of the non-current transcript versions"),
+  Throughput ("network" deleted), Introduction ("errors that they could not fix"). Left as they are: the
+  abstract (174 words, 150 is only recommended; shorten it if the editor asks), Lansdon 2026
+  (Wildeman 2008 and Lefter 2021 already make the point), cdot against VVTA in the Discussion
+  (the Introduction covers it), and "reading GTF/GFFs" went in Results, not the Discussion.
+
 ## Supplement
 
 ## Search corpus (cleaning numbers, Table 3, Table S6)
 
-- cdot 0.2.43 (#349, more `clean_hgvs` fixes) is out: re-run
-  `classify_search_residual.py` (the worksheet keeps `hand_class`), recount
-  `residual_taxonomy.csv` and `cleaning_corpus.csv` as in PROVENANCE `search_residual.csv`,
-  recount Table 3, and add `FIXED_LEGACY_SUBSTITUTION` to a Table 3 category (PROVENANCE
-  lists the grouping). It rescues 46 more queries.
 - Grammar gap includes uncertain ranges (`c.(…)_(…)del`), which biocommons hgvs parses on
   main (#835, merged 2026-08-08) but not in 1.5.7 or 1.5.8rc1. The supplement says so
   ("What cleaning could not fix"). When it is released, update that sentence and recount
@@ -69,39 +74,12 @@ None of these statements is in the paper yet.
 Check for newer releases of every external resource first. `vvta_2026_07` is out, but
 VariantValidator's production site still ran `vvta_2025_02` on 2026-12-22, which is the version to match.
 
-Last re-measure, 2026-12-15: PyPI cdot 0.2.42, data_v0.2.41, ClinVar 2026-12. Config
-`/data/clinvar/2026-12/remeasure.yaml` (`workers: 4`), driver
-`/data/clinvar/2026-12/run_remeasure_resume.sh` (12 GB cgroup), worktree
-`/data/cdot/paper-remeasure-worktree-final-2026-12-15`, work dir `/data/clinvar/2026-12/remeasure`
-(pass tables and the web-service caches are reused). Facts committed in 0dc92d3; PROVENANCE
-"Current snapshot". Run nothing else large beside it.
-
-## Fixed since the last build (as of 2026-12-22)
-
-The 2026-12-16 print and its facts use cdot 0.2.42 and data_v0.2.41. These were merged after that
-release and are not in the paper's numbers. The client fix is in cdot 0.2.43, the data ones will
-be in data 0.2.42.
-
-cdot:
-
-- #349 (client, in 0.2.43): more `clean_hgvs` fixes. Changes the cleaning numbers, see "Search corpus" above.
-- #351 (data): splign places a version it refused as `ambiguous` when the accession's newest other
-  version shows which copy is right. Takes effect once the splign alignments are regenerated.
-  About 54 more versions on GRCh38 (replay in PR #354; GRCh37 and T2T not checked). Four of them
-  account for 79 ClinVar submitted pairs that VVTA gets right and cdot has no data for, so the
-  ClinVar and VVTA comparisons and the splign counts (Table 1) should move.
-- #352 (data): RefSeq alignments with an indel that no row places are left out, so another source
-  or splign places the version. 42 alignments in the GRCh37 105 GFF and 52 in GRCh38 106, some
-  already replaced by newer sources. The effect on the release is not measured. Four alt or patch
-  scaffold alignments stay wrong. The issue lists them, and the checks to run on the draft release.
-
-cdot_rest, all merged, none changes what a transcript lookup should return:
-
-- #47, #51: the Redis provider returns `cdot.models` structs, and data written by older code is
-  reloaded. The REST timings were measured before this.
-- #50, #56: region queries are faster, and work on T2T-CHM13v2.0. The paper doesn't mention them.
-- #58: Redis snapshots are paused during a data load, which ran out of memory.
-- #48: the front page shows the alignment count (live).
+Last re-measure, 2026-12-22: PyPI cdot 0.2.43, data_v0.2.42, ClinVar 2026-12. Config
+`/data/clinvar/2026-12/remeasure-0.2.43.yaml` (`workers: 4`), driver
+`/data/clinvar/2026-12/run_remeasure_0.2.43.sh`, worktree
+`/data/cdot/paper-remeasure-worktree-2026-12-22`, work dir `/data/clinvar/2026-12/remeasure`
+(pass tables and the web-service caches are reused). PROVENANCE "Current snapshot". It took 6.4
+hours. Run nothing else large beside it.
 
 ## Follow-ups outside the paper
 

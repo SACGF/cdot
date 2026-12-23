@@ -1,9 +1,9 @@
 {
-  "command": "summarize_clinvar_pass.py /data/clinvar/2026-12/remeasure/cdot-0.2.42_data-0.2.41/vcf_pass_cdot.csv --out output/facts/clinvar_source_breakdown.csv --facts-out output/facts/clinvar_vcf.csv --clinvar 2026-12",
-  "date": "2026-12-15",
+  "command": "summarize_clinvar_pass.py /data/clinvar/2026-12/remeasure/cdot-0.2.43_data-0.2.42/vcf_pass_cdot.csv --out output/facts/clinvar_source_breakdown.csv --facts-out output/facts/clinvar_vcf.csv --clinvar 2026-12",
+  "date": "2026-12-22",
   "tools": {
-    "cdot": "0.2.42",
-    "cdot_data": "0.2.41",
+    "cdot": "0.2.43",
+    "cdot_data": "0.2.42",
     "clinvar": "2026-12",
     "hgvs": "1.5.7"
   }

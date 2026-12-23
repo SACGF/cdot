@@ -7,7 +7,8 @@ agree when every exon has the same transcript and genomic coordinates and the sa
 Matches and mismatches are not told apart (VVTA's CIGARs mark mismatches with ``X``, cdot's
 do not), so a CIGAR is compared with ``=`` and ``X`` read as one match op. ``same_exons``
 also counts the pairs whose exons have the same coordinates and the same indels, where only
-the place of an indel differs (eg one side or the other of a repeat).
+the place of an indel differs (eg one side or the other of a repeat): ``gap_moved`` counts those, and ``differ`` the pairs
+whose exon coordinates or indels differ.
 
     python paper/scripts/compare_splign_alignments.py \
         --refseq cdot-0.2.41.refseq.GRCh37.json.gz ... \
@@ -98,6 +99,8 @@ def main():
         same_exons = sum(same_exons_key(cdot[key]) == same_exons_key(other[key]) for key in compared)
         facts[f"{name}_agree_pct"] = round(100 * agree / len(compared), 1) if compared else 0.0
         facts[f"n_{name}_same_exons"] = same_exons
+        facts[f"n_{name}_gap_moved"] = same_exons - agree
+        facts[f"n_{name}_differ"] = len(compared) - same_exons
         facts[f"{name}_same_exons_pct"] = round(100 * same_exons / len(compared), 1) if compared else 0.0
         print(f"{name}: {len(compared):,} compared, {agree:,} agree, {same_exons:,} with the same exons")
     FACTS.write(args.out, facts)

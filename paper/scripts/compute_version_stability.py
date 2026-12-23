@@ -16,6 +16,11 @@ all-builds files (each version record spans GRCh37/GRCh38/T2T). All measurement
 reuses the packaged cdot.hgvs.version_safety helpers, so the facts and the shipped
 safety check are computed by the same code.
 
+Every accession with 2 or more coding versions is measured. Only CDS bases with a genomic
+coordinate in both versions are compared. Structure portability is over
+every coding version aligned to 2 or more builds, and a version counts as portable only
+when its structure is the same on all of them.
+
 A second facts file, ``output/facts/positional_drift.csv``, bins preserved and
 total coding bases by relative CDS position (deciles, 5'→3') across the same
 version-bump pairs. Because drift is overwhelmingly whole-CDS (a relocation,
@@ -23,8 +28,7 @@ position independent), the positional curve is emitted both conditioned on the
 partial-drift pairs (where any positional effect must live) and unconditioned.
 
 Per AGENTS.md, run this only against production release files on a dedicated run,
-never the GTF/GFF generation pipeline. Sampling (--sample) keeps it cheap and
-deterministic (--seed).
+never the GTF/GFF generation pipeline. It takes a few minutes.
 
 Usage:
     python paper/scripts/compute_version_stability.py \
@@ -32,13 +36,12 @@ Usage:
         --ensembl-grch38  cdot-0.2.34.ensembl.GRCh38.json.gz \
         --refseq-allbuilds  cdot-0.2.34.all-builds-refseq-...json.gz \
         --ensembl-allbuilds cdot-0.2.34.all-builds-ensembl-...json.gz \
-        --build GRCh38 --other GRCh37 --sample 12000 --seed 1
+        --build GRCh38
 """
 
 import argparse
 import gzip
 import json
-import random
 import re
 from bisect import bisect_right
 from collections import Counter, defaultdict
@@ -49,9 +52,8 @@ from cdot.hgvs.version_safety import (
     _cds_gaps_safe,
     _cds_placement_safe,
     _cds_structure_safe,
-    cds_genomic_map,
+    _GAP_OP,
     intrinsic_cds_structure,
-    _genomic_at,
 )
 from facts_io import FACTS  # noqa: E402
 
@@ -79,80 +81,95 @@ def _by_acc(transcripts):
     return out
 
 
-def _sample(accs, n, seed):
-    accs = sorted(accs)
-    if n and n < len(accs):
-        accs = random.Random(seed).sample(accs, n)
-    return accs
+def _gapped_cds_map(t, build):
+    """The genomic coordinate of every CDS base of a version in one build, or None.
 
-
-def _preserved_fraction(a, b):
-    """Exact fraction of shared CDS offsets where two genomic maps agree (or None).
-
-    Uses the packaged cds_genomic_map signatures: unit-slope linear, so equality is
-    constant between breakpoints. 0.0 if contig/strand differ (whole-CDS relocation).
+    ``runs`` is a sorted list of ``(start, end, genomic)``: CDS offsets (0-based, end
+    exclusive) of bases aligned without a gap, and the genomic coordinate of the first.
+    Bases with no genomic coordinate (insertions in the transcript, or transcript bases no
+    exon aligns) are in no run.
     """
-    if a is None or b is None or a["has_gap"] or b["has_gap"]:
+    gb = t["genome_builds"].get(build)
+    if gb is None or t["stop_codon"] <= t["start_codon"]:
         return None
-    if a["contig"] != b["contig"] or a["strand"] != b["strand"]:
-        return 0.0
-    L = min(a["cds_len"], b["cds_len"])
-    if L <= 0:
+    sign = 1 if gb["strand"] == "+" else -1
+    cds_len = t["stop_codon"] - t["start_codon"]
+    runs = []
+    for g_start, g_end, _exon_id, tx_start, tx_end, gap in gb["exons"]:
+        if None in (g_start, g_end, tx_start, tx_end):
+            return None
+        offset = tx_start - 1 - t["start_codon"]
+        genomic = g_start if sign == 1 else g_end - 1
+        for op, length in _GAP_OP.findall(gap or f"M{tx_end - tx_start + 1}"):
+            length = int(length)
+            if op == "M":
+                start, end = max(offset, 0), min(offset + length, cds_len)
+                if start < end:
+                    runs.append((start, end, genomic + sign * (start - offset)))
+            if op != "D":  # D is genome only
+                offset += length
+            if op != "I":  # I is transcript only
+                genomic += sign * length
+    if not runs:
         return None
-    bps = sorted({0, L}
-                 | {o for o, _g in a["segs"] if 0 < o < L}
-                 | {o for o, _g in b["segs"] if 0 < o < L})
-    same = total = 0
-    for x0, x1 in zip(bps, bps[1:]):
-        length = x1 - x0
-        if length <= 0:
-            continue
-        total += length
-        if _genomic_at(a, x0) == _genomic_at(b, x0):
-            same += length
-    return same / total if total else None
+    return {"contig": gb["contig"], "sign": sign, "cds_len": cds_len, "runs": sorted(runs)}
+
+
+def _compared_runs(a, b):
+    """List of (start, end, same) over the CDS offsets that have a genomic coordinate in both
+    versions. Both maps are unit slope within a run, so one base decides each."""
+    same_place = (a["contig"], a["sign"]) == (b["contig"], b["sign"])
+    compared = []
+    i = j = 0
+    while i < len(a["runs"]) and j < len(b["runs"]):
+        a_start, a_end, a_genomic = a["runs"][i]
+        b_start, b_end, b_genomic = b["runs"][j]
+        start, end = max(a_start, b_start), min(a_end, b_end)
+        if start < end:
+            same = same_place and (a_genomic + a["sign"] * (start - a_start)
+                                   == b_genomic + b["sign"] * (start - b_start))
+            compared.append((start, end, same))
+        if a_end <= b_end:
+            i += 1
+        else:
+            j += 1
+    return compared
+
+
+def _preserved_fraction(compared):
+    """Fraction of the compared CDS bases with the same genomic coordinate (None if none are)."""
+    total = sum(end - start for start, end, _same in compared)
+    if not total:
+        return None
+    return sum(end - start for start, end, same in compared if same) / total
 
 
 N_BINS = 10
 
 
-def _preserved_by_decile(a, b, n_bins=N_BINS):
-    """Per-decile (preserved, total) coding-base counts over the shared CDS.
+def _preserved_by_decile(compared, overlap, n_bins=N_BINS):
+    """Per-decile (preserved, total) counts of compared bases over the shared CDS.
 
-    Same breakpoint walk as :func:`_preserved_fraction`, with the decile edges
-    added as extra breakpoints so no segment spans a bin. Bin 0 is the 5'-most
-    tenth of the shared CDS, bin ``n_bins - 1`` the 3'-most. Returns ``None`` in
-    exactly the cases _preserved_fraction returns ``None``; a contig/strand
-    relocation (whole-CDS drift) yields zero preserved bases in every bin.
+    Runs are split at the decile edges. Bin 0 is the 5'-most tenth of the shared CDS, bin
+    ``n_bins - 1`` the 3'-most.
     """
-    if a is None or b is None or a["has_gap"] or b["has_gap"]:
-        return None
-    L = min(a["cds_len"], b["cds_len"])
-    if L <= 0:
-        return None
-    relocated = a["contig"] != b["contig"] or a["strand"] != b["strand"]
-    edges = [i * L // n_bins for i in range(1, n_bins)]
-    bps = sorted({0, L} | set(edges)
-                 | {o for o, _g in a["segs"] if 0 < o < L}
-                 | {o for o, _g in b["segs"] if 0 < o < L})
+    edges = [i * overlap // n_bins for i in range(1, n_bins)]
     pres = [0] * n_bins
     tot = [0] * n_bins
-    for x0, x1 in zip(bps, bps[1:]):
-        length = x1 - x0
-        if length <= 0:
-            continue
-        bin_ = bisect_right(edges, x0)
-        tot[bin_] += length
-        if not relocated and _genomic_at(a, x0) == _genomic_at(b, x0):
-            pres[bin_] += length
+    for start, end, same in compared:
+        points = [start] + [e for e in sorted(set(edges)) if start < e < end] + [end]
+        for x0, x1 in zip(points, points[1:]):
+            bin_ = bisect_right(edges, x0)
+            tot[bin_] += x1 - x0
+            if same:
+                pres[bin_] += x1 - x0
     return pres, tot
 
 
-def drift_stats(transcripts, build, sample, seed):
+def drift_stats(transcripts, build):
     """Single-build drift, per-variant safety and concentration for one consortium."""
     by_acc = _by_acc(transcripts)
     multi = {a: v for a, v in by_acc.items() if len(v) > 1}
-    accs = _sample(multi, sample, seed)
 
     pairs = 0
     preserving = full_drift = partial_drift = 0
@@ -163,33 +180,29 @@ def drift_stats(transcripts, build, sample, seed):
     }
     acc_drifts = Counter()
     acc_seen = set()
-    for acc in accs:
+    for acc in sorted(multi):
         vs = sorted(multi[acc])
-        maps = {v: cds_genomic_map(multi[acc][v], build) for v in vs}
+        maps = {v: _gapped_cds_map(multi[acc][v], build) for v in vs}
         maps = {v: m for v, m in maps.items() if m is not None}
         vs = sorted(maps)
         for lo, hi in zip(vs, vs[1:]):
             a, b = maps[lo], maps[hi]
-            if a["has_gap"] or b["has_gap"]:
-                continue
-            frac = _preserved_fraction(a, b)
+            compared = _compared_runs(a, b)
+            frac = _preserved_fraction(compared)
             if frac is None:
                 continue
             pairs += 1
             acc_seen.add(acc)
             overlap = min(a["cds_len"], b["cds_len"])
-            bases_total += overlap
-            bases_pres += round(frac * overlap)
-            dec = _preserved_by_decile(a, b)
-            if dec is not None:
-                dec_pres, dec_tot = dec
-                for i in range(N_BINS):
-                    deciles["all_pres"][i] += dec_pres[i]
-                    deciles["all_tot"][i] += dec_tot[i]
+            dec_pres, dec_tot = _preserved_by_decile(compared, overlap)
+            bases_total += sum(dec_tot)
+            bases_pres += sum(dec_pres)
+            for i in range(N_BINS):
+                deciles["all_pres"][i] += dec_pres[i]
+                deciles["all_tot"][i] += dec_tot[i]
                 if 0.0 < frac < 1.0:
-                    for i in range(N_BINS):
-                        deciles["partial_pres"][i] += dec_pres[i]
-                        deciles["partial_tot"][i] += dec_tot[i]
+                    deciles["partial_pres"][i] += dec_pres[i]
+                    deciles["partial_tot"][i] += dec_tot[i]
             if frac == 1.0:
                 preserving += 1
             elif frac == 0.0:
@@ -210,6 +223,7 @@ def drift_stats(transcripts, build, sample, seed):
         return round(100 * x / pairs, 1) if pairs else 0.0
 
     stats = {
+        "accessions": n_acc,
         "pairs": pairs,
         "moved_pairs": full_drift + partial_drift,
         "moved_pct": pct(full_drift + partial_drift),
@@ -251,39 +265,46 @@ def positional_facts(label, deciles):
     return facts
 
 
-def crossbuild_stats(transcripts, build, other, sample, seed):
+def crossbuild_stats(transcripts, build):
     """Structure portability (X2), the share of drift each step of the shipped check refuses
     (X4), and how many of the pairs that did not move the check refuses."""
     by_acc = _by_acc(transcripts)
-    accs = _sample([a for a, v in by_acc.items() if len(v) > 1], sample, seed)
 
-    x2_same = x2_total = 0
+    portable = portable_total = 0
+    portable_builds = set()
     drift = drift_struct_flagged = drift_flagged = 0
     unmoved = unmoved_flagged = 0
     same_struct = same_struct_preserved = 0
-    for acc in accs:
+    for acc in sorted(by_acc):
         vmap = by_acc[acc]
-        for v, t in vmap.items():
-            if build in t["genome_builds"] and other in t["genome_builds"]:
-                sb = intrinsic_cds_structure(t, build)
-                so = intrinsic_cds_structure(t, other)
-                if sb is not None and so is not None:
-                    x2_total += 1
-                    if sb == so:
-                        x2_same += 1
+        for t in vmap.values():
+            structures = {b: intrinsic_cds_structure(t, b) for b in t["genome_builds"]}
+            structures = {b: s for b, s in structures.items() if s is not None}
+            if len(structures) > 1:
+                portable_builds |= structures.keys()
+                portable_total += 1
+                first, *rest = structures.values()
+                portable += all(s == first for s in rest)
         vs = sorted(vmap)
         for lo, hi in zip(vs, vs[1:]):
-            a = cds_genomic_map(vmap[lo], build)
-            b = cds_genomic_map(vmap[hi], build)
-            if a is None or b is None or a["has_gap"] or b["has_gap"]:
+            a = _gapped_cds_map(vmap[lo], build)
+            b = _gapped_cds_map(vmap[hi], build)
+            if a is None or b is None:
                 continue
-            frac = _preserved_fraction(a, b)
+            compared = _compared_runs(a, b)
+            frac = _preserved_fraction(compared)
             if frac is None:
                 continue
+            # The check is per position and refuses every position after one it refuses for a
+            # gap. So a pair that moved is judged at the first base that moved (refused there,
+            # refused at all of them), one that did not at the last shared CDS base (accepted
+            # there, accepted everywhere).
+            first_moved = next((start + 1 for start, _end, same in compared if not same), None)
+            cited_position = f"{first_moved or min(a['cds_len'], b['cds_len'])}="
             # The steps of the shipped check (cdot.hgvs.version_safety), in its order.
             pair = (vmap[lo], vmap[hi], build)
             struct_safe = _cds_structure_safe(*pair)[0]
-            safe = struct_safe and _cds_gaps_safe(*pair)[0] and _cds_placement_safe(*pair)[0]
+            safe = struct_safe and _cds_gaps_safe(*pair, cited_position)[0] and _cds_placement_safe(*pair)[0]
             if frac < 1.0:
                 drift += 1
                 drift_struct_flagged += not struct_safe
@@ -297,7 +318,9 @@ def crossbuild_stats(transcripts, build, other, sample, seed):
                     same_struct_preserved += 1
 
     return {
-        "struct_portable_pct": round(100 * x2_same / x2_total, 1) if x2_total else 0.0,
+        "struct_portable_pct": round(100 * portable / portable_total, 1) if portable_total else 0.0,
+        "struct_portable_n": portable_total,
+        "struct_portable_builds": len(portable_builds),
         "drift_struct_flagged_pct": round(100 * drift_struct_flagged / drift, 1) if drift else 0.0,
         "drift_flagged_pct": round(100 * drift_flagged / drift, 1) if drift else 0.0,
         "check_moved_pairs": drift,
@@ -317,18 +340,15 @@ def main():
     ap.add_argument("--refseq-allbuilds", default="")
     ap.add_argument("--ensembl-allbuilds", default="")
     ap.add_argument("--build", default="GRCh38")
-    ap.add_argument("--other", default="GRCh37")
-    ap.add_argument("--sample", type=int, default=12000)
-    ap.add_argument("--seed", type=int, default=1)
     args = ap.parse_args()
 
-    facts = {"sample_n": args.sample, "build": args.build}
-    pos_facts = {"sample_n": args.sample, "build": args.build}
+    facts = {"build": args.build}
+    pos_facts = {"build": args.build}
 
     for label, path in (("refseq", args.refseq_grch38), ("ensembl", args.ensembl_grch38)):
         if path and Path(path).exists():
             print(f"drift: loading {path} ...", flush=True)
-            d, deciles = drift_stats(_load(path), args.build, args.sample, args.seed)
+            d, deciles = drift_stats(_load(path), args.build)
             for k, v in d.items():
                 facts[f"{label}_{k}"] = v
             pos_facts.update(positional_facts(label, deciles))
@@ -336,7 +356,7 @@ def main():
     for label, path in (("refseq", args.refseq_allbuilds), ("ensembl", args.ensembl_allbuilds)):
         if path and Path(path).exists():
             print(f"crossbuild: loading {path} ...", flush=True)
-            d = crossbuild_stats(_load(path), args.build, args.other, args.sample, args.seed)
+            d = crossbuild_stats(_load(path), args.build)
             for k, v in d.items():
                 facts[f"{label}_{k}"] = v
 
@@ -347,7 +367,7 @@ def main():
     for k, v in facts.items():
         print(f"  {k}: {v}")
 
-    if len(pos_facts) > 2:  # got at least one single-build file
+    if len(pos_facts) > 1:  # got at least one single-build file
         pos_out = Path("output/facts/positional_drift.csv")
         FACTS.write(pos_out, pos_facts)
         print(f"Written: {pos_out}")

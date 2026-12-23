@@ -1,11 +1,11 @@
 Class,Queries,What it is (*example*)
-No reference,316 (33.8%),"a bare variant body, no transcript/gene/accession: `c.68_69delAG`"
-Truncated,274 (29.3%),"cut off before a complete variant: `NM_000059.4:c.68_69` (range, no edit)"
-Grammar gap,91 (9.7%),legitimate HGVS the biocommons grammar rejects: `NM_000059.4:c.(67+1_68-1)_(70+1_71-1)del` (uncertain-range deletion)
-Concatenated,73 (7.8%),"extra characters before or after a complete variant, or several run together: `NM_000059.4:c.68delAG;c.70A>G`"
-Edit syntax,49 (5.2%),malformed or non-standard edit operation: `NM_000059.4:c.68AG>T` (multi-base reference in a substitution)
-Bad accession,40 (4.3%),"misplaced or truncated version, or a missing prefix with no unique data match: `NM_000059/4:c.68del` (slash in place of the version dot)"
-Insertion (length only),40 (4.3%),"an insertion given as a base count, not a sequence: `NM_000059.4:c.68_69ins5` (position and length recoverable; inserted bases not)"
-Wrong character,28 (3.0%),"one character mistyped, extra or missing: `NM_000059.4:c.68A?G` (`?` in place of `>`)"
-Brackets,10 (1.1%),unbalanced or unneeded brackets in the variant: `NM_000059.4:c.[68A>G` (bracket not closed)
-Other,13 (1.4%),"fits none of the other classes, usually several unrelated errors in one string"
+No reference,316 (35.6%),"a bare variant body, no transcript/gene/accession: `c.68_69delAG`"
+Truncated,275 (31.0%),"cut off before a complete variant: `NM_000059.4:c.68_69` (range, no edit)"
+Grammar gap,90 (10.1%),legitimate HGVS the biocommons grammar rejects: `NM_000059.4:c.(67+1_68-1)_(70+1_71-1)del` (uncertain-range deletion)
+Concatenated,57 (6.4%),"extra characters before or after a complete variant, or several run together: `NM_000059.4:c.68delAG;c.70A>G`"
+Edit syntax,42 (4.7%),malformed or non-standard edit operation: `NM_000059.4:c.68AG>T` (multi-base reference in a substitution)
+Insertion (length only),40 (4.5%),"an insertion given as a base count, not a sequence: `NM_000059.4:c.68_69ins5` (position and length recoverable; inserted bases not)"
+Wrong character,27 (3.0%),"one character mistyped, extra or missing: `NM_000059.4:c.68A?G` (`?` in place of `>`)"
+Bad accession,26 (2.9%),"misplaced or truncated version, or a missing prefix with no unique data match: `NM_000059/4:c.68del` (slash in place of the version dot)"
+Brackets,5 (0.6%),unbalanced or unneeded brackets in the variant: `NM_000059.4:c.[68A>G` (bracket not closed)
+Other,10 (1.1%),"fits none of the other classes, usually several unrelated errors in one string"
