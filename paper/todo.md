@@ -17,10 +17,12 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
 
 None of the statements is in the paper yet. Details in `bioinformatics_submission_guide.md`.
 
-- ORCID iD for the submitting author (his is on the Shariant paper's record); the others to collect.
+- ORCID iDs, to enter at submission: Lawrence 0000-0001-5464-5830, Tudini 0000-0002-5834-7862,
+  Andrews 0009-0005-2142-777X, Litster 0000-0001-8638-6271, Kok 0000-0002-3181-7852,
+  Spurdle 0000-0003-1337-7897, Scott 0000-0002-5813-631X.
 - Funding (funders and grant numbers) and Conflict of interest.
 - Whether to add the NCBI RefSeq and Ensembl teams to `acknowledgements.md`.
-- Grace Pendlebury (acknowledgements): confirm the spelling and agreement to be named.
+- Grace Pendlebury (acknowledgements): confirm agreement to be named.
 - Corresponding author is him: confirm with Scott and Spurdle.
 - Data availability. The draft in the guide covers the data files; add the code, the ClinVar inputs, and
   that the search and Shariant corpora are private with aggregate counts in the repository.
