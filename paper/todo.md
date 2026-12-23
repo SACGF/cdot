@@ -5,9 +5,42 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
 
 ## Next
 
-1. Rebuild, then update the Google Docs (main and supplement), where the co-authors are commenting.
+1. He retypes Claude's wording (next section), one passage at a time.
+2. Rebuild, then update the Google Docs (main and supplement), where the co-authors are commenting.
    Keep the comments export out of this repo, which is public.
-2. Pangram, Zenodo, submit.
+3. Statements, Zenodo, cover letter (below), Pangram, submit.
+
+## Claude's wording, for him to retype
+
+The journal says "It is not acceptable to use LLMs or related technologies to draft papers", and the AI
+statement says the writing is human. For each: show the current text with what is before and after it, and say what
+it needs to say. No replacement prose. He types it, then the facts go in. Delete the line when done.
+
+Main text:
+
+- [ ] Introduction, the paragraph "VariantValidator extends UTA (VVTA) to ...". Must keep: the 2 counts, same schema
+  as UTA so it works with biocommons hgvs, and that it needs a local Postgres database (the Discussion relies on this).
+  The 249 scaffold-only versions can go. Shown to him 2026-12-23, waiting for his text.
+- [ ] Methods, JSON format, 1 sentence: "The schema remains the same for a single or multiple build file, ...".
+- [ ] Methods, Version substitution: "(before the variant)" after "alignment gaps".
+- [ ] Methods, Evaluation, web services, the paragraph "To benchmark performance, we timed each of the ... requests above".
+  Must keep: median time per request, the batch sizes and replicates, no pair sent twice (server caches).
+- [ ] Results, Throughput, 1 sentence: "They also need a request for every HGVS, while cdot REST fetches each
+  transcript once and resolves HGVS locally ...".
+- [ ] Table 1 caption: "Each alignment is counted once, under the source it was taken from, ...".
+- [ ] Table 2 caption. Must keep: median (IQR), replicates, same pairs, engine and sequences, public UTA on fewer pairs, both dates.
+- [ ] Table 3 caption. Must keep: what the last 2 columns count, and why the counts add up to more than the total.
+- [ ] Figure 1 caption, A and B.
+
+Supplement, all of it (`supplementary.md`, about 6,750 words without the tables). Cutting is easier than retyping, so
+ask first which sections he wants to keep. Words per section:
+
+- [ ] Methods: Data sources and generation (630), JSON format (160), HGVS string cleaning (290), Canonical transcript
+  selection (180), Version substitution (560), Access and client libraries (350), Evaluation (1,560)
+- [ ] Results: Current-version ClinVar check (190), Transcript versions cited in ClinVar submissions (470), Shariant (30),
+  What cleaning could not fix (130), Injection control (80), How transcript versions drift (260)
+- [ ] Captions and notes: Tables S1 to S3 (80), S4 (360), S5 (380), S6 (190), S7 (430), S8 (50), S9 (110), Figures S1 (150)
+  and S2 (100)
 
 ## Before submission (needs facts from him)
 
@@ -24,10 +57,9 @@ Conflict of interest is in the paper, the other statements are not. Details in `
 - Zenodo has only the source code zip of `data_v0.2.42` (10.5281/zenodo.25528005, made by the GitHub link, marked
   MIT), not the JSON.gz files. Upload those as a dataset of their own (CC0). A GitHub release of `v0.3.0` archives the code.
 - AI use statement: his wording, in Methods or Acknowledgements and in the cover letter, detail in the supplement.
-  The journal does not accept papers drafted by an LLM. Worded by Claude in the main text, for him to retype: the
-  sentences `rewrite/outline.md` marks "Claude's wording", and the captions of Figure 1 and Tables 2 and 3.
-  The supplement is AI text.
-- Cover letter: first draft in `cdot_private` (`submission/cover_letter.md`). To add: why Bioinformatics, the supplement's AI use, his biocommons link, reviewers confirmed.
+  From him (2026-12-23): from 2026 he used Claude Code to write code and the paper analysis pipelines, the paper was
+  checked by AI, the writing is human. True once the section above is done.
+- Cover letter: first draft in `cdot_private` (`submission/cover_letter.md`). To add: why Bioinformatics, the supplement's AI use, his biocommons link.
 - Archive the code (`v0.2.43` and `v0.3.0`) on Zenodo, and fill `[Zenodo DOI]` in `abstract.md`.
 
 After submission: delete `rewrite/outline.md` and the line in `AGENTS.md` that points to it.
