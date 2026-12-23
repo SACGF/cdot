@@ -69,10 +69,6 @@ assert = "search_residual.failing_n == cleaning_corpus.residual_n + 1"
 message = "The worksheet holds the residual plus the one query only the provider-verified prefix restoration rescues"
 
 [[ok]]
-quote = "the first version that compares alignment gaps only up to the variant's position"
-reason = "describes what the check compares (cdot 0.3.0 changelog, #357), not a measured share"
-
-[[ok]]
 quote = "or fewer where given"
 reason = "method wording: the row gives the number of cases where it is under 200"
 

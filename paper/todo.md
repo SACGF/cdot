@@ -28,7 +28,8 @@ Main text:
 - [ ] Results, Throughput, 1 sentence: "They also need a request for every HGVS, while cdot REST fetches each
   transcript once and resolves HGVS locally ...".
 - [ ] Table 1 caption: "Each alignment is counted once, under the source it was taken from, ...".
-- [ ] Table 2 caption. Must keep: median (IQR), replicates, same pairs, engine and sequences, public UTA on fewer pairs, both dates.
+- [ ] Table 2 caption. Must keep: median (IQR), replicates, same pairs, engine and sequences, public UTA on fewer
+  pairs and pooled over its runs (number and dates), both other dates.
 - [ ] Table 3 caption. Must keep: what the last 2 columns count, and why the counts add up to more than the total.
 - [ ] Figure 1 caption, A and B.
 
@@ -36,7 +37,7 @@ Supplement, all of it (`supplementary.md`). Cut on 2026-12-23 from 6,700 words t
 his feedback. The detail that was cut is in `notes/evaluation_details.md`, linked from the supplement. He says what
 else can go, then retypes what is left:
 
-- [ ] Methods: Version substitution, Evaluation.
+- [ ] Methods: Evaluation.
 - [ ] Results: Transcript versions cited in ClinVar submissions, How transcript versions drift
 - [ ] Captions and notes: Tables S1 to S5, Figure S1
 
@@ -58,7 +59,7 @@ Conflict of interest is in the paper, the other statements are not. Details in `
   From him (2026-12-23): from 2026 he used Claude Code to write code and the paper analysis pipelines, the paper was
   checked by AI, the writing is human. True once the section above is done.
 - Cover letter: first draft in `cdot_private` (`submission/cover_letter.md`). To add: why Bioinformatics, the supplement's AI use, his biocommons link.
-- Archive the code (`v0.2.43` and `v0.3.0`) on Zenodo, and fill `[Zenodo DOI]` in `abstract.md`.
+- Archive the code (`v0.3.0`) on Zenodo, and fill `[Zenodo DOI]` in `abstract.md`.
 
 After submission: delete `rewrite/outline.md` and the line in `AGENTS.md` that points to it.
 

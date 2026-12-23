@@ -18,6 +18,8 @@ Methodology (Results R3 / Methods):
   * Reported: median and IQR (Q1-Q3) of per-pass throughput.
   * Public remote UTA is ~0.1 HGVS/s, so a full-size pass is impractical; it is
     measured on the first UTA_REMOTE_N pairs of the same set (documented in Methods).
+    Its speed differs between days, so its row is the median and IQR of the medians of
+    several runs (see pooled_uta_remote()).
   * The local JSON file's size on disk and the memory the provider holds once loaded
     (see file_facts()).
   * For the network rows: round trips per HGVS (HTTP requests for REST, SQL queries for
@@ -35,19 +37,20 @@ Usage:
     python paper/scripts/compute_benchmark.py \
         --refseq-grch38 cdot.refseq.grch38.json.gz \
         [--uta-uri postgresql://postgres@127.0.0.1:5433/uta/uta_20241220] \
-        [--skip-uta-remote --uta-remote-from paper/empirical_results/benchmark.csv]
-        [--uta-remote-fallback paper/empirical_results/benchmark.csv]
+        [--uta-remote-runs paper/empirical_results/benchmark_uta_remote_runs.csv]
 
-    # only the public remote UTA rows, to carry into a later run with --uta-remote-from
+    # only the public remote UTA rows: one run, to add as a row of benchmark_uta_remote_runs.csv
     python paper/scripts/compute_benchmark.py --only-uta-remote --out uta_remote.csv
 
-    # recompute only the derived facts of an existing benchmark.csv (no benchmarking)
+    # recompute only the derived facts of an existing benchmark.csv (no benchmarking), after
+    # pooling the public remote UTA runs again if --uta-remote-runs is given
     python paper/scripts/compute_benchmark.py --derive-only paper/empirical_results/benchmark.csv
 
 Requires: hgvs, cdot, a local SeqRepo (HGVS_SEQREPO_DIR).
 """
 
 import argparse
+import csv
 import functools
 import os
 import socket
@@ -64,7 +67,7 @@ from urllib.parse import urlparse
 # layer, dominates every row.
 os.environ.setdefault("SEQREPO_FD_CACHE_MAXSIZE", "128")
 
-from facts_io import FACTS, carry_over  # noqa: E402
+from facts_io import FACTS  # noqa: E402
 from vibepaper.facts import read_facts  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -73,9 +76,6 @@ DEFAULT_PAIRS = REPO_ROOT / "tests/test_data/clinvar_hgvs/clinvar_hgvs_500.tsv"
 N_REPEATS = 5
 UTA_REMOTE_URL = "postgresql://anonymous:anonymous@uta.biocommons.org/uta/uta_20241220"
 UTA_REMOTE_N = 25   # public remote UTA is ~0.1 HGVS/s; a 500-pair pass is impractical
-UTA_REMOTE_FACTS = ["uta_remote_tps", "uta_remote_tps_q1", "uta_remote_tps_q3", "uta_remote_n",
-                    "uta_remote_queries_per_hgvs", "uta_remote_round_trip_ms",
-                    "uta_remote_tcp_connect_ms", "uta_remote_wait_pct"]
 # The connection to the public UTA has gone silent mid-run and never come back. TCP keepalives and a
 # user timeout make a dead socket fail within about a minute, and statement_timeout bounds a query, so a
 # stuck query raises (hgvs reconnects and retries it once) and the pair counts as an error
@@ -126,10 +126,29 @@ def derived(tps):
     return out
 
 
-def derive_only(csv_path):
+def pooled_uta_remote(runs_csv):
+    """The public remote UTA rows from every run in runs_csv (a row per run, tps being the
+    median of its passes; a blank was not measured): the median and IQR of the runs."""
+    with open(runs_csv, newline="") as f:
+        runs = list(csv.DictReader(f))
+    tps = [float(run["tps"]) for run in runs]
+    q1, median, q3 = statistics.quantiles(tps, n=4, method="inclusive")
+    facts = {"uta_remote_tps": round(median, 4), "uta_remote_tps_q1": round(q1, 4),
+             "uta_remote_tps_q3": round(q3, 4), "uta_remote_n": UTA_REMOTE_N,
+             "uta_remote_runs_n": len(runs),
+             "uta_remote_first_date": min(run["date"] for run in runs),
+             "uta_remote_last_date": max(run["date"] for run in runs)}
+    for name in ("queries_per_hgvs", "round_trip_ms", "tcp_connect_ms", "wait_pct"):
+        facts[f"uta_remote_{name}"] = round(statistics.median(float(run[name]) for run in runs if run[name]), 3)
+    return facts
+
+
+def derive_only(csv_path, uta_remote_runs=None):
     """Rewrite csv_path with its derived facts recomputed from the (rounded) medians
     it holds. A full run derives them from the unrounded medians instead."""
     facts = read_facts(csv_path)
+    if uta_remote_runs:
+        facts.update(pooled_uta_remote(uta_remote_runs))
     facts.update(derived({k: float(v) for k, v in facts.items()
                           if k.endswith(("_tps", "_round_trip_ms", "_per_hgvs", "_wait_pct"))}))
     FACTS.write(csv_path, facts)
@@ -337,9 +356,9 @@ def uta_remote_facts(hp, pairs, seqfetcher, repeats):
     print(f"(public remote UTA measured on the first {len(remote_pairs)} pairs of the same set)")
     r = run_config("UTA public remote", make_uta_remote, hp, remote_pairs,
                    repeats, warmup=False, calls=calls)
-    facts.update(uta_remote_tps=round(r["median"], 2),
-                 uta_remote_tps_q1=round(r["q1"], 2),
-                 uta_remote_tps_q3=round(r["q3"], 2),
+    facts.update(uta_remote_tps=round(r["median"], 4),
+                 uta_remote_tps_q1=round(r["q1"], 4),
+                 uta_remote_tps_q3=round(r["q3"], 4),
                  uta_remote_n=len(remote_pairs),
                  uta_remote_queries_per_hgvs=r["round_trips_per_hgvs"],
                  uta_remote_wait_pct=r["wait_pct"],
@@ -353,22 +372,18 @@ def main():
     parser.add_argument("--uta-uri", default=None, help="local UTA PostgreSQL URI")
     parser.add_argument("--pairs", default=str(DEFAULT_PAIRS), help="fixed (g.HGVS, c.HGVS) pair set")
     parser.add_argument("--repeats", type=int, default=N_REPEATS)
-    parser.add_argument("--skip-uta-remote", action="store_true",
-                        help="skip the (slow, ~25 min) public remote UTA rows")
-    parser.add_argument("--uta-remote-from", metavar="CSV",
-                        help="with --skip-uta-remote: take the public remote UTA rows, which do "
-                             "not depend on cdot, from this benchmark.csv of an earlier run")
-    parser.add_argument("--uta-remote-fallback", metavar="CSV",
-                        help="if the public remote UTA fails, take its rows from this benchmark.csv")
+    parser.add_argument("--uta-remote-runs", metavar="CSV",
+                        help="do not measure the (slow, ~25 min) public remote UTA rows, which do not "
+                             "depend on cdot: pool the runs in this CSV")
     parser.add_argument("--only-uta-remote", action="store_true",
-                        help="measure only the public remote UTA rows (for a later --uta-remote-from)")
+                        help="measure only the public remote UTA rows (one run, for a row of --uta-remote-runs)")
     parser.add_argument("--skip-rest", action="store_true", help="skip the REST configurations")
     parser.add_argument("--out", default="output/facts/benchmark.csv")
     parser.add_argument("--derive-only", metavar="CSV",
                         help="only recompute the derived facts of an existing benchmark.csv")
     args = parser.parse_args()
     if args.derive_only:
-        derive_only(args.derive_only)
+        derive_only(args.derive_only, args.uta_remote_runs)
         return
     if not args.refseq_grch38 and not args.only_uta_remote:
         parser.error("--refseq-grch38 is required")
@@ -462,21 +477,11 @@ def main():
                      uta_local_queries_per_hgvs=r["round_trips_per_hgvs"])
 
     # --- UTA public remote (subset: ~0.1 HGVS/s) -------------------------------
-    if not args.skip_uta_remote:
-        try:
-            r = uta_remote_facts(hp, pairs, shared_seqfetcher, args.repeats)
-        except (Exception, SystemExit) as e:
-            if not args.uta_remote_fallback:
-                raise
-            print(f"WARNING: public UTA failed ({e}): its rows are kept from {args.uta_remote_fallback}")
-            args.uta_remote_from = args.uta_remote_fallback
-        else:
-            facts.update(r)
-            medians["uta_remote_tps"] = r["uta_remote_median"]
-    if "uta_remote_tps" not in medians and args.uta_remote_from:
-        kept = read_facts(args.uta_remote_from)  # an older file may lack the newer rows
-        carry_over(facts, args.uta_remote_from, [f for f in UTA_REMOTE_FACTS if f in kept])
-        medians["uta_remote_tps"] = float(facts["uta_remote_tps"])
+    if args.uta_remote_runs:
+        facts.update(pooled_uta_remote(args.uta_remote_runs))
+    else:
+        facts.update(uta_remote_facts(hp, pairs, shared_seqfetcher, args.repeats))
+        medians["uta_remote_tps"] = facts["uta_remote_median"]
     facts.pop("uta_remote_median", None)
 
     out = Path(args.out)

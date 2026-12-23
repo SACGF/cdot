@@ -4,7 +4,7 @@ How the results in the paper were measured, and secondary results that are not i
 supplement. The scripts are in `paper/scripts/`, how to run them is in [`paper/README.md`](../README.md), and what
 each number was measured on is in [`PROVENANCE.md`](../empirical_results/PROVENANCE.md).
 
-Numbers here are from cdot 0.2.43 with data release 0.2.42, ClinVar 2026-12, UTA `uta_20241220` and VVTA
+Numbers here are from cdot 0.3.0 with data release 0.2.42, ClinVar 2026-12, UTA `uta_20241220` and VVTA
 `vvta_2025_02`, except where another version is given. **[private data]** marks aggregate counts from private
 production data, which a reader cannot regenerate.
 
@@ -48,7 +48,7 @@ swap for RefSeq but not Ensembl accessions, and accession casing for Ensembl but
 ### Version substitution
 
 The check and what it catches are in
-[`docs/transcript_version_safety.md`](../../docs/transcript_version_safety.md). These results used cdot 0.3.0.
+[`docs/transcript_version_safety.md`](../../docs/transcript_version_safety.md).
 
 `compute_version_stability.py` measures substitution safety on GRCh38, for each consortium, on every accession that
 cdot holds at 2 or more coding versions. Coding bases are compared when they have a genomic coordinate in both

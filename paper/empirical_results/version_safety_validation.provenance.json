@@ -1,5 +1,5 @@
 {
-  "command": "validate_safe_versions.py /data/clinvar/2026-12/remeasure/cdot-0.2.43_data-0.2.42/vcf_pass_cdot.csv --out output/facts/version_safety_validation.csv --show-changes --workers 4",
+  "command": "validate_safe_versions.py /data/clinvar/2026-12/remeasure/cdot-0.3.0_data-0.2.42/vcf_pass_cdot.csv --json /data/cdot/data_v0.2.42/cdot-0.2.42.refseq.GRCh38.json.gz --fasta /data/annotation/fasta/GCF_000001405.39_GRCh38.p13_genomic.fna.gz --out output/facts/version_safety_validation.csv --unresolved-out /data/clinvar/2026-12/remeasure/cdot-0.3.0_data-0.2.42/version_safety_unresolved.csv --refusals-out /data/clinvar/2026-12/remeasure/cdot-0.3.0_data-0.2.42/version_safety_refusals.csv --show-changes --workers 4",
   "date": "2026-12-23",
   "tools": {
     "cdot": "0.3.0"

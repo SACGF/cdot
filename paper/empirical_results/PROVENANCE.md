@@ -21,20 +21,20 @@ facts from the table pass them on (`write_pass_provenance` in `paper/scripts/fac
 
 The commands below are the ones the rules run, shown with the file names of the measurement.
 
-**Current snapshot (2026-12-22).** Every computed facts CSV (`COMPUTED_FACTS` in
+**Current snapshot (2026-12-23).** Every computed facts CSV (`COMPUTED_FACTS` in
 `paper/Snakefile`), `historical.csv`, the re-scored part of `web_services.csv` and the
-`*.provenance.json` sidecars come from a `remeasure` run with cdot 0.2.43 from PyPI, the
+`*.provenance.json` sidecars come from a `remeasure` run with cdot 0.3.0 from PyPI, the
 published data_v0.2.42, ClinVar 2026-12, `uta_20241220` and `vvta_2025_02` (the sidecars and
 `versions.csv` hold the versions), with `web_services: true` and `workers: 4`. The UTA and VVTA
 passes and the web services' answers are those of 2026-12-15: their inputs did not change. The
-public UTA rows of Table 2 were measured on their own, before the rest of the run. Figure S1
+public UTA row of Table 2 is pooled from 7 runs (see `benchmark.csv` below). Figure S1
 is drawn from these facts. The sections below give how each file is produced; where they give
 an older date or release, the numbers have since been replaced by this run.
 
-`version_stability.csv`, `positional_drift.csv` and `version_safety_validation.csv` were computed again
-on 2026-12-23 with cdot 0.3.0 from PyPI and the same data (see their sections), because 0.3.0 changes the
-version substitution check (#357). It changes no conversion code: the submitted pass run with it is
-byte for byte the 0.2.43 one, and the substitution test starts from the 0.2.43 VCF pass.
+0.3.0 changes the version substitution check (#357) and no conversion or cleaning code: its VCF and submitted
+passes are byte for byte those of 0.2.43, and only timings differ from the 2026-12-22 run. The frozen
+`cleaning_corpus.csv` was counted with 0.2.43. `clean_hgvs()` of 0.3.0 gives the same output for every string of
+that corpus (checked 2026-12-23).
 
 ---
 
@@ -239,7 +239,7 @@ more between days on this VM than between passes of one run: the 2026-11-05 run 
 JSON vs prefetched REST) stays in Table 1 / `benchmark.csv`.
 
 Derived row: `uta_remote_days` (`n_pairs` divided by `benchmark.csv`'s `uta_remote_tps`,
-in days: the same pass against the public remote UTA): 663 at 0.08 HGVS/s.
+in days: the same pass against the public remote UTA): 584 at 0.0913 HGVS/s.
 `benchmark_clinvar_pairs.py --derive-only --measured <measured rows> --out benchmark_clinvar_pairs.csv
 --benchmark-csv benchmark.csv` adds it to the measured rows (rule `benchmark_clinvar_pairs_facts`).
 
@@ -626,7 +626,18 @@ Ensembl transcripts are versioned, so they are counted: GRCh37 151,283 RefSeq an
 Ensembl, GRCh38 175,980 RefSeq and 195,857 Ensembl, no T2T. Left out, as for UTA:
 alignments to RefSeqGene (`NG_`) records (14,515 transcripts).
 
-### benchmark.csv
+### benchmark.csv, benchmark_uta_remote_runs.csv
+
+Current: 2026-12-23 with cdot 0.3.0, the public UTA row pooled. `benchmark_uta_remote_runs.csv` has a row for each
+run of the public UTA in which every pass finished without a connection error, `tps` being the median of its 5 passes
+over the first 25 pairs. The row in Table 2 is the median and IQR of those 7 medians (their mean is 0.104), and the
+round trip and query facts are the medians of the runs that measured them. The server, the schema (`uta_20241220`)
+and the pairs are the same in every run. In the runs of 2026-12-10 and 2026-12-12, 1 of the 25 pairs gave no data. The
+medians of 2026-12-10 to 2026-12-15 are recovered to 4 decimals from the ratios stored with them; the others were
+only stored to 2. Left out: 2 runs of 2026-12-14 and 2 of 2026-12-15 with connection errors, and the run of
+2026-12-13, whose median was overwritten (its log has only 1 decimal).
+
+The paragraphs below describe earlier snapshots.
 
 Measured 2026-12-12 (cdot 0.2.41 from PyPI, data_v0.2.40 GRCh38 RefSeq, cdotlib.org on data
 0.2.40, every row including the public UTA one). The prefetch row times the `prefetch()`

@@ -39,11 +39,6 @@ marked **[private data]** are aggregate counts from private production data. The
 stored as fixed values that a reader cannot regenerate. Every other result can be
 reproduced from public data with the scripts.
 
-**Version substitution.** The version substitution results were measured with cdot
-{{ version_safety_validation._prov.tools.cdot }}, the first version that compares alignment
-gaps only up to the variant's position. The other results were measured with cdot
-{{ versions.cdot_version }}. The conversion code is the same in both.
-
 **Throughput.** The Results estimate for a distant client gives each cdotlib.org request the
 public UTA's round trip time ({{ benchmark.uta_remote_round_trip_ms | int }} ms) in place of the
 {{ benchmark.cdot_rest_round_trip_ms | dp(1) }} ms measured, with the batch of

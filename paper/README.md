@@ -117,10 +117,10 @@ with more than one core it never runs two of them at once. On another machine pa
 `benchmark_clinvar_pairs`) run after everything else and need it idle. Snakemake stops at
 the first failed rule and a second run carries on from there. Do not use `--keep-going`.
 
-The public UTA server is not ours and is sometimes down. To measure its rows of Table 1 while
-it is up, run the `benchmark_uta_remote` target first (about 20 minutes): `benchmark` then
-uses that file. Without it, `benchmark` measures the server itself, and if that fails it keeps
-the committed public UTA rows and carries on (the log says `WARNING: public UTA failed`).
+The public UTA server is not ours, is sometimes down, and its speed differs between days. Its
+row of Table 2 is the median and IQR of the runs in `empirical_results/benchmark_uta_remote_runs.csv`,
+so `remeasure` does not call it. To add a run, make the `benchmark_uta_remote` target (about 20
+minutes) and add its values as a row.
 
 The config file (not committed, its paths are the machine's):
 
@@ -145,7 +145,6 @@ work_dir: /path/to/work            # pairs TSVs and pass tables, about 1.5 GB
 lovd_checker: /path/to/lovd-hgvs-checker/HGVS.php   # LOVD checker v1.2.2, needs PHP >= 7.4
 private_dir: /path/to/cdot_private                  # the private Shariant and search corpora
 vv_mutalyzer: true                 # the public VariantValidator and Mutalyzer services
-skip_uta_remote: true              # keep the committed public UTA rows of Table 1 (saves 20 min)
 workers: 4                         # processes per ClinVar pass (default 1), see below
 ```
 

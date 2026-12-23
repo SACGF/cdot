@@ -84,9 +84,10 @@ coordinate for these, so this only tests transcript availability).
 
 **Table 2. HGVS throughput by data provider**: median (interquartile range, IQR) HGVS/s with
 {{ benchmark.n_repeats | int }} replicates of the identical {{ benchmark.n_pairs | commas }}-pair ClinVar set,
-engine and sequence layer held constant (Methods). Public UTA uses first
-{{ benchmark.uta_remote_n | int }} pairs (measured on {{ benchmark.measured_date }}); web
-services were timed on new pairs (Methods, measured on {{ web_services.vv_service_date }}).
+engine and sequence layer held constant (Methods). cdot and local UTA were measured on
+{{ benchmark.measured_date }}. Public UTA uses first {{ benchmark.uta_remote_n | int }} pairs, and is the
+median (IQR) of {{ benchmark.uta_remote_runs_n | int }} runs from {{ benchmark.uta_remote_first_date }} to
+{{ benchmark.uta_remote_last_date }}; web services were timed on new pairs (Methods, measured on {{ web_services.vv_service_date }}).
 
 | Configuration | Throughput (HGVS/s), median (IQR) |
 |---|---|
