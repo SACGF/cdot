@@ -29,7 +29,7 @@ Main text:
   transcript once and resolves HGVS locally ...".
 - [ ] Table 1 caption: "Each alignment is counted once, under the source it was taken from, ...".
 - [ ] Table 2 caption. Must keep: median (IQR), replicates, same pairs, engine and sequences, public UTA on fewer
-  pairs and pooled over its runs (number and dates), both other dates.
+  pairs, as 7 runs of 5 replicates each with the median and IQR across the 7 runs, and their dates, both other dates.
 - [ ] Table 3 caption. Must keep: what the last 2 columns count, and why the counts add up to more than the total.
 - [ ] Figure 1 caption, A and B.
 
