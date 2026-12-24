@@ -122,6 +122,10 @@ unused_ok = [
     "clinvar.refseq_pct",
     "clinvar.ensembl_pct",
     "version_stability.build",
+    # how many transcripts are behind 2 causes in Table S1
+    "clinvar_vcf_residual.*_transcripts",
+    # the share of Table S2's queries a rule classified; the method note gives the counts
+    "search_residual.rule_pct",
     # in notes/evaluation_details.md and docs/transcript_version_safety.md, not in the paper
     "clinvar.n_refseq",
     "clinvar.n_ensembl",

@@ -54,7 +54,7 @@ library and ensuring we have the same result as NCBI. cdot was able to resolve
 {{ clinvar_vcf.matched_of_resolved_pct | pct(2) }} of those that resolved matched
 ClinVar's provided genomic (VCF) coordinates. The {{ clinvar_vcf.incorrect_pct | pct(2) }}
 that resolved to a different coordinate than ClinVar were mostly differences in indel
-representation, and paralog transcripts with multiple loci (Supplementary Table S1).
+representation (Supplementary Table S1).
 
 ClinVar regularly releases new VCV XMLs which contain historical submissions (of which
 {{ clinvar_submitted.version_not_current_pct | pct(1) }} used non-current transcript

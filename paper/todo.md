@@ -22,11 +22,6 @@ Supplement, all of it (`supplementary.md`). The detail cut on 2026-12-23 is in `
 from the supplement. Agreed with him 2026-12-24: Version substitution, How transcript versions drift and the old Table
 S4 are cut (Table S5 is now S4). Left to retype:
 
-- [ ] Methods, Evaluation: 1 sentence on how the "only 18% slower" estimate for a distant client was made.
-- [ ] Results, Transcript versions cited in ClinVar submissions: accuracy by period, and the residual with a pointer to
-  Table S4.
-- [ ] Table S1: shorter caption, and the cause descriptions in the table.
-- [ ] Table S2: shorter caption and method note, and the class descriptions in the table.
 - [ ] Table S3: shorter caption and last paragraph.
 - [ ] Table S4: caption, and the cause descriptions in the table.
 - [ ] Figure S1: much shorter caption.
@@ -59,6 +54,6 @@ After submission: delete `rewrite/outline.md` and the line in `AGENTS.md` that p
 ## Search corpus
 
 - When biocommons hgvs releases uncertain ranges (`c.(…)_(…)del`, #835, on main but not in 1.5.7 or
-  1.5.8rc1), update the Grammar gap row of Table S2 and recount it.
+  1.5.8rc1), update the "Valid HGVS, unsupported by biocommons" row of Table S2 and recount it.
 - Undecided: report rule vs hand agreement in the Table S2 method (DML classified 35
   strings a rule also decides, and agrees on 30) in place of "no second rating".

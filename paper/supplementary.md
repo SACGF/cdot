@@ -17,41 +17,38 @@
 
 ### Evaluation
 
-The Results estimate for a distant client gives each cdotlib.org request the
-public UTA's round trip time ({{ benchmark.uta_remote_round_trip_ms | int }} ms) in place of the
-{{ benchmark.cdot_rest_round_trip_ms | dp(1) }} ms measured, with the batch of
-{{ benchmark.n_pairs | int }} used here: a larger batch is slowed less.
+The estimate for geographically distant clients in results comes from the median of 20 minimal
+requests to each system on an open connection (GET of /capabilities for cdotlib.org and
+"SELECT 1" for public UTA). We swapped the {{ benchmark.cdot_rest_round_trip_ms | dp(1) }} ms for
+{{ benchmark.uta_remote_round_trip_ms | int }} ms.
 
 ## Supplementary Results
 
 ### Transcript versions cited in ClinVar submissions
 
-By submission date, cdot reproduced the coordinate for
-{{ clinvar_submitted.era_old_cdot_pct | pct(1) }} of the oldest (2008-2015) submissions,
-{{ clinvar_submitted.era_mid_cdot_pct | pct(1) }} of 2016-2020 and
-{{ clinvar_submitted.era_recent_cdot_pct | pct(1) }} of 2021-2026, while UTA reached
-{{ clinvar_submitted.era_old_uta_pct | pct(1) }},
-{{ clinvar_submitted.era_mid_uta_pct | pct(1) }} and
-{{ clinvar_submitted.era_recent_uta_pct | pct(1) }}: lowest on the oldest submissions, which
-cite the most superseded versions, and lower on the newest than on 2016-2020.
+Percentage of ClinVar historical pairs that resolved submitted c.HGVS to ClinVar's genomic
+coordinates by tool and submission date.
 
-The residual {{ clinvar_submitted.residual_pct | pct(1) }} after cleaning and version
-substitution ({{ clinvar_submitted.residual_n | commas }} of
-{{ clinvar_submitted.full_n | commas }}) is mostly descriptions that do not fit the cited
-version (Supplementary Table S4).
+| Submitted | Pairs | cdot | UTA | VVTA |
+|---|---:|---:|---:|---:|
+| 2008-2015 | {{ clinvar_submitted.era_old_n | commas }} | {{ clinvar_submitted.era_old_cdot_pct | pct(1) }} | {{ clinvar_submitted.era_old_uta_pct | pct(1) }} | {{ clinvar_submitted.era_old_vvta_pct | pct(1) }} |
+| 2016-2020 | {{ clinvar_submitted.era_mid_n | commas }} | {{ clinvar_submitted.era_mid_cdot_pct | pct(1) }} | {{ clinvar_submitted.era_mid_uta_pct | pct(1) }} | {{ clinvar_submitted.era_mid_vvta_pct | pct(1) }} |
+| 2021-2026 | {{ clinvar_submitted.era_recent_n | commas }} | {{ clinvar_submitted.era_recent_cdot_pct | pct(1) }} | {{ clinvar_submitted.era_recent_uta_pct | pct(1) }} | {{ clinvar_submitted.era_recent_vvta_pct | pct(1) }} |
+
+{{ clinvar_submitted.residual_pct | pct(1) }} of the pairs
+({{ clinvar_submitted.residual_n | commas }} of {{ clinvar_submitted.full_n | commas }}) still
+didn't match ClinVar coordinates after cleaning and version substitution. See Supplementary
+Table S4.
 
 ## Supplementary Tables
 
-### Table S1: ClinVar's current-version transcript HGVS resolved through cdot
+### Table S1: ClinVar's current-version transcript c.HGVS resolved via cdot
 
-Each pair is a transcript HGVS from the Name column of ClinVar's `variant_summary`
-(GRCh38 rows) and the allele's coordinate in ClinVar's VCF, joined on AlleleID. Each HGVS
-was resolved through cdot's RefSeq GRCh38 file (cdot {{ clinvar_vcf._prov.tools.cdot }},
-data release {{ clinvar_vcf._prov.tools.cdot_data }}; ClinVar
-{{ clinvar_vcf._prov.tools.clinvar }}) and scored as a VCF coordinate
-(CHROM/POS/REF/ALT) against ClinVar's VCF, so equivalent representations and ClinVar's
-tandem repeat and identity notations are not counted as differences. Percentages are of
-all {{ clinvar_vcf.n_pairs | commas }} pairs.
+The {{ clinvar_vcf.n_pairs | commas }} pairs are c.HGVS from the Name column from ClinVar's
+variant_summary ({{ clinvar_vcf._prov.tools.clinvar }}, GRCh38 rows) and the coordinate from
+the VCF, joined on AlleleID. They were resolved through cdot
+v{{ clinvar_vcf._prov.tools.cdot }}, data {{ clinvar_vcf._prov.tools.cdot_data }} and compared
+as VCF coordinates.
 
 | Outcome | Count | % |
 |---|---|---|
@@ -61,39 +58,31 @@ all {{ clinvar_vcf.n_pairs | commas }} pairs.
 | Unresolved (no data) | {{ clinvar_vcf.no_data | commas }} | |
 | Unresolved (input not parseable / convertible) | {{ clinvar_vcf.error | commas }} | |
 
-The {{ clinvar_vcf_residual.n_incorrect | commas }} coordinate differences by cause:
+Coordinate differences by cause ({{ clinvar_vcf_residual.n_incorrect | commas }} total)
 
 | Cause | Count |
 |---|---:|
-| Indel / left-alignment representation | {{ clinvar_vcf_residual.indel_mismatch | commas }} |
-| SNV in one of {{ clinvar_vcf_residual.snv_diff_pos_transcripts }} transcripts, mostly paralog and copy-number genes that map to more than one genomic locus | {{ clinvar_vcf_residual.snv_diff_pos | commas }} |
-| Transcript bases that align to neither of two adjacent exons, numbered differently by ClinVar ({{ clinvar_vcf_residual.unaligned_between_exons_transcripts | int }} transcripts) | {{ clinvar_vcf_residual.unaligned_between_exons | commas }} |
-| Allele much longer than ClinVar's, almost all c. ranges whose two ends lie in different exons | {{ clinvar_vcf_residual.long_cdot_allele | commas }} |
-| IUPAC ambiguity code (position matches, only the degenerate base differs) | {{ clinvar_vcf_residual.ambiguity_code_allele }} |
-| Identity or symbolic allele | {{ clinvar_vcf_residual.identity_or_symbolic }} |
+| Indel normalization | {{ clinvar_vcf_residual.indel_mismatch | commas }} |
+| SNV in transcripts with different positions (transcripts have alignment gaps, multiple loci, paralogs) | {{ clinvar_vcf_residual.snv_diff_pos | commas }} |
+| Transcript bases that don't align to adjacent exons | {{ clinvar_vcf_residual.unaligned_between_exons | commas }} |
+| Indels across 2 exons, biocommons hgvs includes intron bases | {{ clinvar_vcf_residual.long_cdot_allele | commas }} |
+| Ambiguous base (IUPAC) | {{ clinvar_vcf_residual.ambiguity_code_allele }} |
+| Identical / Reference alt | {{ clinvar_vcf_residual.identity_or_symbolic }} |
 
-### Table S2: Search queries that still fail to parse after cleaning, by class
+### Table S2: Search HGVS classes that fail to parse after cleaning
 
-Each of the {{ cleaning_corpus.residual_n | commas }} queries of the
-private search corpus that look like HGVS but still fail to parse after cleaning
-is given one class from a fixed
-set. The {{ cleaning_corpus.nonhgvs_n | int }} queries that are not HGVS are
-left out. Percentages are of the {{ cleaning_corpus.residual_n | commas }}.
+The {{ cleaning_corpus.residual_n | commas }} HGVS strings in the private search corpus that
+could not be cleaned were assigned to one of 9 classes (and "Other")
 
 <!-- include-csv: empirical_results/residual_taxonomy.csv
-  {align: {Class: left, Queries: right, "%": right, "What it is (*example*)": left}}
+  {align: {Class: left, Queries: right, "%": right, "Example (synthetic)": left}}
 -->
 
-*Method and limitation:* we wrote a script (`paper/scripts/classify_search_residual.py`) to
-classify the queries automatically where a simple rule decides the class. The rules
-classified {{ search_residual.rule_n | commas }} of the
-{{ search_residual.failing_n | commas }} queries that fail to parse after cleaning
-({{ search_residual.rule_pct | pct(1) }}). One author (DML) then classified the other
-{{ search_residual.hand_n | commas }} by hand ({{ search_residual.hand_strings_n | commas }}
-unique strings). A query with more than one problem was given the class of the first,
-reading left to right. There was no second rating, so no inter-rater agreement (κ) is
-reported. The examples are synthesised from public `NM_000059.4`, and no
-corpus string is reproduced.
+*Methods and limitations:* HGVS strings that still could not be parsed after cleaning were
+assigned to a single class (first used if multiple problems). A script
+(classify_search_residual.py) was able to classify {{ (search_residual.rule_n - 1) | commas }} and one
+author (DML) then classified the remaining by hand ({{ search_residual.hand_n | commas }} total,
+{{ search_residual.hand_strings_n | commas }} unique).
 
 ### Table S3: Recovery of injected errors, by error type
 

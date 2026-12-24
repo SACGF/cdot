@@ -19,22 +19,6 @@ quote = "The curve falls only slightly … because most pairs that move move the
 assert = "0 < positional_drift.refseq_all_decile1_pct - positional_drift.refseq_all_decile10_pct < 2 and 0 < positional_drift.ensembl_all_decile1_pct - positional_drift.ensembl_all_decile10_pct < 2 and version_stability.refseq_full_drift_pct > version_stability.refseq_partial_drift_pct and version_stability.ensembl_full_drift_pct > version_stability.ensembl_partial_drift_pct"
 message = "Figure S1B: 'falls only slightly' (under 2 points) and 'most pairs that move move the whole CDS'"
 
-# Moved with the Supplementary Results from results.md.
-
-[[claim]]
-quote = "lowest on the oldest submissions ... and lower on the newest than on 2016-2020"
-assert = "clinvar_submitted.era_old_uta_pct < clinvar_submitted.era_recent_uta_pct < clinvar_submitted.era_mid_uta_pct"
-message = "UTA by era: 'lowest on the oldest submissions ... and lower on the newest than on 2016-2020'"
-
-[[claim]]
-quote = "is mostly descriptions that do not fit the cited version"
-assert = "clinvar_submitted_residual.position_out_of_bounds + clinvar_submitted_residual.reference_mismatch + clinvar_submitted_residual.grammar_unsupported > clinvar_submitted_residual.n_residual / 2"
-message = "'The residual ... is mostly descriptions that do not fit the cited version' (position, base or notation)"
-
-[[ok]]
-quote = "a larger batch is slowed less"
-reason = "arithmetic, not a measurement: a batch makes one request, so the added round trip is spread over more HGVS"
-
 [[ok]]
 quote = "**(A)** Only the pairs where some coding bases move and others do not"
 reason = "method wording: which pairs panel A shows"

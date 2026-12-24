@@ -258,7 +258,8 @@ facts; edit the CSV to change the table.
   Refresh by re-running those scripts and re-transcribing.
 * `residual_taxonomy.csv` (Table S2): the residual classes of the private cleaning corpus,
   counted from the `classify_search_residual.py` worksheet (see `search_residual.csv`).
-  Percentages are of the 888 residual queries.
+  Percentages are of the 888 residual queries. The worksheet's `Grammar gap` class is the row
+  "Valid HGVS, unsupported by biocommons".
 
 ## search_residual.csv
 
