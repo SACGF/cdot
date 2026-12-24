@@ -37,7 +37,7 @@ Supplement, all of it (`supplementary.md`). Cut on 2026-12-23 from 6,700 words t
 his feedback. The detail that was cut is in `notes/evaluation_details.md`, linked from the supplement. He says what
 else can go, then retypes what is left:
 
-- [ ] Methods: Evaluation.
+- [ ] Methods: Version substitution, Evaluation.
 - [ ] Results: Transcript versions cited in ClinVar submissions, How transcript versions drift
 - [ ] Captions and notes: Tables S1 to S5, Figure S1
 
