@@ -17,8 +17,8 @@ GitHub.
 ## JSON format
 
 The JSON format has one entry per transcript version with build-specific alignment data in
-a `genome_builds` dictionary keyed by build. The schema remains the same for a single or
-multiple build file, except for having more entries in `genome_builds`. We copy tags from the original GFF or GTF, such as MANE (Matched Annotation from NCBI and EMBL-EBI)
+a `genome_builds` dictionary keyed by build, so you can return multiple builds
+(as cdotlib.org does) by adding more entries. We copy tags from the original GFF or GTF, such as MANE (Matched Annotation from NCBI and EMBL-EBI)
 Select, MANE Plus Clinical [@Morales2022; @Wright2023], RefSeq Select, and Ensembl canonical. We include a top-level
 `schema_version`, which can be used to check what information it contains and whether it
 can be parsed by older clients (Supplementary Methods).
@@ -48,7 +48,7 @@ quantify the safety of this at scale, and propose checks to
 reduce the risk of doing so. The function accepts a parameter `version_fallback`, where the
 caller sets the resolution strategy, such as trying higher versions then lower, closest or
 the latest. The version substitution safety check ensures the original and substituted transcript versions
-have an identical CDS structure, alignment gaps (before the variant), UTR lengths (UTR variants) and
+have an identical CDS structure, alignment gaps (5' to the variant), UTR lengths (UTR variants) and
 contig/position on the same genome build (Supplementary Methods). The CDS structure is
 almost always the same on every build, so the two versions can be compared even when one of them is not
 aligned or not available for the requested genome build. The
@@ -116,11 +116,11 @@ we sent a random sample of {{ web_services.vv_accuracy_n | commas }} historical 
 records (c.HGVS as submitted by the lab) one request at a time, and scored the returned GRCh38
 description against ClinVar's genomic coordinate.
 
-To benchmark performance, we timed each of the {{ web_services.vv_n | commas }} requests above,
-reporting the median time per request, and sent batches (10 per request for VariantValidator, and
-ClinGen as a single bulk request) with {{ benchmark.n_repeats | int }} replicates of a different
-{{ web_services.vv_batch_n | int }} pairs each. No pair was sent twice, so cached answers on the
-server did not inflate performance. Mutalyzer only returns genomic
+We benchmarked the {{ web_services.vv_n | commas }} requests above reporting median time per
+request, and batches (10 per request for VariantValidator, and ClinGen as a single bulk
+request) with {{ benchmark.n_repeats | int }} replicates of a different
+{{ web_services.vv_batch_n | int }} pairs each. Each pair was sent only once, to avoid
+caching. Mutalyzer only returns genomic
 coordinates when the input names one, so we provided the contig used by ClinVar (eg
 `NC_000007.14(NM_021930.4):c.708A>G`).
 

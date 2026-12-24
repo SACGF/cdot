@@ -224,7 +224,7 @@ To change one of these, edit the CSV and its entry in `PROVENANCE.md`.
   (`cleaning_corpus.csv`) and table CSVs (`cleaning_fix_categories.csv`,
   `residual_taxonomy.csv`), not regenerable here. No corpus string ever enters this repo.
   When the corpus is re-analysed (`cdot_private/analyze_cleaning.py`), transcribe the new
-  aggregate numbers into those CSVs by hand. These are flagged `[private data]` in the text.
+  aggregate numbers into those CSVs by hand. These are flagged `[private data]` in `notes/evaluation_details.md`.
   The Table S2 classes are given by `classify_search_residual.py` where a rule decides, and
   by hand in the worksheet it writes into `cdot_private` (`residual_to_classify.csv`) for
   the rest. How many queries each covers is `search_residual.csv`.

@@ -77,7 +77,6 @@ unused_ok = [
     "coverage.*_gapped_count",
     "clinvar_submitted.*vvta*",
     "clinvar_submitted_by_year.*_vvta_pct",
-    # the counts behind the moved and refused percentages
     # per-decile and UTR breakdowns behind Figure S1 and Supplementary S1; the text
     # cites a few of them
     "positional_drift.*",
@@ -134,7 +133,11 @@ unused_ok = [
     "version_stability.*_top5_drift_share_pct",
     "version_stability.*_pervariant_safety",
     "version_stability.*_struct_portable_n",
-    # what the CDS structure step of the version check does alone; Table S4 has the whole check
+    # the counts behind the version check's refused and false positive percentages
+    "version_stability.*_moved_pairs",
+    "version_stability.*_check_*_pairs",
+    "version_stability.*_drift_flagged_pct",
+    # what the CDS structure step of the version check does alone
     "version_stability.*_drift_struct_flagged_pct",
     "version_stability.*_struct_unchanged_preserved_pct",
     # literature values cited in earlier drafts, kept with their citations

@@ -45,13 +45,9 @@ assert = "web_services.mutalyzer_tps <= [web_services.vv_tps, web_services.vv_ba
 message = "the REST services' range runs from Mutalyzer (slowest) to ClinGen's bulk request (fastest)"
 
 [[claim]]
-quote = "They also need a request for every HGVS, while cdot REST fetches each transcript once"
+quote = "there will be less than 1 request per HGVS if they share transcripts (… requests per HGVS here, or a single request with prefetch)"
 assert = "benchmark.cdot_rest_requests_per_hgvs < 1 and benchmark.cdot_rest_prefetch_requests_per_hgvs * benchmark.n_pairs <= 1"
-message = "'every' HGVS is one request to a service; cdot REST makes fewer than one per HGVS, and prefetch one in all"
-
-[[ok]]
-quote = "searches had at least one fix"
-reason = "'at least one' is the definition of the share (searches with any fix), not a bound on a number"
+message = "cdot REST makes fewer than one request per HGVS, and prefetch one in all"
 
 [[ok]]
 quote = "A local process resolved all"

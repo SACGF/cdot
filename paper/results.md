@@ -29,8 +29,8 @@ official releases, just over a third are included in the latest release (Table 1
 Ensembl GRCh38 alone contributes a further {{ coverage.ensembl_unique_count | commas }} transcript
 versions, while the inclusion of the T2T reference adds {{ coverage.t2t_unique_count | commas }} alignments.
 
-**Table 1. cdot alignments by source/build.** Each alignment is counted once, under the source it was taken from, so the NCBI archived
-and cdot (splign) columns only hold alignments missing from the official releases.
+**Table 1. cdot alignments by source/build.** Alignments are counted once, against the original source. NCBI archived
+and cdot (splign) columns are for alignments missing from the official releases.
 
 | Source | Genome build | Number of releases | Alignments | Latest release / official releases | NCBI archived | cdot (splign) |
 |---|---|---|---|---|---|---|
@@ -82,12 +82,13 @@ coordinate for these, so this only tests transcript availability).
 
 ## Throughput
 
-**Table 2. HGVS throughput by data provider**: median (interquartile range, IQR) HGVS/s with
-{{ benchmark.n_repeats | int }} replicates of the identical {{ benchmark.n_pairs | commas }}-pair ClinVar set,
-engine and sequence layer held constant (Methods). cdot and local UTA were measured on
-{{ benchmark.measured_date }}. Public UTA uses first {{ benchmark.uta_remote_n | int }} pairs, and is the
+**Table 2. Throughput by data provider**: median (interquartile range, IQR) HGVS/s with
+{{ benchmark.n_repeats | int }} replicates of the identical {{ benchmark.n_pairs | commas }}-pair ClinVar set
+with consistent engine and sequence layer (Methods). cdot and local UTA measured on
+{{ benchmark.measured_date }}. Public UTA used the first {{ benchmark.uta_remote_n | int }} pairs, and is the
 median (IQR) of {{ benchmark.uta_remote_runs_n | int }} runs from {{ benchmark.uta_remote_first_date }} to
-{{ benchmark.uta_remote_last_date }}; web services were timed on new pairs (Methods, measured on {{ web_services.vv_service_date }}).
+{{ benchmark.uta_remote_last_date }}; web services were timed on new pairs to avoid potential caching
+issues (Methods, measured on {{ web_services.vv_service_date }}).
 
 | Configuration | Throughput (HGVS/s), median (IQR) |
 |---|---|
@@ -129,10 +130,10 @@ The public HGVS REST services ran at {{ web_services.mutalyzer_tps | dp(2) }} (M
 to {{ web_services.clingen_batch_tps | dp(0) }} HGVS/s (ClinGen Allele Registry, one bulk
 request). We are using these services as a way for a user to resolve HGVS without local
 transcript data, but it is not a like for like comparison as they also perform validation,
-normalization and return other information. They also need a request for every HGVS, while cdot
-REST fetches each transcript once and resolves HGVS locally
-({{ benchmark.cdot_rest_requests_per_hgvs | dp(2) }} requests per HGVS here, or a single request
-with prefetch). A local process resolved all {{ benchmark_clinvar_pairs.n_pairs | commas }} ClinVar pairs
+normalization and return other information. These services take a HGVS as a request, while cdot
+REST takes transcripts to resolve HGVSs locally, so there will be less than 1 request per HGVS
+if they share transcripts ({{ benchmark.cdot_rest_requests_per_hgvs | dp(2) }} requests per HGVS
+here, or a single request with prefetch). A local process resolved all {{ benchmark_clinvar_pairs.n_pairs | commas }} ClinVar pairs
 in {{ benchmark_clinvar_pairs.wall_min | int }} minutes.
 
 ## String cleaning recovers malformed real-world HGVS
@@ -152,8 +153,8 @@ Supplementary Table S2 for details on what could not be fixed). All parseable st
 
 **Table 3. HGVS string errors detected from private search corpus (N =
 {{ cleaning_corpus.corpus_n | commas }}) by fix category** ({{ cleaning_corpus.fix_fired_pct | pct(0) }} of searches had
-at least one fix). Last 2 columns count only rescued searches (those that parsed only after
-cleaning). Multiple fixes can be applied, so the counts add up to more than total.
+one or more fixes). The last 2 columns count strings that could be parsed only after cleaning.
+Multiple fixes can be applied, so the counts add up to more than total.
 
 <!-- include-csv: empirical_results/cleaning_fix_categories.csv
   {align: left, na_rep: ""}
@@ -177,9 +178,8 @@ version pairs with no check,
 {{ version_stability.ensembl_moved_pct | pct(1) }} moved. The version substitution safety
 check (Methods) identified all coordinates that moved, with a
 {{ version_stability.refseq_unmoved_refused_pct | pct(1) }} false positive rate for RefSeq and
-{{ version_stability.ensembl_unmoved_refused_pct | pct(1) }} for Ensembl (see Supplementary
-Table S4). Details are in
-Supplementary Results and Supplementary Figure S1. Transcript structures were compared
+{{ version_stability.ensembl_unmoved_refused_pct | pct(1) }} for Ensembl. Details are in
+Supplementary Figure S1. Transcript structures were compared
 across genome builds: {{ version_stability.refseq_struct_portable_pct | pct(1) }} of RefSeq
 and {{ version_stability.ensembl_struct_portable_pct | pct(1) }} of Ensembl transcript
 versions were identical across GRCh37, GRCh38 and T2T (Ensembl: GRCh37 and GRCh38 only), so the check is robust even

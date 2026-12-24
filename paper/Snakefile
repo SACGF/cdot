@@ -729,7 +729,7 @@ rule submitter_attribution:
 
 rule clinvar_submitted:
     """Join the cdot, UTA and VVTA passes over the submitted pairs, and class the pairs cdot
-    does not match (Table S5). The pairs where cdot and VVTA disagree are written beside the
+    does not match (Table S4). The pairs where cdot and VVTA disagree are written beside the
     pass tables for investigation."""
     input:
         pairs = SUBMITTED_PAIRS,

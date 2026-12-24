@@ -51,12 +51,12 @@ liftover, or resolve historical c.HGVS from one build onto another. A small frac
 against transcript version/genome build combinations with no official release,
 so cannot be resolved without them.
 
-VariantValidator extends UTA (VVTA) to {{ vvta_alignments.total_count | commas }} alignments,
-including {{ vvta_alignments.ensembl_grch38_count | commas }} versioned Ensembl GRCh38 transcripts. VVTA uses
-UTA's schema, so it can be used with biocommons hgvs as a data provider, though like UTA it needs
-a local Postgres database. Of its alignments,
+VVTA is VariantValidator's extension of UTA with {{ vvta_alignments.total_count | commas }} alignments,
+including {{ vvta_alignments.ensembl_grch38_count | commas }} versioned Ensembl GRCh38 transcripts. It is the same
+Postgres database and schema, so can be substituted for UTA as a data provider for biocommons hgvs, and has the same
+performance and local setup limitations. Of its own alignments,
 {{ coverage.vvta_scaffold_only_chrom_count | commas }} were transcript versions
-that NCBI only placed on a scaffold and VariantValidator aligned to the chromosomes.
+that NCBI only placed on a scaffold which VariantValidator aligned to chromosomes.
 
 The goal of the Australian Genomics Shariant project [@Tudini2022] is to collect variant classifications from different labs. We
 found the most common form that these variants were stored in was HGVS, but they came from

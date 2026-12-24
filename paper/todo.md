@@ -16,30 +16,23 @@ The journal says "It is not acceptable to use LLMs or related technologies to dr
 statement says the writing is human. For each: show the current text with what is before and after it, and say what
 it needs to say. No replacement prose. He types it, then the facts go in. Delete the line when done.
 
-Main text:
+Main text: done 2026-12-24 (the Figure 1 caption was already his, typed 2026-12-15).
 
-- [ ] Introduction, the paragraph "VariantValidator extends UTA (VVTA) to ...". Must keep: the 2 counts, same schema
-  as UTA so it works with biocommons hgvs, and that it needs a local Postgres database (the Discussion relies on this).
-  The 249 scaffold-only versions can go. Shown to him 2026-12-23, waiting for his text.
-- [ ] Methods, JSON format, 1 sentence: "The schema remains the same for a single or multiple build file, ...".
-- [ ] Methods, Version substitution: "(before the variant)" after "alignment gaps".
-- [ ] Methods, Evaluation, web services, the paragraph "To benchmark performance, we timed each of the ... requests above".
-  Must keep: median time per request, the batch sizes and replicates, no pair sent twice (server caches).
-- [ ] Results, Throughput, 1 sentence: "They also need a request for every HGVS, while cdot REST fetches each
-  transcript once and resolves HGVS locally ...".
-- [ ] Table 1 caption: "Each alignment is counted once, under the source it was taken from, ...".
-- [ ] Table 2 caption. Must keep: median (IQR), replicates, same pairs, engine and sequences, public UTA on fewer
-  pairs, as 7 runs of 5 replicates each with the median and IQR across the 7 runs, and their dates, both other dates.
-- [ ] Table 3 caption. Must keep: what the last 2 columns count, and why the counts add up to more than the total.
-- [ ] Figure 1 caption, A and B.
+Supplement, all of it (`supplementary.md`). The detail cut on 2026-12-23 is in `notes/evaluation_details.md`, linked
+from the supplement. Agreed with him 2026-12-24: Version substitution, How transcript versions drift and the old Table
+S4 are cut (Table S5 is now S4). Left to retype:
 
-Supplement, all of it (`supplementary.md`). Cut on 2026-12-23 from 6,700 words to about 1,250, the second time from
-his feedback. The detail that was cut is in `notes/evaluation_details.md`, linked from the supplement. He says what
-else can go, then retypes what is left:
+- [ ] Methods, Evaluation: 1 sentence on how the "only 18% slower" estimate for a distant client was made.
+- [ ] Results, Transcript versions cited in ClinVar submissions: accuracy by period, and the residual with a pointer to
+  Table S4.
+- [ ] Table S1: shorter caption, and the cause descriptions in the table.
+- [ ] Table S2: shorter caption and method note, and the class descriptions in the table.
+- [ ] Table S3: shorter caption and last paragraph.
+- [ ] Table S4: caption, and the cause descriptions in the table.
+- [ ] Figure S1: much shorter caption.
 
-- [ ] Methods: Version substitution, Evaluation.
-- [ ] Results: Transcript versions cited in ClinVar submissions, How transcript versions drift
-- [ ] Captions and notes: Tables S1 to S5, Figure S1
+When that is done, in bulk: `rewrite/outline.md` (what he typed 2026-12-24 is not recorded there yet), the Google Doc
+change list, and the Word files.
 
 ## Before submission (needs facts from him)
 

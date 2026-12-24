@@ -15,31 +15,9 @@
 - Scripts and pipeline for the results: https://github.com/SACGF/cdot/blob/main/paper/README.md
 - Evaluation details and secondary results: https://github.com/SACGF/cdot/blob/main/paper/notes/evaluation_details.md
 
-### Version substitution
-
-The check has 4 steps for a coding transcript.
-
-1. **CDS structure.** The requested version's CDS structure (the CDS length and the lengths
-   of the coding exon segments, in transcript coordinates) must equal the substitute's. The
-   structure is almost always the same on every build (Results), so the requested version
-   can be read from any build that has it.
-2. **Alignment gaps.** An alignment gap (a transcript-vs-genome indel) that is in one
-   version and not the other shifts every coding base downstream of it, so the CDS alignment
-   gaps of the two versions must match up to the variant's position. A gap after the
-   position cannot move it and is not compared.
-3. **Genomic placement.** When both versions are on the requested build, they must be on the
-   same contig with the same genomic CDS coordinates.
-4. **UTR.** A 5' or 3' UTR position can move when only the UTR changes, so for a cited UTR
-   position that UTR must have the same length and the same alignment gaps in both versions.
-
 ### Evaluation
 
-Accuracy and throughput were measured with the scripts in `paper/scripts/`. Results
-marked **[private data]** are aggregate counts from private production data. They are
-stored as fixed values that a reader cannot regenerate. Every other result can be
-reproduced from public data with the scripts.
-
-**Throughput.** The Results estimate for a distant client gives each cdotlib.org request the
+The Results estimate for a distant client gives each cdotlib.org request the
 public UTA's round trip time ({{ benchmark.uta_remote_round_trip_ms | int }} ms) in place of the
 {{ benchmark.cdot_rest_round_trip_ms | dp(1) }} ms measured, with the batch of
 {{ benchmark.n_pairs | int }} used here: a larger batch is slowed less.
@@ -55,30 +33,12 @@ By submission date, cdot reproduced the coordinate for
 {{ clinvar_submitted.era_old_uta_pct | pct(1) }},
 {{ clinvar_submitted.era_mid_uta_pct | pct(1) }} and
 {{ clinvar_submitted.era_recent_uta_pct | pct(1) }}: lowest on the oldest submissions, which
-cite the most superseded versions, and lower on the newest than on 2016-2020. In 2024 and
-2025, the 2 years with the most pairs, the
-{{ clinvar_submitted.uta_missed_2024_2025_n | commas }} pairs UTA does not match mostly cite
-a version UTA aligns to GRCh37 only
-({{ clinvar_submitted.uta_missed_2024_2025_grch37_only_pct | pct(1) }}), or one it has no
-chromosome alignment for
-({{ clinvar_submitted.uta_missed_2024_2025_no_chrom_pct | pct(1) }}), rather than one it
-aligns to GRCh38 ({{ clinvar_submitted.uta_missed_2024_2025_grch38_pct | pct(1) }}).
+cite the most superseded versions, and lower on the newest than on 2016-2020.
 
 The residual {{ clinvar_submitted.residual_pct | pct(1) }} after cleaning and version
 substitution ({{ clinvar_submitted.residual_n | commas }} of
 {{ clinvar_submitted.full_n | commas }}) is mostly descriptions that do not fit the cited
-version (Supplementary Table S5).
-
-### How transcript versions drift
-
-When a coordinate does move it is usually the whole CDS
-({{ version_stability.refseq_full_drift_pct | pct(1) }} of RefSeq pairs,
-{{ version_stability.ensembl_full_drift_pct | pct(1) }} Ensembl), driven by a re-annotation
-of the coding region; the most dangerous case, a partial substitution that mis-places some
-variants but not others, is rare ({{ version_stability.refseq_partial_drift_pct | pct(1) }}
-of RefSeq pairs, {{ version_stability.ensembl_partial_drift_pct | pct(1) }} Ensembl). Within
-that tail the risk is positional: a partial drift keeps a 5' prefix intact up to its first
-alignment change and moves what lies downstream (Supplementary Figure S1).
+version (Supplementary Table S4).
 
 ## Supplementary Tables
 
@@ -114,7 +74,7 @@ The {{ clinvar_vcf_residual.n_incorrect | commas }} coordinate differences by ca
 
 ### Table S2: Search queries that still fail to parse after cleaning, by class
 
-**[private data].** Each of the {{ cleaning_corpus.residual_n | commas }} queries of the
+Each of the {{ cleaning_corpus.residual_n | commas }} queries of the
 private search corpus that look like HGVS but still fail to parse after cleaning
 is given one class from a fixed
 set. The {{ cleaning_corpus.nonhgvs_n | int }} queries that are not HGVS are
@@ -163,28 +123,7 @@ suggestions in {{ vv_mutalyzer_comparison.vv_lovd_suggestion_cases | commas }} o
 {{ vv_mutalyzer_comparison.n_cases | commas }} cases without applying them, which it has
 done since version 4.0.0 [@VariantValidator400].
 
-### Table S4: Consecutive transcript versions refused by the version substitution check
-
-Pairs of consecutive coding versions from every accession with 2 or more (Results, Transcript
-version substitution and coordinate safety), compared on GRCh38 in the release files that
-hold every genome build. A pair moved when any coding base aligned in both versions has a
-different GRCh38 coordinate in them. A pair that moved is judged at its first base that
-moved, and one that did not at the last coding base the versions share.
-The moved counts in Results are from the GRCh38-only files
-({{ version_stability.refseq_moved_pairs | commas }} of
-{{ version_stability.refseq_pairs | commas }} RefSeq and
-{{ version_stability.ensembl_moved_pairs | commas }} of
-{{ version_stability.ensembl_pairs | commas }} Ensembl pairs), so they differ slightly
-from these. False positives are pairs that did not move but were refused.
-
-| | RefSeq | Ensembl |
-|---|---|---|
-| Pairs that moved | {{ version_stability.refseq_check_moved_pairs | commas }} | {{ version_stability.ensembl_check_moved_pairs | commas }} |
-| Refused by the check | {{ version_stability.refseq_check_moved_refused_pairs | commas }} ({{ version_stability.refseq_drift_flagged_pct | pct(0) }}) | {{ version_stability.ensembl_check_moved_refused_pairs | commas }} ({{ version_stability.ensembl_drift_flagged_pct | pct(0) }}) |
-| Pairs that did not move | {{ version_stability.refseq_check_unmoved_pairs | commas }} | {{ version_stability.ensembl_check_unmoved_pairs | commas }} |
-| Refused by the check (false positives) | {{ version_stability.refseq_check_unmoved_refused_pairs | commas }} ({{ version_stability.refseq_unmoved_refused_pct | pct(2) }}) | {{ version_stability.ensembl_check_unmoved_refused_pairs | commas }} ({{ version_stability.ensembl_unmoved_refused_pct | pct(2) }}) |
-
-### Table S5: Submitted strings that did not match ClinVar's coordinate, by cause
+### Table S4: Submitted strings that did not match ClinVar's coordinate, by cause
 
 The {{ clinvar_submitted.residual_n | commas }} of
 {{ clinvar_submitted.full_n | commas }} submitted-string pairs (Results, ClinVar and
