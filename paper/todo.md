@@ -15,6 +15,7 @@ Open work on the paper. Delete an item when it is done. How to work on the paper
 The journal says "It is not acceptable to use LLMs or related technologies to draft papers", and the AI
 statement says the writing is human. For each: show the current text with what is before and after it, and say what
 it needs to say. No replacement prose. He types it, then the facts go in. Delete the line when done.
+Show him 1 thing at a time (1 caption, 1 paragraph or 1 question per message), so he doesn't get lost.
 
 Main text: done 2026-12-24 (the Figure 1 caption was already his, typed 2026-12-15).
 
@@ -22,7 +23,8 @@ Supplement, all of it (`supplementary.md`). The detail cut on 2026-12-23 is in `
 from the supplement. Agreed with him 2026-12-24: Version substitution, How transcript versions drift and the old Table
 S4 are cut (Table S5 is now S4). Left to retype:
 
-- [ ] Table S3: shorter caption and last paragraph.
+- [ ] Supplementary Methods, Evaluation, last paragraph (which strings the injected error test uses, and examples
+  of the ones swapped out). Claude wrote it 2026-12-24 at his request, he retypes it later. Table S3 itself is done.
 - [ ] Table S4: caption, and the cause descriptions in the table.
 - [ ] Figure S1: much shorter caption.
 

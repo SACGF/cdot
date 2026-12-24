@@ -175,9 +175,11 @@ that directory.
 | `sources.csv` | `sources` | `compute_sources.py` over `cdot_transcripts.yaml` | seconds |
 | `versions.csv` | `versions` | `compute_versions.py` over the provenance sidecars of the ClinVar passes | seconds |
 | `version_stability.csv`, `positional_drift.csv` | `version_stability` | `compute_version_stability.py` | 4 min |
-| `cleaning.csv` | `cleaning` | `inject_and_clean.py` over committed pairs | seconds |
+| `cleaning.csv` | `cleaning` | `inject_and_clean.py` over the committed sample | seconds |
+| (injection sample, committed) | `injection_sample` (with `vv_mutalyzer`), only when named | `swap_injection_originals.py` over the pairs TSV | minutes |
 | `lovd_comparison.csv` | `lovd_comparison` (with `lovd_checker`) | `lovd_head_to_head.py` | seconds |
 | `vv_mutalyzer_comparison.csv` | `vv_mutalyzer_comparison` (with `vv_mutalyzer`) | `vv_mutalyzer_head_to_head.py`, responses cached in `output/rest_cache/` | minutes from the cache, about 1 h without |
+| `injection_benchmark.csv` (Table S3) | `injection_benchmark` (with `lovd_checker` and `vv_mutalyzer`) | `make_injection_table.py` over the JSON of both head-to-heads | seconds |
 | `clinvar.csv` | `clinvar_per_source_pass`, `clinvar` | `benchmark_resolution.py` over the committed pairs, `compute_clinvar_per_source.py` | 1 min |
 | `historical.csv` | `historical` (with `private_dir`) | `benchmark_historical.py` | 6 min |
 | `search_residual.csv` | `search_residual` (with `private_dir`) | `classify_search_residual.py` over the private search corpus | seconds |
@@ -209,8 +211,6 @@ Not computed by any rule, and copied from `paper/empirical_results/` by both bui
   fork of UTA) release `vvta_2025_02`.
 - `cleaning_corpus.csv` and the table CSVs `cleaning_fix_categories.csv` and
   `residual_taxonomy.csv`: the private cleaning corpus (see below).
-- `injection_benchmark.csv` (Table S3): its per-category rows are transcribed from the
-  output of the 3 head-to-heads. The number of cases is in the row name when under 200.
 
 To change one of these, edit the CSV and its entry in `PROVENANCE.md`.
 

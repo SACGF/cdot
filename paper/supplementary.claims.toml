@@ -5,10 +5,6 @@
 assert = "clinvar_vcf_residual.unaligned_between_exons + clinvar_vcf_residual.indel_mismatch + clinvar_vcf_residual.snv_diff_pos + clinvar_vcf_residual.long_cdot_allele + clinvar_vcf_residual.ambiguity_code_allele + clinvar_vcf_residual.identity_or_symbolic == clinvar_vcf_residual.n_incorrect == clinvar_vcf.incorrect"
 message = "Table S1: the causes add up to the coordinate differences"
 
-[[ok]]
-quote = "sub-100% ceilings in the categories they otherwise fix are service-level rejections independent of the injected error, measured on the uncorrupted originals: VariantValidator rejects … of the … valid originals (all"
-reason = "'all Ensembl transcripts' characterises the rejected cases"
-
 [[claim]]
 quote = "Preservation falls with every decile toward the 3' end"
 assert = "positional_drift.refseq_partial_decile1_pct > positional_drift.refseq_partial_decile2_pct > positional_drift.refseq_partial_decile3_pct > positional_drift.refseq_partial_decile4_pct > positional_drift.refseq_partial_decile5_pct > positional_drift.refseq_partial_decile6_pct > positional_drift.refseq_partial_decile7_pct > positional_drift.refseq_partial_decile8_pct > positional_drift.refseq_partial_decile9_pct > positional_drift.refseq_partial_decile10_pct and positional_drift.ensembl_partial_decile1_pct > positional_drift.ensembl_partial_decile2_pct > positional_drift.ensembl_partial_decile3_pct > positional_drift.ensembl_partial_decile4_pct > positional_drift.ensembl_partial_decile5_pct > positional_drift.ensembl_partial_decile6_pct > positional_drift.ensembl_partial_decile7_pct > positional_drift.ensembl_partial_decile8_pct > positional_drift.ensembl_partial_decile9_pct > positional_drift.ensembl_partial_decile10_pct"
@@ -45,6 +41,6 @@ quote = "or fewer where given"
 reason = "method wording: the row gives the number of cases where it is under 200"
 
 [[claim]]
-quote = "recovered every case, so it has no column"
+quote = "recovered all original strings so it is not shown"
 assert = "cleaning.inject_total_recovered == cleaning.inject_total_attempted == lovd_comparison.n_cases"
 message = "Table S3 leaves out the clean_hgvs() column because it is 100% in every row"

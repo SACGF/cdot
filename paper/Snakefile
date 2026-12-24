@@ -146,6 +146,7 @@ SUBMITTED_PASS_VVTA = f"{WORK}/submitted_pass_vvta.csv"
 VVTA_GRCH38_ACS = f"{WORK}/vvta_grch38_acs.csv"
 SUBMITTER_TRANSCRIPT_VERSIONS = f"{WORK}/submitter_transcript_versions_PRIVATE.tsv"
 TEST_PAIRS = "tests/test_data/clinvar_hgvs"
+INJECTION_SAMPLE = f"{SCRIPTS}/clean_injection_sample.txt"
 
 # The render always reads facts from GEN_FACTS (= paper.toml facts_dir). The default build
 # copies the committed results from EMPIRICAL into it; `remeasure` computes them there and
@@ -180,6 +181,10 @@ if config.get("web_services") or Path("paper/empirical_results/web_services.csv"
     OPTIONAL_FACTS["web_services.csv"] = "web_services"  # the public services, by the author
 for fact, key in OPTIONAL_FACTS.items():
     (COMPUTED_FACTS if config.get(key) else FROZEN_FACTS).append(fact)
+
+# Table S3, from the JSON of both head-to-heads
+INJECTION_TABLE = bool(config.get("lovd_checker") and config.get("vv_mutalyzer"))
+(COMPUTED_FACTS if INJECTION_TABLE else FROZEN_FACTS).append("injection_benchmark.csv")
 
 FACT_FILES = COMPUTED_FACTS + FROZEN_FACTS
 
@@ -360,8 +365,8 @@ rule version_stability:
 rule cleaning:
     """Injection cleaning benchmark over the committed public ClinVar c.HGVS."""
     input:
-        f"{TEST_PAIRS}/clinvar_hgvs_500.tsv",
-        f"{TEST_PAIRS}/clinvar_hgvs_ensembl_500.tsv",
+        INJECTION_SAMPLE,
+        f"{SCRIPTS}/injection_sample_swaps.tsv",
     output: f"{GEN_FACTS}/cleaning.csv"
     shell:
         "{PYTHON} {SCRIPTS}/inject_and_clean.py"
@@ -371,10 +376,14 @@ if config.get("lovd_checker"):
     rule lovd_comparison:
         """clean_hgvs() against the LOVD HGVS syntax checker (pinned v1.2.2, local PHP
         CLI) on the injection corpus. lovd_checker is the path of its HGVS.php."""
-        input: config["lovd_checker"]
-        output: f"{GEN_FACTS}/lovd_comparison.csv"
+        input:
+            checker = config["lovd_checker"],
+            sample = INJECTION_SAMPLE,
+        output:
+            f"{GEN_FACTS}/lovd_comparison.csv",
+            f"{GEN_FACTS}/lovd_comparison.json",
         shell:
-            "{PYTHON} {SCRIPTS}/lovd_head_to_head.py --checker {input}"
+            "{PYTHON} {SCRIPTS}/lovd_head_to_head.py --checker {input.checker}"
 
 
 if config.get("vv_mutalyzer"):
@@ -382,9 +391,35 @@ if config.get("vv_mutalyzer"):
         """clean_hgvs() against the public VariantValidator and Mutalyzer services on the
         injection corpus. Responses are cached in output/rest_cache/, so after a cdot change
         only cdot is scored again; a run with new cases needs the network and about an hour."""
-        output: f"{GEN_FACTS}/vv_mutalyzer_comparison.csv"
+        input: INJECTION_SAMPLE
+        output:
+            f"{GEN_FACTS}/vv_mutalyzer_comparison.csv",
+            f"{GEN_FACTS}/vv_mutalyzer_comparison.json",
         shell:
             "{PYTHON} {SCRIPTS}/vv_mutalyzer_head_to_head.py"
+
+
+    rule injection_sample:
+        """Choose the injection sample again: swap the strings VariantValidator or Mutalyzer
+        reject with no error injected. Writes committed files in paper/scripts/, so it only
+        runs when named: no fact depends on it."""
+        input: PAIRS
+        shell:
+            "{PYTHON} {SCRIPTS}/swap_injection_originals.py --refseq-pairs {input}"
+
+
+if INJECTION_TABLE:
+    rule injection_benchmark:
+        """Table S3. The paper includes the copy in paper/empirical_results/, so a
+        `remeasure` render still has the old table and the next build has the new one."""
+        input:
+            lovd = f"{GEN_FACTS}/lovd_comparison.json",
+            services = f"{GEN_FACTS}/vv_mutalyzer_comparison.json",
+            labels = f"{EMPIRICAL}/injection_benchmark.csv",
+        output: f"{GEN_FACTS}/injection_benchmark.csv"
+        shell:
+            "{PYTHON} {SCRIPTS}/make_injection_table.py {input.lovd} {input.services}"
+            " --labels {input.labels} --out {output}"
 
 
 WEB_SERVICES = ["vv", "mutalyzer", "clingen"]

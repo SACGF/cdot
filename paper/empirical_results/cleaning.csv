@@ -8,3 +8,5 @@ inject_n_categories,18,count
 inject_sample_size,1000,count
 inject_sample_refseq_n,500,count
 inject_sample_ensembl_n,500,count
+inject_swapped_vv_n,37,count
+inject_swapped_mutalyzer_n,112,count

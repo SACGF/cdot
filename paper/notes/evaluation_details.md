@@ -28,6 +28,11 @@ the same way: from SeqRepo, and from the genome FASTA for a transcript SeqRepo d
 c.HGVS strings committed to the repository, with at most 200 cases per type. The 2 types with fewer (redundant del/dup
 count, uppercased mutation type) only fit strings with a del, dup or similar edit.
 
+The sample holds only strings that VariantValidator and Mutalyzer both accept with no error injected.
+`swap_injection_originals.py` swapped the 149 they rejected for ClinVar strings of the same accession type that the
+same error types fit: 37 on Ensembl transcripts VariantValidator does not hold, and 112 intronic positions on RefSeq
+transcripts, which Mutalyzer does not accept. They are listed in `paper/scripts/injection_sample_swaps.tsv`.
+
 `lovd_head_to_head.py` runs the cases through `clean_hgvs()` and the LOVD HGVS syntax checker (run locally as a PHP
 CLI). A case is recovered when the tool's output (for LOVD, its top-ranked correction) exactly matches the canonical
 target. biocommons hgvs keeps a gene symbol in parentheses (`NM_x.y(GENE):c.`) and LOVD removes it, so the comparison

@@ -40,9 +40,11 @@ Usage::
 """
 
 import argparse
+import csv
 import json
 import random
 import re
+from collections import Counter
 from pathlib import Path
 
 import hgvs.parser
@@ -60,6 +62,9 @@ SOURCE_TSVS = [
     REPO / "tests/test_data/clinvar_hgvs/clinvar_hgvs_ensembl_500.tsv",  # Ensembl
 ]
 SAMPLE_FILE = Path(__file__).resolve().parent / "clean_injection_sample.txt"
+# Strings a service rejects with no error injected, and their replacements
+# (swap_injection_originals.py)
+SWAPS_FILE = Path(__file__).resolve().parent / "injection_sample_swaps.tsv"
 FACTS_DIR = REPO / "output/facts"
 
 SEED = 112  # issue #112 — fixed for reproducibility
@@ -322,15 +327,22 @@ def is_ensembl(c_hgvs):
     return c_hgvs.startswith("ENST")
 
 
+def read_swaps():
+    with open(SWAPS_FILE) as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
 def load_sample(parser, regenerate):
     if SAMPLE_FILE.exists() and not regenerate:
         return [ln.strip() for ln in SAMPLE_FILE.read_text().splitlines()
                 if ln.strip() and not ln.startswith("#")]
-    pool = build_sample(parser)
+    swaps = {row["original"]: row["replacement"] for row in read_swaps()}
+    pool = [swaps.get(c, c) for c in build_sample(parser)]
     SAMPLE_FILE.write_text(
         "# Seeded sample of clean public ClinVar c.HGVS strings for the\n"
         "# Tier-1 injection cleaning benchmark (paper/scripts/inject_and_clean.py).\n"
         f"# Source: {', '.join(p.name for p in SOURCE_TSVS)}; seed={SEED}.\n"
+        f"# Then swapped as listed in {SWAPS_FILE.name}.\n"
         "# Regenerate with: python paper/scripts/inject_and_clean.py --regenerate\n"
         + "\n".join(pool)
         + "\n"
@@ -440,6 +452,7 @@ def run(parser, pool):
         ),
         "sample_size": len(pool),
         "sample_ensembl_n": sum(1 for c in pool if is_ensembl(c)),
+        "swapped_n": Counter(row["reason"].split(":")[0] for row in read_swaps()),
         "seed": SEED,
         "target_per_class": TARGET_PER_CLASS,
         "n_categories": len(INJECTORS),
@@ -476,6 +489,8 @@ def write_facts(facts):
         "inject_sample_size": facts["sample_size"],
         "inject_sample_refseq_n": facts["sample_size"] - facts["sample_ensembl_n"],
         "inject_sample_ensembl_n": facts["sample_ensembl_n"],
+        "inject_swapped_vv_n": facts["swapped_n"]["VariantValidator"],
+        "inject_swapped_mutalyzer_n": facts["swapped_n"]["Mutalyzer"],
     }
     FACTS.write(csv_path, row)
     return json_path, csv_path

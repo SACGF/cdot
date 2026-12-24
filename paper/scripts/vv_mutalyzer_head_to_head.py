@@ -7,7 +7,7 @@ run over their public REST APIs on the exact injection corpus from
 ``inject_and_clean.py`` (same seed, caps and cases; see that script). Because
 these are remote services there is no version pin; the service date and the
 version metadata each API reports are recorded in the facts instead
-(VariantValidator returns ``variantvalidator_version``; measured 2026-12-10).
+(VariantValidator returns ``variantvalidator_version``).
 
 Services
 --------
@@ -66,8 +66,8 @@ from facts_io import FACTS  # noqa: E402
 
 FACTS_DIR = iac.FACTS_DIR
 CACHE_DIR = iac.REPO / "output/rest_cache"
-SERVICE_DATE = "2026-12-10"
-USER_AGENT = "cdot-paper-benchmark (github.com/SACGF/cdot; davmlaw@gmail.com)"
+SERVICE_DATE = "2026-12-10 and 2026-12-24"
+USER_AGENT = "hgvs-benchmark/1.0"
 
 VV_BASE = "https://rest.variantvalidator.org/VariantValidator"
 MUT_BASE = "https://mutalyzer.nl/api/normalize/"

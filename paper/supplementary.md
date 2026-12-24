@@ -22,6 +22,15 @@ requests to each system on an open connection (GET of /capabilities for cdotlib.
 "SELECT 1" for public UTA). We swapped the {{ benchmark.cdot_rest_round_trip_ms | dp(1) }} ms for
 {{ benchmark.uta_remote_round_trip_ms | int }} ms.
 
+For the injected error test (Table S3) we only used strings that VariantValidator and Mutalyzer
+both accept before an error is added, so that each had a chance to fix the error. Otherwise the
+test would measure whether a tool has the transcript, not whether it can fix the string. We
+replaced {{ cleaning.inject_swapped_vv_n | int }} strings on Ensembl transcripts that are not in
+VariantValidator's database (eg `ENST00000683375.1:c.1014G>A`) and
+{{ cleaning.inject_swapped_mutalyzer_n | int }} with intronic positions on RefSeq transcripts,
+which Mutalyzer does not accept (eg `NM_001742.4:c.206-3C>T`). The replacements are other public
+ClinVar strings that the same errors can be added to.
+
 ## Supplementary Results
 
 ### Transcript versions cited in ClinVar submissions
@@ -86,31 +95,19 @@ author (DML) then classified the remaining by hand ({{ search_residual.hand_n | 
 
 ### Table S3: Recovery of injected errors, by error type
 
-Each row is one error type, injected into 200 of the
+Rows show an error class used to create synthetic data by injecting into 200 of the
 {{ cleaning.inject_sample_size | commas }} public ClinVar c.HGVS strings, or fewer where given
-({{ lovd_comparison.n_cases | commas }} cases in total). A
-case is recovered when the tool's output equals the canonical target exactly. `clean_hgvs()`
-recovered every case, so it has no column. LOVD top-1 is
-the first correction suggested by the LOVD HGVS syntax checker [@LovdHgvsChecker]
-{{ lovd_comparison.lovd_version }}. VariantValidator (VV) and Mutalyzer were run through
-their public REST APIs on {{ vv_mutalyzer_comparison.service_date }}. The Total row is over
-all cases, unweighted. Examples use BRCA2 `NM_000059.4`.
+({{ lovd_comparison.n_cases | commas }} cases in total).
+
+Success is measured if original HGVS string is restored. `clean_hgvs()` recovered all
+original strings so it is not shown. LOVD top-1 is the first correction suggested by the LOVD
+HGVS syntax checker [@LovdHgvsChecker] {{ lovd_comparison.lovd_version }}. VariantValidator
+(VV) and Mutalyzer were run through their public REST APIs on
+{{ vv_mutalyzer_comparison.service_date }}. Total row is for all cases (unweighted).
 
 <!-- include-csv: empirical_results/injection_benchmark.csv
   align: left
 -->
-
-The services' sub-100% ceilings in the categories they otherwise fix are service-level
-rejections independent of the injected error, measured on the uncorrupted originals:
-VariantValidator rejects {{ vv_mutalyzer_comparison.vv_rejected_valid | int }} of the
-{{ vv_mutalyzer_comparison.originals_n | commas }} valid originals (all Ensembl transcripts
-absent from its vvta_2025_02 database), and Mutalyzer rejects
-{{ vv_mutalyzer_comparison.mut_rejected_valid | int }} (`EINTRONIC`: intronic positions on a
-RefSeq transcript reference; it resolves intronic Ensembl descriptions). For input it could
-not parse, VariantValidator's responses included the LOVD syntax checker's ranked
-suggestions in {{ vv_mutalyzer_comparison.vv_lovd_suggestion_cases | commas }} of the
-{{ vv_mutalyzer_comparison.n_cases | commas }} cases without applying them, which it has
-done since version 4.0.0 [@VariantValidator400].
 
 ### Table S4: Submitted strings that did not match ClinVar's coordinate, by cause
 

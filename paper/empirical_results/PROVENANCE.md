@@ -255,7 +255,7 @@ facts; edit the CSV to change the table.
   VariantValidator / Mutalyzer on the injection benchmark (`clean_hgvs()` recovers every case, so has
   no column). Body rows from the LOVD / VV / Mutalyzer head-to-heads; the **Total** row is
   the frozen aggregate (matches `lovd_comparison.csv` / `vv_mutalyzer_comparison.csv`).
-  Refresh by re-running those scripts and re-transcribing.
+  `make_injection_table.py` (rule `injection_benchmark`) writes it from their JSON.
 * `residual_taxonomy.csv` (Table S2): the residual classes of the private cleaning corpus,
   counted from the `classify_search_residual.py` worksheet (see `search_residual.csv`).
   Percentages are of the 888 residual queries. The worksheet's `Grammar gap` class is the row
@@ -704,11 +704,21 @@ syntax checker v1.2.2 (commit 4cd074ba9cbd), PHP 8.5.
 ### vv_mutalyzer_comparison.csv
 
 `paper/scripts/vv_mutalyzer_head_to_head.py` against the public VariantValidator and
-Mutalyzer services, with responses cached in `output/rest_cache/`. Measured 2026-12-10
-(`service_date`) on the 1,000-string sample from an empty cache: all 4,419 strings (3,419
-injected cases and the 1,000 originals) were sent to each service that day, and
-VariantValidator answered every one. The cdot side ran on a local install of `main` at
-`f32110d`, labelled cdot 0.2.41.
+Mutalyzer services, with responses cached in `output/rest_cache/`. Measured 2026-12-10 on a
+1,000-string sample (all 3,419 injected cases and the originals). On 2026-12-24 the 149
+originals that a service rejected with no error injected were swapped (see
+below) and only their 570 cases were sent again. The answers of 2026-12-10 to
+the other cases are no longer all in the cache, so the scores were put together from both runs:
+each service fixes all or none of the cases of an error type that it accepts, except the
+redundant del/dup count (both) and the lowercased accession (Mutalyzer), which were completed
+case by case. VariantValidator answers 3 of the separator typo cases with HTTP 500 each time;
+they count as not fixed. Running the script again would send the missing cases.
+
+The sample is the seeded 1,000 of the committed pairs with the swaps of
+`paper/scripts/injection_sample_swaps.tsv` (original, reason, replacement) applied, chosen by
+`swap_injection_originals.py` with ClinVar 2026-12: 37 on Ensembl transcripts not in
+VariantValidator's database, and 112 with an intronic position on a RefSeq transcript, which
+Mutalyzer rejects as `EINTRONIC`. `cleaning.csv` counts them (`inject_swapped_*`).
 
 ### web_services.csv
 
