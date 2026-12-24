@@ -3,6 +3,39 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`. What was done is in git history and `rewrite/outline.md`.
 
+## Resume here (2026-12-24)
+
+We are retyping everything Claude worded in the paper. The main text is done, and the supplement up to Table S3.
+Read the rules at the top of `AGENTS.md` first. The numbers are final: don't re-measure anything unless he asks.
+
+Do these in order, one per message:
+
+1. Table S4 title and caption: show them to him again, he types them.
+2. Table S4 cause descriptions, one row at a time. 2 are wrong, the checked numbers are under "Claude's wording"
+   below. Ask him first whether to change the row counts and whether to add an "Other" row for the 55 pairs in no
+   row. If yes, change the classes in `scripts/aggregate_clinvar_submitted.py`, `clinvar_submitted_residual.csv`
+   and its `PROVENANCE.md` entry, and the "add up to less than the total" claim in `supplementary.claims.toml`.
+3. Figure S1 caption, much shorter.
+
+Each message has the current text as built (numbers filled in), what comes before and after it, and what it needs to
+say. No replacement prose. He types, then: insert it as typed with the numbers as facts, delete its line below, show
+the next one. Tell him about factual errors and anything dropped that must stay, but don't reword it. Re-arrange his
+words only if he asks, adding none. Check a cause or category against the results before describing it to him.
+
+Then in bulk:
+
+- Claims sidecars, lint and check (not run since the Supplementary Methods, Evaluation paragraph went in).
+- `rewrite/outline.md`: the passages he typed in d78fad4, 8a3ba66, c9224fc, 1dae610 and since, and the main text
+  sentence cut in 8a3ba66.
+- The Google Doc change list, `output/gdoc_changes_2026-12-23.md` (repo root, not committed): add the retyped
+  passages, the supplement cuts, and the VariantValidator, Mutalyzer and API date changes from c9224fc.
+- Rebuild the Word files with `output/rsvg-convert` on the PATH, so they have their figures.
+- Ask him about the line in `AGENTS.md` that says the supplement and captions are AI text.
+- Tell him "VV" is used in Supplementary Methods, Evaluation before the Table S3 caption defines it (told once, no
+  answer yet).
+
+Commit and push when he says so. Update or delete this section as things are done.
+
 ## Next
 
 1. He retypes Claude's wording (next section), one passage at a time.
