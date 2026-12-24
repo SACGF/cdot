@@ -23,9 +23,23 @@ Supplement, all of it (`supplementary.md`). The detail cut on 2026-12-23 is in `
 from the supplement. Agreed with him 2026-12-24: Version substitution, How transcript versions drift and the old Table
 S4 are cut (Table S5 is now S4). Left to retype:
 
-- [ ] Supplementary Methods, Evaluation, last paragraph (which strings the injected error test uses, and examples
-  of the ones swapped out). Claude wrote it 2026-12-24 at his request, he retypes it later. Table S3 itself is done.
 - [ ] Table S4: caption, and the cause descriptions in the table.
+  The title and caption were shown to him 2026-12-24 and wait for his text. Then the descriptions, 2 of which are
+  wrong (checked against the 0.3.0 pass table; the 5,679 total stands). Row counts to change only if he agrees:
+  - "Cited reference base does not exist" (401, every `HGVSInvalidVariantError`): only 72 are a reference mismatch.
+    291 are positions outside the transcript or CDS (218 before the start of a non-coding transcript, 67 outside the
+    CDS, 6 outside the transcript), which would make the position row 3,280. 38 are malformed (13 insertion
+    positions not adjacent, 13 start after end, 12 deletion length differs from its sequence).
+  - "Resolves through the cited historical version to a coordinate that differs" (962): 343 have `=` as ClinVar's
+    genomic HGVS, and for 326 of those GRCh38 already has the submitted base (311 of the 343 are at the same
+    position). Others include paralogs (`NM_201402.2`, 122) and indels in repeats. At least 199 cite the current
+    version, so "historical" is wrong for them.
+  - No chromosome alignment (13): right. 12 aligned to a patch or alt scaffold only, 1 absent.
+  - Position does not exist (2,989): right, 2,786 of them before the start of the transcript (`c.-N`).
+  - Grammar (1,259): 672 single variants in brackets (`c.[68A>G]`), 322 repeats, 145 dup or del with a count,
+    69 insertions given as a length, 51 other.
+  - In no row (55): 48 where the genome-built transcript sequence has an unknown base (N), 2 `c.` on a non-coding
+    transcript, 5 that raise nothing when resolved again. Ask if he wants an "Other" row.
 - [ ] Figure S1: much shorter caption.
 
 When that is done, in bulk: `rewrite/outline.md` (what he typed 2026-12-24 is not recorded there yet), the Google Doc

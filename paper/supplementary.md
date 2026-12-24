@@ -22,14 +22,9 @@ requests to each system on an open connection (GET of /capabilities for cdotlib.
 "SELECT 1" for public UTA). We swapped the {{ benchmark.cdot_rest_round_trip_ms | dp(1) }} ms for
 {{ benchmark.uta_remote_round_trip_ms | int }} ms.
 
-For the injected error test (Table S3) we only used strings that VariantValidator and Mutalyzer
-both accept before an error is added, so that each had a chance to fix the error. Otherwise the
-test would measure whether a tool has the transcript, not whether it can fix the string. We
-replaced {{ cleaning.inject_swapped_vv_n | int }} strings on Ensembl transcripts that are not in
-VariantValidator's database (eg `ENST00000683375.1:c.1014G>A`) and
-{{ cleaning.inject_swapped_mutalyzer_n | int }} with intronic positions on RefSeq transcripts,
-which Mutalyzer does not accept (eg `NM_001742.4:c.206-3C>T`). The replacements are other public
-ClinVar strings that the same errors can be added to.
+For the synthetic error test (Table S3) we only used HGVS strings that VV and Mutalyzer would
+accept before errors were added. For instance we use transcript versions the tool supports, and
+avoid intronic positions on RefSeq transcripts which Mutalyzer does not accept.
 
 ## Supplementary Results
 
