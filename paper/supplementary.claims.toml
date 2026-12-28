@@ -23,10 +23,13 @@ reason = "method wording: which pairs panel A shows"
 quote = "**(B)** All pairs"
 reason = "panel label: which pairs panel B shows"
 
-[[claim]]
-quote = "so the counts add up to less than the total"
-assert = "clinvar_submitted_residual.version_refused + clinvar_submitted_residual.unknown_accession + clinvar_submitted_residual.coordinate_drift + clinvar_submitted_residual.position_out_of_bounds + clinvar_submitted_residual.reference_mismatch + clinvar_submitted_residual.grammar_unsupported < clinvar_submitted_residual.n_residual"
-message = "Table S4: pairs that failed with any other error are in no row"
+[[check]]
+assert = "clinvar_submitted_residual.version_refused + clinvar_submitted_residual.unknown_accession + clinvar_submitted_residual.coordinate_drift + clinvar_submitted_residual.position_out_of_bounds + clinvar_submitted_residual.reference_mismatch + clinvar_submitted_residual.grammar_unsupported + clinvar_submitted_residual.position_unaligned + clinvar_submitted_residual.malformed == clinvar_submitted_residual.n_residual"
+message = "Table S4: every pair is in one row"
+
+[[check]]
+assert = "clinvar_submitted_residual.unknown_accession == 0 and clinvar_submitted_residual.other == 0"
+message = "Table S4: the 2 classes with no row (accession absent from cdot, other) are empty"
 
 [[check]]
 assert = "search_residual.rule_n + search_residual.hand_n == search_residual.failing_n"

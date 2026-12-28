@@ -36,9 +36,13 @@ from the counts.
 The residual is the cdot rows whose ``fixed_bucket`` is still not ``correct``. ``incorrect`` is
 ``coordinate_drift``. ``no_data`` is ``version_refused`` when cdot holds another version of
 the accession and ``unknown_accession`` when it holds none. An ``error`` row is resolved
-again to get its exception: ``HGVSInvalidIntervalError`` is ``position_out_of_bounds``,
-``HGVSInvalidVariantError`` ``reference_mismatch`` and ``HGVSParseError``
-``grammar_unsupported``. Rows raising anything else are printed and left out of the classes.
+again, reading sequence as the pass did (SeqRepo, then the genome FASTA; set
+``HGVS_SEQREPO_DIR``), and ``error_class`` gives the class of its exception:
+``position_out_of_bounds`` (outside the transcript or CDS), ``position_unaligned`` (on a base of
+the transcript that does not align to the genome), ``reference_mismatch``,
+``grammar_unsupported`` (valid HGVS that biocommons cannot parse, by ``VALID_UNPARSED``) and
+``malformed`` (any other string that does not parse, parts that contradict each other, or ``c.`` on
+a non-coding transcript). Anything else is ``other``, and what it raised is printed.
 
     python paper/scripts/aggregate_clinvar_submitted.py clinvar_submitted_pairs.GRCh38.tsv \\
         --cdot-pass submitted_pass_cdot.csv --uta-pass submitted_pass_uta.csv \\
@@ -50,26 +54,47 @@ again to get its exception: ``HGVSInvalidIntervalError`` is ``position_out_of_bo
 """
 import argparse
 import csv
+import re
 from collections import Counter
 
 import hgvs.parser
 from hgvs.assemblymapper import AssemblyMapper
-from hgvs.exceptions import HGVSInvalidIntervalError, HGVSInvalidVariantError, HGVSParseError
+from hgvs.dataproviders.seqfetcher import SeqFetcher
+from hgvs.exceptions import HGVSParseError
 from vibepaper.facts import read_facts
 
 from cdot.hgvs.clean import VersionStrategy
-from cdot.hgvs.dataproviders import FastaSeqFetcher, JSONDataProvider
+from cdot.hgvs.dataproviders import ChainedSeqFetcher, FastaSeqFetcher, JSONDataProvider
 from facts_io import FACTS, write_pass_provenance
 from resolve_clinvar_pass import parse_tx_version, run_fix
 
 ERAS = {"old": 2015, "mid": 2020}  # last submission year of each era; later years are "recent"
-ERROR_CLASSES = {
-    HGVSInvalidIntervalError: "position_out_of_bounds",
-    HGVSInvalidVariantError: "reference_mismatch",
-    HGVSParseError: "grammar_unsupported",
+# Notation that is valid by the HGVS nomenclature (hgvs-nomenclature.org, DNA recommendations) but
+# that biocommons cannot parse: repeats (68_82ATA[5], 68ATA[(11)]), uncertain breakpoints and
+# insertions made of several parts. A single variant in brackets (c.[68A>G]), a del, dup or ins given
+# by its length and a repeat with no sequence are not valid.
+_POS = r"[-*]?\d+(?:[+-]\d+)?"
+_COPIES = r"\[(?:\d+|\((?:\d+|\?)(?:_(?:\d+|\?))?\))\]"
+VALID_UNPARSED = re.compile(
+    rf"{_POS}(?:_{_POS})?(?:[ACGTN]+{_COPIES})+"
+    rf"|\({_POS}_{_POS}\)_\({_POS}_{_POS}\)(?:del|dup)"
+    rf"|{_POS}_{_POS}ins\[[^\[\];]+(?:;[^\[\];]+)+\]")
+
+# The class of a biocommons error, by a part of its message
+ERROR_MESSAGE_CLASSES = {
+    "beyond the bounds of transcript record": "position_unaligned",
+    "coordinate is out of bounds": "position_out_of_bounds",
+    "base must be >=1": "position_out_of_bounds",
+    "is outside CDS bounds": "position_out_of_bounds",
+    "is outside the transcript bounds": "position_out_of_bounds",
+    "does not agree with reference sequence": "reference_mismatch",
+    "insertion length must be 1": "malformed",
+    "start position must be <= end position": "malformed",
+    "must equal sequence deletion length": "malformed",
+    "appears to be for a non-coding transcript": "malformed",
 }
-RESIDUAL_CLASSES = ["version_refused", "unknown_accession", "coordinate_drift",
-                    *ERROR_CLASSES.values()]
+RESIDUAL_CLASSES = ["version_refused", "unknown_accession", "coordinate_drift", "position_out_of_bounds",
+                    "position_unaligned", "reference_mismatch", "grammar_unsupported", "malformed", "other"]
 
 
 def era_of(submit_date):
@@ -170,14 +195,24 @@ def count_no_official_alignment(cited, provider):
     return n
 
 
+def error_class(e, c_hgvs):
+    """The RESIDUAL_CLASSES class of the exception raised by resolving ``c_hgvs``."""
+    if isinstance(e, HGVSParseError):
+        valid = VALID_UNPARSED.fullmatch(c_hgvs.partition(":")[2][2:])
+        return "grammar_unsupported" if valid else "malformed"
+    if isinstance(e, IndexError):  # biocommons, on a base that is not aligned
+        return "position_unaligned"
+    return next((cls for text, cls in ERROR_MESSAGE_CLASSES.items() if text in str(e)), "other")
+
+
 def classify_residual(residual, provider):
-    """Return (classes, unclassified): a Counter of RESIDUAL_CLASSES, and a Counter of the
-    exception names of error rows that fit none of them."""
+    """Return (classes, other): a Counter of RESIDUAL_CLASSES, and a Counter of the exception
+    names of the rows classed ``other``."""
     am = AssemblyMapper(provider, assembly_name="GRCh38", alt_aln_method="splign",
                         replace_reference=False)
     hp = hgvs.parser.Parser()
     classes = Counter()
-    unclassified = Counter()
+    other = Counter()
     for c_hgvs, fixed_bucket in residual:
         if fixed_bucket == "incorrect":
             classes["coordinate_drift"] += 1
@@ -191,12 +226,13 @@ def classify_residual(residual, provider):
         try:
             var_c = hp.parse_hgvs_variant(fixed)
             am.c_to_g(var_c) if ":c." in fixed else am.n_to_g(var_c)
-            unclassified["no_exception"] += 1
-        except tuple(ERROR_CLASSES) as e:
-            classes[ERROR_CLASSES[type(e)]] += 1
+            cls, raised = "other", "no_exception"
         except Exception as e:  # noqa: BLE001 - counted and reported
-            unclassified[type(e).__name__] += 1
-    return classes, unclassified
+            cls, raised = error_class(e, fixed), type(e).__name__
+        classes[cls] += 1
+        if cls == "other":
+            other[raised] += 1
+    return classes, other
 
 
 def main():
@@ -226,8 +262,8 @@ def main():
         uta_acs = {"GRCh37": uta_chromosome_acs(args.uta_grch37), "GRCh38": uta_chromosome_acs(args.uta_grch38)}
         counts, residual, cited = join_passes(args.pairs_file, args.cdot_pass, args.uta_pass, args.vvta_pass,
                                               uta_acs, diff_writer)
-    provider = JSONDataProvider([args.json], seqfetcher=FastaSeqFetcher(args.fasta))
-    classes, unclassified = classify_residual(residual, provider)
+    provider = JSONDataProvider([args.json], seqfetcher=ChainedSeqFetcher(SeqFetcher(), FastaSeqFetcher(args.fasta)))
+    classes, other = classify_residual(residual, provider)
     n_no_official = count_no_official_alignment(cited, provider)
     age = read_facts(args.version_age)
     n = counts["n"]
@@ -292,7 +328,7 @@ def main():
         FACTS.write(args.by_year_out, by_year)
 
     print(facts)
-    print({c: classes[c] for c in RESIDUAL_CLASSES}, "unclassified:", dict(unclassified))
+    print({c: classes[c] for c in RESIDUAL_CLASSES}, "other:", dict(other))
     print(f"Written: {args.out}, {args.residual_out}")
 
 

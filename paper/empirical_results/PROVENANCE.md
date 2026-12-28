@@ -189,8 +189,24 @@ from the counts.
 `fixed_bucket != correct` (23,439 of 3,245,277); the `no_data` bucket is split into
 `version_refused` (accession holds other versions, via `get_tx_versions`) vs
 `unknown_accession`, `incorrect` maps to `coordinate_drift`, and the `error` bucket is
-re-resolved to recover the exception class (`HGVSInvalidVariantError` reference_mismatch,
-`HGVSInvalidIntervalError` position_out_of_bounds, `HGVSParseError` grammar_unsupported).
+re-resolved to recover the exception, which `error_class` maps to a class.
+
+Classified again 2026-12-28 from the cdot 0.3.0 pass table (2026-12-23), with no new resolution
+pass. It reads sequence from SeqRepo, then the genome FASTA, as the pass does. Of 5,679 pairs:
+
+- position_out_of_bounds 3,279, of which 3,004 are before the start of the transcript
+  (2,786 `c.-N`, 218 `n.-N`).
+- position_unaligned 49, on 5 transcripts whose alignment leaves out some of their bases
+  (`NM_001100631.1` 32, `NM_206808.2` 13).
+- reference_mismatch 77.
+- grammar_unsupported 286: valid HGVS that biocommons cannot parse, by the DNA recommendations on
+  hgvs-nomenclature.org (read 2026-12-28). 283 repeats, 2 deletions with uncertain breakpoints and
+  1 insertion made of 2 parts. 9 of the repeats are in the CDS with a unit that is not a multiple
+  of 3 bases, which the recommendations advise against, and are left in this class.
+- malformed 1,013. 973 do not parse: 672 a single variant in brackets, 144 `dup` or `del` with a
+  count, 66 insertions given as a length, 40 repeats with no sequence and 51 others. 40 parse: 13
+  insertion positions not adjacent, 13 start after end, 12 deletion length differs from its
+  sequence, 2 `c.` on a non-coding transcript.
 
 ## submitter_attribution.csv
 

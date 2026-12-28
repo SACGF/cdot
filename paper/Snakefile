@@ -788,7 +788,7 @@ rule clinvar_submitted:
         clinvar = lambda wc: need("clinvar_release"),
     resources: mem_mb = 3500
     shell:
-        "{PYTHON} {SCRIPTS}/aggregate_clinvar_submitted.py {input.pairs}"
+        "{SEQREPO_ENV} {PYTHON} {SCRIPTS}/aggregate_clinvar_submitted.py {input.pairs}"
         " --cdot-pass {input.cdot_pass} --uta-pass {input.uta_pass} --vvta-pass {input.vvta_pass}"
         " --uta-grch37 {input.uta_grch37} --uta-grch38 {input.uta_grch38}"
         " --version-age {input.version_age} --submitter-attribution {input.submitter_attribution}"

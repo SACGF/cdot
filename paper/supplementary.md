@@ -104,21 +104,21 @@ HGVS syntax checker [@LovdHgvsChecker] {{ lovd_comparison.lovd_version }}. Varia
   align: left
 -->
 
-### Table S4: Submitted strings that did not match ClinVar's coordinate, by cause
+### Table S4: Submitted c.HGVS strings that did not match ClinVar's provided coordinate, by cause
 
-The {{ clinvar_submitted.residual_n | commas }} of
-{{ clinvar_submitted.full_n | commas }} submitted-string pairs (Results, ClinVar and
-clinical resolution accuracy) that still did not match ClinVar's coordinate after
-cleaning and version substitution. Pairs that failed with any other error are in no row,
-so the counts add up to less than the total.
+Identified causes for the {{ clinvar_submitted.residual_n | commas }} records (of
+{{ clinvar_submitted.full_n | commas }} total) that still did not match ClinVar's genomic
+coordinate after cdot's cleaning and version substitution.
 
 | Cause | n |
 |---|---|
-| Cited version has no chromosome alignment in the data (absent, or aligned only to a patch or alt locus), so there is no coordinate to compare | {{ clinvar_submitted_residual.version_refused | commas }} |
-| Resolves through the cited historical version to a coordinate that differs from ClinVar's current interpretation | {{ clinvar_submitted_residual.coordinate_drift | commas }} |
-| Cited position does not exist on the cited version | {{ clinvar_submitted_residual.position_out_of_bounds | commas }} |
-| Cited reference base does not exist on the cited version | {{ clinvar_submitted_residual.reference_mismatch | commas }} |
-| Repeat or allele notation the biocommons grammar rejects | {{ clinvar_submitted_residual.grammar_unsupported | commas }} |
+| No chromosome alignment | {{ clinvar_submitted_residual.version_refused | commas }} |
+| Different coordinate | {{ clinvar_submitted_residual.coordinate_drift | commas }} |
+| Position outside the transcript or CDS | {{ clinvar_submitted_residual.position_out_of_bounds | commas }} |
+| Position on a base that doesn't align to the genome | {{ clinvar_submitted_residual.position_unaligned | commas }} |
+| Reference base differs | {{ clinvar_submitted_residual.reference_mismatch | commas }} |
+| Valid HGVS, grammar unsupported by biocommons hgvs | {{ clinvar_submitted_residual.grammar_unsupported | commas }} |
+| Malformed HGVS | {{ clinvar_submitted_residual.malformed | commas }} |
 
 ## Supplementary Figures
 

@@ -3,6 +3,9 @@ n_residual,5679,count
 version_refused,13,count
 unknown_accession,0,count
 coordinate_drift,962,count
-position_out_of_bounds,2989,count
-reference_mismatch,401,count
-grammar_unsupported,1259,count
+position_out_of_bounds,3279,count
+position_unaligned,49,count
+reference_mismatch,77,count
+grammar_unsupported,286,count
+malformed,1013,count
+other,0,count
