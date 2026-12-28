@@ -124,7 +124,8 @@ be marginally faster. Even with client and cdot REST server in the same city, th
 round trip to the server accounts for {{ benchmark.cdot_rest_wait_pct | pct(0) }} of the time
 ({{ benchmark.cdot_rest_wait_ms_per_hgvs | dp(1) }} ms of
 {{ benchmark.cdot_rest_ms_per_hgvs | dp(1) }} ms), so individual calls would be much slower
-from the other side of the world. Batch requests require fewer network trips, so we estimate
+from the other side of the world, though we estimate still
+~{{ benchmark.cdot_rest_far_vs_uta_remote_ratio | dp(0) }}x faster than the public UTA server. Batch requests require fewer network trips, so we estimate
 they would only be {{ benchmark.cdot_rest_prefetch_far_slower_pct | pct(0) }} slower.
 The public HGVS REST services ran at {{ web_services.mutalyzer_tps | dp(2) }} (Mutalyzer)
 to {{ web_services.clingen_batch_tps | dp(0) }} HGVS/s (ClinGen Allele Registry, one bulk

@@ -31,7 +31,7 @@ The total number of transcript alignments usable for HGVS resolution is
 local instance requires systems administration capability. Many workplaces, clinical labs and
 hospitals firewall off all connections other than HTTPS, which means that they are unable
 to connect to the public Postgres instance. The protocol for communication with UTA requires
-several round trips to perform the conversion, which means the performance is
+several round trips to perform the conversion, and the performance for the remote public server is
 {{ benchmark.uta_remote_s_per_hgvs | dp(1) }} seconds per HGVS string (see Results).
 
 There are many transcript versions which have no official alignments released for a genome
@@ -58,7 +58,8 @@ performance and local setup limitations. Of its own alignments,
 {{ coverage.vvta_scaffold_only_chrom_count | commas }} were transcript versions
 that NCBI only placed on a scaffold which VariantValidator aligned to chromosomes.
 
-The goal of the Australian Genomics Shariant project [@Tudini2022] is to collect variant classifications from different labs. We
+Most of the authors work on the Australian Genomics Shariant project [@Tudini2022], the goal of which
+is to collect variant classifications from different labs. We
 found the most common form that these variants were stored in was HGVS, but they came from
 dozens of different systems: multiple commercial and custom systems, as well as spreadsheets.
 These records were up to

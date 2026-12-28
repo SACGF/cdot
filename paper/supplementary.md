@@ -83,7 +83,7 @@ could not be cleaned were assigned to one of 9 classes (and "Other")
 -->
 
 *Methods and limitations:* HGVS strings that still could not be parsed after cleaning were
-assigned to a single class (first used if multiple problems). A script
+assigned to a single class (if there are multiple problems found, we only count the first). A script
 (classify_search_residual.py) was able to classify {{ (search_residual.rule_n - 1) | commas }} and one
 author (DML) then classified the remaining by hand ({{ search_residual.hand_n | commas }} total,
 {{ search_residual.hand_strings_n | commas }} unique).
@@ -96,7 +96,7 @@ Rows show an error class used to create synthetic data by injecting into 200 of 
 
 Success is measured if original HGVS string is restored. `clean_hgvs()` recovered all
 original strings so it is not shown. LOVD top-1 is the first correction suggested by the LOVD
-HGVS syntax checker [@LovdHgvsChecker] {{ lovd_comparison.lovd_version }}. VV and
+HGVS syntax checker {{ lovd_comparison.lovd_version }}. VV and
 Mutalyzer were run through their public REST APIs on
 {{ vv_mutalyzer_comparison.service_date }}. Total row is for all cases (unweighted).
 

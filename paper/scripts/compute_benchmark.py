@@ -119,6 +119,9 @@ def derived(tps):
         out["cdot_local_vs_uta_local_ratio"] = tps["cdot_local_tps"] / tps["uta_local_tps"]
     if "cdot_rest_tps" in tps and "uta_remote_tps" in tps:
         out["cdot_rest_vs_uta_remote_ratio"] = tps["cdot_rest_tps"] / tps["uta_remote_tps"]
+    if "cdot_rest_far_slowdown_ratio" in out and "uta_remote_tps" in tps:
+        out["cdot_rest_far_vs_uta_remote_ratio"] = (
+            tps["cdot_rest_tps"] / out["cdot_rest_far_slowdown_ratio"] / tps["uta_remote_tps"])
     if "cdot_rest_prefetch_tps" in tps and "uta_remote_tps" in tps:
         out["cdot_rest_prefetch_vs_uta_remote_ratio"] = tps["cdot_rest_prefetch_tps"] / tps["uta_remote_tps"]
     if "cdot_rest_prefetch_tps" in tps and "cdot_local_tps" in tps:

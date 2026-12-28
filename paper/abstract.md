@@ -18,8 +18,8 @@ Adelaide University, Adelaide, SA 5000, Australia\
 **Motivation:**
 
 Clinical labs typically report variants using c.HGVS strings, which use a transcript
-version as the reference sequence. Transcripts are replaced over time, leaving a large proportion
-of historical clinical data recorded against legacy transcripts.
+version as the reference sequence. Versions are replaced over time, leaving a large proportion
+of historical clinical data recorded against legacy versions.
 
 Existing transcript resources such as the Universal Transcript Archive (UTA) and VariantValidator's VVTA are
 incomplete, so valid HGVS strings can fail to resolve.
@@ -43,7 +43,6 @@ cdot matched ClinVar for
 {{ clinvar_submitted.cdot_resolved_pct | pct(1) }} vs UTA's
 {{ clinvar_submitted.uta_resolved_pct | pct(1) }} and VVTA
 {{ clinvar_submitted.vvta_resolved_pct | pct(1) }}.
-
 cdot REST was {{ benchmark.cdot_rest_vs_uta_remote_ratio | int | commas }}x faster than the public UTA.
 
 cdot's automated cleaning of free text HGVS entered by users in a search box improved parsing from

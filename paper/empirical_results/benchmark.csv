@@ -45,6 +45,7 @@ uta_remote_round_trip_s_per_hgvs,0.5622959999999999,
 uta_remote_round_trip_pct,5.13376248,percent
 cdot_local_vs_uta_local_ratio,4.0,ratio
 cdot_rest_vs_uta_remote_ratio,1139.1018619934282,ratio
+cdot_rest_far_vs_uta_remote_ratio,85.87744531260155,ratio
 cdot_rest_prefetch_vs_uta_remote_ratio,6308.871851040525,ratio
 rest_prefetch_vs_local_pct,77.41935483870968,percent
 uta_remote_runs_n,7,count
