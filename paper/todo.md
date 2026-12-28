@@ -11,9 +11,9 @@ Goes up a few days before the journal submission, so the cover letter can cite i
 preprints to be disclosed). bioRxiv takes tool papers that have methods and data. Not medRxiv as well: posting to
 both gets it withdrawn. Policies checked 2026-12-27: https://www.biorxiv.org/about/FAQ and
 https://academic.oup.com/journals/pages/self_archiving_policy_b
+The co-authors' changes are all in and they are happy (2026-12-28).
 
-- [ ] Licence for the preprint (CC BY suggested, he decides). The co-authors' changes are all in and they are happy (2026-12-28).
-- [ ] Post it: New Results, subject area Bioinformatics, with the AI use statement in. Usually appears within 72 hours.
+- [ ] Post it: licence CC BY (decided 2026-12-28), New Results, subject area Bioinformatics, with the AI use statement in. Usually appears within 72 hours.
 
 ## 2. Submit to Bioinformatics
 
