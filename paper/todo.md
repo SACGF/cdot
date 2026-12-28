@@ -3,61 +3,29 @@
 Open work on the paper. Delete an item when it is done. How to work on the paper is in
 `AGENTS.md`. What was done is in git history and `rewrite/outline.md`.
 
-## Resume here (2026-12-24)
+## Resume here (2026-12-28)
 
-We are retyping everything Claude worded in the paper. The main text is done, and the supplement up to Table S3.
-Read the rules at the top of `AGENTS.md` first. The numbers are final: don't re-measure anything unless he asks.
+Everything Claude worded in the paper is retyped or cut: the main text (2026-12-24) and the supplement (2026-12-28,
+Table S4 done, Figure S1 cut). Read the rules at the top of `AGENTS.md` first. The numbers are final: don't
+re-measure anything unless he asks. Show him 1 thing per message.
 
-Do these in order, one per message:
+Left to do:
 
-1. Table S4 title and caption: typed by him and in (2026-12-28).
-2. Table S4 causes: done (2026-12-28), short category names, no long descriptions.
-3. Figure S1 caption, much shorter.
-
-Each message has the current text as built (numbers filled in), what comes before and after it, and what it needs to
-say. No replacement prose. He types, then: insert it as typed with the numbers as facts, delete its line below, show
-the next one. Tell him about factual errors and anything dropped that must stay, but don't reword it. Re-arrange his
-words only if he asks, adding none. Check a cause or category against the results before describing it to him.
-
-Then in bulk:
-
-- Claims sidecars, lint and check (not run since the Supplementary Methods, Evaluation paragraph went in).
-- `rewrite/outline.md`: the passages he typed in d78fad4, 8a3ba66, c9224fc, 1dae610 and since, and the main text
+- `rewrite/outline.md`: the passages he typed in d78fad4, 8a3ba66, c9224fc, 1dae610, c271f97 and since, and the main text
   sentence cut in 8a3ba66.
 - The Google Doc change list, `output/gdoc_changes_2026-12-23.md` (repo root, not committed): add the retyped
-  passages, the supplement cuts, and the VariantValidator, Mutalyzer and API date changes from c9224fc.
+  passages, the supplement cuts (Figure S1 too), and the VariantValidator, Mutalyzer and API date changes from c9224fc.
 - Rebuild the Word files with `output/rsvg-convert` on the PATH, so they have their figures.
 - Ask him about the line in `AGENTS.md` that says the supplement and captions are AI text.
-- Tell him "VV" is used in Supplementary Methods, Evaluation before the Table S3 caption defines it (told once, no
-  answer yet).
 
 Commit and push when he says so. Update or delete this section as things are done.
 
 ## Next
 
-1. He retypes Claude's wording (next section), one passage at a time.
-2. Rebuild, then update the Google Docs (main and supplement), where the co-authors are commenting.
+1. Rebuild, then update the Google Docs (main and supplement), where the co-authors are commenting.
    Keep the comments export out of this repo, which is public.
-3. Statements, Zenodo, cover letter (below), Pangram.
-4. Post the preprint on bioRxiv (below), then submit to Bioinformatics.
-
-## Claude's wording, for him to retype
-
-The journal says "It is not acceptable to use LLMs or related technologies to draft papers", and the AI
-statement says the writing is human. For each: show the current text with what is before and after it, and say what
-it needs to say. No replacement prose. He types it, then the facts go in. Delete the line when done.
-Show him 1 thing at a time (1 caption, 1 paragraph or 1 question per message), so he doesn't get lost.
-
-Main text: done 2026-12-24 (the Figure 1 caption was already his, typed 2026-12-15).
-
-Supplement, all of it (`supplementary.md`). The detail cut on 2026-12-23 is in `notes/evaluation_details.md`, linked
-from the supplement. Agreed with him 2026-12-24: Version substitution, How transcript versions drift and the old Table
-S4 are cut (Table S5 is now S4). Left to retype:
-
-- [ ] Figure S1: much shorter caption.
-
-When that is done, in bulk: `rewrite/outline.md` (what he typed 2026-12-24 is not recorded there yet), the Google Doc
-change list, and the Word files.
+2. Statements, Zenodo, cover letter (below), Pangram.
+3. Post the preprint on bioRxiv (below), then submit to Bioinformatics.
 
 ## Before submission (needs facts from him)
 
@@ -74,7 +42,7 @@ Conflict of interest is in the paper, the other statements are not. Details in `
   MIT), not the JSON.gz files. Upload those as a dataset of their own (CC0). A GitHub release of `v0.3.0` archives the code.
 - AI use statement: his wording, in Methods or Acknowledgements and in the cover letter, detail in the supplement.
   From him (2026-12-23): from 2026 he used Claude Code to write code and the paper analysis pipelines, the paper was
-  checked by AI, the writing is human. True once the section above is done.
+  checked by AI, the writing is human. True since 2026-12-28.
 - Cover letter: first draft in `cdot_private` (`submission/cover_letter.md`). To add: why Bioinformatics, the supplement's AI use, his biocommons link.
 - Archive the code (`v0.3.0`) on Zenodo, and fill `[Zenodo DOI]` in `abstract.md`.
 

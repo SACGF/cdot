@@ -27,8 +27,7 @@ The commands below are the ones the rules run, shown with the file names of the 
 published data_v0.2.42, ClinVar 2026-12, `uta_20241220` and `vvta_2025_02` (the sidecars and
 `versions.csv` hold the versions), with `web_services: true` and `workers: 4`. The UTA and VVTA
 passes and the web services' answers are those of 2026-12-15: their inputs did not change. The
-public UTA row of Table 2 is pooled from 7 runs (see `benchmark.csv` below). Figure S1
-is drawn from these facts. The sections below give how each file is produced; where they give
+public UTA row of Table 2 is pooled from 7 runs (see `benchmark.csv` below). The sections below give how each file is produced; where they give
 an older date or release, the numbers have since been replaced by this run.
 
 0.3.0 changes the version substitution check (#357) and no conversion or cleaning code: its VCF and submitted

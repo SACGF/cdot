@@ -22,7 +22,7 @@ requests to each system on an open connection (GET of /capabilities for cdotlib.
 "SELECT 1" for public UTA). We swapped the {{ benchmark.cdot_rest_round_trip_ms | dp(1) }} ms for
 {{ benchmark.uta_remote_round_trip_ms | int }} ms.
 
-For the synthetic error test (Table S3) we only used HGVS strings that VV and Mutalyzer would
+For the synthetic error test (Table S3) we only used HGVS strings that VariantValidator (VV) and Mutalyzer would
 accept before errors were added. For instance we use transcript versions the tool supports, and
 avoid intronic positions on RefSeq transcripts which Mutalyzer does not accept.
 
@@ -96,8 +96,8 @@ Rows show an error class used to create synthetic data by injecting into 200 of 
 
 Success is measured if original HGVS string is restored. `clean_hgvs()` recovered all
 original strings so it is not shown. LOVD top-1 is the first correction suggested by the LOVD
-HGVS syntax checker [@LovdHgvsChecker] {{ lovd_comparison.lovd_version }}. VariantValidator
-(VV) and Mutalyzer were run through their public REST APIs on
+HGVS syntax checker [@LovdHgvsChecker] {{ lovd_comparison.lovd_version }}. VV and
+Mutalyzer were run through their public REST APIs on
 {{ vv_mutalyzer_comparison.service_date }}. Total row is for all cases (unweighted).
 
 <!-- include-csv: empirical_results/injection_benchmark.csv
@@ -119,28 +119,3 @@ coordinate after cdot's cleaning and version substitution.
 | Reference base differs | {{ clinvar_submitted_residual.reference_mismatch | commas }} |
 | Valid HGVS, grammar unsupported by biocommons hgvs | {{ clinvar_submitted_residual.grammar_unsupported | commas }} |
 | Malformed HGVS | {{ clinvar_submitted_residual.malformed | commas }} |
-
-## Supplementary Figures
-
-### Figure S1: Coordinate preservation along the CDS between consecutive transcript versions
-
-![](paper/figures/figure_s1_positional_drift.svg)
-
-**Figure S1. Share of coding bases that keep their GRCh38 coordinate between consecutive
-transcript versions, by position along the CDS.** Pairs of consecutive versions from every
-accession with 2 or more coding versions. Position is the decile of the CDS shared by the
-two versions, 1 being the 5'-most tenth. **(A)** Only the pairs where some coding bases move
-and others do not ({{ positional_drift.refseq_partial_pairs | commas }} RefSeq and
-{{ positional_drift.ensembl_partial_pairs | commas }} Ensembl pairs,
-{{ version_stability.refseq_partial_drift_pct | pct(1) }} and
-{{ version_stability.ensembl_partial_drift_pct | pct(1) }} of the pairs compared).
-Preservation falls with every decile toward the 3' end, from
-{{ positional_drift.refseq_partial_decile1_pct | pct(1) }} to
-{{ positional_drift.refseq_partial_decile10_pct | pct(1) }} of coding bases for RefSeq and
-from {{ positional_drift.ensembl_partial_decile1_pct | pct(1) }} to
-{{ positional_drift.ensembl_partial_decile10_pct | pct(1) }} for Ensembl. **(B)** All pairs.
-The curve falls only slightly (RefSeq {{ positional_drift.refseq_all_decile1_pct | pct(1) }}
-to {{ positional_drift.refseq_all_decile10_pct | pct(1) }}; Ensembl
-{{ positional_drift.ensembl_all_decile1_pct | pct(1) }} to
-{{ positional_drift.ensembl_all_decile10_pct | pct(1) }}), because most pairs that move move
-the whole CDS.

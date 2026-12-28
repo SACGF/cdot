@@ -97,7 +97,7 @@ Either form adds `--pdf`, which needs the **weasyprint** toolchain (pulled in by
 snakemake -s paper/Snakefile remeasure --cores 1 --configfile remeasure.yaml
 ```
 
-computes every facts CSV that has a rule into `output/facts/`, redraws Figure S1, renders
+computes every facts CSV that has a rule into `output/facts/`, renders
 the paper and, if the render succeeds, copies the new facts to `paper/empirical_results/`.
 Then read `vibepaper diff --config paper/paper.toml --facts-dir paper/empirical_results
 --against main`, fix any claim the new numbers break (see `AGENTS.md`) and update

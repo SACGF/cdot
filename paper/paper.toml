@@ -28,8 +28,7 @@ pdf_css      = "pdf.css"
 # 'nearly uniform across deciles': every decile's share within 1 point of the uniform
 # 10%, so no decile is more than ~10% over- or under-represented.
 nearly_uniform = { within = 1 }
-# 'essentially flat' (Figure S1B): the 5'-most and 3'-most deciles within 1 point of
-# each other, under a tenth of the 5'-to-3' fall the partial-drift curve shows.
+# 'essentially flat': the 5'-most and 3'-most deciles within 1 point of each other.
 essentially_flat = { within = 1 }
 
 [lint]
@@ -77,8 +76,8 @@ unused_ok = [
     "coverage.*_gapped_count",
     "clinvar_submitted.*vvta*",
     "clinvar_submitted_by_year.*_vvta_pct",
-    # per-decile and UTR breakdowns behind Figure S1 and Supplementary S1; the text
-    # cites a few of them
+    # per-decile and UTR breakdowns, not cited
+    "version_stability.*_full_drift_pct", "version_stability.*_partial_drift_pct",
     "positional_drift.*",
     "clinvar_residual_positions.*",
     # per-service and per-source breakdowns of the head-to-heads (Table S3 holds them)
