@@ -87,7 +87,6 @@ Conflict of interest is in the paper, the other statements are not. Details in `
   Spurdle 0000-0003-1337-7897, Scott 0000-0002-5813-631X.
 - Funding: the Shariant paper (Tudini 2022) has "supported by Australian Genomics (NHMRC Grants GNT1113531
   and GNT2000001)". Confirm with Scott and Spurdle that it covers this work, and any newer grant.
-- Grace Pendlebury (acknowledgements): he emails when submitting; remove the name if it is declined.
 - Data availability statement: his wording. OUP sample statements:
   https://academic.oup.com/pages/open-research/research-data
 - Zenodo has only the source code zip of `data_v0.2.42` (10.5281/zenodo.25528005, made by the GitHub link, marked
