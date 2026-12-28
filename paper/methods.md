@@ -80,7 +80,7 @@ FASTA file.
 
 ## Evaluation
 
-Results from this paper that involve public data can be reproduced from a pipeline in this
+Results from this paper that involve public data can be reproduced from a pipeline in the cdot
 repository (`paper/scripts`, described in the Supplementary Methods). We used cdot code
 version {{ versions.cdot_version }}, data release {{ versions.cdot_data_version }},
 biocommons hgvs {{ versions.hgvs_version }}, latest UTA {{ versions.uta_version }} and VVTA {{ versions.vvta_version }} (the version

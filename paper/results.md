@@ -187,4 +187,4 @@ flagged {{ version_safety_validation.unsafe_substitutions_pct | pct(1) }} of the
 {{ version_safety_validation.n_potential_substitutions | commas }} potential ClinVar
 transcript version substitutions. Of the
 {{ version_safety_validation.n_safe_substitutions | commas }} that passed the check:
-two results returned no data, all others produced identical genomic coordinates after substitution.
+2 results returned no data, all others produced identical genomic coordinates after substitution.

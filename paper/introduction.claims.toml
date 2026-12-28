@@ -29,3 +29,7 @@ message = "'A small fraction' of submitted pairs cite a version with no official
 [[ok]]
 quote = "variants checked in 3 mutation databases, 87%, 25% and 38% were error-free"
 reason = "quoted from Wildeman 2008's abstract (PAH, BIC BRCA2, HbVar)"
+
+[[ok]]
+quote = "frequently c.HGVS was the only form available"
+reason = "'only' describes what the labs' records held, not the age in years"

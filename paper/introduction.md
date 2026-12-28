@@ -62,7 +62,7 @@ The goal of the Australian Genomics Shariant project [@Tudini2022] is to collect
 found the most common form that these variants were stored in was HGVS, but they came from
 dozens of different systems: multiple commercial and custom systems, as well as spreadsheets.
 These records were up to
-{{ historical.oldest_classification_years }} years old, and frequently c. HGVS was the only
+{{ historical.oldest_classification_years }} years old, and frequently c.HGVS was the only
 form available. Thus, resolving historical HGVS was one of the most critical problems in
 Shariant.
 
