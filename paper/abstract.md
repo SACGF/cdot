@@ -56,6 +56,3 @@ https://doi.org/10.5281/zenodo.25705287. Data files (JSON.gz) are published unde
 releases page; a REST API is served at cdotlib.org.
 
 **Contact:** david.lawrence@sa.gov.au
-
-**Supplementary information:** Supplementary data are available at *Bioinformatics*
-online.

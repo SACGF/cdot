@@ -12,9 +12,6 @@ preprints to be disclosed). bioRxiv takes tool papers that have methods and data
 both gets it withdrawn. Policies checked 2026-12-27: https://www.biorxiv.org/about/FAQ and
 https://academic.oup.com/journals/pages/self_archiving_policy_b
 
-- [ ] Data availability statement: his wording. The code (`v0.3.0`) is on Zenodo, 10.5281/zenodo.25705287. The data stays
-  on GitHub releases only (decided 2026-12-28). OUP sample statements:
-  https://academic.oup.com/pages/open-research/research-data
 - [ ] Licence for the preprint (CC BY suggested, he decides). The co-authors' changes are all in and they are happy (2026-12-28).
 - [ ] Post it: New Results, subject area Bioinformatics, with the AI use statement in. Usually appears within 72 hours.
 

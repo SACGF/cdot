@@ -9,6 +9,7 @@ sections    = [
     "author_contributions.md",
     "acknowledgements.md",
     "funding.md",
+    "data_availability.md",
     "conflict_of_interest.md",
     "figures.md",
 ]

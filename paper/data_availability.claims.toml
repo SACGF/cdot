@@ -1,0 +1,9 @@
+# Claims for data_availability.md (vibepaper claims sidecar).
+
+[[ok]]
+quote = "Code is released under MIT on"
+reason = "where the code is and its licence, no comparison with the version number"
+
+[[ok]]
+quote = "is released under CC0 at"
+reason = "where the data is and its licence, no comparison with the version number"
