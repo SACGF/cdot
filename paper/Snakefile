@@ -204,6 +204,7 @@ PAPER_SOURCES = [
     "paper/discussion.md",
     "paper/author_contributions.md",
     "paper/acknowledgements.md",
+    "paper/funding.md",
     "paper/figures.md",
     "paper/figures/figure1.svg",
     "paper/supplementary.md",
