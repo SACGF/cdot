@@ -16,7 +16,6 @@ Left to do:
 - The Google Doc change list, `output/gdoc_changes_2026-12-23.md` (repo root, not committed): add the retyped
   passages, the supplement cuts (Figure S1 too), and the VariantValidator, Mutalyzer and API date changes from c9224fc.
 - Rebuild the Word files with `output/rsvg-convert` on the PATH, so they have their figures.
-- Ask him about the line in `AGENTS.md` that says the supplement and captions are AI text.
 
 Commit and push when he says so. Update or delete this section as things are done.
 
