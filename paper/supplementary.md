@@ -1,19 +1,24 @@
+# cdot: resolving as many real-world HGVS strings as possible
+
+David M Lawrence, Emma Tudini, James Andrews, Thomas Litster, Chung Hoow Kok, Amanda B Spurdle,
+Hamish S Scott
+
 # Supplementary Material
 
 ## Supplementary Methods
 
 ### Documentation
 
-- Data sources: https://github.com/SACGF/cdot/blob/main/generate_transcript_data/cdot_transcripts.yaml
-- Annotation releases merged for each build: https://github.com/SACGF/cdot/blob/main/docs/release_files.md
-- cdot's own splign alignments: https://github.com/SACGF/cdot/blob/main/docs/splign_alignments.md
-- JSON format: https://github.com/SACGF/cdot/blob/main/docs/json_data_format.md
-- HGVS string cleaning, gene symbol to transcript, REST prefetch: https://github.com/SACGF/cdot/blob/main/docs/advanced_usage.md
-- Version substitution: https://github.com/SACGF/cdot/blob/main/docs/transcript_version_safety.md
-- Data providers: https://github.com/SACGF/cdot/blob/main/docs/examples_biocommons.md
-- Transcript sequences from a genome FASTA: https://github.com/SACGF/cdot/blob/main/docs/fasta_seqfetcher.md
-- Scripts and pipeline for the results: https://github.com/SACGF/cdot/blob/main/paper/README.md
-- Evaluation details and secondary results: https://github.com/SACGF/cdot/blob/main/paper/notes/evaluation_details.md
+- Data sources: <https://github.com/SACGF/cdot/blob/main/generate_transcript_data/cdot_transcripts.yaml>
+- Annotation releases merged for each build: <https://github.com/SACGF/cdot/blob/main/docs/release_files.md>
+- cdot's own splign alignments: <https://github.com/SACGF/cdot/blob/main/docs/splign_alignments.md>
+- JSON format: <https://github.com/SACGF/cdot/blob/main/docs/json_data_format.md>
+- HGVS string cleaning, gene symbol to transcript, REST prefetch: <https://github.com/SACGF/cdot/blob/main/docs/advanced_usage.md>
+- Version substitution: <https://github.com/SACGF/cdot/blob/main/docs/transcript_version_safety.md>
+- Data providers: <https://github.com/SACGF/cdot/blob/main/docs/examples_biocommons.md>
+- Transcript sequences from a genome FASTA: <https://github.com/SACGF/cdot/blob/main/docs/fasta_seqfetcher.md>
+- Scripts and pipeline for the results: <https://github.com/SACGF/cdot/blob/main/paper/README.md>
+- Evaluation details and secondary results: <https://github.com/SACGF/cdot/blob/main/paper/notes/evaluation_details.md>
 
 ### Evaluation
 

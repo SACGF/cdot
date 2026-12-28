@@ -1,6 +1,8 @@
 /* PDF only (the docx style is reference.docx). Tables are smaller than the text so that the
-   HGVS strings of Table 3 fit on one line, and a row stays on one page. */
+   HGVS strings of Table 3 fit on one line. */
 table { font-size: 10pt; }
 td code { font-size: 8pt; }
 col { width: auto !important; }
-tr { break-inside: avoid; }
+table, tr, p:has(+ table), .csl-entry { break-inside: avoid; }
+/* A caption stays with its table (Table S3's is 2 paragraphs), a bold label with its text */
+p:has(+ table), h3 + p:has(+ p + table), p:has(> strong:only-child) { break-after: avoid; }

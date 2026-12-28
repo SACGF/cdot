@@ -50,8 +50,8 @@ cdot's automated cleaning of free text HGVS entered by users in a search box imp
 
 **Availability and Implementation:**
 
-https://github.com/SACGF/cdot; `pip install cdot`; MIT licence, archived at
-https://doi.org/10.5281/zenodo.25705287. Data files (JSON.gz) are published under CC0 on the GitHub
+<https://github.com/SACGF/cdot>; `pip install cdot`; MIT licence, archived at
+<https://doi.org/10.5281/zenodo.25705287>. Data files (JSON.gz) are published under CC0 on the GitHub
 releases page; a REST API is served at cdotlib.org.
 
 **Contact:** david.lawrence@sa.gov.au

@@ -9,3 +9,5 @@ cdotlib.org. **(B)** `clean_hgvs_with_transcripts()` pre-processes a string befo
 biocommons hgvs, which resolves it using transcripts from a cdot data provider (local JSON, REST
 or Ensembl TARK) using sequences from SeqRepo or genome FASTA. Opt in cleaning can map a gene
 symbol to MANE transcript or perform transcript version substitution.
+
+# References
