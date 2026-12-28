@@ -12,10 +12,8 @@ preprints to be disclosed). bioRxiv takes tool papers that have methods and data
 both gets it withdrawn. Policies checked 2026-12-27: https://www.biorxiv.org/about/FAQ and
 https://academic.oup.com/journals/pages/self_archiving_policy_b
 
-- [ ] Zenodo has only the source code zip of `data_v0.2.42` (10.5281/zenodo.25528005, made by the GitHub link, marked
-  MIT), not the JSON.gz files. Upload those as a dataset of their own (CC0). A GitHub release of `v0.3.0` archives the code.
-- [ ] Archive the code (`v0.3.0`) on Zenodo, and fill `[Zenodo DOI]` in `abstract.md`.
-- [ ] Data availability statement: his wording. OUP sample statements:
+- [ ] Data availability statement: his wording. The code (`v0.3.0`) is on Zenodo, 10.5281/zenodo.25705287. The data stays
+  on GitHub releases only (decided 2026-12-28). OUP sample statements:
   https://academic.oup.com/pages/open-research/research-data
 - [ ] Licence for the preprint (CC BY suggested, he decides). The co-authors' changes are all in and they are happy (2026-12-28).
 - [ ] Post it: New Results, subject area Bioinformatics, with the AI use statement in. Usually appears within 72 hours.
