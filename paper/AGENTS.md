@@ -92,4 +92,5 @@ public/private fact model.
 
 ## Open work
 
-Open work on the paper (before-submission items, things to review) is in `todo.md`.
+Open work on the paper is in the private repo, `../cdot_private/submission/todo.md`. Keep to-do lists, review notes
+and submission material there, not in this repo.

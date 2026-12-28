@@ -51,12 +51,12 @@ unused_ok = [
     "uta_alignments.ensembl_grch37_count",
     "uta_alignments.ensembl_grch38_count",
     "vvta_alignments.ensembl_grch37_count",
-    # accepted substitutions that did not resolve: Results no longer gives the count (todo.md)
+    # accepted substitutions that did not resolve: Results no longer gives the count
     "version_safety_validation.n_unresolved_under_w",
     # the full-ClinVar run's throughput and number of passes (the text cites the wall time)
     "benchmark_clinvar_pairs.mean_tps",
     "benchmark_clinvar_pairs.n_runs",
-    # how far the 2 passes differ: the author's sentence for it is still to come (todo.md)
+    # how far the 2 passes differ: the author's sentence for it is still to come
     "benchmark_clinvar_pairs.runs_diff_pct",
     # the full-ClinVar run's pair count divided by the remote UTA rate: a cold-cache rate,
     # so it overstates a real run, where each transcript is fetched once
@@ -65,14 +65,14 @@ unused_ok = [
     "benchmark_clinvar_pairs.resolved_pct",
     # Table 2's network measurements (round-trip times, round trips per HGVS, the prefetch
     # call's time, the Cloudflare edge) and the RefSeq-only coverage comparison: the
-    # author's sentences citing them are still to come (todo.md)
+    # author's sentences citing them are still to come
     "benchmark.*_round_trip_ms",
     "benchmark.*_tcp_connect_ms",
     "benchmark.*_per_hgvs",
     "benchmark.cdot_rest_prefetch_call_s",
     "benchmark.cdot_rest_cloudflare_edge",
     # VVTA beside UTA (cdot_private#4): the author's sentences citing these are still to
-    # come (todo.md)
+    # come
     "coverage.vvta_*",
     # the counts behind the alignment gap percentages
     "coverage.*_gapped_count",
@@ -87,12 +87,12 @@ unused_ok = [
     "lovd_comparison.*",
     # per-build breakdown of the UTA alignment count; the text cites the total as coverage.uta_count
     "uta_alignments.*",
-    # the same count for VVTA (vvta_2025_02); the Introduction sentence citing its total is still to come (todo.md)
+    # the same count for VVTA (vvta_2025_02); the Introduction sentence citing its total is still to come
     "vvta_alignments.*",
     # the per-year table in notes/evaluation_details.md
     "clinvar_submitted_by_year.*",
     # alignments cdot made with splign, all builds: the author's Methods and Results
-    # sentences on them are still to come (todo.md)
+    # sentences on them are still to come
     "coverage.splign_count",
     # the counts behind the splign comparison's percentage, and the same-exons rate (the
     # Results sentence gives the exact rate only)
@@ -102,7 +102,7 @@ unused_ok = [
     # how many NCBI archived alignment snapshots each build has (Table 1 no longer gives them)
     "sources.*_knownrefseq_files",
     # how incomplete NCBI's historical alignments file is (GRCh38 NM_/NR_): for the author to
-    # decide whether the Introduction gives them (todo.md)
+    # decide whether the Introduction gives them
     "coverage.refseq_grch38_historical_count",
     "coverage.refseq_grch38_no_official_chrom_count",
     # bucket and era counts behind the percentages the text cites
