@@ -14,7 +14,7 @@ public/private fact model.
   say (with the numbers), and let him retype it. Do not write replacement prose. In his text
   an agent may only cut, join or reorder his words, fix a name or a typo ("hgvs" to "HGVS",
   "a untimed" to "an untimed"), fill in a `{{ fact }}` or a `[@citation]`, and insert words
-  he gives. Record what he typed in `rewrite/outline.md` under the paragraph's entry. Tell
+  he gives. Tell
   him about factual errors and dropped facts; he wants those caught. Present a paragraph
   with where it sits (what comes before and after it) first.
 - **Each Results paragraph has one central result about cdot**, and each Discussion
