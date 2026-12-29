@@ -31,6 +31,13 @@ For the synthetic error test (Table S3) we only used HGVS strings that VariantVa
 accept before errors were added. For instance we use transcript versions the tool supports, and
 avoid intronic positions on RefSeq transcripts which Mutalyzer does not accept.
 
+### Use of AI
+
+Claude Code (Anthropic) was used from March 2026 onwards to write code, tests and documentation. All
+code was reviewed by DML, who takes full responsibility. AI assistance was also used in literature
+search, paper analysis pipeline, initial drafts, and logic and grammar checks. The final manuscript
+was written by the authors.
+
 ## Supplementary Results
 
 ### Transcript versions cited in ClinVar submissions
